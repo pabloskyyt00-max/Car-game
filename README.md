@@ -2,7 +2,7 @@
 
 Simulador de conducción y carreras en 3D para el navegador. Esta es la versión compilada; se juega desde la página web del repositorio.
 
-Necesita un navegador de escritorio con WebGL 2, como Chrome. La primera carga descarga unos 83 MB. La partida se guarda en el propio navegador.
+Necesita un navegador con WebGL 2, como Chrome. La primera carga descarga unos 88 MB. Si va a tirones: Ajustes › Gráficos › «Modo para equipos flojos». La partida se guarda en el propio navegador.
 
 **Controles:** W/S acelerar y frenar · A/D girar · Espacio freno de mano · E/Q marchas · C cámara · R volver a pista · P pausa.
 
