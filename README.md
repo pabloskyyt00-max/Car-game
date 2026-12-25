@@ -1,1 +1,14 @@
-# Car-game
+# VÉRTICE
+
+Simulador de conducción y carreras en 3D para el navegador. Esta es la versión compilada; se juega desde la página web del repositorio.
+
+Necesita un navegador de escritorio con WebGL 2, como Chrome. La primera carga descarga unos 83 MB. La partida se guarda en el propio navegador.
+
+**Controles:** W/S acelerar y frenar · A/D girar · Espacio freno de mano · E/Q marchas · C cámara · R volver a pista · P pausa.
+
+## Créditos y licencias
+
+- Geometría del Tarvos Seren GT, y neumáticos, discos y pinzas de los demás coches, derivados de **«Car Concept»**, de Eric Chadwick y Darmstadt Graphics Group GmbH para Khronos (glTF Sample Assets), licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), basado en un modelo CC0 de Unity Fan. Cambios: proporciones, logotipos eliminados, piezas reagrupadas, luces traseras, matrícula, escapes y materiales nuevos.
+- Tipografía Inter, SIL OFL 1.1 (`LICENCIA_Inter.txt`).
+- [Godot Engine](https://godotengine.org/license) y Jolt Physics, licencia MIT.
+- Marcas, modelos, circuito y patrocinadores son ficticios.
