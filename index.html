@@ -38,7 +38,7 @@ dl div{display:flex;gap:7px}dt{color:var(--ink);font-weight:700}dd{margin:0}
 <div id="barra"><i></i></div>
 <div class="fila"><button id="completa" class="go" hidden>Jugar a pantalla completa</button><button id="jugar" hidden>Jugar en esta ventana</button><button id="otra" hidden>Reintentar</button></div>
 <dl id="teclas">
-<div><dt>W S</dt><dd>acelerar y frenar</dd></div><div><dt>A D</dt><dd>girar</dd></div><div><dt>Espacio</dt><dd>freno de mano</dd></div><div><dt>E Q</dt><dd>subir y bajar marcha</dd></div><div><dt>C</dt><dd>cámara</dd></div><div><dt>R</dt><dd>volver a pista</dd></div><div><dt>P</dt><dd>pausa</dd></div>
+<div><dt>W S</dt><dd>acelerar y frenar</dd></div><div><dt>A D</dt><dd>girar</dd></div><div><dt>Espacio</dt><dd>freno de mano</dd></div><div><dt>E Q</dt><dd>subir y bajar marcha</dd></div><div><dt>C</dt><dd>cámara</dd></div><div><dt>R</dt><dd>volver a pista</dd></div><div><dt>M</dt><dd>mapa del mundo abierto</dd></div><div><dt>P</dt><dd>pausa</dd></div>
 </dl>
 </main></div>
 <div id="gira">Gira el móvil para conducir en horizontal</div>
@@ -46,7 +46,7 @@ dl div{display:flex;gap:7px}dt{color:var(--ink);font-weight:700}dd{margin:0}
 <script>
 {
 const DENTRO = false;
-const PACK = [{"u": "datos/p00.bin", "n": 11895007}, {"u": "datos/p01.bin", "n": 12390700}, {"u": "datos/p02.bin", "n": 12380192}, {"u": "datos/p03.bin", "n": 312108}];
+const PACK = [{"u": "datos/p00.bin", "n": 11811573}, {"u": "datos/p01.bin", "n": 12389632}, {"u": "datos/p02.bin", "n": 12556917}, {"u": "datos/p03.bin", "n": 793063}];
 const WASM = [{"u": "datos/w00.bin", "n": 5053295}, {"u": "datos/w01.bin", "n": 4514317}];
 const $ = i => document.getElementById(i), sleep = ms => new Promise(r => setTimeout(r, ms));
 const total = [...PACK, ...WASM].reduce((a, p) => a + p.n, 0), mb = n => Math.round(n / 1048576);

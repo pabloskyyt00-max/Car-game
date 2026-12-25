@@ -2,9 +2,9 @@
 
 Simulador de conducción y carreras en 3D para el navegador. Esta es la versión compilada; se juega desde la página web del repositorio.
 
-Necesita un navegador con WebGL 2, como Chrome. 44 coches y 7 circuitos. La primera carga descarga unos 45 MB; después, cada circuito (8–27 MB) y cada coche (2–6 MB) se descarga la primera vez que lo eliges. Si va a tirones: Ajustes › Gráficos › «Modo para equipos flojos». La partida se guarda en el propio navegador.
+Necesita un navegador con WebGL 2, como Chrome. 44 coches, 7 circuitos y un mundo abierto de 58 km de carreteras. La primera carga descarga unos 45 MB; después, el mundo abierto (14 MB), cada circuito (8–27 MB) y cada coche (2–6 MB) se descarga la primera vez que lo eliges. Si va a tirones: Ajustes › Gráficos › «Modo para equipos flojos». La partida se guarda en el propio navegador.
 
-**Controles:** W/S acelerar y frenar · A/D girar · Espacio freno de mano · E/Q marchas · C cámara · R volver a pista · P pausa.
+**Controles:** W/S acelerar y frenar · A/D girar · Espacio freno de mano · E/Q marchas · C cámara · R volver a pista · M mapa (mundo abierto) · P pausa.
 
 ## Créditos y licencias
 
