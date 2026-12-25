@@ -2,7 +2,7 @@
 
 Simulador de conducción y carreras en 3D para el navegador. Esta es la versión compilada; se juega desde la página web del repositorio.
 
-Necesita un navegador con WebGL 2, como Chrome. La primera carga descarga unos 88 MB. Si va a tirones: Ajustes › Gráficos › «Modo para equipos flojos». La partida se guarda en el propio navegador.
+Necesita un navegador con WebGL 2, como Chrome. 44 coches y 7 circuitos. La primera carga descarga unos 45 MB; después, cada circuito (8–27 MB) y cada coche (2–6 MB) se descarga la primera vez que lo eliges. Si va a tirones: Ajustes › Gráficos › «Modo para equipos flojos». La partida se guarda en el propio navegador.
 
 **Controles:** W/S acelerar y frenar · A/D girar · Espacio freno de mano · E/Q marchas · C cámara · R volver a pista · P pausa.
 
@@ -11,4 +11,4 @@ Necesita un navegador con WebGL 2, como Chrome. La primera carga descarga unos 8
 - Geometría del Tarvos Seren GT, y neumáticos, discos y pinzas de los demás coches, derivados de **«Car Concept»**, de Eric Chadwick y Darmstadt Graphics Group GmbH para Khronos (glTF Sample Assets), licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), basado en un modelo CC0 de Unity Fan. Cambios: proporciones, logotipos eliminados, piezas reagrupadas, luces traseras, matrícula, escapes y materiales nuevos.
 - Tipografía Inter, SIL OFL 1.1 (`LICENCIA_Inter.txt`).
 - [Godot Engine](https://godotengine.org/license) y Jolt Physics, licencia MIT.
-- Marcas, modelos, circuito y patrocinadores son ficticios.
+- Marcas, modelos, circuitos y patrocinadores son ficticios.

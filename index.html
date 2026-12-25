@@ -46,7 +46,7 @@ dl div{display:flex;gap:7px}dt{color:var(--ink);font-weight:700}dd{margin:0}
 <script>
 {
 const DENTRO = false;
-const PACK = [{"u": "datos/p00.bin", "n": 12158612}, {"u": "datos/p01.bin", "n": 12378353}, {"u": "datos/p02.bin", "n": 12402424}, {"u": "datos/p03.bin", "n": 12463734}, {"u": "datos/p04.bin", "n": 12543901}, {"u": "datos/p05.bin", "n": 12233412}, {"u": "datos/p06.bin", "n": 6446428}, {"u": "datos/p07.bin", "n": 1771081}];
+const PACK = [{"u": "datos/p00.bin", "n": 11895007}, {"u": "datos/p01.bin", "n": 12390700}, {"u": "datos/p02.bin", "n": 12380192}, {"u": "datos/p03.bin", "n": 312108}];
 const WASM = [{"u": "datos/w00.bin", "n": 5053295}, {"u": "datos/w01.bin", "n": 4514317}];
 const $ = i => document.getElementById(i), sleep = ms => new Promise(r => setTimeout(r, ms));
 const total = [...PACK, ...WASM].reduce((a, p) => a + p.n, 0), mb = n => Math.round(n / 1048576);
@@ -133,6 +133,20 @@ async function arranca(full) {
 		motor = new Engine({ canvas: $('canvas'), canvasResizePolicy: 2, executable: 'index', focusCanvas: true,
 			args: ['--main-pack', 'index.pck', ...(extra ? ['--', ...extra.split(' ')] : [])],
 			onExit: () => { falla('El juego se ha cerrado.'); } });
+		// Coches y circuitos completos: el juego los pide por aquí cuando hacen falta y quedan en su disco virtual.
+		window.VTX = { j: {}, estado() { return JSON.stringify(this.j); }, async get(k, u, p) {
+			const J = this.j[k] = { n: 0, s: 0 };
+			for (let t = 0; t < 5; t++) {
+				try {
+					const r = await fetch(u); if (!r.ok) throw new Error('HTTP ' + r.status);
+					const rd = r.body.getReader(), c = []; J.n = 0;
+					for (;;) { const { done, value } = await rd.read(); if (done) break; c.push(value); J.n += value.length; }
+					const a = new Uint8Array(J.n); let i = 0; for (const x of c) { a.set(x, i); i += x.length; }
+					motor.copyToFS(p, a); J.s = 1; return;
+				} catch (e) { console.warn(k, e); await sleep(500 * 2 ** t); }
+			}
+			J.s = -1;
+		} };
 		await motor.init('index');
 		window.fetch = real; wasm = null;
 		await motor.preloadFile(pack.buffer, 'index.pck'); pack = null;
