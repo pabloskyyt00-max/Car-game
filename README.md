@@ -8,6 +8,8 @@ Necesita un navegador con WebGL 2, como Chrome. 153 coches, 7 circuitos, un mund
 
 **Pasar la partida:** la partida se guarda en tu navegador. Para llevarla a otro dispositivo, abre el juego en los dos y entra en Ajustes, Partida, Pasar la partida: uno enseña un código y el otro lo escribe. Va directamente de un dispositivo a otro; PeerJS solo hace las presentaciones y no la ve.
 
+**Cuenta en la nube:** en Ajustes, Partida, Cuenta en la nube se crea una clave. Con ella, la misma partida se guarda sola y aparece en todos tus dispositivos. No pide nombre, correo ni contraseña. El servidor (Cloudflare) guarda la partida, el tipo de dispositivo que la subió y la fecha; de la clave solo guarda una huella, así que si la pierdes nadie puede recuperarla. Desde el mismo sitio puedes borrar la cuenta y su partida.
+
 **Controles:** W/S acelerar y frenar · A/D girar · Espacio freno de mano · E/Q marchas · C cámara · R volver a pista · M mapa (mundo abierto) · P pausa. En el taller: arrastrar para girar la vista, rueda o pellizco para acercarse, clic en una pieza para elegirla y mantener pulsado para aflojar o apretar.
 
 ## Créditos y licencias
