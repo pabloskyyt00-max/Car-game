@@ -2,11 +2,11 @@
 
 Simulador de conducción y carreras en 3D para el navegador. Esta es la versión compilada; se juega desde la página web del repositorio.
 
-Necesita un navegador con WebGL 2, como Chrome. 44 coches, 7 circuitos, un mundo abierto de 59 km de carreteras con ciudad, peatones, túnel, puente y polígono industrial y 14 carreras de calle, campeonatos, resistencia, eventos y pruebas de habilidad, y multijugador con salas de hasta 8 personas. La primera carga descarga unos 45 MB; después, el mundo abierto (14 MB), cada circuito (8–27 MB) y cada coche (2–6 MB) se descarga la primera vez que lo eliges. Tiene tres ediciones que se eligen dentro del juego: **Ultra** (los mejores gráficos), **Media** y **Baja** (para móviles y ordenadores flojos). Si va a tirones, elige la Baja en Ajustes › Gráficos. La partida se guarda en el propio navegador.
+Necesita un navegador con WebGL 2, como Chrome. 44 coches, 7 circuitos, un mundo abierto de 59 km de carreteras con ciudad, peatones, túnel, puente y polígono industrial y 14 carreras de calle, campeonatos, resistencia, eventos y pruebas de habilidad, un desguace con coches rotos que cambian cada 5 minutos y un taller para restaurarlos pieza a pieza, y multijugador con salas de hasta 8 personas. La primera carga descarga unos 45 MB; después, el mundo abierto (14 MB), cada circuito (8–27 MB), cada coche (2–6 MB), el taller (4 MB) y cada motor (0,5–5 MB) se descarga la primera vez que lo eliges. Tiene tres ediciones que se eligen dentro del juego: **Ultra** (los mejores gráficos), **Media** y **Baja** (para móviles y ordenadores flojos). Si va a tirones, elige la Baja en Ajustes › Gráficos. La partida se guarda en el propio navegador.
 
 **Multijugador:** crea una sala y pasa el enlace o el código. Los juegos se conectan directamente entre sí por WebRTC, así que quien esté en la sala puede ver tu dirección IP; [PeerJS](https://peerjs.com), un servicio gratuito ajeno al juego, solo hace las presentaciones. Si quien creó la sala se va, la sala se cierra.
 
-**Controles:** W/S acelerar y frenar · A/D girar · Espacio freno de mano · E/Q marchas · C cámara · R volver a pista · M mapa (mundo abierto) · P pausa.
+**Controles:** W/S acelerar y frenar · A/D girar · Espacio freno de mano · E/Q marchas · C cámara · R volver a pista · M mapa (mundo abierto) · P pausa. En el taller: arrastrar para girar la vista, rueda o pellizco para acercarse, clic en una pieza para elegirla y mantener pulsado para aflojar o apretar.
 
 ## Créditos y licencias
 
