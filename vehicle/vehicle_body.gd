@@ -5,6 +5,8 @@ extends RigidBody3D
 ## aerodinámica, temperaturas, desgaste y daños mecánicos.
 ## La usan por igual el jugador y la IA: no hay físicas "de mentira" para los rivales.
 
+## Ayuda de derrape: cuánto corrige el ángulo, cuánto lo frena y deslizamiento máximo que pide al tren delantero (tests/drift_pad.gd)
+const AID := [1.0, 0.5, 0.16]
 signal gear_changed(gear: int)
 signal landed(dv: float)      ## caída de un salto: velocidad con la que toca el suelo
 signal collided(strength: float, local_pos: Vector3)
@@ -28,6 +30,10 @@ var tc_level := 1.0
 var esc_on := false
 var auto_gears := true
 var steer_assist := 1.0
+var drift_aid := 0.0         ## 1: de lado, el volante pide ángulo y las ruedas delanteras se colocan solas
+var _pose := 0.0
+var _lean := 0.0
+var _lean_v := 0.0
 var damage_enabled := true
 var rough := false            ## en un tramo de rally los saltos rompen cosas
 var _air := 0.0
@@ -584,8 +590,24 @@ func _update_steering(dt: float, vel: Vector3, b: Basis) -> void:
 			var slide := atan2(fv.dot(b.x), maxf(speed, 1.0))
 			if absf(beta) > 0.05:
 				target += clampf(slide * 0.75 * smoothstep(0.05, 0.16, absf(beta)) / spec.steer_lock, -0.8, 0.8) * steer_assist
+	var aid := 0.0
+	if drift_aid > 0.0 and speed > 5.0 and not frozen_controls:
+		# Ayuda de derrape: el tren delantero sigue a su propio deslizamiento (contravolante) y solo empuja lo que admite el
+		# neumático para llevar el coche al ángulo pedido. No hay más fuerza que la de las ruedas.
+		var lean := atan2(vel.dot(b.x), maxf(speed, 1.0))
+		var run := vel + angular_velocity.cross(b * (Vector3(0, 0, _z_front) - _cg))
+		_lean_v = lerpf(_lean_v, (lean - _lean) / dt, 0.25)
+		_lean = lean
+		aid = drift_aid * maxf(smoothstep(0.07, 0.18, absf(lean)), input.handbrake)
+		var ask := clampf(input.steer, -1.0, 1.0)
+		# Con teclas, apretar pide ángulo deprisa y soltar lo devuelve despacio: de golpe, el coche se iría de latigazo al otro lado
+		_pose = move_toward(_pose, ask, dt * (9.0 if input.analog_steer else (2.6 if ask * _pose >= 0.0 and absf(ask) > absf(_pose) else 1.5)))
+		target = lerpf(target, (atan2(run.dot(b.x), maxf(speed, 1.0)) + clampf(AID[0] * (lean + _pose * (0.80 if input.analog_steer else 0.62)) + AID[1] * _lean_v, -AID[2], AID[2])) / spec.steer_lock, aid)
+	else:
+		_pose = 0.0
+		_lean_v = 0.0
 	target = clampf(target, -1.0, 1.0)
-	if input.analog_steer:
+	if input.analog_steer or aid > 0.5:
 		steer_state = lerpf(steer_state, target, 1.0 - exp(-dt * 30.0))
 	else:
 		var rate := lerpf(4.6, 2.6, clampf(v / 60.0, 0.0, 1.0))

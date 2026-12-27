@@ -967,6 +967,7 @@ func _tab_driving(c: Container) -> void:
 	c.add_child(Kit.row("Control de tracción", Kit.option(["Desactivado", "Medio", "Completo"], roundi(float(Settings.data.tc) * 2.0), func(i: int) -> void: Settings.setv("tc", i * 0.5))))
 	_s_toggle(c, "Control de estabilidad", "esc")
 	_s_pct(c, "Ayuda a la dirección", "steer_assist", 0.0, 1.0, "Limita el giro a lo que admite el neumático y ayuda a contravolantear.")
+	_s_toggle(c, "Ayuda de derrape", "drift_aid", "En las pruebas de derrape pides ángulo con el volante y las ruedas delanteras se colocan solas.")
 	_s_toggle(c, "Trazada recomendada", "racing_line", "Verde: a fondo. Rojo: frena.")
 	_s_toggle(c, "Daños", "damage", "Los golpes afectan a motor, cambio, aerodinámica y dirección.")
 	_s_toggle(c, "Desgaste de neumáticos", "wear")

@@ -1,11 +1,12 @@
 class_name CupPages
 extends RefCounted
 ## Competiciones: campeonatos, resistencia, eventos especiales y pruebas de habilidad. Reglas y premios están en Cups y Skill.
-const TABS := [["champ", "Campeonatos"], ["group", "Por grupos"], ["endu", "Resistencia"], ["event", "Especiales"], ["skill", "Pruebas"]]
+const TABS := [["champ", "Campeonatos"], ["group", "Por grupos"], ["endu", "Resistencia"], ["event", "Especiales"], ["skill", "Pruebas"], ["drift", "Derrape"]]
 const RULES := {Cups.ELIM: "Eliminación", Cups.CHASE: "Persecución", Cups.DUEL: "Duelo"}
 var m: Control
 var tab := 0
 var level := -1          ## nivel elegido para la próxima inscripción
+var ride := 0            ## con qué coche tuyo se derrapa (0 = el prestado)
 var _last := {}          ## resultado de la última prueba de habilidad
 
 
@@ -29,6 +30,7 @@ func page_cups() -> void:
 		tabs.add_child(b)
 	var c: VBoxContainer = m._scroll(v)
 	if TABS[tab][0] == "skill": _skills(c, w)
+	elif TABS[tab][0] == "drift": _drifts(c, w)
 	elif TABS[tab][0] == "group": _groups(c, w)
 	else:
 		var g := _grid(c, w)
@@ -277,7 +279,8 @@ func play(id: String) -> void:
 ## Páginas a las que se vuelve al salir de una competición
 func pages(id: String) -> Array:
 	var l := [m.page_home, page_cups]
-	if Skill.by_id(id).is_empty() and not Cups.by_id(id).is_empty(): l.append(page_cup.bind(id))
+	if not Drift.by_id(id).is_empty(): l.append(page_drift.bind(id))
+	elif Skill.by_id(id).is_empty() and not Cups.by_id(id).is_empty(): l.append(page_cup.bind(id))
 	return l
 
 
@@ -329,6 +332,60 @@ func _skills(c: VBoxContainer, w: float) -> void:
 			gr.get_child(-1).set_meta("starts", true)
 
 
+# --- Pruebas de derrape --------------------------------------------------------------------------------------------------
+func _drifts(c: VBoxContainer, w: float) -> void:
+	c.add_child(Kit.flow(Kit.label("Puntúan el ángulo y la velocidad. Encadena sin enderezar, cambia de lado y pisa las zonas pintadas para subir el multiplicador; un trompo o un golpe tira la cadena. Todos llevan el mismo kit de giro y de goma trasera.", 21, Kit.DIM)))
+	if Drift.chain() > 0: c.add_child(Kit.label("Tu mejor cadena: %s puntos" % DriftRun.points(Drift.chain()), 21, Kit.BEST, "Bold"))
+	for g in Drift.GROUPS.size():
+		var l := Drift.group(g)
+		var n := l.filter(func(d: Dictionary) -> bool: return Skill.medal(d.id) > 0).size()
+		c.add_child(Kit.label("%s · %d de %d%s" % [Drift.GROUPS[g].to_upper(), n, l.size(), " · CON PLATA EN LAS NUEVE: %s" % VehicleSpec.peek(Drift.GIFT).display_name().to_upper() if g == 0 and Drift.count(2) < Drift.LIST.size() else ""], 18, Kit.ACC, "Bold"))
+		var gr := _grid(c, w)
+		for d in l:
+			var k := Skill.medal(d.id)
+			gr.add_child(_tile(Circuits.info(d.track).name, Career.MEDALS[k - 1][0] if k > 0 else "Sin medalla", _medal_col(k), d.name, d.how,
+				"Oro %s · Plata %s · Bronce %s" % [DriftRun.points(d.goal[2]), DriftRun.points(d.goal[1]), DriftRun.points(d.goal[0])] if k == 0 else "Tu marca: %s  ·  %s" % [DriftRun.points(Skill.best(d.id)), VehicleSpec.peek(Drift.record(d.id).car).display_name()], k == 3, m.go.bind(page_drift.bind(d.id))))
+
+
+func page_drift(id: String) -> void:
+	var d := Drift.by_id(id)
+	var v: VBoxContainer = m._panel(minf(860.0, m.size.x - 2.0 * m.margin() - 2.0 * m._safe()), d.name, d.how)
+	var c: VBoxContainer = m._scroll(v)
+	var k := Skill.medal(id)
+	m._fact(c, "Dónde", "%s · %d m · %s" % [Circuits.info(d.track).name, int(d.d), Atmosphere.W_NAMES[int(d.weather)].to_lower()])
+	for i in [2, 1, 0]: m._fact(c, Career.MEDALS[i][0], "%s puntos%s" % [DriftRun.points(d.goal[i]), "" if k > i else "  ·  +%s" % Career.fmt(int(Drift.PRIZE[d.g][i]))], _medal_col(i + 1) if k > i else Kit.DIM)
+	var q := Drift.record(id)
+	if not q.is_empty(): m._fact(c, "Tu marca", "%s · %s" % [DriftRun.points(float(q.best)), VehicleSpec.peek(q.car).display_name()], Kit.BEST)
+	m._gap(c, 8)
+	c.add_child(Kit.label("CON QUÉ COCHE", 18, Kit.ACC, "Bold"))
+	if ride > 0 and Drift.why_not(Career.car(ride)) != "": ride = 0
+	c.add_child(WorkPages.line(ride == 0, _ride.bind(0), VehicleSpec.peek(d.car).display_name(), "Te lo prestan, ya preparado", "Prestado"))
+	for o in Career.garage():
+		var why := Drift.why_not(o)
+		var b := WorkPages.line(ride == int(o.uid), _ride.bind(int(o.uid)), VehicleSpec.peek(o.id).display_name(), why if why != "" else "Con tus mejoras. No se gasta ni se daña", "%d CV" % roundi(Career.spec_of(o).peak_power().x), Kit.DIM if why != "" else Kit.TXT)
+		b.disabled = why != ""
+		c.add_child(b)
+	var b0 := Kit.button("Empezar", func() -> void: m.play(Drift.config(id, ride)), 30, true)
+	b0.set_meta("starts", true)
+	v.add_child(b0)
+	v.add_child(Kit.button("Volver", m.back))
+
+
+func _ride(uid: int) -> void:
+	ride = uid
+	m._rebuild()
+
+
+## Lo que dice el juez de una bajada
+func _judge(c: VBoxContainer, r: Dictionary) -> void:
+	m._fact(c, "Mejor cadena", "%s · hasta ×%s" % [DriftRun.points(float(r.chain)), String.num(float(r.top), 1).replace(".", ",")], Kit.ACC)
+	m._fact(c, "Zonas y cambios de lado", "%d de %d · %d" % [int(r.clips), int(r.zones), int(r.links)])
+	m._fact(c, "De media", "%d° a %d km/h" % [roundi(float(r.angle)), roundi(float(r.speed))])
+	if float(r.lost) >= 1.0: m._fact(c, "Puntos perdidos", DriftRun.points(float(r.lost)), Kit.BAD)
+	var n: Array = r.notes
+	m._fact(c, "El juez", "Ángulo %s · Línea %s · Continuidad %s" % n.map(func(x: float) -> String: return String.num(x, 1).replace(".", ",")))
+
+
 static func _medal_col(k: int) -> Color:
 	return [Kit.DIM, Color(0.86, 0.55, 0.32), Color(0.80, 0.84, 0.90), Color(1.0, 0.80, 0.25)][k]
 
@@ -348,6 +405,7 @@ func page_skill_result() -> void:
 	var c: VBoxContainer = m._scroll(v)
 	if not r.ok: c.add_child(Kit.flow(Kit.label(r.why + ".", 26, Color(1.0, 0.72, 0.2), "Bold")))
 	else: m._fact(c, "Tu marca", Skill.label(d, float(r.value)), _medal_col(k) if k > 0 else Kit.TXT)
+	if r.has("notes"): _judge(c, r)
 	if r.ok and float(r.old) > 0.0: m._fact(c, "Mejor marca anterior", Skill.label(d, float(r.old)), Kit.BEST if not r.best else Kit.DIM)
 	for i in [2, 1, 0]: m._fact(c, Career.MEDALS[i][0], Skill.label(d, d.goal[i]), _medal_col(i + 1) if k > i else Kit.DIM)
 	for l in r.get("lines", []): m._fact(c, l[0], "+" + Career.fmt(int(l[1])) if int(l[1]) > 0 else "", Kit.OK)

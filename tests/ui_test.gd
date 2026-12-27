@@ -45,6 +45,7 @@ func _ready() -> void:
 	elif "policia" in a: await _police_flow()
 	elif "encargos" in a: await _jobs_flow()
 	elif "subasta" in a: await _auction_flow()
+	elif "derrape" in a: await _drift_flow()
 	elif "rally" in a: await _rally_flow()
 	elif "tramo" in a: await _stage_flow()
 	elif "entreno" in a: await _drill_flow()
@@ -1885,6 +1886,70 @@ func _meet_photos(x: Meet) -> void:
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png("%s_%s.png" % [pre, k])
 			RenderingServer.render_loop_enabled = false
+
+
+## Derrape por los menús: lista, ficha, coche prestado y propio, bajada, juez, repetir y salir
+func _drift_flow() -> void:
+	SaveGame.new_game()
+	SaveGame.data.money = 900000
+	SaveGame.data.slots = 6
+	Career.buy("hoshiro_kanna", 5)
+	Career.buy("hoshiro_oni", 3)
+	SaveGame.data.money = 20000
+	Settings.data.quality = 0
+	Settings.data.esc = true
+	Settings.data.tc = 1.0
+	m.cups.tab = 0
+	m.stack = [m.page_home, m.cups.page_cups]
+	m._rebuild()
+	await get_tree().process_frame
+	await _click("Derrape")
+	_layout("lista de derrape")
+	_ok("las nueve pruebas", Drift.LIST.all(func(d: Dictionary) -> bool: return _reads(d.name)))
+	await _row("Tres seguidas")
+	_ok("ficha de la prueba", _top() == "page_drift")
+	_layout("ficha de derrape")
+	_ok("el de tracción delantera no se puede elegir", _controls(m.layer).any(func(c: Control) -> bool: return c is Button and c.disabled and _inner(c, "La tracción delantera no derrapa")))
+	await _row("Hoshiro Oni D-Spec")
+	_ok("eliges tu coche", m.cups.ride == int(Career.garage()[-1].uid))
+	_layout("ficha con coche propio")
+	await _click("Empezar")
+	while m.game == null or not m.game.ready_to_run: await get_tree().process_frame
+	var g: Game = m.game
+	_ok("sale tu coche, con el kit y sin ayudas que estorben", g.player.spec.id == "hoshiro_oni" and g.skill is DriftRun and not g.player.esc_on and g.player.tc_level == 0.0 and g.player.drift_aid == 1.0)
+	Settings.setv("esc", true)
+	_ok("tocar los ajustes no las devuelve", not g.player.esc_on)
+	var u := str(Career.garage()[-1])
+	g.skill.pilot = func(_dt: float) -> void:      # lo justo para derrapar un poco: tirón, gas y volante hacia la curva
+		var td := g.track.data
+		var k := td.sample(td.curv, g.player.track_s + 14.0)
+		var at: Vector3 = g.player.to_local(td.point(g.player.track_s + 16.0, 0.0))
+		var side := signf(k) if absf(k) > 0.006 else 0.0
+		g.player.input.analog_steer = true
+		g.player.input.steer = clampf(side * 0.55 + atan2(at.x, -at.z) * 1.2, -1.0, 1.0)
+		g.player.input.handbrake = 1.0 if side != 0.0 and fmod(g.skill.clock, 2.0) < 0.3 else 0.0
+		g.player.input.throttle = 1.0 if g.player.speed < 15.0 else 0.0
+		g.player.input.brake = 0.5 if g.player.speed > 19.0 else 0.0
+	for i in 60 * 130:
+		await get_tree().process_frame
+		if _top() == "page_skill_result": break
+	_ok("acaba y sale el juez", _top() == "page_skill_result" and (_reads("El juez") or _reads("Demasiado tiempo")))
+	_layout("resultado de derrape")
+	_ok("puntuó (%s)" % DriftRun.points(Skill.best("d_tres")), Skill.best("d_tres") > 0.0 and Drift.record("d_tres").car == "hoshiro_oni")
+	_ok("tu coche ni se gasta ni suma kilómetros", str(Career.garage()[-1]) == u)
+	await _click("Otra vez")
+	_ok("repite sin volver a cargar", m.game == g and g.skill.state == Skill.READY and g.skill.score.total == 0.0 and g.skill.zones.all(func(z: Dictionary) -> bool: return not z.hit))
+	m.quit_to_menu()
+	for i in 10: await get_tree().process_frame
+	_ok("al salir vuelve a su ficha, con la marca", _top() == "page_drift" and _reads("Tu marca"))
+	_layout("ficha con marca")
+	m.stack = [m.page_home, m.page_settings]
+	m._rebuild()
+	print("RESULTADO DERRAPE: ", "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
+
+
+func _inner(c: Node, t: String) -> bool:
+	return c.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return t in l.text)
 
 
 ## La subasta por los menús: sesión, folleto, revisión, pujar, puja máxima, ganar, irse a media puja, vender y volver

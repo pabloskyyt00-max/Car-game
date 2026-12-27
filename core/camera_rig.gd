@@ -134,7 +134,7 @@ func _trackside(sp: float) -> void:
 	if absf(k) < 0.002: side = 1.0 if int(_tv_s / 90.0) % 2 == 0 else -1.0
 	var lim := track.data.sample(track.data.lim_r if side > 0 else track.data.lim_l, _tv_s)
 	var hw := track.data.sample(track.data.half_width, _tv_s)
-	_tv = track.data.point(_tv_s, side * (hw + minf(lim - 0.8, 7.0))) + Vector3(0, 0.9 + 2.6 * float(int(_tv_s) % 3) / 2.0, 0)
+	_tv = track.data.point(_tv_s, side * (hw + minf(lim - 0.8, 7.0))) + Vector3(0, 1.8 + 2.2 * float(int(_tv_s) % 3) / 2.0, 0)
 
 
 ## En el mundo abierto la cámara se planta al borde de la carretera por la que va el coche

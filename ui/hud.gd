@@ -305,6 +305,7 @@ func _draw_skill(W: float, H: float, L: float, y: float) -> void:
 		_t(Vector2(L, yy), "%s  %s" % [Career.MEDALS[i][0], Skill.label(d, d.goal[i])], 24, CupPages._medal_col(i + 1) if alive else Color(1, 1, 1, 0.35), _fb)
 		yy += 32.0
 	if Skill.best(d.id) > 0.0: _t(Vector2(L, yy + 4), "Tu marca  %s" % Skill.label(d, Skill.best(d.id)), 22, Kit.BEST, _fm)
+	if sk is DriftRun and sk.state == Skill.RUN: _draw_drift(sk, W, y)
 	var big := sk.state != Skill.RUN
 	var fs := 110 if sk.state == Skill.READY else 56
 	_t(Vector2(0, (H * 0.40 if big else y + 24.0)), sk.text, fs, Kit.BAD if sk.state == Skill.DONE and sk.text == "NO VALE" else Color.WHITE, _fk, HORIZONTAL_ALIGNMENT_CENTER, W)
@@ -313,6 +314,26 @@ func _draw_skill(W: float, H: float, L: float, y: float) -> void:
 		var hy := H * 0.40 + 30.0 if big else y + 44.0
 		_plate(Rect2(W * 0.5 - tw * 0.5, hy, tw, 46), 0.6)
 		_t(Vector2(W * 0.5 - tw * 0.5, hy + 33), sk.hint, 28 if tw < W * 0.79 else 22, Color.WHITE, _fb, HORIZONTAL_ALIGNMENT_CENTER, tw)
+
+
+## Derrape: la cadena abierta con su multiplicador y lo que le queda antes de cerrarse, el ángulo en un cuadrante y el último aviso
+func _draw_drift(dr: DriftRun, W: float, y: float) -> void:
+	var s := dr.score
+	var c := Vector2(W * 0.5, y + 196.0)
+	var r := 84.0
+	draw_arc(c, r, PI * 1.08, PI * 1.92, 40, Color(0, 0, 0, 0.55), 16.0, true)
+	for q in [[-1.0, 0.0], [0.0, 1.0]]: draw_arc(c, r, PI * 1.5 + q[0] * 1.15, PI * 1.5 + q[1] * 1.15, 24, Color(1, 1, 1, 0.16), 8.0, true)
+	var a := absf(s.angle)
+	var col := Color(1, 1, 1, 0.5) if a < DriftScore.MIN else (Kit.OK if a < 0.80 else (Kit.ACC if a < 1.25 else Kit.BAD))
+	var at := PI * 1.5 - clampf(s.angle, -1.3, 1.3) * 0.88
+	if a > 0.02: draw_arc(c, r, minf(PI * 1.5, at), maxf(PI * 1.5, at), 24, col, 10.0, true)
+	draw_circle(c + Vector2.from_angle(at) * r, 9.0, col)
+	_t(Vector2(c.x - 80.0, c.y - 22.0), "%d°" % roundi(rad_to_deg(a)), 40, col, _fk, HORIZONTAL_ALIGNMENT_CENTER, 160.0)
+	if s.chain > 0.0:
+		_t(Vector2(c.x - 200.0, c.y + 20.0), "%s  ×%s" % [DriftRun.points(s.chain), String.num(s.mult, 1).replace(".", ",")], 32, Kit.ACC if s.mult > 1.0 else Color.WHITE, _fk, HORIZONTAL_ALIGNMENT_CENTER, 400.0)
+		var w := 150.0 * (1.0 - s.idle / DriftScore.GRACE)
+		draw_rect(Rect2(c.x - w * 0.5, c.y + 30.0, w, 5.0), Kit.ACC if s.idle > 0.0 else Color(1, 1, 1, 0.55))
+	if dr.flash_t > 0.0: _t(Vector2(c.x - 300.0, c.y + 66.0), dr.flash, 27, Color(dr.flash_col, minf(1.0, dr.flash_t * 2.5)), _fb, HORIZONTAL_ALIGNMENT_CENTER, 600.0)
 
 
 ## Lo que hay que saber de la regla especial de esta carrera, bajo la clasificación

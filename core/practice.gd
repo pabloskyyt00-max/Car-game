@@ -32,6 +32,10 @@ static func kit(surface: String) -> Dictionary:
 	return r
 
 
+## Preparación de un coche del garaje como si saliera del taller: sin desgaste ni golpes
+static func fresh(t: Dictionary) -> Dictionary: return _new(t.duplicate(true))
+
+
 static func _new(t: Dictionary) -> Dictionary:
 	t.erase("wear")
 	t.erase("damage")

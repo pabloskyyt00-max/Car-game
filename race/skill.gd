@@ -51,7 +51,7 @@ var _cone_mesh: Array = []
 # --- Progreso ------------------------------------------------------------------------------------------------------------
 static func by_id(id: String) -> Dictionary:
 	for d in LIST: if d.id == id: return d
-	return {}
+	return Drift.by_id(id)
 
 
 static func group(g: int) -> Array:
@@ -71,7 +71,7 @@ static func count(m: int) -> int:
 
 
 static func more(d: Dictionary) -> bool:
-	return d.kind == "drift"
+	return d.kind in ["drift", "chain"]
 
 
 static func label(d: Dictionary, v: float) -> String:
@@ -117,6 +117,7 @@ static func settle(id: String, v: float) -> Dictionary:
 
 static func config(id: String) -> Dictionary:
 	var d := by_id(id)
+	if d.kind == "chain": return Drift.config(id)
 	var c := Game.default_config()
 	var f := []
 	var ix := VehicleSpec.peek(d.car).index
@@ -426,6 +427,9 @@ func _slalom(p: Car) -> void:
 	hint = "Siguiente: %s" % ("por la derecha →" if side > 0 else "← por la izquierda") if side != 0 else "Hasta la línea"
 
 
+func _pay() -> Dictionary: return settle(def.id, value)
+
+
 func _finish(ok: bool, why := "") -> void:
 	if state == DONE: return
 	state = DONE
@@ -433,7 +437,7 @@ func _finish(ok: bool, why := "") -> void:
 	game.player.frozen_controls = game.player.speed < 3.0
 	if not game.player.frozen_controls and not game.session.ai.has(game.player): game.session._give_ai(game.player, 0.4, 0.2, 1.0, 1)
 	_res = {"ok": ok, "why": why, "value": value, "id": def.id}
-	if ok: _res.merge(settle(def.id, value))
+	if ok: _res.merge(_pay())
 	text = label(def, value) if ok else "NO VALE"
 	hint = "" if ok else why
 	game._beep("light_go" if ok else "light_on")

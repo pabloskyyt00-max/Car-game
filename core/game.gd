@@ -173,7 +173,7 @@ func build(c: Dictionary) -> void:
 	PlayerInput.lights_pressed.connect(_on_lights)
 	Settings.changed.connect(apply_settings)
 	if cfg.get("skill", "") != "":
-		skill = Skill.new()
+		skill = DriftRun.new() if Skill.by_id(cfg.skill).kind == "chain" else Skill.new()
 		add_child(skill)
 		skill.setup(self, cfg.skill)
 		skill.ended.connect(func(r: Dictionary) -> void: skill_ended.emit(r))
@@ -367,12 +367,13 @@ func apply_settings() -> void:
 	for c in cars:
 		c.damage_enabled = d.damage
 		c.wear_enabled = (d.wear or int(cfg.get("stops", 0)) > 0) and skill == null      # en resistencia el desgaste es la prueba
+	if skill is DriftRun: (skill as DriftRun).trim()
 	if not is_inside_tree(): return      # la partida se está cerrando
 	_scale = float(Settings.gfx("scale"))
 	Settings.apply_viewport(get_viewport())
 	_ultra()
 	track.apply_quality()
-	track.line_mesh.visible = d.racing_line
+	track.line_mesh.visible = d.racing_line and not skill is DriftRun
 	if touch: touch.visible = _touch_on()
 
 
@@ -466,7 +467,7 @@ func _process(dt: float) -> void:
 		player.visual.cabin_light.light_energy = atmo.cabin
 		track.update_lamps(player.track_s)
 		if track is Stage: (track as Stage).cheer(player.global_position)
-		if Settings.data.racing_line: track.update_line(player.track_s, maxf(player.speed, 0.0), Surfaces.grip(0, atmo.wetness) * lerpf(1.0, player.spec.wet_factor, atmo.wetness), player.pace_profile(track.data), 8.4 * player.spec.mu_long)
+		if Settings.data.racing_line and not skill is DriftRun: track.update_line(player.track_s, maxf(player.speed, 0.0), Surfaces.grip(0, atmo.wetness) * lerpf(1.0, player.spec.wet_factor, atmo.wetness), player.pace_profile(track.data), 8.4 * player.spec.mu_long)
 		if _few_lights and atmo.night > 0.05: _limit_beams(cam.global_position)
 		if _auto_lights:
 			var want := atmo.night > 0.3 or atmo.rain > 0.25 or atmo.fog > 0.004
