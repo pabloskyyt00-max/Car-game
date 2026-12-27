@@ -53,6 +53,7 @@ class Person:
 	var tag := 0               # 0 paseante, 1 carrera, 2 quedada
 	var joy := 0.0             # segundos que le quedan de entusiasmo
 	var grounded := true
+	var walk := Vector3.INF    # adonde va andando quien sube o baja de un coche
 
 
 func setup(w: OpenWorld, p: VehicleBody, seed_ := 0) -> void:
@@ -351,6 +352,16 @@ func _settle(w: Person) -> void:
 
 
 func _live(w: Person, dt: float, cars: Array) -> void:
+	if w.walk != Vector3.INF:      # va hacia el coche, o sale de él: no se aparta
+		var to := w.walk - w.home
+		w.off = Vector3.ZERO
+		w.home = w.home.move_toward(w.walk, 1.7 * dt)
+		w.pos = w.home
+		w.gait = move_toward(w.gait, 1.2, dt * 5.0)
+		w.phase = fposmod(w.phase + dt * 1.7 * TAU / 1.36, TAU)
+		if Vector2(to.x, to.z).length() > 0.05: w.yaw = rotate_toward(w.yaw, atan2(-to.x, -to.z), dt * 9.0)
+		if to.length() < 0.05: w.walk = Vector3.INF
+		return
 	# ¿se le echa encima algún coche?
 	var away := Vector3.ZERO
 	for c in cars:

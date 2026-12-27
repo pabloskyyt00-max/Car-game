@@ -43,6 +43,7 @@ func _ready() -> void:
 	elif "calle" in a: await _street_flow()
 	elif "quedada" in a: await _meet_flow(a[a.find("quedada") + 1])
 	elif "policia" in a: await _police_flow()
+	elif "encargos" in a: await _jobs_flow()
 	elif "rally" in a: await _rally_flow()
 	elif "tramo" in a: await _stage_flow()
 	elif "entreno" in a: await _drill_flow()
@@ -1883,6 +1884,105 @@ func _meet_photos(x: Meet) -> void:
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png("%s_%s.png" % [pre, k])
 			RenderingServer.render_loop_enabled = false
+
+
+## Encargos por los menús: tablón, ficha, aceptar, dejar, el mapa, y un traslado con el coche del cliente y vuelta al propio
+func _jobs_flow() -> void:
+	SaveGame.new_game()
+	SaveGame.data.money = 900000
+	Career.buy("hoshiro_kanna", 5)
+	SaveGame.data.money = 50000
+	Settings.data.quality = 0
+	Settings.data.free_police = 0
+	m.stack = [m.page_home]
+	m._rebuild()
+	await _click("Mundo abierto")
+	await _click("Salir a la carretera")
+	var g := await _in_meet_game()
+	_ok("hay una tanda de encargos", g.jobs != null and g.jobs.offers.size() == Jobs.PLAN.size())
+	m.pause()
+	await _click("Encargos")
+	_ok("se abre el tablón", _top() == "page_board")
+	_layout("tablón de encargos")
+	var easy: Dictionary = g.jobs.offers.filter(func(o: Dictionary) -> bool: return o.kind == "carga" and Jobs.cannot(o, g.player.spec) == "")[0]
+	var hard: Array = g.jobs.offers.filter(func(o: Dictionary) -> bool: return int(o.rank) > 0)
+	_ok("se pulsa una fila y sale su ficha", await _row(easy.name) and _top() == "page_job")
+	_layout("ficha de un encargo")
+	await _click("Aceptar")
+	_ok("aceptado: el menú se quita y te guía", m.stack.is_empty() and g.jobs.phase == JobKeeper.FETCH and g.dest != null)
+	for i in 30: await get_tree().physics_frame
+	m.pause()
+	await _click("Encargo en marcha")
+	_layout("encargo en marcha")
+	_ok("con uno entre manos se ve ese", _controls(m.layer).any(func(c: Control) -> bool: return c is Button and c.text == "Dejar el encargo"))
+	m.back()
+	await get_tree().process_frame
+	m.go(m.roam.page_map)
+	await get_tree().process_frame
+	var t: Dictionary = g.net.meta.travel[2]
+	m.roam.pick({"kind": "travel", "name": t.name, "pos": Vector3(t.pos[0], t.pos[1], t.pos[2]), "yaw": float(t.yaw)}, true)
+	await get_tree().process_frame
+	_ok("no se viaja con un encargo", _controls(m.layer).any(func(c: Control) -> bool: return c is Button and c.disabled and c.text == "Termina antes el encargo"))
+	m.back()
+	await get_tree().process_frame
+	await _click("Encargo en marcha")
+	await _click("Dejar el encargo")
+	_ok("dejado", not g.jobs.on() and m.stack.is_empty() and g.dest == null)
+	if hard.size():
+		m.go(m.jobs.page_job.bind(hard[0]))
+		await get_tree().process_frame
+		_ok("el que pide más rango lo dice y no deja", _controls(m.layer).any(func(c: Control) -> bool: return c is Button and c.disabled and c.text.begins_with("Pide rango")))
+		m.resume()
+	# en el mapa
+	m.pause()
+	m.go(m.roam.page_map)
+	await get_tree().process_frame
+	var l := g.jobs.list()
+	_ok("el que ya se ha cogido no sale en el mapa", l.size() == Jobs.PLAN.size() - 1)
+	m.roam.pick(l[1], true)
+	await get_tree().process_frame
+	_layout("mapa con un encargo elegido")
+	await _click("Ver encargo")
+	_ok("del mapa a la ficha", _top() == "page_job")
+	m.resume()
+	# parar en su círculo
+	var o: Dictionary = l[0].o
+	await m.roam_travel(Jobs.pose(g.net, o.from))
+	for i in 200: await get_tree().physics_frame
+	_ok("al parar en su círculo se abre la ficha", _top() == "page_job" and get_tree().paused)
+	m.resume()
+	# traslado
+	Jobs.state().rep = 300
+	var car: Dictionary = g.jobs.offers.filter(func(x: Dictionary) -> bool: return x.kind == "traslado")[0]
+	var mine := String(Career.current().id)
+	m.pause()
+	await _click("Encargos")
+	await _row(car.name)
+	_layout("ficha de un traslado")
+	await _click("Aceptar")
+	for i in 5: await get_tree().process_frame
+	g = await _in_meet_game()
+	_ok("sales con el coche del cliente", g.player.spec.id == car.car and g.jobs.loan and g.jobs.phase == JobKeeper.CARRY)
+	m.pause()
+	await get_tree().process_frame
+	_layout("pausa en un traslado")
+	m.resume()
+	var had := Career.money()
+	g.player.place(Jobs.pose(g.net, car.to[-1]))
+	m._show_loading("prueba")
+	await g.world.fill(car.to[-1].pos)
+	m._loading.queue_free()
+	m._loading = null
+	for i in 400:
+		await get_tree().physics_frame
+		if _top() == "page_done": break
+	_ok("entregado: sale el recibo y se cobra (%d)" % (Career.money() - had), _top() == "page_done" and Career.money() > had)
+	_layout("recibo del traslado")
+	await _click("Seguir con mi coche")
+	for i in 5: await get_tree().process_frame
+	g = await _in_meet_game()
+	_ok("vuelves a tu coche, allí mismo", g.player.spec.id == mine and not g.cfg.trial and not g.jobs.on() and g.player.global_position.distance_to(car.to[-1].pos) < 40.0)
+	print("RESULTADO ENCARGOS: ", "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
 
 
 ## La policía por los menús: elegir cuánta, pausa con ella detrás, entregarse, la ficha de la detención y seguir

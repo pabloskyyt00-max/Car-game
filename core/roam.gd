@@ -17,6 +17,8 @@ signal map_requested
 signal race_wanted(rid: String)
 signal arrested(info: Dictionary)      ## la policía te ha detenido
 signal meet_wanted(m: Meet)
+signal job_wanted(o: Dictionary)
+signal loan_ended(info: Dictionary)      ## se acabó un traslado: el coche ya no es tuyo
 var race := {}                      ## carrera urbana en marcha
 var race_level := 0
 var props: StreetProps
@@ -24,6 +26,7 @@ var _hour0 := -1.0                  ## hora que hacía antes de un evento noctur
 var _path := PackedVector3Array()
 var _lead: TrafficCar               ## su recorrido
 var pilot := false                  ## la autoprueba conduce sola por su carril
+var jobs: JobKeeper                 ## encargos: solo jugando por tu cuenta
 var police: Police                  ## nada si se juega con amigos o se ha quitado al empezar
 var blip := 0.0                     ## acelerón con el coche sujeto, en una quedada
 var pilot_input: Array = []         ## o hace exactamente esto: [volante, gas, freno]
@@ -87,7 +90,7 @@ func build(c: Dictionary) -> void:
 	add_child(goals)
 	goals.setup(net, player)
 	goals.races_on = not online
-	goals.race_asked.connect(func(rid: String) -> void: if not wanted(): race_wanted.emit(rid))
+	goals.race_asked.connect(func(rid: String) -> void: if engaged() == "": race_wanted.emit(rid))
 	traffic = Traffic.new()
 	add_child(traffic)
 	traffic.setup(world, player, float(cfg.traffic), int(cfg.seed))
@@ -100,7 +103,7 @@ func build(c: Dictionary) -> void:
 	meets = MeetKeeper.new()
 	add_child(meets)
 	meets.setup(self)
-	meets.wanted.connect(func(m: Meet) -> void: if not wanted(): meet_wanted.emit(m))
+	meets.wanted.connect(func(m: Meet) -> void: if engaged() == "": meet_wanted.emit(m))
 	meets.fill()
 	if not online and int(cfg.get("police", 0)) > 0:
 		police = Police.new()
@@ -108,6 +111,13 @@ func build(c: Dictionary) -> void:
 		police.setup(self, int(cfg.police))
 		police.caught.connect(func(q: Dictionary) -> void: arrested.emit(q))
 		traffic.fill()
+	if not online:
+		jobs = JobKeeper.new()
+		add_child(jobs)
+		jobs.setup(self)
+		jobs.asked.connect(func(o: Dictionary) -> void: job_wanted.emit(o))
+		jobs.ended.connect(func(q: Dictionary) -> void: if q.job.kind == "traslado": loan_ended.emit(q))
+		if police: police.caught.connect(func(_q: Dictionary) -> void: jobs.fail("Te han detenido con el encargo a medias"))
 	ui = CanvasLayer.new()
 	add_child(ui)
 	hud = RoamHud.new()
@@ -170,6 +180,7 @@ func _bar(what: String) -> Callable:
 
 ## Donde lo dejaste, o uno de los puntos de viaje
 func _start_pose() -> Transform3D:
+	if cfg.has("at"): return cfg.at
 	if int(cfg.get("meet", -1)) >= 0: return Meet.spot(Meets.PLACES[int(cfg.meet)].gate, Meets.PLACES[int(cfg.meet)].y)
 	var m: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/world/%s.json" % cfg.world))
 	var p: Array = Goals.state().pos
@@ -201,6 +212,7 @@ func travel(xf: Transform3D) -> void:
 
 func _go_to(xf: Transform3D) -> void:
 	goals.abort_route()
+	if jobs: jobs.clear()
 	if police: police.clear()
 	ready_to_run = false
 	player.freeze = true
@@ -544,6 +556,12 @@ func _guide(dt: float) -> void:
 	_gps_t = 0.25
 	var p := player.global_position
 	if goals.route.is_empty():
+		if p.distance_to(dest) < 28.0 and jobs and jobs.on() and jobs.target() != null:      # el último tramo, a ojo
+			gps = PackedVector3Array()
+			turn = {}
+			gps_left = 0.0
+			if (jobs.target() as Vector3).distance_to(dest) > 60.0: set_dest(jobs.target())
+			return
 		if p.distance_to(dest) < 28.0:
 			hud.show_message("Has llegado a tu destino", "go")
 			set_dest(null)
@@ -594,6 +612,7 @@ func _next_turn() -> void:
 func mate_dots() -> Array:
 	if session: return _race_dots()
 	var l := police.dots() if police else []
+	if jobs: l += jobs.dots()
 	for id in mates:
 		var c: RemoteCar = mates[id]
 		if c.fresh < 6.0: l.append([Vector2(c.global_position.x, c.global_position.z), Color(0.35, 0.85, 1.0), c.driver_name])
@@ -628,6 +647,11 @@ func _on_reset() -> void:
 
 ## Con la policía detrás no se viaja, ni se corre, ni se para a charlar
 func wanted() -> bool: return police != null and police.busy()
+
+
+## Lo que tienes entre manos y no deja hacer otra cosa ("" si nada)
+func engaged() -> String:
+	return "Te persigue la policía" if wanted() else "Termina antes el encargo" if jobs and jobs.on() else ""
 
 
 func flats() -> int: return player.wheels.filter(func(w: WheelState) -> bool: return w.flat).size()

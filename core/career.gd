@@ -541,6 +541,7 @@ static func achievements() -> Array:
 	var sp0: Dictionary = Sponsors.data().stats
 	var me := Meets.st()
 	var po := Police.st()
+	var jo := Jobs.state()
 	var brands := {}
 	var top := 0
 	for c in garage():
@@ -600,6 +601,10 @@ static func achievements() -> Array:
 		["fugitivo", "Humo", "Escapa de la policía", 1, 2500, po.away],
 		["escurridizo", "Escurridizo", "Escapa de la policía 10 veces", 10, 15000, po.away],
 		["enemigo", "Enemigo público", "Escapa de una persecución de nivel 5", 5, 25000, po.best],
+		["recadero", "Recadero", "Completa un encargo", 1, 1500, jo.done],
+		["incansable", "Incansable", "Completa 50 encargos", 50, 40000, jo.done],
+		["cinco", "Cinco estrellas", "Deja 10 encargos perfectos", 10, 15000, jo.five],
+		["sabueso", "Sabueso", "Detén a 5 fugitivos", 5, 15000, jo.kinds.get("captura", 0)],
 		["millon", "Primer millón", "Gana 1.000.000 Cr en total", 1000000, 50000, st.earned],
 	]
 

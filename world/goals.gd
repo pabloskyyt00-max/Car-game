@@ -6,7 +6,7 @@ signal message(text: String, kind: String)
 signal paid(text: String, credits: int)
 signal race_asked(rid: String)      ## el jugador se ha parado en el círculo de una carrera
 
-const KIND := {"radar": "Radar", "zone": "Velocidad media", "drift": "Derrape", "route": "Ruta", "race": "Carrera", "meet": "Quedada"}
+const KIND := {"radar": "Radar", "zone": "Velocidad media", "drift": "Derrape", "route": "Ruta", "race": "Carrera", "meet": "Quedada", "job": "Encargo"}
 const PRIZE := {"radar": [400, 900, 2000], "zone": [500, 1200, 2600], "drift": [500, 1200, 2600], "route": [1200, 2800, 6500]}
 const XP := [40, 90, 180]
 const MEDAL := ["Sin medalla", "Bronce", "Plata", "Oro"]
@@ -35,6 +35,7 @@ var _rings: Array[MeshInstance3D] = []
 var _races: Array[MeshInstance3D] = []
 var _asked := ""              ## no se vuelve a ofrecer la misma carrera hasta salir de su círculo
 var busy := false             ## carrera en marcha: los retos esperan
+var quiet := false            ## con un encargo entre manos no salen rutas ni carreras
 var races_on := true          ## en una sala en red no hay carreras de calle
 var _traces := {}
 var _pars := {}
@@ -249,6 +250,9 @@ func _drifts(dt: float) -> void:
 
 # --- Rutas ---------------------------------------------------------------------------------------------------------------
 func _starts(p: Vector3, dt: float) -> void:
+	if quiet:
+		for q in _rings + _races: q.visible = false
+		return
 	var near := -1
 	for i in _rings.size():
 		var d := _rings[i].global_position.distance_to(p)

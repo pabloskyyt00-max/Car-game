@@ -33,6 +33,7 @@ var team := TeamPages.new(self)
 var practice := PracticePages.new(self)
 var photo := PhotoPage.new(self)
 var meets := MeetPages.new(self)
+var jobs := JobPages.new(self)
 var pad: PadNav
 var _focus := {}                 ## página -> qué botón tenía elegido, para volver a él
 var _shown := ""
@@ -1135,6 +1136,14 @@ func start(cfg: Dictionary) -> void:
 			pause()
 			stack.clear()
 			go(roam.page_caught.bind(q)))
+		(game as Roam).job_wanted.connect(func(o: Dictionary) -> void:
+			if game.stopped() or not stack.is_empty(): return
+			pause()
+			go(jobs.page_job.bind(o)))
+		(game as Roam).loan_ended.connect(func(q: Dictionary) -> void:
+			pause()
+			stack.clear()
+			go(jobs.page_done.bind(q)))
 		(game as Roam).meet_wanted.connect(func(x: Meet) -> void: if not game.stopped() and stack.is_empty(): meets.enter(x))
 	game.results_ready.connect(func(r: Array) -> void:
 		_results = r

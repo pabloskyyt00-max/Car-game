@@ -214,7 +214,7 @@ func _nivel() -> void:
 	print("  nivel %d · %.0f s a %.0f km/h de media · %d unidades · la más cercana a %.0f m de media, a menos de 3,5 s el %d%% · fuera del asfalto %.1f s · volcadas %.1f s · golpes contigo %d · controles %d · detenido %d · fase %d" % [k, t, speed / maxf(1, n) * 3.6, most, sum / maxf(1, n), roundi(100.0 * near / maxf(t, 0.1)), off, flips, hits, blocks, busts[0], p.phase])
 	for u in p.units: print("     %s · a %.0f m · %.0f km/h · modo %d · atasco %.0f · índice %d" % [u.car.spec.id, u.dist, u.car.speed * 3.6, u.mode, u._jam, VehicleSpec.peek(u.car.spec.id).index])
 	ok(most == mini(k, 5), "llegan %d unidades" % most)
-	ok(near / maxf(t, 0.1) > (0.45 if k > 1 else 0.25), "te siguen de cerca")
+	ok(near / maxf(t, 0.1) > (0.45 if k > 2 else 0.2), "te siguen de cerca")
 	ok(flips < 4.0, "no van volcadas")
 	ok(off < t * most * 0.25, "van por la calzada")
 

@@ -9,6 +9,7 @@ var _icons: Array = []
 var _gate_t := 0.0
 var _radio := ""
 var _radio_t := 0.0
+var _voice := "RADIO"
 
 
 func setup(g: Game) -> void:
@@ -26,9 +27,16 @@ func setup(g: Game) -> void:
 	roam.goals.message.connect(show_message)
 	roam.goals.paid.connect(func(t: String, n: int) -> void: _pops.append([t, n, 4.5]))
 	_icons = Goals.list(roam.net)
+	if roam.jobs:
+		roam.jobs.message.connect(show_message)
+		roam.jobs.said.connect(func(who: String, t: String) -> void:
+			_voice = who.to_upper()
+			_radio = t
+			_radio_t = 4.5)
 	if roam.police:
 		roam.police.message.connect(show_message)
 		roam.police.radio.connect(func(t: String) -> void:
+			_voice = "RADIO"
 			_radio = t
 			_radio_t = 4.2)
 		roam.police.away.connect(func(q: Dictionary) -> void:
@@ -100,6 +108,7 @@ func _update_map(dt: float) -> void:
 	map.dest = Vector2(roam.dest.x, roam.dest.z) if roam.dest != null else Vector2.INF
 	map.others = roam.mate_dots()
 	map.ring = [Vector2(roam.police.last.x, roam.police.last.z), roam.police.ring] if roam.police and roam.police.phase == Police.SEARCH else []
+	if roam.jobs and roam.jobs.phase == JobKeeper.FETCH and roam.jobs.job.kind == "captura": map.ring = [Vector2(roam.jobs.job.from.pos.x, roam.jobs.job.from.pos.z), 110.0]
 	if roam.session and not roam.session.finish_order.has(roam.player):
 		var lt: StreetTimer = roam.session.timers[roam.player]
 		var g := roam.track.data.center(lt.gate_s(lt.next))
@@ -107,7 +116,7 @@ func _update_map(dt: float) -> void:
 	_icon_t -= dt
 	if _icon_t < 0.0:
 		_icon_t = 0.5
-		map.icons = [] if roam.session else (_icons + roam.meets.list()).map(func(q: Dictionary) -> Array: return [Vector2(q.pos.x, q.pos.z), q.kind, Goals.medal(q.kind, q.name), false])
+		map.icons = [] if roam.session else (_icons + roam.meets.list() + (roam.jobs.list() if roam.jobs else [])).map(func(q: Dictionary) -> Array: return [Vector2(q.pos.x, q.pos.z), q.kind, Goals.medal(q.kind, q.name), false])
 		map.set_route(roam.gps_ahead())
 	map.refresh()
 
@@ -196,14 +205,53 @@ func _draw_free(W: float, L: float) -> void:
 		_t(Vector2(L + 150, py), q[0], 20, Color(1, 1, 1, a), _fm)
 		py += 34.0
 	if roam.police and roam.police.busy(): _draw_police(Vector2(W * 0.5, 34.0 if roam.turn.is_empty() else 110.0))
+	elif roam.jobs and roam.jobs.on(): _draw_job(Vector2(W * 0.5, 34.0 if roam.turn.is_empty() else 110.0))
 	else: _draw_goal(Vector2(W * 0.5, 34.0 if roam.turn.is_empty() else 110.0))
 	if _radio_t > 0.0 and not _radio.is_empty():
 		var a := clampf(_radio_t * 2.0, 0.0, 1.0)
-		var tw := _fm.get_string_size(_radio, 0, -1, 22).x + 118.0
+		var vw := _fb.get_string_size(_voice, 0, -1, 18).x + 14.0
+		var tw := _fm.get_string_size(_radio, 0, -1, 22).x + vw + 32.0
 		var o := Vector2(W * 0.5 - tw * 0.5, size.y * 0.235 + 92.0)
 		_plate(Rect2(o, Vector2(tw, 42)), 0.5 * a)
-		_t(o + Vector2(16, 28), "RADIO", 18, Color(0.45, 0.70, 1.0, a), _fb)
-		_t(o + Vector2(88, 28), _radio, 22, Color(1, 1, 1, a), _fm)
+		_t(o + Vector2(16, 28), _voice, 18, Color(0.45, 0.70, 1.0, a), _fb)
+		_t(o + Vector2(16.0 + vw, 28), _radio, 22, Color(1, 1, 1, a), _fm)
+
+
+## Encargo en marcha: adónde, cuánto queda y cómo va la carga, el viajero o el fugitivo
+func _draw_job(o: Vector2) -> void:
+	var j := roam.jobs
+	var q := j.job
+	var w := 470.0
+	var x := o.x - w * 0.5
+	_plate(Rect2(x, o.y, w, 104), 0.62)
+	_t(Vector2(x, o.y + 27), "%s · %s" % [String(Jobs.KIND[q.kind]).to_upper(), q.name], 19, SUB, _fb, HORIZONTAL_ALIGNMENT_CENTER, w)
+	if j.phase == JobKeeper.FETCH:
+		_t(Vector2(x, o.y + 62), ("Búscalo por %s" if q.kind == "captura" else "Recogida: %s") % q.from.at, 25, Color.WHITE, _fk, HORIZONTAL_ALIGNMENT_CENTER, w)
+		_job_bar(x, o.y + 80, w, j.hold, Kit.ACC)
+		return
+	if j.phase == JobKeeper.HUNT:
+		var r := j.man
+		_t(Vector2(x + 20, o.y + 64), "%d m" % roundi(r.dist), 36, Color.WHITE if r.far < 3.0 else Kit.BAD, _fk)
+		_t(Vector2(x, o.y + 60), "Enciérralo" if r.box > 0.0 else "Golpéalo o enciérralo", 22, Color.WHITE, _fb, HORIZONTAL_ALIGNMENT_RIGHT, w - 20)
+		_job_bar(x, o.y + 76, w, 1.0 - r.box if r.box > 0.0 else r.hp, Kit.BAD)
+		_t(Vector2(x, o.y + 99), "Aguante del fugitivo", 16, SUB, _fm, HORIZONTAL_ALIGNMENT_CENTER, w)
+		return
+	var left := j.limit - j.t
+	var c := Color.WHITE if left > 15.0 else (Color(1.0, 0.72, 0.2) if left > 0.0 else Kit.BAD)
+	_t(Vector2(x + 20, o.y + 65), ("" if left >= 0.0 else "+") + LapTimer.fmt(absf(left)).get_slice(".", 0), 38, c, _fk)
+	var to: String = q.to[j.k].at
+	_t(Vector2(x + 130, o.y + 60), to if q.to.size() == 1 else "%d/%d  %s" % [j.k + 1, q.to.size(), to], 22 if to.length() < 24 else 19, Color.WHITE, _fb, HORIZONTAL_ALIGNMENT_RIGHT, w - 150)
+	if j.hold > 0.0:
+		_job_bar(x, o.y + 76, w, j.hold, Kit.ACC)
+		_t(Vector2(x, o.y + 99), "Entregando…", 16, SUB, _fm, HORIZONTAL_ALIGNMENT_CENTER, w)
+		return
+	_job_bar(x, o.y + 76, w, j.care / 100.0, Kit.OK if j.care > 65.0 else (Color(1.0, 0.72, 0.2) if j.care > 30.0 else Kit.BAD))
+	_t(Vector2(x, o.y + 99), {"carga": "Carga", "viaje": "Viajero", "traslado": "Estado del coche"}[q.kind] + " · %d %%" % roundi(j.care), 16, SUB, _fm, HORIZONTAL_ALIGNMENT_CENTER, w)
+
+
+func _job_bar(x: float, y: float, w: float, f: float, c: Color) -> void:
+	draw_rect(Rect2(x + 20, y, w - 40, 7), Color(1, 1, 1, 0.16))
+	draw_rect(Rect2(x + 20, y, (w - 40) * clampf(f, 0.0, 1.0), 7), c)
 
 
 ## Persecución: nivel, lo que falta para que te cojan y lo que falta para que te pierdan
