@@ -107,6 +107,10 @@ vec3 livery(vec3 c, vec3 p, vec3 n) {
 		float l = ax - hw * mix(0.16, 0.92, pow(clamp(u, 0.0, 1.0), 1.4));
 		c = mix(c, color2, lv_b(l, aa) * up);
 		c = mix(c, color3, lv_b(abs(l) - 0.012, aa) * up);
+	} else if (pattern == 20) {      // coche patrulla: banda ancha a los lados con un filete reflectante
+		float b = p.y - belt * 0.62, s = step(0.35, abs(n.x));
+		c = mix(c, color2, lv_b(abs(b) - 0.165, ay) * s);
+		c = mix(c, color3, lv_b(abs(b + 0.19) - 0.014, ay) * s);
 	}
 	return c;
 }

@@ -13,6 +13,7 @@ var me := Vector2.INF
 var heading := 0.0
 var dest := Vector2.INF
 var others: Array = []            ## [posición, color, nombre]
+var ring: Array = []              ## zona de búsqueda de la policía: [centro, radio]
 var offset := Vector2(0.5, 0.5)
 var _base: Node2D
 var _route: Line2D
@@ -103,6 +104,9 @@ func refresh() -> void:
 
 func _marks(c: Control) -> void:
 	var f := Kit.font("Bold")
+	if ring.size() == 2:
+		c.draw_circle(to_screen(ring[0]), float(ring[1]) * zoom, Color(0.20, 0.45, 1.0, 0.20), true, -1.0, true)
+		c.draw_arc(to_screen(ring[0]), float(ring[1]) * zoom, 0.0, TAU, 48, Color(0.35, 0.60, 1.0, 0.9), 2.5, true)
 	for q in icons:
 		var p := to_screen(q[0])
 		if not Rect2(Vector2(-20, -20), size + Vector2(40, 40)).has_point(p): continue

@@ -28,6 +28,7 @@ var shy_to := 0.0
 var tail: Array = []             ## [tramo, sentido, carril] con el que acaba el recorrido
 var tag := 0                     ## turno de decisión
 var ended := false
+var patrol := false             ## coche de policía de servicio
 var _k := 0
 var _roll := 0.0
 var _near := false

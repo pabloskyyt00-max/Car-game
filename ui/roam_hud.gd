@@ -7,6 +7,8 @@ var _pops: Array = []        ## [texto, créditos, tiempo]
 var _icon_t := 0.0
 var _icons: Array = []
 var _gate_t := 0.0
+var _radio := ""
+var _radio_t := 0.0
 
 
 func setup(g: Game) -> void:
@@ -24,6 +26,15 @@ func setup(g: Game) -> void:
 	roam.goals.message.connect(show_message)
 	roam.goals.paid.connect(func(t: String, n: int) -> void: _pops.append([t, n, 4.5]))
 	_icons = Goals.list(roam.net)
+	if roam.police:
+		roam.police.message.connect(show_message)
+		roam.police.radio.connect(func(t: String) -> void:
+			_radio = t
+			_radio_t = 4.2)
+		roam.police.away.connect(func(q: Dictionary) -> void:
+			show_message("¡Has escapado!", "record")
+			if int(q.money) > 0: _pops.append(["Fuga de nivel %d" % int(q.level), int(q.money), 6.0])
+			for n in q.notes: _pops.append([n[0], int(n[1]), 6.0]))
 
 
 func race_on(s: StreetSession) -> void:
@@ -62,6 +73,7 @@ func _input(ev: InputEvent) -> void:
 func _process(dt: float) -> void:
 	_msg_t = maxf(0.0, _msg_t - dt)
 	_gate_t = maxf(0.0, _gate_t - dt)
+	_radio_t = maxf(0.0, _radio_t - dt)
 	if _lights == 0: _lights_t = maxf(0.0, _lights_t - dt)
 	for i in range(_pops.size() - 1, -1, -1):
 		_pops[i][2] -= dt
@@ -87,6 +99,7 @@ func _update_map(dt: float) -> void:
 	map.offset = Vector2(0.5, 0.66)
 	map.dest = Vector2(roam.dest.x, roam.dest.z) if roam.dest != null else Vector2.INF
 	map.others = roam.mate_dots()
+	map.ring = [Vector2(roam.police.last.x, roam.police.last.z), roam.police.ring] if roam.police and roam.police.phase == Police.SEARCH else []
 	if roam.session and not roam.session.finish_order.has(roam.player):
 		var lt: StreetTimer = roam.session.timers[roam.player]
 		var g := roam.track.data.center(lt.gate_s(lt.next))
@@ -182,7 +195,40 @@ func _draw_free(W: float, L: float) -> void:
 		_t(Vector2(L, py), "+%s" % Career.fmt(int(q[1])), 26, Color(Kit.OK, a), _fk)
 		_t(Vector2(L + 150, py), q[0], 20, Color(1, 1, 1, a), _fm)
 		py += 34.0
-	_draw_goal(Vector2(W * 0.5, 34.0 if roam.turn.is_empty() else 110.0))
+	if roam.police and roam.police.busy(): _draw_police(Vector2(W * 0.5, 34.0 if roam.turn.is_empty() else 110.0))
+	else: _draw_goal(Vector2(W * 0.5, 34.0 if roam.turn.is_empty() else 110.0))
+	if _radio_t > 0.0 and not _radio.is_empty():
+		var a := clampf(_radio_t * 2.0, 0.0, 1.0)
+		var tw := _fm.get_string_size(_radio, 0, -1, 22).x + 118.0
+		var o := Vector2(W * 0.5 - tw * 0.5, size.y * 0.235 + 92.0)
+		_plate(Rect2(o, Vector2(tw, 42)), 0.5 * a)
+		_t(o + Vector2(16, 28), "RADIO", 18, Color(0.45, 0.70, 1.0, a), _fb)
+		_t(o + Vector2(88, 28), _radio, 22, Color(1, 1, 1, a), _fm)
+
+
+## Persecución: nivel, lo que falta para que te cojan y lo que falta para que te pierdan
+func _draw_police(o: Vector2) -> void:
+	var p := roam.police
+	var hide := p.phase == Police.SEARCH
+	var stop := p.phase == Police.STOP
+	var blink := Time.get_ticks_msec() / 260 % 2 == 0
+	var c := Color(0.35, 0.60, 1.0) if hide or stop else (Color(1.0, 0.22, 0.20) if blink else Color(0.30, 0.55, 1.0))
+	_plate(Rect2(o + Vector2(-190, 0), Vector2(380, 92)), 0.66)
+	draw_rect(Rect2(o + Vector2(-190, 0), Vector2(380, 4)), c)
+	_t(o + Vector2(-190, 36), "ESCÓNDETE" if hide else ("PARA A LA DERECHA" if stop else Police.TITLES[p.level()].to_upper()), 26, Color.WHITE, _fk, HORIZONTAL_ALIGNMENT_CENTER, 380)
+	for i in 5:
+		var r := Rect2(o + Vector2(-85 + i * 35, 46), Vector2(30, 9))
+		draw_rect(r, Color(1, 1, 1, 0.18))
+		if i < p.level(): draw_rect(r, c)
+		if i == p.level() and not hide and not stop: draw_rect(Rect2(r.position, Vector2(30 * (p.heat - floorf(p.heat)), 9)), Color(c, 0.45))
+	var bar := Rect2(o + Vector2(-160, 68), Vector2(320, 8))
+	if hide:
+		draw_rect(bar, Color(1, 1, 1, 0.16))
+		draw_rect(Rect2(bar.position, Vector2(320 * clampf(p.lost / p.need(), 0.0, 1.0), 8)), Kit.OK)
+	elif p.hold > 0.0:
+		draw_rect(bar, Color(1, 1, 1, 0.16))
+		draw_rect(Rect2(bar.position, Vector2(320 * p.hold, 8)), Kit.BAD)
+	else: _t(o + Vector2(-190, 84), p.why if stop else LapTimer.fmt(p.time).get_slice(".", 0), 20, SUB, _fm, HORIZONTAL_ALIGNMENT_CENTER, 380)
 
 
 func _draw_turn(o: Vector2) -> void:

@@ -15,6 +15,7 @@ var place := ""                     ## calle o carretera
 var limit := 0
 signal map_requested
 signal race_wanted(rid: String)
+signal arrested(info: Dictionary)      ## la policía te ha detenido
 signal meet_wanted(m: Meet)
 var race := {}                      ## carrera urbana en marcha
 var race_level := 0
@@ -23,6 +24,7 @@ var _hour0 := -1.0                  ## hora que hacía antes de un evento noctur
 var _path := PackedVector3Array()
 var _lead: TrafficCar               ## su recorrido
 var pilot := false                  ## la autoprueba conduce sola por su carril
+var police: Police                  ## nada si se juega con amigos o se ha quitado al empezar
 var blip := 0.0                     ## acelerón con el coche sujeto, en una quedada
 var pilot_input: Array = []         ## o hace exactamente esto: [volante, gas, freno]
 var _gps_k := 0
@@ -45,7 +47,7 @@ func build(c: Dictionary) -> void:
 	online = cfg.get("net", false)
 	Goals.sandbox(online)
 	CarAudio.ensure_buses()
-	if not await Packs.fetch([Packs.world(cfg.world)] + Packs.need([cfg.vehicle], true) + Traffic.models().map(Packs.light), 0.0, _bar("Descargando la comarca y tu coche")):
+	if not await Packs.fetch([Packs.world(cfg.world)] + Packs.need([cfg.vehicle], true) + Traffic.models().map(Packs.light) + (Police.packs() if int(cfg.get("police", 0)) > 0 and not online else []), 0.0, _bar("Descargando la comarca y tu coche")):
 		if not Packs.has(Packs.world(cfg.world)):
 			failed.emit("No se ha podido descargar la comarca. Comprueba la conexión y vuelve a intentarlo.")
 			return
@@ -85,7 +87,7 @@ func build(c: Dictionary) -> void:
 	add_child(goals)
 	goals.setup(net, player)
 	goals.races_on = not online
-	goals.race_asked.connect(func(rid: String) -> void: race_wanted.emit(rid))
+	goals.race_asked.connect(func(rid: String) -> void: if not wanted(): race_wanted.emit(rid))
 	traffic = Traffic.new()
 	add_child(traffic)
 	traffic.setup(world, player, float(cfg.traffic), int(cfg.seed))
@@ -98,8 +100,14 @@ func build(c: Dictionary) -> void:
 	meets = MeetKeeper.new()
 	add_child(meets)
 	meets.setup(self)
-	meets.wanted.connect(func(m: Meet) -> void: meet_wanted.emit(m))
+	meets.wanted.connect(func(m: Meet) -> void: if not wanted(): meet_wanted.emit(m))
 	meets.fill()
+	if not online and int(cfg.get("police", 0)) > 0:
+		police = Police.new()
+		add_child(police)
+		police.setup(self, int(cfg.police))
+		police.caught.connect(func(q: Dictionary) -> void: arrested.emit(q))
+		traffic.fill()
 	ui = CanvasLayer.new()
 	add_child(ui)
 	hud = RoamHud.new()
@@ -193,6 +201,7 @@ func travel(xf: Transform3D) -> void:
 
 func _go_to(xf: Transform3D) -> void:
 	goals.abort_route()
+	if police: police.clear()
 	ready_to_run = false
 	player.freeze = true
 	player.global_position = xf.origin
@@ -278,6 +287,7 @@ func _run_race(def: Dictionary, lv: int, seed_: int, s: StreetSession, guests: A
 		await get_tree().process_frame
 	traffic.others = cars.filter(func(c: Car) -> bool: return c != player)
 	traffic.racing = true
+	if police: police.off = true
 	session = s
 	s.official = not cfg.trial
 	s.uid = int(cfg.uid)
@@ -336,6 +346,7 @@ func end_race() -> void:
 	if session == null: return
 	_clear_race()
 	race = {}
+	if police: police.off = false
 	goals.pause(false)
 	traffic.density = float(cfg.traffic)
 	traffic.apply_quality()
@@ -367,6 +378,7 @@ func _exit_tree() -> void:
 	Goals.sandbox(false)
 	SaveGame.data.stats.time = float(SaveGame.data.stats.time) + _secs
 	if player and ready_to_run:
+		if police: police.give_up(true)
 		var p := player.position      # el coche ya ha salido del árbol: la partida está en el origen, así que vale la posición local
 		if p.y > 0.5 and not online: Goals.state().pos = [snappedf(p.x, 0.1), snappedf(p.y, 0.1), snappedf(p.z, 0.1), snappedf(player.rotation.y, 0.01)]
 		if not cfg.trial:
@@ -581,7 +593,7 @@ func _next_turn() -> void:
 ## Los demás jugadores en el mapa
 func mate_dots() -> Array:
 	if session: return _race_dots()
-	var l := []
+	var l := police.dots() if police else []
 	for id in mates:
 		var c: RemoteCar = mates[id]
 		if c.fresh < 6.0: l.append([Vector2(c.global_position.x, c.global_position.z), Color(0.35, 0.85, 1.0), c.driver_name])
@@ -614,11 +626,18 @@ func _on_reset() -> void:
 	rig.follow_reset()
 
 
+## Con la policía detrás no se viaja, ni se corre, ni se para a charlar
+func wanted() -> bool: return police != null and police.busy()
+
+
+func flats() -> int: return player.wheels.filter(func(w: WheelState) -> bool: return w.flat).size()
+
+
 ## Precio de dejar el coche como nuevo sin volver al garaje
 func repair_price() -> int:
 	if cfg.trial: return 0
 	Career.store_condition(int(cfg.uid), player, 0.0)
-	return Career.repair_cost(Career.car(int(cfg.uid)))
+	return Career.repair_cost(Career.car(int(cfg.uid))) + 120 * flats()
 
 
 func repair() -> bool:
@@ -626,6 +645,12 @@ func repair() -> bool:
 		player.fit_new_tyres()
 		player.repair()
 		return true
-	if not Career.repair(int(cfg.uid)): return false
+	if Career.repair_cost(Career.car(int(cfg.uid))) > 0 and not Career.repair(int(cfg.uid)): return false
+	if flats() > 0:
+		if not Career.spend_extra(120 * flats(), "Cambio de rueda"): return false
+		for w in player.wheels:
+			if w.flat: w.wear = minf(w.wear, 0.5)      # la de repuesto, a medio uso
+			w.flat = false
+		Career.store_condition(int(cfg.uid), player, 0.0)
 	player.repair()
 	return true

@@ -540,6 +540,7 @@ static func achievements() -> Array:
 	var ra: Dictionary = Rally.data().stats
 	var sp0: Dictionary = Sponsors.data().stats
 	var me := Meets.st()
+	var po := Police.st()
 	var brands := {}
 	var top := 0
 	for c in garage():
@@ -596,6 +597,9 @@ static func achievements() -> Array:
 		["piques", "Luz verde", "Gana 5 piques de las quedadas", 5, 12000, me.get("duels", 0)],
 		["trueque", "Trueque", "Cambia un coche por otro en una quedada", 1, 4000, me.get("swaps", 0)],
 		["pandilla", "Leyenda local", "Consigue 700 de fama en las quedadas", 700, 60000, me.get("fame", 0)],
+		["fugitivo", "Humo", "Escapa de la policía", 1, 2500, po.away],
+		["escurridizo", "Escurridizo", "Escapa de la policía 10 veces", 10, 15000, po.away],
+		["enemigo", "Enemigo público", "Escapa de una persecución de nivel 5", 5, 25000, po.best],
 		["millon", "Primer millón", "Gana 1.000.000 Cr en total", 1000000, 50000, st.earned],
 	]
 

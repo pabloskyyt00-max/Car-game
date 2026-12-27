@@ -1,5 +1,6 @@
 class_name Traffic
 extends Node3D
+signal patrol_made(c: TrafficCar)
 ## Tráfico alrededor del jugador: aparece y desaparece fuera de su vista, guarda distancias, obedece semáforos y cede el paso
 ## en las glorietas. El número de coches depende de la calidad y de lo elegido al empezar.
 const KEEP := 560.0          ## más lejos se retiran
@@ -21,6 +22,8 @@ var goal := 20
 var others: Array = []       ## más vehículos que esquivar (otros jugadores)
 var racing := false          ## hay una carrera: los conductores se arriman y levantan el pie
 var crashes := 0
+var patrols := 0             ## coches de policía que debe haber entre el tráfico
+var patrol_ids: Array = []
 var _rng := RandomNumberGenerator.new()
 var _specs := {}
 var _bag: Array = []
@@ -122,11 +125,14 @@ func _spawn(anywhere := false) -> void:
 		var v: Vector3 = o.linear_velocity
 		if to.length() < (280.0 if v.dot(to) > 0.6 * v.length() * to.length() else 50.0): return
 	var id: String = _bag[_rng.randi() % _bag.size()]
+	var cop := patrols > 0 and not racing and goal > 0 and cars.filter(func(t: TrafficCar) -> bool: return t.patrol).size() < patrols
+	if cop: id = patrol_ids[_rng.randi() % patrol_ids.size()]
 	var c := TrafficCar.new()
+	c.patrol = cop
 	var sp := _spec(id)
 	var look := Look.of({})
 	look.paint = _rng.randi() % CarVisual.PAINTS.size() if _rng.randf() < 0.35 else sp.default_paint
-	c.setup(sp, look, net)
+	c.setup(sp, PoliceKit.look(_tick) if cop else look, net)
 	c.temper = _rng.randf_range(0.80, 1.06)
 	c.tag = _tick % 12
 	_tick += 5
@@ -138,6 +144,7 @@ func _spawn(anywhere := false) -> void:
 	c.freeze = true
 	c.set_near(d < FAR)
 	cars.append(c)
+	if cop: patrol_made.emit(c)
 
 
 func _physics_process(dt: float) -> void:

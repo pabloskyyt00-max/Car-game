@@ -38,6 +38,9 @@ func _init() -> void:
 	var meet := ["res://assets/shop/quedada.glb"]
 	for f in DirAccess.get_files_at("res://assets/shop"): if f.begins_with("musica_") and f.ends_with(".ogg"): meet.append("res://assets/shop/" + f)
 	idx["quedada"] = _pack(out, "quedada", meet)
+	var cops := []
+	for f in DirAccess.get_files_at("res://assets/police"): if not f.ends_with(".import"): cops.append("res://assets/police/" + f)
+	idx["policia"] = _pack(out, "policia", cops)
 	FileAccess.open("res://data/packs.json", FileAccess.WRITE).store_string(JSON.stringify(idx))
 	var sum := 0
 	for k in idx: sum += int(idx[k][0])

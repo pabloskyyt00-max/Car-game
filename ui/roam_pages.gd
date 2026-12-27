@@ -1,6 +1,7 @@
 class_name RoamPages
 extends RefCounted
 ## Páginas del modo libre: preparación, mapa con retos y viajes, y pausa.
+const POLICE := ["Sin policía", "Poca", "Normal"]
 const DENSITY := [["Sin tráfico", 0.0], ["Poco", 0.5], ["Normal", 1.0], ["Mucho", 1.6]]
 var m: Control
 var _sel := {}
@@ -46,6 +47,7 @@ func page_setup() -> void:
 	if not now.any(func(o: Dictionary) -> bool: return o.place == _meet): _meet = -1
 	c.add_child(Kit.row("Quedadas de ahora", Kit.option(["Ninguna"] + now.map(func(o: Dictionary) -> String: return "%s · %s" % [String(Meets.PLACES[o.place].name).trim_prefix("Quedada "), Meets.title(o)]), 1 + now.map(func(o: Dictionary) -> int: return o.place).find(_meet), func(i: int) -> void: _meet = -1 if i == 0 else int(now[i - 1].place), 330), "Quedan %d min. Elige una para empezar en su puerta." % ceili(Meets.left() / 60.0)))
 	c.add_child(Kit.row("Tráfico", Kit.option(DENSITY.map(func(q: Array) -> String: return q[0]), int(d.free_traffic), func(i: int) -> void: Settings.data.free_traffic = i)))
+	c.add_child(Kit.row("Policía", Kit.option(POLICE, int(d.free_police), func(i: int) -> void: Settings.data.free_police = i)))
 	c.add_child(Kit.row("Meteorología", Kit.option(Atmosphere.W_NAMES, int(d.weather), func(i: int) -> void: Settings.data.weather = i)))
 	c.add_child(Kit.row("Hora", Kit.slider(float(d.hour), 0, 23.75, 0.25, Kit.hhmm, func(x: float) -> void: Settings.data.hour = x, 260)))
 	c.add_child(Kit.row("Paso del tiempo", Kit.option(["Detenido", "Tiempo real", "60 veces más rápido"], int(d.free_clock), func(i: int) -> void: Settings.data.free_clock = i)))
@@ -57,7 +59,7 @@ func page_setup() -> void:
 	var go := Kit.button("Salir a la carretera", func() -> void:
 		Settings.save_settings()
 		var cfg := Roam.default_roam()
-		cfg.merge({"start": int(d.free_start), "traffic": DENSITY[int(d.free_traffic)][1], "hour_speed": [0.0, 1.0 / 3600.0, 60.0 / 3600.0][int(d.free_clock)]}, true)
+		cfg.merge({"start": int(d.free_start), "traffic": DENSITY[int(d.free_traffic)][1], "hour_speed": [0.0, 1.0 / 3600.0, 60.0 / 3600.0][int(d.free_clock)], "police": int(d.free_police)}, true)
 		if _meet >= 0: cfg.meet = _meet
 		_meet = -1
 		Settings.data.free_start = -1      # la próxima vez, donde lo dejes
@@ -74,7 +76,8 @@ func page_pause() -> void:
 	m._gap(v)
 	v.add_child(Kit.button("Continuar", m.resume, 32, true))
 	if g.session == null: v.add_child(Kit.button("Mapa", m.go.bind(page_map), 32))
-	if g.session == null and g.meets.here(): v.add_child(m.meets.button(g.meets.here()))
+	if g.wanted(): v.add_child(Kit.button("Entregarte a la policía", surrender, 32))
+	if g.session == null and g.meets.here() and not g.wanted(): v.add_child(m.meets.button(g.meets.here()))
 	if g.session:
 		v.add_child(Kit.button("Volver a empezar la carrera", m.restart, 32))
 		v.add_child(Kit.button("Abandonar la carrera", keep_driving, 32))
@@ -82,13 +85,37 @@ func page_pause() -> void:
 		g.goals.abort_route()
 		m.resume(), 32))
 	var cost := g.repair_price()
-	if cost > 0: v.add_child(Kit.guarded("Reparar el coche · %s" % Career.fmt(cost), "" if Career.money() >= cost else "Te faltan %s" % Career.fmt(cost - Career.money()), func() -> void:
+	if cost > 0: v.add_child(Kit.guarded("Reparar el coche · %s" % Career.fmt(cost), "Con la policía detrás no puedes reparar" if g.wanted() else "" if Career.money() >= cost else "Te faltan %s" % Career.fmt(cost - Career.money()), func() -> void:
 		if g.repair(): m.toast("Coche reparado")
 		m._rebuild(), 32, false))
 	v.add_child(m.photo.button(32))
 	v.add_child(Kit.button("Ajustes", m.go.bind(m.page_settings), 32))
 	v.add_child(Kit.button("Salir al menú", m.quit_to_menu, 32))
 	m._gap(v)
+
+
+## Te paras y que te multen
+func surrender() -> void:
+	var g: Roam = m.game
+	m.resume()
+	g.police.give_up()
+
+
+## Detenido: lo que ha pasado y lo que cuesta
+func page_caught(q: Dictionary) -> void:
+	m._dim()
+	var v: VBoxContainer = m._panel(minf(680.0, m.size.x - 2.0 * m.margin() - 2.0 * m._safe()), "Te han detenido", String(q.why))
+	var c: VBoxContainer = m._scroll(v)
+	m._fact(c, "Nivel de la persecución", "%d de 5" % int(q.level))
+	m._fact(c, "Has aguantado", LapTimer.fmt(float(q.time)).get_slice(".", 0))
+	m._fact(c, "Velocidad máxima", "%d %s" % [roundi(float(q.top) * (2.23694 if Settings.data.units == "mph" else 3.6)), "mph" if Settings.data.units == "mph" else "km/h"])
+	if int(q.rammed) > 0: m._fact(c, "Golpes a la policía", str(int(q.rammed)))
+	m._fact(c, "Multa", "-" + Career.fmt(int(q.fine)) if int(q.fine) > 0 else "Sin multa", Kit.BAD if int(q.fine) > 0 else Kit.OK)
+	if int(q.fine) < Police.FINE[int(q.level)] and not m.game.cfg.trial: c.add_child(Kit.flow(Kit.label("Te han rebajado la multa: no te dejan sin dinero para seguir.", 20, Kit.DIM)))
+	v.add_child(Kit.button("Seguir conduciendo", func() -> void:
+		var g: Roam = m.game
+		m.resume()
+		g.police.release(), 28, true))
 
 
 ## Cierra la carrera y sigue conduciendo desde donde esté el coche
@@ -297,11 +324,11 @@ func _detail() -> void:
 	a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(a)
 	if kind == "race":
-		var t := Kit.button("Ver carrera", m.go.bind(page_race.bind(String(_sel.id))), 24, true)
+		var t := Kit.guarded("Ver carrera", "Te persigue la policía" if g.wanted() else "", m.go.bind(page_race.bind(String(_sel.id))), 24, true)
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(t)
 	if kind in ["travel", "route", "meet"]:
-		var t := Kit.button("Empezar" if kind == "route" else "Viajar", func() -> void:
+		var t := Kit.guarded("Empezar" if kind == "route" else "Viajar", "Te persigue la policía" if g.wanted() else "", func() -> void:
 			var xf := g.meets.gate(_sel.o) if kind == "meet" else g.goals.start_pose(int(_sel.i)) if kind == "route" else Transform3D(Basis(Vector3.UP, float(_sel.yaw)), _sel.pos)
 			m.roam_travel(xf, int(_sel.i) if kind == "route" else -1), 24, true)
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL

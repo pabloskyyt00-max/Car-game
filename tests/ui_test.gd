@@ -42,6 +42,7 @@ func _ready() -> void:
 	elif "copa" in a: await _cup_flow()
 	elif "calle" in a: await _street_flow()
 	elif "quedada" in a: await _meet_flow(a[a.find("quedada") + 1])
+	elif "policia" in a: await _police_flow()
 	elif "rally" in a: await _rally_flow()
 	elif "tramo" in a: await _stage_flow()
 	elif "entreno" in a: await _drill_flow()
@@ -1882,6 +1883,77 @@ func _meet_photos(x: Meet) -> void:
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png("%s_%s.png" % [pre, k])
 			RenderingServer.render_loop_enabled = false
+
+
+## La policía por los menús: elegir cuánta, pausa con ella detrás, entregarse, la ficha de la detención y seguir
+func _police_flow() -> void:
+	SaveGame.new_game()
+	SaveGame.data.money = 900000
+	Career.buy("hoshiro_kanna", 5)
+	SaveGame.data.money = 50000
+	Settings.data.quality = 0
+	m.stack = [m.page_home]
+	m._rebuild()
+	await _click("Mundo abierto")
+	var opt: Array = _controls(m.layer).filter(func(c: Control) -> bool: return c is OptionButton and c.item_count == 3 and c.get_item_text(0) == "Sin policía")
+	_ok("la portada del mundo deja elegir la policía", opt.size() == 1 and opt[0].selected == 2)
+	if opt.is_empty(): return
+	for k in [0, 1]:
+		opt[0].selected = k
+		opt[0].item_selected.emit(k)
+		_ok("«%s» se guarda" % opt[0].get_item_text(k), int(Settings.data.free_police) == k)
+	Settings.data.free_police = 0
+	await _click("Salir a la carretera")
+	var g := await _in_meet_game()
+	_ok("sin policía no hay patrullas", g.police == null and not g.wanted())
+	m.pause()
+	await _click("Salir al menú")
+	for i in 20: await get_tree().process_frame
+	Settings.data.free_police = 2
+	m.stack = [m.page_home]
+	m._rebuild()
+	await _click("Mundo abierto")
+	await _click("Salir a la carretera")
+	g = await _in_meet_game()
+	_ok("con policía sí", g.police != null and g.police.phase == Police.CALM)
+	m.pause()
+	await get_tree().process_frame
+	_ok("en calma la pausa no ofrece entregarse", not _controls(m.layer).any(func(c: Control) -> bool: return c is Button and c.text.begins_with("Entregarte")))
+	m.resume()
+	g.police.hunt(2.3, "prueba")
+	for i in 60: await get_tree().physics_frame
+	_ok("te persiguen", g.wanted() and g.police.level() == 2)
+	g.player.damage.body = 0.3
+	m.pause()
+	await get_tree().process_frame
+	_layout("pausa con la policía detrás")
+	var b: Array = _controls(m.layer).filter(func(c: Control) -> bool: return c is Button)
+	_ok("la pausa ofrece entregarse", b.any(func(c: Button) -> bool: return c.text.begins_with("Entregarte") and not c.disabled))
+	_ok("no se puede reparar en plena persecución", b.any(func(c: Button) -> bool: return c.text.begins_with("Reparar") and c.disabled) or g.repair_price() == 0)
+	m.go(m.roam.page_map)
+	for i in 3: await get_tree().process_frame
+	_layout("mapa con la policía detrás")
+	m.back()
+	await get_tree().process_frame
+	var had := Career.money()
+	await _click("Entregarte a la policía")
+	for i in 10: await get_tree().process_frame
+	_ok("se abre la ficha de la detención", _top() == "page_caught" and g.police.phase == Police.CAUGHT)
+	_ok("la multa se cobra (%d)" % (had - Career.money()), had - Career.money() == Police.FINE[2])
+	_layout("te han detenido")
+	m.back()
+	await get_tree().process_frame
+	_ok("con «atrás» no se queda a medias", g.police.phase != Police.CAUGHT or _top() == "page_caught")
+	if _top() == "page_caught": await _click("Seguir conduciendo")
+	for i in 30: await get_tree().physics_frame
+	_ok("se sigue conduciendo", not get_tree().paused and not g.held and g.police.phase == Police.CALM and not g.wanted())
+	m.pause()
+	g.police.hunt(3.2, "prueba")
+	had = Career.money()
+	await _click("Salir al menú")
+	for i in 20: await get_tree().process_frame
+	_ok("salir con ella detrás cuesta la multa (%d)" % (had - Career.money()), had - Career.money() == Police.FINE[3])
+	print("RESULTADO POLICÍA: ", "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
 
 
 func _top() -> String: return "" if m.stack.is_empty() else String(m.stack[-1].get_method())

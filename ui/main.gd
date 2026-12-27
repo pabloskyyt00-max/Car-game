@@ -1084,7 +1084,7 @@ func page_credits() -> void:
 		["Marcas", "Todos los fabricantes, los modelos, los circuitos y los patrocinadores son ficticios. Los demás coches son diseños originales de este juego."],
 		["Motor", "Hecho con Godot Engine (licencia MIT) y Jolt Physics (licencia MIT). https://godotengine.org/license"],
 		["Multijugador", "Las salas usan PeerJS (peerjs.com), un servicio gratuito ajeno a este juego, para presentar a los jugadores; después se conectan entre sí. En PC y móvil la conexión la pone webrtc-native (MIT), con libdatachannel y libjuice (MPL 2.0, código en github.com/paullouisageneau), usrsctp y libsrtp (BSD), Mbed TLS (Apache 2.0) y plog (MIT)."],
-		["Copiloto", "Voz sintetizada con SVOX Pico, de SVOX AG (licencia Apache 2.0) y retocada para este juego."],
+		["Copiloto y emisora de la policía", "Voz sintetizada con SVOX Pico, de SVOX AG (licencia Apache 2.0) y retocada para este juego."],
 		["Tipografía", "Inter, de Rasmus Andersson, con licencia SIL Open Font License 1.1."],
 		["Circuito, sonido y texturas", "Generados por código expresamente para este juego."],
 	]:
@@ -1131,6 +1131,10 @@ func start(cfg: Dictionary) -> void:
 			if game.stopped() or not stack.is_empty(): return
 			pause()
 			go(roam.page_race.bind(rid)))
+		(game as Roam).arrested.connect(func(q: Dictionary) -> void:
+			pause()
+			stack.clear()
+			go(roam.page_caught.bind(q)))
 		(game as Roam).meet_wanted.connect(func(x: Meet) -> void: if not game.stopped() and stack.is_empty(): meets.enter(x))
 	game.results_ready.connect(func(r: Array) -> void:
 		_results = r

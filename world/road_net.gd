@@ -130,13 +130,13 @@ func locate(p: Vector3, reach := 60.0) -> Array:
 
 ## Ruta más rápida entre dos puntos: lista de [tramo, desde, hasta]
 ## heading: hacia dónde mira el coche; dar la vuelta cuesta unos segundos
-func route(from: Vector3, to: Vector3, heading := Vector3.ZERO) -> Array:
+func route(from: Vector3, to: Vector3, heading := Vector3.ZERO, turn := 9.0) -> Array:
 	var a := locate(from, 400.0)
 	var b := locate(to, 400.0)
 	if a.is_empty() or b.is_empty(): return []
 	var d: float = a[0].dir(a[1]).dot(heading)
 	if a[0] == b[0] and d * (b[1] - a[1]) >= 0.0: return [[a[0], a[1], b[1]]]
-	return _search(a[0], a[1], b[0], b[1], 9.0 if d > 0.3 else 0.0, 9.0 if d < -0.3 else 0.0)
+	return _search(a[0], a[1], b[0], b[1], turn if d > 0.3 else 0.0, turn if d < -0.3 else 0.0)
 
 
 func _cost(e: Edge, l: float) -> float:
