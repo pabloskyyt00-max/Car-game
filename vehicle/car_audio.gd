@@ -35,7 +35,7 @@ static func ensure_buses() -> void:
 		var lim := AudioEffectHardLimiter.new()
 		lim.ceiling_db = -0.5
 		AudioServer.add_bus_effect(0, lim)
-	for n in ["Motor", "Efectos", "Interfaz"]:
+	for n in ["Motor", "Efectos", "Interfaz", "Musica"]:
 		if AudioServer.get_bus_index(n) < 0:
 			AudioServer.add_bus()
 			AudioServer.set_bus_name(AudioServer.bus_count - 1, n)

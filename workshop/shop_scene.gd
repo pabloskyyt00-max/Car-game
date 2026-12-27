@@ -331,12 +331,7 @@ func _exit_tree() -> void:
 
 
 # --- Motor y bajos ---------------------------------------------------------------------------------------
-func engine_z() -> float:
-	var z := float(sp.vis.get("engine_z", -1.2))
-	if z > 0.0 or sp.drivetrain != "FWD" or wreck == null or not wreck.pan.get("h"): return z
-	var back := -INF      # atravesado delante: entre la base del capó y el morro (en una furgoneta va muy adelantado)
-	for i in range(1, wreck.pan.h.size(), 2): back = maxf(back, wreck.pan.h[i])
-	return minf(z, maxf(back - 0.30, (back + float(wreck.pan.bz[0])) * 0.5))
+func engine_z() -> float: return HoodKit.engine_at(sp, wreck.pan if wreck else {})
 
 
 func bay_zone() -> int:
@@ -369,26 +364,13 @@ func _engine() -> void:
 
 ## Dónde va el motor cuando está en el coche
 func engine_seat() -> Transform3D:
-	var hy := float(wreck.pan.get("hy", 0.75)) if engine_z() < 0.0 else float((wreck.pan.get("b", {}) as Dictionary).get("y", sp.dimensions.y * 0.62))
-	var top := 0.0
-	var bot := 0.0
+	var box := [0.0, 0.0, 0.0]
 	for k in items:
 		if items[k].set != "motor": continue
-		top = maxf(top, items[k].mid.y + items[k].s.y * 0.5)
-		bot = minf(bot, items[k].mid.y - items[k].s.y * 0.5)
-	var back := 0.0
-	for k in items: if items[k].set == "motor": back = maxf(back, items[k].mid.z + items[k].s.z * 0.5)
-	var k := minf(0.96, (hy - 0.05 - 0.13) / maxf(0.1, top - bot))
-	var zr: float = wreck.pan.bz[1]
-	var mid := engine_z() > 0.0 and engine_z() < sp.rear_z - 0.05
-	if mid: k = clampf(k, 0.55, 0.82)
-	var y := 0.13 - bot * k
-	var b := Basis().scaled(Vector3.ONE * k)
-	if sp.is_electric(): return Transform3D(b, Vector3(0, y, (sp.front_z + sp.rear_z) * 0.5))
-	if sp.drivetrain == "FWD": return Transform3D(Basis(Vector3.UP, PI * 0.5) * b, Vector3(-0.28 * k, y, engine_z()))
-	if mid: return Transform3D(b, Vector3(0, y, zr - 0.22 - back * k))      # central: la caja queda detrás del eje
-	if engine_z() > 0.0: return Transform3D(Basis(Vector3.UP, PI) * b, Vector3(0, y, minf(engine_z(), zr - 0.16 - 0.32 * k)))
-	return Transform3D(b, Vector3(0, y, engine_z() - 0.12))
+		box[0] = maxf(box[0], items[k].mid.y + items[k].s.y * 0.5)
+		box[1] = minf(box[1], items[k].mid.y - items[k].s.y * 0.5)
+		box[2] = maxf(box[2], items[k].mid.z + items[k].s.z * 0.5)
+	return HoodKit.seat(sp, wreck.pan, box)
 
 
 func _chassis() -> void:
@@ -573,11 +555,7 @@ func _apply_hood() -> void:
 		_hood = Node3D.new()
 		car.add_child(_hood)
 		_hood_z = z
-		var hz: float
-		if z == 3:
-			hz = -INF
-			for i in range(1, wreck.pan.h.size(), 2): hz = maxf(hz, wreck.pan.h[i])
-		else: hz = float((wreck.pan.get("b", {}) as Dictionary).get("z", wreck.pan.get("tz", 1.0)))
+		var hz := HoodKit.hinge_z(wreck.pan, z)
 		wreck.pick(Vector3(0, 9, 0), Vector3.DOWN)
 		var h := wreck.tri.intersect_ray(Vector3(0.12, 3.0, hz + (-0.04 if z == 3 else 0.04)), Vector3.DOWN)
 		_hood.position = Vector3(0, h.position.y if not h.is_empty() else 0.9, hz)

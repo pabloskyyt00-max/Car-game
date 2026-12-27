@@ -16,6 +16,7 @@ var goal := 30
 var folk: Array[Person] = []
 var blocks: Array = []        ## [rectángulo exterior de la manzana, sin calzada alrededor]
 var rain := 0.0               ## con lluvia sacan el paraguas
+var shut := {}                ## manzanas por las que ahora no se pasea (hay una quedada en medio)
 var hits := 0                 ## contactos con un coche (debe quedarse en cero)
 var _mm: Array[MultiMesh] = []
 var _boxes: Array[MultiMeshInstance3D] = []
@@ -48,7 +49,9 @@ class Person:
 	var look := 0.0            # colores del pantalón y del pelo, empaquetados
 	var off := Vector3.ZERO    # cuánto se ha apartado de su camino
 	var fright := 0.0
-	var fixed := false         # público de una carrera
+	var fixed := false         # público de una carrera o de una quedada
+	var tag := 0               # 0 paseante, 1 carrera, 2 quedada
+	var joy := 0.0             # segundos que le quedan de entusiasmo
 	var grounded := true
 
 
@@ -165,7 +168,7 @@ func _spawn(anywhere: bool) -> void:
 		if dd < best:
 			best = dd
 			k = i
-	if k < 0: return
+	if k < 0 or shut.has(k): return
 	var box: Rect2 = blocks[k][0].grow(-LINE)
 	# la cara de la manzana que queda más cerca
 	var u := [at.y - box.position.y, box.end.x - at.x, box.end.y - at.y, at.x - box.position.x]
@@ -228,7 +231,7 @@ func _person() -> Person:
 
 
 func _cover(w: Person) -> void:
-	w.pose = 1 if rain > 0.12 and w.dry and (w.usual != 3 or w.look > 20.0) else w.usual
+	w.pose = 1 if rain > 0.12 and w.dry and (w.usual != 3 or w.look > 20.0) else (3 if w.joy > 0.0 else w.usual)
 
 
 func _seen(p: Vector3) -> bool:
@@ -253,8 +256,15 @@ func _put(w: Person) -> void:
 func fill() -> void:
 	folk = folk.filter(func(w: Person) -> bool: return w.fixed)
 	for i in goal * 6:
-		if folk.size() >= _want(): break
+		if _loose() >= _want(): break
 		_spawn(true)
+
+
+## Los de la quedada no cuentan: las aceras siguen con su gente
+func _loose() -> int:
+	var n := 0
+	for w in folk: n += 1 if w.tag < 2 else 0
+	return n
 
 
 func _want() -> int:
@@ -262,12 +272,14 @@ func _want() -> int:
 
 
 ## Público de una carrera: gente animando a los dos lados de una línea. rows = [punto, hacia dónde mira, cota de la calzada]
-func crowd(rows: Array) -> void:
+## En las quedadas, además, la postura.
+func crowd(rows: Array, tag := 1) -> void:
 	for q in rows:
 		var w := _person()
 		w.fixed = true
+		w.tag = tag
 		w.state = STAND
-		w.usual = 3 if _rng.randf() < 0.65 else 0
+		w.usual = int(q[3]) if q.size() > 3 else (3 if _rng.randf() < 0.65 else 0)
 		_cover(w)
 		w.home = q[0]
 		w.base = q[2]
@@ -280,8 +292,26 @@ func crowd(rows: Array) -> void:
 		folk.append(w)
 
 
-func clear_crowd() -> void:
-	folk = folk.filter(func(w: Person) -> bool: return not w.fixed)
+func clear_crowd(tag := 1) -> void:
+	folk = folk.filter(func(w: Person) -> bool: return w.tag != tag)
+
+
+## Quien esté cerca se pone a animar unos segundos
+func cheer(at: Vector3, r: float, secs: float) -> int:
+	var n := 0
+	for w in folk:
+		if not w.fixed or w.pos.distance_squared_to(at) > r * r: continue
+		w.joy = maxf(w.joy, secs * (0.6 + 0.4 * float(int(w.look) % 5) / 4.0))
+		n += 1
+	return n
+
+
+## Cierra (o vuelve a abrir) al paseo la manzana que contiene un punto
+func close(at: Vector2, on: bool) -> void:
+	for i in blocks.size():
+		if not (blocks[i][0] as Rect2).has_point(at): continue
+		if on: shut[i] = true
+		else: shut.erase(i)
 
 
 func _process(dt: float) -> void:
@@ -292,13 +322,17 @@ func _process(dt: float) -> void:
 		for m in _boxes: m.custom_aabb = AABB(p - Vector3(FAR + 60, 60, FAR + 60), Vector3(2, 0, 2) * (FAR + 60) + Vector3(0, 120, 0))
 		for i in range(folk.size() - 1, -1, -1):
 			var w := folk[i]
+			w.joy = maxf(0.0, w.joy - 0.25)
 			_cover(w)
+			if shut.has(w.block) and not _seen(w.pos):
+				folk.remove_at(i)
+				continue
 			if w.fixed:
 				if not w.grounded: _settle(w)
 				if w.base == INF: folk.remove_at(i)
 				continue
 			if w.pos.distance_squared_to(p) > FAR * FAR: folk.remove_at(i)
-		if folk.size() < _want(): for i in 3: _spawn(false)
+		if _loose() < _want(): for i in 3: _spawn(false)
 	var cars := ([player] + others).filter(func(c: Variant) -> bool: return is_instance_valid(c))
 	for w in folk: _live(w, dt, cars)
 	_paint()

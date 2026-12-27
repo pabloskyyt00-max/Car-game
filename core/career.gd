@@ -539,6 +539,7 @@ static func achievements() -> Array:
 	var sc := Scrap.data()
 	var ra: Dictionary = Rally.data().stats
 	var sp0: Dictionary = Sponsors.data().stats
+	var me := Meets.st()
 	var brands := {}
 	var top := 0
 	for c in garage():
@@ -590,6 +591,11 @@ static func achievements() -> Array:
 		["mundialista", "Campeón del mundo", "Gana la Copa del Mundo de rally", 1, 250000, int(Rally.data().titles.get("2", 0))],
 		["firma", "Firma aquí", "Firma tu primer patrocinio", 1, 2000, sp0.signed],
 		["escaparate", "Escaparate con ruedas", "Cobra 100.000 Cr de tus patrocinadores", 100000, 15000, sp0.earned],
+		["quedada", "Una más de la pandilla", "Habla con 10 personas en las quedadas", 10, 3000, me.get("met", 0)],
+		["guapo", "El coche de la noche", "Gana un concurso de estilo", 1, 8000, me.get("wins", 0)],
+		["piques", "Luz verde", "Gana 5 piques de las quedadas", 5, 12000, me.get("duels", 0)],
+		["trueque", "Trueque", "Cambia un coche por otro en una quedada", 1, 4000, me.get("swaps", 0)],
+		["pandilla", "Leyenda local", "Consigue 700 de fama en las quedadas", 700, 60000, me.get("fame", 0)],
 		["millon", "Primer millón", "Gana 1.000.000 Cr en total", 1000000, 50000, st.earned],
 	]
 

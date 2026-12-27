@@ -10,6 +10,7 @@ var _drag := false
 var _moved := 0.0
 var _info: VBoxContainer
 var _touch := {}
+var _meet := -1          ## quedada en la que empezar (su sitio), o -1
 
 
 func _init(main: Control) -> void:
@@ -41,6 +42,9 @@ func page_setup() -> void:
 	var has_pos: bool = Goals.state().pos.size() == 4
 	if not has_pos and int(d.free_start) < 0: d.free_start = 0
 	c.add_child(Kit.row("Empezar en", Kit.option((["Donde lo dejaste"] if has_pos else []) + names, int(d.free_start) + (1 if has_pos else 0), func(i: int) -> void: Settings.data.free_start = i - (1 if has_pos else 0))))
+	var now := Meets.open_at(Meets.edition(), Meets.fame_level())
+	if not now.any(func(o: Dictionary) -> bool: return o.place == _meet): _meet = -1
+	c.add_child(Kit.row("Quedadas de ahora", Kit.option(["Ninguna"] + now.map(func(o: Dictionary) -> String: return "%s · %s" % [String(Meets.PLACES[o.place].name).trim_prefix("Quedada "), Meets.title(o)]), 1 + now.map(func(o: Dictionary) -> int: return o.place).find(_meet), func(i: int) -> void: _meet = -1 if i == 0 else int(now[i - 1].place), 330), "Quedan %d min. Elige una para empezar en su puerta." % ceili(Meets.left() / 60.0)))
 	c.add_child(Kit.row("Tráfico", Kit.option(DENSITY.map(func(q: Array) -> String: return q[0]), int(d.free_traffic), func(i: int) -> void: Settings.data.free_traffic = i)))
 	c.add_child(Kit.row("Meteorología", Kit.option(Atmosphere.W_NAMES, int(d.weather), func(i: int) -> void: Settings.data.weather = i)))
 	c.add_child(Kit.row("Hora", Kit.slider(float(d.hour), 0, 23.75, 0.25, Kit.hhmm, func(x: float) -> void: Settings.data.hour = x, 260)))
@@ -54,6 +58,8 @@ func page_setup() -> void:
 		Settings.save_settings()
 		var cfg := Roam.default_roam()
 		cfg.merge({"start": int(d.free_start), "traffic": DENSITY[int(d.free_traffic)][1], "hour_speed": [0.0, 1.0 / 3600.0, 60.0 / 3600.0][int(d.free_clock)]}, true)
+		if _meet >= 0: cfg.meet = _meet
+		_meet = -1
 		Settings.data.free_start = -1      # la próxima vez, donde lo dejes
 		m.start(cfg), 30, true)
 	go.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -68,6 +74,7 @@ func page_pause() -> void:
 	m._gap(v)
 	v.add_child(Kit.button("Continuar", m.resume, 32, true))
 	if g.session == null: v.add_child(Kit.button("Mapa", m.go.bind(page_map), 32))
+	if g.session == null and g.meets.here(): v.add_child(m.meets.button(g.meets.here()))
 	if g.session:
 		v.add_child(Kit.button("Volver a empezar la carrera", m.restart, 32))
 		v.add_child(Kit.button("Abandonar la carrera", keep_driving, 32))
@@ -194,6 +201,7 @@ func page_map() -> void:
 	_info.add_theme_constant_override("separation", 10)
 	v.add_child(_info)
 	var c: VBoxContainer = m._scroll(v)
+	for q in g.meets.list(): _entry(c, q)
 	for q in Goals.list(g.net): if q.kind == "race": _entry(c, q)
 	for t in g.net.meta.travel.size():
 		var q: Dictionary = g.net.meta.travel[t]
@@ -234,7 +242,7 @@ func _icons() -> void:
 	var g: Roam = m.game
 	var l := []
 	for t in g.net.meta.travel: l.append([Vector2(t.pos[0], t.pos[2]), "travel", 0, _sel.get("name", "") == t.name and _sel.kind == "travel"])
-	for q in Goals.list(g.net): l.append([Vector2(q.pos.x, q.pos.z), q.kind, Goals.medal(q.kind, q.name), _sel.get("name", "") == q.name and _sel.kind == q.kind])
+	for q in Goals.list(g.net) + g.meets.list(): l.append([Vector2(q.pos.x, q.pos.z), q.kind, Goals.medal(q.kind, q.name), _sel.get("name", "") == q.name and _sel.kind == q.kind])
 	_map.icons = l
 
 
@@ -272,26 +280,29 @@ func _detail() -> void:
 	elif kind == "race":
 		var r := StreetData.find(_sel.id)
 		_info.add_child(Kit.label("%s · %.1f km · %d rival%s%s" % [KINDS[r.kind], r.km, int(r.rivals), "" if int(r.rivals) == 1 else "es", " · de noche" if int(r.night) else ""], 20, Kit.DIM))
+	elif kind == "meet":
+		_info.add_child(Kit.label("%s  ·  quedan %d min" % [Meets.title(_sel.o), ceili(g.meets.left() / 60.0)], 20, RoadMap.ICON.meet.lightened(0.3), "Bold"))
+		_info.add_child(Kit.flow(Kit.label("%s. %s." % [Meets.THEMES[_sel.o.theme][1], Meets.PLACES[_sel.o.place].at], 19, Kit.DIM)))
 	elif kind != "travel" and kind != "point":
 		_info.add_child(Kit.label({"radar": "Pasa por el radar lo más rápido que puedas", "zone": "Mantén la media entre los dos puntos", "drift": "Derrapa sin parar dentro de la zona"}[kind], 19, Kit.DIM))
 		_info.add_child(Kit.label("Oro %d  ·  Plata %d  ·  Bronce %d%s" % [int(_sel.goal[2]), int(_sel.goal[1]), int(_sel.goal[0]), " puntos" if kind == "drift" else " km/h"], 19))
-	if kind != "travel" and kind != "point":
+	if not kind in ["travel", "point", "meet"]:
 		var b := Goals.best(kind, _sel.name)
 		_info.add_child(Kit.label(("Tu marca: %s · %s" % [Goals.show_value(kind, b), Goals.MEDAL[Goals.medal(kind, _sel.name)] if kind != "race" else ["sin ganar", "nivel Aficionados", "nivel Expertos", "nivel Leyendas"][Goals.medal(kind, _sel.name)]]) if b > 0.0 else "Sin marca todavía", 19, Kit.BEST if b > 0.0 else Kit.DIM))
 	var h := HBoxContainer.new()
 	_info.add_child(h)
 	var a := Kit.button("Guiarme", func() -> void:
 		g.set_dest(_sel.pos)
-		m.resume(), 24, not kind in ["travel", "route", "race"])
+		m.resume(), 24, not kind in ["travel", "route", "race", "meet"])
 	a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(a)
 	if kind == "race":
 		var t := Kit.button("Ver carrera", m.go.bind(page_race.bind(String(_sel.id))), 24, true)
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(t)
-	if kind == "travel" or kind == "route":
-		var t := Kit.button("Viajar" if kind == "travel" else "Empezar", func() -> void:
-			var xf := g.goals.start_pose(int(_sel.i)) if kind == "route" else Transform3D(Basis(Vector3.UP, float(_sel.yaw)), _sel.pos)
+	if kind in ["travel", "route", "meet"]:
+		var t := Kit.button("Empezar" if kind == "route" else "Viajar", func() -> void:
+			var xf := g.meets.gate(_sel.o) if kind == "meet" else g.goals.start_pose(int(_sel.i)) if kind == "route" else Transform3D(Basis(Vector3.UP, float(_sel.yaw)), _sel.pos)
 			m.roam_travel(xf, int(_sel.i) if kind == "route" else -1), 24, true)
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(t)
@@ -347,7 +358,7 @@ func _tap(p: Vector2) -> void:
 		if d < bd:
 			bd = d
 			best = {"kind": "travel", "name": t.name, "pos": Vector3(t.pos[0], t.pos[1], t.pos[2]), "yaw": float(t.yaw)}
-	for q in Goals.list(g.net):
+	for q in Goals.list(g.net) + g.meets.list():
 		var d := _map.to_screen(Vector2(q.pos.x, q.pos.z)).distance_to(p)
 		if d < bd:
 			bd = d

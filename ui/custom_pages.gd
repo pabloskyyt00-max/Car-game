@@ -177,6 +177,7 @@ func _body(b: Container, c: Dictionary) -> void:
 		_choices(b, "wing", idx.call(Look.WINGS), func(i: int) -> int: return roundi(Look.WINGS[i][1] * k / 10.0) * 10, load_.call("wing", Look.WINGS))
 		if draft.wing > 0: b.add_child(Kit.row("Del color del coche", Kit.toggle(draft.wingm == 1, func(x: bool) -> void: _put("wingm", 1 if x else 0))))
 	for q in [["split", "Frontal", Look.SPLITS], ["skirt", "Laterales", Look.SKIRTS], ["diff", "Parte trasera", Look.DIFFS]]:
+		if not AeroKit.fits(c.id, q[0]) and int(draft[q[0]]) == 0: continue
 		_head(b, q[1])
 		_choices(b, q[0], idx.call(q[2]), func(i: int) -> int: return roundi(q[2][i][1] * k / 10.0) * 10, load_.call(q[0], q[2]))
 

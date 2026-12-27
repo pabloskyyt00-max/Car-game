@@ -6,7 +6,7 @@ signal message(text: String, kind: String)
 signal paid(text: String, credits: int)
 signal race_asked(rid: String)      ## el jugador se ha parado en el círculo de una carrera
 
-const KIND := {"radar": "Radar", "zone": "Velocidad media", "drift": "Derrape", "route": "Ruta", "race": "Carrera"}
+const KIND := {"radar": "Radar", "zone": "Velocidad media", "drift": "Derrape", "route": "Ruta", "race": "Carrera", "meet": "Quedada"}
 const PRIZE := {"radar": [400, 900, 2000], "zone": [500, 1200, 2600], "drift": [500, 1200, 2600], "route": [1200, 2800, 6500]}
 const XP := [40, 90, 180]
 const MEDAL := ["Sin medalla", "Bronce", "Plata", "Oro"]
@@ -518,11 +518,11 @@ func _bits_life(dt: float) -> void:
 
 
 ## Círculo luminoso en la salida de cada ruta (naranja) y de cada carrera (rojo)
-func _ring(at: Vector3, col: Color) -> MeshInstance3D:
+static func ring_mesh(col: Color, r := 6.5, h := 2.6) -> MeshInstance3D:
 	var c := CylinderMesh.new()
-	c.top_radius = 6.5
-	c.bottom_radius = 6.5
-	c.height = 2.6
+	c.top_radius = r
+	c.bottom_radius = r
+	c.height = h
 	c.cap_top = false
 	c.cap_bottom = false
 	c.radial_segments = 40
@@ -546,6 +546,11 @@ func _ring(at: Vector3, col: Color) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = c
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
+
+
+func _ring(at: Vector3, col: Color) -> MeshInstance3D:
+	var mi := ring_mesh(col)
 	mi.position = at + Vector3(0, 1.0, 0)
 	mi.visible = false
 	add_child(mi)

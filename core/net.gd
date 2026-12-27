@@ -8,7 +8,7 @@ signal ended                                      ## el anfitrión devuelve a to
 signal state(id: int, data: PackedByteArray, at: int)
 signal game_msg(from: int, kind: int, data: Dictionary)
 
-enum { STATE, HELLO, WELCOME, REFUSE, LIST, ROOM, ME, START, READY, GO, PING, PONG, FINISH, FIN, RESULTS, KICK, END, AWAY, LAP }      ## tipos de mensaje
+enum { STATE, HELLO, WELCOME, REFUSE, LIST, ROOM, ME, START, READY, GO, PING, PONG, FINISH, FIN, RESULTS, KICK, END, AWAY, LAP, VOTE }      ## tipos de mensaje
 enum Play { ROAM, RACE, FREE, STAGE }            ## paseo por el mundo abierto, carrera, entrenamiento libre y tramo de rally
 enum Phase { OFF, CONNECTING, LOBBY }
 const MAX := 8
@@ -54,6 +54,7 @@ var _late: Array = []
 var _bye: Array = []
 var _url := SERVER
 var _go := {}
+var votes := {}                                   ## el coche más votado en una quedada: quién -> a quién
 var _laps := {}                                   ## mejores vueltas de un entrenamiento, en el anfitrión
 var _times := {}                                  ## llegadas que ha recibido el anfitrión
 var _end_at := INF
@@ -387,6 +388,7 @@ func _drop(id: int) -> void:
 	if not players.has(id): return
 	players.erase(id)
 	_laps.erase(id)
+	votes.erase(id)
 	_check_end()
 	_share()
 
@@ -514,11 +516,13 @@ func _host_got(from: int, kind: int, d: Dictionary) -> void:
 			if _go.is_empty(): _try_go()
 			else: _send(from, GO, _go)
 			for id in _laps: _send(from, LAP, _laps[id])
+			if votes.size(): _send(from, VOTE, {"votes": votes})
 		AWAY:
 			if d.has("bye"): _drop(from)
 			else: _mark(from, 0)
 		FINISH: _arrival(from, d)
 		LAP: _lap_in(from, d)
+		VOTE: _vote_in(from, d)
 
 
 func _guest_got(kind: int, d: Dictionary) -> void:
@@ -547,6 +551,9 @@ func _guest_got(kind: int, d: Dictionary) -> void:
 			running = true
 			if cfg.order.has(me): started.emit(cfg)
 		GO, FIN, RESULTS, LAP: game_msg.emit(1, kind, d)
+		VOTE:
+			votes = _clean_votes(d.get("votes"))
+			game_msg.emit(1, VOTE, {})
 		PONG:
 			var t := Time.get_ticks_usec() / 1e6
 			var rtt := t - float(d.t)
@@ -663,7 +670,9 @@ func my_ride() -> Dictionary:
 func _mark(id: int, n: int) -> void:
 	if not players.has(id) or int(players[id].game) == n: return
 	players[id].game = n
-	if n == 0: _laps.erase(id)
+	if n == 0:
+		_laps.erase(id)
+		votes.erase(id)
 	if running and n == 0 and not _go.is_empty() and not players.keys().any(in_game): running = false
 	_check_end()
 	_share()
@@ -680,6 +689,7 @@ func start_game() -> void:
 	if cfg.play == Play.STAGE: cfg.stage = String(room.stage)
 	_loaded.clear()
 	_laps.clear()
+	votes.clear()
 	_times.clear()
 	_go = {}
 	_end_at = INF
@@ -739,6 +749,34 @@ func send_finish(d: Dictionary) -> void:
 func send_lap(t: float) -> void:
 	if is_host(): _lap_in(1, {"time": t})
 	else: _send(1, LAP, {"time": t})
+
+
+## Voto en una quedada: uno por persona, a otro jugador. Se puede cambiar; votarse a uno mismo no vale.
+func send_vote(to: int) -> void:
+	if is_host(): _vote_in(1, {"to": to})
+	else: _send(1, VOTE, {"to": to})
+
+
+func _vote_in(id: int, d: Dictionary) -> void:
+	var to: Variant = d.get("to")
+	if not running or not to is int or to == id or not players.has(to) or not in_game(id): return
+	votes[id] = to
+	_send(0, VOTE, {"votes": votes})
+	game_msg.emit(1, VOTE, {})
+
+
+func _clean_votes(v: Variant) -> Dictionary:
+	var o := {}
+	if v is Dictionary: for k in v: if k is int and v[k] is int and k != v[k] and players.has(k) and players.has(v[k]): o[k] = v[k]
+	return o
+
+
+## Votos que lleva cada uno
+func tally() -> Dictionary:
+	var o := {}
+	for id in players: o[id] = 0
+	for k in votes: if o.has(votes[k]) and players.has(k): o[votes[k]] += 1
+	return o
 
 
 func _lap_in(id: int, d: Dictionary) -> void:

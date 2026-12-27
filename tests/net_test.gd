@@ -293,6 +293,64 @@ func _paseo() -> void:
 	ok(await until(func() -> bool: return not Net.active(), 40.0), "la sala se cierra")
 
 
+## Los amigos se juntan en una quedada: ven los mismos coches, votan al mejor y nadie gana ni gasta nada
+func _quedada() -> void:
+	if Net.is_host():
+		Net.set_room("mode", 0)
+		Net.set_room("start", 1)
+		_press("Empezar")
+	ok(await until(func() -> bool: return m.game != null and m.game.ready_to_run and m._loading == null, 60.0), "paseo cargado")
+	var g: Roam = m.game
+	if g == null: return
+	ok(await until(func() -> bool: return g.mates.size() == int(arg.gente) - 1, 30.0), "veo a %d jugadores" % g.mates.size())
+	var o: Dictionary = g.meets.open[0]
+	m.roam_travel(g.meets.gate(o))
+	await get_tree().process_frame
+	ok(await until(func() -> bool: return g.ready_to_run and m._loading == null and g.meets.live.has(o.key), 25.0), "viaje a la quedada")
+	var x: Meet = g.meets.live[o.key]
+	print("QUEDADA %s" % JSON.stringify([o.key, o.theme, x.guests.map(func(w: Dictionary) -> Array: return [w.who, w.car.id, w.car.look])]).sha256_text().left(16))
+	m.meets.enter(x)
+	for i in 3: await get_tree().process_frame
+	ok(m.stack.size() == 1 and g.held, "dentro de la quedada")
+	var txt: String = " ".join(m.layer.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text))
+	ok(not "lo vende" in txt and not "puntos de estilo" in txt, "sin precios ni concurso con dinero")
+	m.meets._look(0)
+	m.go(m.meets.page_car)
+	await get_tree().process_frame
+	var bs: Array = m.layer.find_children("*", "Button", true, false).map(func(b: Button) -> String: return b.text)
+	ok(not bs.any(func(t: String) -> bool: return t.begins_with("Hablar del precio") or t.begins_with("Ofrecer") or t.begins_with("Picarse") or t == "¿Lo vendes?"), "la ficha no deja comprar ni picarse")
+	m.back()
+	await get_tree().process_frame
+	ok(_press("Votar al mejor"), "botón de votar")
+	await get_tree().process_frame
+	Net.send_vote(Net.me)
+	await get_tree().create_timer(1.0).timeout
+	ok(not Net.votes.has(Net.me), "votarse a uno mismo no vale")
+	await get_tree().create_timer(3.0).timeout
+	var ids: Array = g.mates.keys()
+	ids.sort()
+	var to: int = ids[0]
+	m.meets._look(-1, to)
+	m._rebuild()
+	await get_tree().process_frame
+	ok(_press("Votar por"), "voto a %s" % Net.players[to].name)
+	ok(await until(func() -> bool: return Net.votes.size() == int(arg.gente), 20.0), "llegan los %d votos" % Net.votes.size())
+	await get_tree().create_timer(1.0).timeout
+	var t := Net.tally()
+	print("VOTOS %s" % JSON.stringify([t.keys().map(func(k: int) -> String: return "%d:%d" % [k, t[k]])]))
+	for i in 3: await get_tree().process_frame
+	ok(m.layer.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return "%d voto" % t.values().max() in l.text), "la página se pone al día sola")
+	m.resume()
+	if Net.is_host():
+		await get_tree().create_timer(6.0).timeout
+		_press_pause("Terminar la partida")
+		await get_tree().create_timer(2.0).timeout
+		Net.leave()
+		return
+	ok(await until(func() -> bool: return m.game == null, 30.0), "el anfitrión la termina")
+	ok(m.meets.cam == null, "la cámara de la quedada se recoge")
+
+
 ## Uno parado y otro que lo embiste por detrás. Con choques, los dos lo notan; sin ellos, lo atraviesa.
 func _choque() -> void:
 	if Net.is_host():

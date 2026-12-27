@@ -14,7 +14,28 @@ static func create(vehicle_id: String, look: Variant, player: bool, dname := "",
 	return fill(Car.new(), vehicle_id, look, player, dname, tune)
 
 
-static func fill(c: Car, vehicle_id: String, look: Variant, player: bool, dname: String, tune: Dictionary) -> Car:
+## Coche aparcado: el mismo de siempre, pero quieto, sin motor en marcha y sin gastar cálculo
+static func still(vehicle_id: String, look: Variant, dname := "", tune := {}) -> Car:
+	var c := fill(Car.new(), vehicle_id, look, false, dname, tune, false)
+	c.freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
+	c.freeze = true
+	c.set_physics_process(false)
+	c.frozen_controls = true
+	c.visual.showroom = true
+	c.visual.set_process(false)
+	c.visual.set_physics_process(false)
+	return c
+
+
+## Ruedas, contacto y luces de un coche aparcado, puestos al día una sola vez
+func pose_still() -> void:
+	if visual.far:
+		for i in 4: visual.far.pose_wheel(i, wheels[i].anchor.y + wheels[i].compression, -wheels[i].steer, -wheels[i].angle)
+	visual._physics_process(0.0)
+	visual._process(0.0)
+
+
+static func fill(c: Car, vehicle_id: String, look: Variant, player: bool, dname: String, tune: Dictionary, sound := true) -> Car:
 	c.is_player = player
 	c.driver_name = dname
 	var sp := VehicleSpec.load_id(vehicle_id)
@@ -25,6 +46,7 @@ static func fill(c: Car, vehicle_id: String, look: Variant, player: bool, dname:
 	c.visual = CarVisual.new()
 	c.add_child(c.visual)
 	c.visual.setup(c, look, player)
+	if not sound: return c
 	c.audio = CarAudio.new()
 	c.add_child(c.audio)
 	c.audio.setup(c, player)

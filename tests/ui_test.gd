@@ -41,6 +41,7 @@ func _ready() -> void:
 	elif "mundo" in a: await _world_flow()
 	elif "copa" in a: await _cup_flow()
 	elif "calle" in a: await _street_flow()
+	elif "quedada" in a: await _meet_flow(a[a.find("quedada") + 1])
 	elif "rally" in a: await _rally_flow()
 	elif "tramo" in a: await _stage_flow()
 	elif "entreno" in a: await _drill_flow()
@@ -1818,3 +1819,326 @@ func _stroke(pts: Array, hold: int) -> void:
 	b.pressed = false
 	m.stage.input(b)
 	await get_tree().process_frame
+
+
+# --- Quedadas ------------------------------------------------------------------------------------------------------------------
+## Una quedada entera desde los menús. Partes: fichas (cada botón de cada página), tratos (comprar, cambiar, vender) y pique
+func _meet_flow(what: String) -> void:
+	SaveGame.new_game()
+	SaveGame.data.money = 900000
+	SaveGame.data.money = 9000000 if what == "pique" else 900000
+	if Career.buy("tarvos_furia" if what == "pique" else "hoshiro_kanna", 5) == 0: Career.garage().append(Career.new_car("tarvos_furia", 5).merged({"uid": 77}, true))
+	if what == "pique": Career.select(int(Career.garage()[0].uid))
+	if what == "fotos":
+		RenderingServer.render_loop_enabled = false
+		Settings.data.hour = 21.5
+	else: Settings.data.quality = 0
+	m.stack = [m.page_home]
+	m._rebuild()
+	await _click("Mundo abierto")
+	var now := Meets.open_at(Meets.edition(), 0)
+	_ok("la portada del mundo ofrece las quedadas de ahora", _controls(m.layer).any(func(c: Control) -> bool: return c is OptionButton and c.item_count == 4 and Meets.title(now[0]) in c.get_item_text(1)))
+	_layout("mundo abierto con quedadas")
+	m.roam._meet = now[0].place
+	await _click("Salir a la carretera")
+	var g := await _in_meet_game()
+	var x: Meet = g.meets.live.values()[0] if g.meets.live.size() else null
+	_ok("se empieza en la puerta de la quedada, a %.0f m" % (x.near() if x else -1.0), x != null and x.near() < 90.0 and x.built)
+	if x == null: return
+	await _park_in(g, x)
+	_ok("al aparcar en el círculo se abre la ficha", _top() == "page_list" and not get_tree().paused and g.held and x.quiet and m.meets.cam.current)
+	match what:
+		"fichas": await _meet_pages(g, x)
+		"tratos": await _meet_deals(g, x)
+		"pique": await _meet_duel(g, x)
+		"fotos": await _meet_photos(x)
+	print("RESULTADO QUEDADA %s: " % what, "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
+
+
+func _meet_photos(x: Meet) -> void:
+	var a := OS.get_cmdline_user_args()
+	var only := Array(a).filter(func(q: String) -> bool: return q.begins_with("vistas="))
+	var pre := a[a.find("fotos") + 1]
+	var i := 0
+	for k in x.guests.size(): if x.guests[k].sells and HoodKit.cannot(x.guests[k].car.id, Look.of_car(x.guests[k].car)) == "": i = k
+	var l := {"lista": func() -> void: _reopen(x), "coche": func() -> void: _reopen(x, i), "capo": func() -> void:
+		_reopen(x, i)
+		m.meets._hood(x.cars[i]), "mio": func() -> void:
+		_reopen(x)
+		m.go(m.meets.page_mine), "precio": func() -> void:
+		_reopen(x, i)
+		m.go(m.meets.page_deal), "votos": func() -> void:
+		_reopen(x)
+		m.meets._res = Meets.enter(x.o, x.guests, m.meets.mine())
+		m.go(m.meets.page_contest), "pique": func() -> void:
+		_reopen(x, i)
+		m.go(m.meets.page_duel)}
+	for k in l:
+		if only.is_empty() or "vistas=" + k in only:
+			l[k].call()
+			for j in 110: await get_tree().process_frame
+			RenderingServer.render_loop_enabled = true
+			for j in 3: await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png("%s_%s.png" % [pre, k])
+			RenderingServer.render_loop_enabled = false
+
+
+func _top() -> String: return "" if m.stack.is_empty() else String(m.stack[-1].get_method())
+
+
+func _in_meet_game() -> Roam:
+	while m.game == null or not m.game.ready_to_run or m._loading: await get_tree().process_frame
+	for i in 10: await get_tree().process_frame
+	return m.game
+
+
+func _park_in(g: Roam, x: Meet) -> void:
+	x._done = false
+	g.player.place(x.hub.translated(Vector3(0, 0.05, 0)))
+	await _wait(func() -> bool: return m.stack.size() > 0, 8.0)
+	for i in 3: await get_tree().process_frame
+
+
+func _reopen(x: Meet, i := -1) -> void:
+	m.stack = [m.meets.page_list]
+	m._rebuild()
+	if i >= 0:
+		m.meets._look(i)
+		m.go(m.meets.page_car)
+	await get_tree().process_frame
+
+
+func _meet_state(g: Roam) -> int:
+	var h := HoodKit.of(m.meets.target() as Car) if m.meets.cam and m.meets.target() is Car else null
+	return hash([m.stack.map(func(c: Callable) -> String: return c.get_method()), m.meets.sel, m.meets._say, m.meets._asked, m.meets._rev >= 0.0, h != null and h.target > 0.5, m.meets._up.keys(), var_to_str(Goals.state()), Career.money(), g.held, m.game == null, m._loading != null])
+
+
+func _meet_pages(g: Roam, x: Meet) -> void:
+	var w := {}      # uno que venda, uno que cambie, uno que corra y uno que nada
+	for i in x.guests.size():
+		for k in ["sells", "swaps", "races"]: if x.guests[i][k] and not w.has(k): w[k] = i
+	print("  ", x.title(), ": ", x.guests.size(), " coches, ", w)
+	var pages := [["quedada", func() -> void: _reopen(x)], ["tu coche", func() -> void:
+		_reopen(x)
+		m.go(m.meets.page_mine)], ["concurso", func() -> void:
+		_reopen(x)
+		m.go(m.meets.page_contest)]]
+	for k in w: pages.append(["coche " + k, func() -> void: _reopen(x, w[k])])
+	if w.has("sells"): pages.append(["precio", func() -> void:
+		_reopen(x, w.sells)
+		m.go(m.meets.page_deal)])
+	if w.has("swaps"): pages.append(["cambio", func() -> void:
+		_reopen(x, w.swaps)
+		m.go(m.meets.page_swap)])
+	if w.has("races"): pages.append(["pique", func() -> void:
+		_reopen(x, w.races)
+		m.go(m.meets.page_duel)])
+	for p in pages:
+		p[1].call()
+		for i in 3: await get_tree().process_frame
+		_layout(p[0])
+		_clipped(p[0])
+		var cnt := _controls(m.layer).size()
+		var off := 0
+		for i in cnt:
+			p[1].call()
+			await get_tree().process_frame
+			var cs := _controls(m.layer)
+			if i >= cs.size(): continue
+			var c: Control = cs[i]
+			var nm := _name(c)
+			if nm in ["Ir a la recta", "Volver a conducir", "Modo foto"] or nm.begins_with("Comprar por") or nm.begins_with("Cerrar el cambio") or nm.begins_with("Participar"): continue      # se prueban aparte
+			if c is Button and _current_topic(c): continue
+			if c.disabled:
+				off += 1
+				if nm == "": _ok("botón apagado sin motivo en " + p[0], false)
+				continue
+			var before := _meet_state(g)
+			c.pressed.emit()
+			for j in 2: await get_tree().process_frame
+			n += 1
+			if _meet_state(g) == before: _ok("sin efecto: %s / %s" % [p[0], nm], false)
+		print("%-14s %d controles, %d apagados con su motivo" % [p[0], cnt, off])
+	# concurso de verdad
+	_reopen(x)
+	var money := Career.money()
+	await _click("Concurso de estilo")
+	await _click("Participar con tu")
+	_ok("concurso votado: quedas %dº y cobras %d" % [int(m.meets._res.pos) + 1, Career.money() - money], _has("VOTOS") and _has("%dº  Tú" % (int(m.meets._res.pos) + 1)) and Career.money() - money >= int(m.meets._res.money))
+	_layout("votos")
+	_clipped("votos")
+	await _click("Volver")
+	_ok("solo se concursa una vez", _controls(m.layer).any(func(c: Control) -> bool: return c is Button and c.text.begins_with("Concurso de estilo: quedaste")))
+	# foto desde la quedada y vuelta
+	await _click("Modo foto")
+	_ok("modo foto en la quedada", _top() == "page" and m.photo.cam != null and m.photo.cam.current)
+	m.back()
+	for i in 3: await get_tree().process_frame
+	_ok("al cerrar la foto vuelve la cámara de la quedada", _top() == "page_list" and m.meets.cam.current)
+	# un acelerón
+	_reopen(x, w.get("races", 0))
+	await _click("Que lo haga sonar")
+	var top := 0.0
+	var c0: Car = x.cars[m.meets.sel]
+	for i in 420:
+		await get_tree().process_frame
+		top = maxf(top, c0.rpm() if x.cars[m.meets.sel].audio else 0.0)
+	_ok("sube a %d vueltas y se apaga solo" % roundi(top), top > c0.spec.redline * 0.6 and c0.audio == null)
+	# salir
+	_reopen(x)
+	var ev := InputEventAction.new()
+	ev.action = "ui_cancel"
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	for i in 5: await get_tree().process_frame
+	_ok("con atrás se vuelve a conducir", m.stack.is_empty() and not g.held and m.meets.cam == null and g.rig.cam.current and not x.quiet)
+	for i in 60: await get_tree().process_frame
+	_ok("no se vuelve a abrir sola", m.stack.is_empty())
+	m.pause()
+	for i in 3: await get_tree().process_frame
+	_layout("pausa con quedada")
+	await _click("Quedada: ")
+	_ok("se entra desde la pausa", _top() == "page_list" and not get_tree().paused and m.meets.cam.current)
+	m.resume()
+	for i in 3: await get_tree().process_frame
+	# mapa
+	m.open_map()
+	for i in 3: await get_tree().process_frame
+	var l := g.meets.list()
+	_ok("el mapa enseña %d quedadas" % l.size(), l.size() == 3 and m.roam._map.icons.filter(func(q: Array) -> bool: return q[1] == "meet").size() == 3)
+	m.roam.pick(l[1], true)
+	await get_tree().process_frame
+	_layout("mapa meet")
+	await _click("Viajar")
+	await _in_meet_game()
+	_ok("viajar lleva a la puerta de la otra", g.meets.live.values().any(func(q: Meet) -> bool: return q.o.key == l[1].o.key and q.near() < 90.0))
+
+
+func _current_topic(c: Button) -> bool:
+	return {"¿Qué le has hecho?": "hecho", "¿Corre mucho?": "corre", "¿Lo vendes?": "venta"}.get(c.text, "-") == m.meets._asked
+
+
+## Textos de botones que no caben en su botón
+func _clipped(title: String) -> void:
+	for c in _controls(m.layer):
+		if c is Button and c.text != "" and not c.clip_text:
+			var w: float = c.get_theme_font("font").get_string_size(c.text, 0, -1, c.get_theme_font_size("font_size")).x
+			if w > c.size.x + 1.0: _ok("no cabe en %s: %s" % [title, c.text], false)
+	for p in m.layer.get_children(): if p is PanelContainer:
+		for l in p.find_children("*", "Label", true, false):
+			var r: Rect2 = l.get_global_rect()
+			if r.size.x > 0.0 and (r.end.x > p.get_global_rect().end.x + 1.0): _ok("se sale en %s: %s" % [title, l.text], false)
+
+
+func _meet_deals(g: Roam, x: Meet) -> void:
+	var o := x.o
+	var i := -1
+	for k in x.guests.size(): if x.guests[k].sells and i < 0 and Meets.cannot_buy(x.guests[k], o) == "": i = k
+	if i < 0:
+		x.guests[0].sells = true
+		i = 0
+	var w: Dictionary = x.guests[i]
+	_reopen(x, i)
+	await _click("Hablar del precio")
+	_layout("precio")
+	for k in 3: await _click("−5 %") if Meets.haggles(w, o) == k and Meets.price(w, o) == int(w.ask) else null
+	_ok("regateo: pedía %d, queda en %d tras %d intentos" % [w.ask, Meets.price(w, o), Meets.haggles(w, o)], Meets.haggles(w, o) > 0 and not (Meets.haggles(w, o) == 3 and _controls(m.layer).any(func(c: Control) -> bool: return c is Button and c.text == "−5 %")))
+	var money := Career.money()
+	var n0 := Career.garage().size()
+	await _click("Comprar por")
+	_ok("comprado por %d" % (money - Career.money()), Career.garage().size() == n0 + 1 and money - Career.money() == Meets.price(w, o) and _top() == "page_closed")
+	_layout("trato hecho")
+	await _click("Mandarlo al garaje")
+	_ok("el sitio queda vacío y sale como tuyo", x.cars[i] == null and _top() == "page_list" and _has("Ya es tuyo"))
+	_reopen(x, i)
+	await get_tree().process_frame
+	_ok("la ficha del que ya no está no rompe nada", _top() == "page_car" and not _controls(m.layer).any(func(c: Control) -> bool: return c is Button and c.text.begins_with("Hablar")))
+	# cambio: se va el tuyo y sales con el otro
+	var s := -1
+	for k in x.guests.size(): if k != i and x.cars[k] and s < 0: s = k
+	var q: Dictionary = x.guests[s]
+	q.swaps = true
+	var me := m.meets.mine() as Dictionary
+	SaveGame.data.money = 5000000
+	q.ask = roundi(Career.sell_value(me) * 1.3)
+	_ok("cambio posible: %s" % Meets.cannot_swap(q, o, me), Meets.cannot_swap(q, o, me) == "")
+	_reopen(x, s)
+	await _click("Ofrecer mi coche a cambio")
+	_layout("cambio")
+	await _click("Cerrar el cambio")
+	var got := int(m.meets._bought)
+	_ok("cambiado: el tuyo ya no está y el nuevo sí", Career.car(int(me.uid)).is_empty() and not Career.car(got).is_empty() and _top() == "page_closed")
+	_ok("solo se puede salir con el nuevo", not _controls(m.layer).any(func(c: Control) -> bool: return c is Button and c.text.begins_with("Mandarlo")))
+	await _click("Salir conduciéndolo")
+	for k in 3: await get_tree().process_frame
+	g = await _in_meet_game()
+	_ok("sales con el %s, en la misma quedada" % g.player.spec.model, g.player.spec.id == q.car.id and int(g.cfg.uid) == got and g.meets.here(120.0) != null and m.meets.cam == null)
+	x = g.meets.here(120.0)
+	_ok("los dos sitios siguen vacíos", x.cars.filter(func(c: Variant) -> bool: return c == null).size() == 2)
+	# venta: se fuerza un pretendiente buscando uno entre todas las noches
+	await _park_in(g, x)
+	var mine: Dictionary = m.meets.mine()
+	for k in 4000:
+		if not Meets.suitor(x.o, mine).is_empty(): break
+		x.o.seed = int(x.o.seed) + 1
+	if Meets.suitor(x.o, mine).is_empty(): print("  (este coche no tiene quien lo quiera)")
+	else:
+		var offer := int(Meets.suitor(x.o, mine).offer)
+		_reopen(x)
+		await _row("puntos de estilo")
+		_ok("la oferta sale en tu ficha", _top() == "page_mine" and _controls(m.layer).any(func(c: Control) -> bool: return c is Button and c.text == "Aceptar la oferta"))
+		money = Career.money()
+		await _click("Aceptar la oferta")
+		_layout("vender")
+		await _click("Vender por")
+		for k in 3: await get_tree().process_frame
+		g = await _in_meet_game()
+		_ok("vendido por %d y sigues con el otro (%s)" % [Career.money() - money, g.player.spec.model], Career.money() - money == offer and Career.car(int(mine.uid)).is_empty() and int(g.cfg.uid) == int(Career.current().uid))
+
+
+func _meet_duel(g: Roam, x: Meet) -> void:
+	var i := -1
+	for k in x.guests.size(): if x.guests[k].races and i < 0: i = k
+	if i < 0:
+		x.guests[0].races = true
+		i = 0
+	var w: Dictionary = x.guests[i]
+	var o := x.o
+	var prize := Meets.duel_prize(w, g.player.spec)
+	for round_ in 2:
+		if round_ == 0:
+			_reopen(x, i)
+			await _click("Picarse en la recta")
+			_layout("ficha del pique")
+			await _click("Ir a la recta")
+		else: await _click("Revancha")
+		for k in 3: await get_tree().process_frame
+		g = await _in_meet_game()
+		var s := g.session as MeetDrag
+		_ok("en la recta con %s y su %s" % [s.rival.who, s.cars[1].spec.model if s.cars[0] == g.player else s.cars[0].spec.model], g.cars.size() == 2 and g.cars.any(func(c: Car) -> bool: return c != g.player and c.spec.id == w.car.id and c.driver_name == w.who) and not g.held and m.stack.is_empty())
+		_ok("frente a frente: %.1f m" % g.cars[0].global_position.distance_to(g.cars[1].global_position), g.cars[0].global_position.distance_to(g.cars[1].global_position) < 9.0)
+		if round_ == 0:      # volver a empezar desde la pausa
+			m.pause()
+			for k in 3: await get_tree().process_frame
+			await _click("Volver a empezar")
+			for k in 3: await get_tree().process_frame
+			g = await _in_meet_game()
+			_ok("volver a empezar monta otro pique", g.session is MeetDrag and g.session != s)
+			s = g.session
+		s._give_ai(g.player, 1.0, 0.6, 0.95, 3)
+		s.ai[g.player].home_bias = s.road.lane_of(s.cars.find(g.player))
+		s.ai[s.cars[1 - s.cars.find(g.player)]].skill = 0.2
+		var fame := Meets.fame()
+		var money := Career.money()
+		await _wait(func() -> bool: return m.stack.size() > 0, 90.0)
+		for k in 3: await get_tree().process_frame
+		_ok("resultado: %s" % s.result, m.stack.size() == 1 and _top() == "page_results" and _has("402 metros") and _has("Fama") != (round_ == 1))
+		_layout("resultado del pique")
+		_clipped("resultado del pique")
+		if round_ == 0: _ok("se paga lo prometido y sube la fama", (Career.money() - money >= prize if s.result.won else Career.money() == money) and Meets.fame() > fame)
+		else: _ok("la revancha no paga", Career.money() == money and Meets.fame() == fame)
+	await _click("Volver a la quedada")
+	for k in 3: await get_tree().process_frame
+	g = await _in_meet_game()
+	_ok("de vuelta en la quedada, sin carrera", g.session == null and g.meets.live.has(o.key) and g.meets.here(120.0) != null and m.stack.is_empty())

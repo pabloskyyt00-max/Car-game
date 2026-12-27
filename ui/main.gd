@@ -32,6 +32,7 @@ var sponsors := SponsorPages.new(self)
 var team := TeamPages.new(self)
 var practice := PracticePages.new(self)
 var photo := PhotoPage.new(self)
+var meets := MeetPages.new(self)
 var pad: PadNav
 var _focus := {}                 ## página -> qué botón tenía elegido, para volver a él
 var _shown := ""
@@ -429,6 +430,7 @@ func _process(dt: float) -> void:
 	saves.tick()
 	team.tick()
 	photo.tick(dt)
+	meets.tick(dt)
 	roam.tick()
 	if game == null and stack.size() and stack[-1].get_object() is WorkPages: stack[-1].get_object().tick(dt)
 	if _save_t < 0.0: return
@@ -461,7 +463,7 @@ func _pinch(ev: InputEvent) -> InputEvent:
 
 func _unhandled_input(ev: InputEvent) -> void:
 	if ev.is_action_pressed("ui_cancel") and not (game and stack.is_empty()):
-		if game and stack.size() == 1 and stack[0] == page_pause: resume()
+		if _at_root(): resume()
 		elif stage is ShopScene and stage.job.has("key"): shop.stop_job()
 		else: back()
 		get_viewport().set_input_as_handled()
@@ -479,7 +481,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 func _notification(w: int) -> void:
 	if w == NOTIFICATION_WM_GO_BACK_REQUEST:
 		if game and stack.is_empty(): pause()
-		elif game and stack.size() == 1 and stack[0] == page_pause: resume()
+		elif _at_root(): resume()
 		elif stack.size() > 1: back()
 		elif game == null: quit()
 	elif w == NOTIFICATION_APPLICATION_PAUSED or (w == NOTIFICATION_WM_WINDOW_FOCUS_OUT and not "--ventana" in OS.get_cmdline_user_args()):
@@ -1009,6 +1011,7 @@ func _tab_sound(c: Container) -> void:
 	_s_pct(c, "Motores", "vol_engine", 0.0, 1.0)
 	_s_pct(c, "Neumáticos, viento y ambiente", "vol_fx", 0.0, 1.0)
 	_s_pct(c, "Menús", "vol_ui", 0.0, 1.0)
+	_s_pct(c, "Música de las quedadas", "vol_music", 0.0, 1.0)
 
 
 func _tab_save(c: Container) -> void:
@@ -1121,13 +1124,14 @@ func start(cfg: Dictionary) -> void:
 	if not PlayerInput.photo_pressed.is_connected(photo.key): PlayerInput.photo_pressed.connect(photo.key)
 	game.pause_requested.connect(func() -> void:
 		if stack.is_empty(): pause()
-		elif stack.size() == 1 and stack[0] == page_pause: resume())
+		elif _at_root(): resume())
 	if free:
 		(game as Roam).map_requested.connect(open_map)
 		(game as Roam).race_wanted.connect(func(rid: String) -> void:
 			if game.stopped() or not stack.is_empty(): return
 			pause()
 			go(roam.page_race.bind(rid)))
+		(game as Roam).meet_wanted.connect(func(x: Meet) -> void: if not game.stopped() and stack.is_empty(): meets.enter(x))
 	game.results_ready.connect(func(r: Array) -> void:
 		_results = r
 		stack.clear()
@@ -1272,12 +1276,22 @@ func street_race(rid: String, level: int) -> void:
 	get_tree().paused = false
 	g.held = false
 	await g.start_race(rid, level)
+	_loaded()
+
+
+## Fuera la pantalla de carga; si la sala se cerró mientras tanto, se atiende ahora
+func _loaded() -> void:
 	if _loading: _loading.queue_free()
 	_loading = null
 	if _after.is_valid():
 		var f := _after
 		_after = Callable()
 		f.call()
+
+
+## En la primera página de la pausa o de una quedada: atrás es volver a conducir
+func _at_root() -> bool:
+	return game != null and stack.size() == 1 and (stack[0] == page_pause or stack[0] == meets.page_list)
 
 
 func resume() -> void:
@@ -1290,6 +1304,9 @@ func resume() -> void:
 
 func restart() -> void:
 	if game is Roam:
+		if game.session is MeetDrag:
+			meets.again()
+			return
 		street_race((game as Roam).race.id, (game as Roam).race_level)
 		return
 	if game.skill:      # una prueba de habilidad vuelve a empezar al instante
@@ -1378,6 +1395,9 @@ func _dim() -> void:
 
 
 func page_results() -> void:
+	if game.session is MeetDrag:
+		meets.page_duel_end()
+		return
 	if game.cfg.has("stage") and not game.online:
 		rally.page_result()
 		return

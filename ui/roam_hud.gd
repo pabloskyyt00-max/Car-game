@@ -94,7 +94,7 @@ func _update_map(dt: float) -> void:
 	_icon_t -= dt
 	if _icon_t < 0.0:
 		_icon_t = 0.5
-		map.icons = [] if roam.session else _icons.map(func(q: Dictionary) -> Array: return [Vector2(q.pos.x, q.pos.z), q.kind, Goals.medal(q.kind, q.name), false])
+		map.icons = [] if roam.session else (_icons + roam.meets.list()).map(func(q: Dictionary) -> Array: return [Vector2(q.pos.x, q.pos.z), q.kind, Goals.medal(q.kind, q.name), false])
 		map.set_route(roam.gps_ahead())
 	map.refresh()
 

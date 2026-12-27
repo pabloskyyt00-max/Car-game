@@ -251,6 +251,7 @@ func page_pause() -> void:
 	if g is Roam:
 		var r: Roam = g
 		c.add_child(Kit.button("Mapa", m.go.bind(m.roam.page_map), 30))
+		if r.meets.here(): c.add_child(m.meets.button(r.meets.here(), 30))
 		for id in r.mates: if r.mates[id].fresh < 6.0:
 			c.add_child(Kit.button("Ir con %s" % r.mates[id].driver_name, func() -> void:
 				if r.mates.has(id): m.roam_travel(r.pose_by(id)), 30))

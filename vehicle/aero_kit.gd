@@ -9,14 +9,23 @@ static func mount(id: String) -> Dictionary:
 	return _mounts[id]
 
 
+## Si en este coche hay dónde sujetar la pieza: las pick-up y los buggies van demasiado altos para un labio o un difusor
+static func fits(id: String, part: String) -> bool:
+	match part:
+		"wing": return not mount(id).stock_wing
+		"split": return mount(id).front.size() > 1
+		"diff": return mount(id).rear.size() > 1
+	return true
+
+
 static func build(sp: VehicleSpec, l: Dictionary, body_mat: Material, carbon: Material) -> Node3D:
 	var root := Node3D.new()
 	if not sp.takes_kit(): return root
 	var m := mount(sp.id)
 	if l.wing > 0 and not m.stock_wing: _wing(root, sp, m, l.wing, body_mat if l.wingm == 1 else carbon)
-	if l.split > 0: _add(root, _splitter(m, l.split), carbon)
+	if l.split > 0 and fits(sp.id, "split"): _add(root, _splitter(m, l.split), carbon)
 	if l.skirt > 0: _add(root, _skirts(m), carbon)
-	if l.diff > 0: _add(root, _diffuser(m), carbon)
+	if l.diff > 0 and fits(sp.id, "diff"): _add(root, _diffuser(m), carbon)
 	return root
 
 

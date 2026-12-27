@@ -30,11 +30,14 @@ func _init() -> void:
 		idx["mundos/" + w] = _pack(out, "mundos/" + w, l)
 	var shop := ["res://data/zones.json", "res://data/engines.json"]
 	for f in DirAccess.get_files_at("res://assets/shop"):
-		if not f.ends_with(".glb"): continue
+		if not f.ends_with(".glb") or f == "quedada.glb": continue
 		if f.begins_with("motor_"): idx["motores/" + f.get_basename().substr(6)] = _pack(out, "motores/" + f.get_basename().substr(6), ["res://assets/shop/" + f])
 		else: shop.append("res://assets/shop/" + f)
 	for f in DirAccess.get_files_at("res://assets/audio"): if f.begins_with("t_") and f.ends_with(".wav"): shop.append("res://assets/audio/" + f)
 	idx["taller"] = _pack(out, "taller", shop)
+	var meet := ["res://assets/shop/quedada.glb"]
+	for f in DirAccess.get_files_at("res://assets/shop"): if f.begins_with("musica_") and f.ends_with(".ogg"): meet.append("res://assets/shop/" + f)
+	idx["quedada"] = _pack(out, "quedada", meet)
 	FileAccess.open("res://data/packs.json", FileAccess.WRITE).store_string(JSON.stringify(idx))
 	var sum := 0
 	for k in idx: sum += int(idx[k][0])

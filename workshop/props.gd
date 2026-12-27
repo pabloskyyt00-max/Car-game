@@ -12,6 +12,10 @@ const M := {
 	"SBeacon": [Color(1.0, 0.45, 0.02), 0.0, 0.3, 3.0], "SSteel": [Color(0.42, 0.43, 0.45), 0.9, 0.38], "SGray": [Color(0.24, 0.25, 0.26), 0.2, 0.6], "SFloor": [Color(0.30, 0.30, 0.295), 0.0, 0.42], "SWall": [Color(0.56, 0.56, 0.54), 0.0, 0.88],
 	"SCeil": [Color(0.30, 0.31, 0.32), 0.0, 0.9], "SSky": [Color(0.62, 0.76, 0.95), 0.0, 1.0, 1.1], "SShutter": [Color(0.40, 0.42, 0.44), 0.6, 0.5], "SFacade": [Color(0.42, 0.36, 0.30), 0.0, 0.9], "SSheet": [Color(0.36, 0.40, 0.42), 0.5, 0.6],
 	"SRust": [Color(0.20, 0.075, 0.03), 0.1, 0.9], "SContainer": [Color(0.05, 0.15, 0.20), 0.1, 0.65],
+	# quedadas: las que cambian con cada una se duplican antes de teñirlas
+	"MLed": [Color(0.55, 0.15, 1.0), 0.0, 0.4, 4.0], "MCloth": [Color(0.02, 0.02, 0.025), 0.0, 0.92], "MCloth2": [Color(0.55, 0.05, 0.04), 0.0, 0.85], "MScreen": [Color(0.25, 0.55, 0.9), 0.0, 0.2, 1.2],
+	"MFlood": [Color(1.0, 0.95, 0.86), 0.0, 0.3, 0.2], "MTent": [Color(0.80, 0.79, 0.76), 0.0, 0.8], "MTentIn": [Color(0.42, 0.41, 0.40), 0.0, 0.9], "MTent2": [Color(0.60, 0.05, 0.04), 0.0, 0.8],
+	"MInflate": [Color(0.03, 0.03, 0.035), 0.0, 0.42], "MInflate2": [Color(0.45, 0.12, 0.85), 0.0, 0.42], "MGold": [Color(0.95, 0.68, 0.22), 1.0, 0.18], "MSilver": [Color(0.86, 0.87, 0.89), 1.0, 0.16], "MBronze": [Color(0.72, 0.42, 0.22), 1.0, 0.24],
 }
 const RUSTY := {"SSheet": 0.45, "SRust": 0.7, "SContainer": 0.35, "SFloor": 0.0}
 static var _c := {}

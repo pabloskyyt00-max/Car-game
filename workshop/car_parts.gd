@@ -82,6 +82,20 @@ static func in_car(key: String) -> bool:
 	return split(key)[0] in IN_CAR
 
 
+## Piezas del motor que lleva de verdad este coche: con turbo o sin él, de carburador o de inyección
+static func motor(sp: VehicleSpec) -> Array:
+	var tb := turbos(sp)
+	var carb := String(sp.tech.get("aspiration", "")).begins_with("Carburador")
+	return (engines().get(kind(sp), {}) as Dictionary).keys().filter(func(q: String) -> bool: return not _skip(q, tb, carb))
+
+
+static func _skip(q: String, tb: int, carb: bool) -> bool:
+	var s := split(q)
+	if s[0] == "turbo": return s[1] > tb and not (tb == 1 and s[1] == 1)
+	if carb and q in ["admision", "inyeccion"]: return true
+	return not carb and q == "carburador"
+
+
 ## Despiece completo: clave -> {n nombre, g grupo, w parte del precio, f mínimo, fix, st puesto, need claves que hay que quitar antes, bolts, race, eng}
 static func of(id: String) -> Dictionary:
 	if _defs.has(id): return _defs[id]
@@ -94,11 +108,7 @@ static func of(id: String) -> Dictionary:
 	var diesel := "diésel" in String(sp.tech.get("engine", "")) or "diésel" in String(sp.tech.get("aspiration", ""))
 	var n := {}
 	for q in e: n[split(q)[0]] = int(n.get(split(q)[0], 0)) + 1
-	var skip := func(q: String) -> bool:
-		var s := split(q)
-		if s[0] == "turbo": return s[1] > tb and not (tb == 1 and s[1] == 1)
-		if carb and q in ["admision", "inyeccion"]: return true
-		return not carb and q == "carburador"
+	var skip := func(q: String) -> bool: return _skip(q, tb, carb)
 	for q: String in e:
 		if skip.call(q): continue
 		var s := split(q)

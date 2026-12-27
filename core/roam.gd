@@ -6,6 +6,7 @@ var net: RoadNet
 var traffic: Traffic
 var people: People
 var goals: Goals
+var meets: MeetKeeper               ## quedadas de coches
 var dest: Variant = null            ## destino marcado (Vector3) o null
 var gps := PackedVector3Array()
 var gps_left := 0.0
@@ -14,6 +15,7 @@ var place := ""                     ## calle o carretera
 var limit := 0
 signal map_requested
 signal race_wanted(rid: String)
+signal meet_wanted(m: Meet)
 var race := {}                      ## carrera urbana en marcha
 var race_level := 0
 var props: StreetProps
@@ -21,6 +23,8 @@ var _hour0 := -1.0                  ## hora que hacía antes de un evento noctur
 var _path := PackedVector3Array()
 var _lead: TrafficCar               ## su recorrido
 var pilot := false                  ## la autoprueba conduce sola por su carril
+var blip := 0.0                     ## acelerón con el coche sujeto, en una quedada
+var pilot_input: Array = []         ## o hace exactamente esto: [volante, gas, freno]
 var _gps_k := 0
 var _gps_t := 0.0
 var _last_ok := Transform3D()
@@ -91,6 +95,11 @@ func build(c: Dictionary) -> void:
 	people.rain = atmo.rain
 	people.setup(world, player, int(cfg.seed) if not online else 0)
 	people.fill()
+	meets = MeetKeeper.new()
+	add_child(meets)
+	meets.setup(self)
+	meets.wanted.connect(func(m: Meet) -> void: meet_wanted.emit(m))
+	meets.fill()
 	ui = CanvasLayer.new()
 	add_child(ui)
 	hud = RoamHud.new()
@@ -153,6 +162,7 @@ func _bar(what: String) -> Callable:
 
 ## Donde lo dejaste, o uno de los puntos de viaje
 func _start_pose() -> Transform3D:
+	if int(cfg.get("meet", -1)) >= 0: return Meet.spot(Meets.PLACES[int(cfg.meet)].gate, Meets.PLACES[int(cfg.meet)].y)
 	var m: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/world/%s.json" % cfg.world))
 	var p: Array = Goals.state().pos
 	if int(cfg.start) < 0 and p.size() == 4 and absf(float(p[0])) < 3150.0 and absf(float(p[2])) < 3150.0:
@@ -195,15 +205,32 @@ func _go_to(xf: Transform3D) -> void:
 	rig.follow_reset()
 	traffic.fill()
 	people.fill()
+	if meets:
+		await meets.fetch(xf.origin, _bar("Descargando la quedada"))
+		meets.fill()
 	_gps_t = 0.0
 
 
 # --- Carreras urbanas ----------------------------------------------------------------------------------------------------
 ## Monta la carrera: lleva el coche a la parrilla, trae a los rivales y arranca la sesión. El menú pone la pantalla de carga.
 func start_race(rid: String, lv: int, seed_ := 0) -> void:
+	await _run_race(StreetData.find(rid), lv, seed_, StreetSession.new())
+
+
+## Un pique contra alguien de una quedada
+func start_duel(o: Dictionary, w: Dictionary) -> void:
+	var s := MeetDrag.new()
+	s.meet = o
+	s.rival = w
+	s.prize = Meets.duel_prize(w, player.spec)
+	await _run_race(MeetDrag.card(w), MeetDrag.LEVEL, 0, s, [{"id": w.car.id, "look": Look.of_car(w.car), "name": String(w.who), "tune": Meets.tune_of(w.car)}])
+
+
+func _run_race(def: Dictionary, lv: int, seed_: int, s: StreetSession, guests: Array = []) -> void:
+	var rid: String = def.id
 	if session: _clear_race()
 	set_dest(null)
-	race = StreetData.find(rid)
+	race = def
 	race_level = lv
 	ready_to_run = false
 	loading.emit("Cortando las calles", 0.05)
@@ -226,7 +253,7 @@ func start_race(rid: String, lv: int, seed_ := 0) -> void:
 	rng.seed = seed_ if seed_ != 0 else randi()
 	cfg.kind = GridBuilder.Kind.BALANCED
 	_used_paints.clear()
-	var rivals := await _pick_rivals(Perf.tuned(cfg.vehicle, {} if cfg.trial else Career.tune_of(Career.car(int(cfg.uid)))), n, rng)
+	var rivals: Array = guests if guests.size() else await _pick_rivals(Perf.tuned(cfg.vehicle, {} if cfg.trial else Career.tune_of(Career.car(int(cfg.uid)))), n, rng)
 	var ids := rivals.map(func(r: Dictionary) -> String: return r.id)
 	await Packs.fetch(Packs.need(ids), 60.0, _bar("Descargando los coches rivales"))
 	if not Lite.on(): await Packs.fetch(Packs.need(ids, true), 20.0, _bar("Descargando los coches rivales"))
@@ -239,7 +266,7 @@ func start_race(rid: String, lv: int, seed_ := 0) -> void:
 		if i == slot:
 			cars.append(player)
 			continue
-		var c := Car.create(rivals[k].id, _rival_look(rng, k), false, names[k], rivals[k].tune)
+		var c := Car.create(rivals[k].id, rivals[k].look if guests.size() else _rival_look(rng, k), false, rivals[k].name if guests.size() else names[k], rivals[k].tune)
 		k += 1
 		cars.append(c)
 		add_child(c)
@@ -251,7 +278,6 @@ func start_race(rid: String, lv: int, seed_ := 0) -> void:
 		await get_tree().process_frame
 	traffic.others = cars.filter(func(c: Car) -> bool: return c != player)
 	traffic.racing = true
-	var s := StreetSession.new()
 	session = s
 	s.official = not cfg.trial
 	s.uid = int(cfg.uid)
@@ -371,7 +397,9 @@ func _physics_process(dt: float) -> void:
 	if not ready_to_run: return
 	if session and session.ai.has(player): pass
 	elif pilot and session == null: _autopilot()
-	elif held: _hands_off()
+	elif held:
+		_hands_off()
+		if blip > 0.0: player.input.throttle = blip      # en punto muerto, para que lo oigan
 	else: PlayerInput.fill(player.input)
 	if online: _net_step()
 	_km += absf(player.speed) * dt / 1000.0
@@ -390,6 +418,12 @@ func _physics_process(dt: float) -> void:
 
 ## Sigue el mismo tipo de recorrido que los coches del tráfico: frena en las curvas, rodea las glorietas y no embiste a nadie
 func _autopilot() -> void:
+	if pilot_input.size() == 3:
+		player.input.analog_steer = true
+		player.input.steer = pilot_input[0]
+		player.input.throttle = pilot_input[1]
+		player.input.brake = pilot_input[2]
+		return
 	var p := player.global_position
 	if _lead == null or _lead.at(_lead.s).distance_to(p) > 25.0:
 		var h: Array = goals.here
