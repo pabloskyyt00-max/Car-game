@@ -46,7 +46,7 @@ dl div{display:flex;gap:7px}dt{color:var(--ink);font-weight:700}dd{margin:0}
 <script>
 {
 const DENTRO = false;
-const PACK = [{"u": "datos/p00.bin", "n": 10993582}, {"u": "datos/p01.bin", "n": 11810480}, {"u": "datos/p02.bin", "n": 6167509}];
+const PACK = [{"u": "datos/p00.bin", "n": 11033346}, {"u": "datos/p01.bin", "n": 11841912}, {"u": "datos/p02.bin", "n": 6142313}];
 const WASM = [{"u": "datos/w00.bin", "n": 5053295}, {"u": "datos/w01.bin", "n": 4514317}];
 const $ = i => document.getElementById(i), sleep = ms => new Promise(r => setTimeout(r, ms));
 const total = [...PACK, ...WASM].reduce((a, p) => a + p.n, 0), mb = n => Math.round(n / 1048576);
