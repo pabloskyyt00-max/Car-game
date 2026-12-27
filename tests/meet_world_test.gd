@@ -26,6 +26,10 @@ func _ready() -> void:
 	print("== ", pl.name)
 	g.meets.open = [{"ed": 77, "place": k, "theme": o.tema, "seed": hash([77, k]), "key": "x"}]
 	g.meets.ed = Meets.edition(g.meets.clock())
+	var other: int = (k + 1) % 5 if k != 0 else 2      # se llega desde otra quedada, que se recoge mientras se monta esta (la 1 está junto a la salida)
+	g.meets.open.append({"ed": 77, "place": other, "theme": o.tema, "seed": hash([77, other]), "key": "y"})
+	await g.travel(g.meets.gate(g.meets.open[1]))
+	ok(g.meets.live.has("y"), "montada la primera")
 	await g.travel(g.meets.gate(g.meets.open[0]))
 	ok(g.meets.live.has("x"), "montada al llegar")
 	if not g.meets.live.has("x"):

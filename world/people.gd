@@ -274,7 +274,8 @@ func _want() -> int:
 
 ## Público de una carrera: gente animando a los dos lados de una línea. rows = [punto, hacia dónde mira, cota de la calzada]
 ## En las quedadas, además, la postura.
-func crowd(rows: Array, tag := 1) -> void:
+func crowd(rows: Array, tag := 1) -> Array:
+	var out := []
 	for q in rows:
 		var w := _person()
 		w.fixed = true
@@ -291,6 +292,12 @@ func crowd(rows: Array, tag := 1) -> void:
 		w.phase = _rng.randf() * TAU
 		w.speed = _rng.randf_range(0.8, 1.25)
 		folk.append(w)
+		out.append(w)
+	return out
+
+
+func dismiss(who: Array) -> void:
+	folk = folk.filter(func(w: Person) -> bool: return not w in who)
 
 
 func clear_crowd(tag := 1) -> void:

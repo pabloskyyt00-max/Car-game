@@ -72,26 +72,36 @@ func page_setup() -> void:
 func page_pause() -> void:
 	var g: Roam = m.game
 	m._dim()
-	var v: VBoxContainer = m._panel(520, "Pausa", summary(g.net))
-	m._gap(v)
-	v.add_child(Kit.button("Continuar", m.resume, 32, true))
-	if g.session == null: v.add_child(Kit.button("Mapa", m.go.bind(page_map), 32))
-	if g.session == null and g.jobs: v.add_child(Kit.button("Encargo en marcha" if g.jobs.on() else "Encargos", m.go.bind(m.jobs.page_board), 32))
-	if g.wanted(): v.add_child(Kit.button("Entregarte a la policía", surrender, 32))
-	if g.session == null and g.meets.here() and not g.wanted(): v.add_child(m.meets.button(g.meets.here()))
+	var l: Array[Control] = []
+	if g.session == null: l.append(Kit.button("Mapa", m.go.bind(page_map), 32))
+	if g.session == null and g.jobs: l.append(Kit.button("Encargo en marcha" if g.jobs.on() else "Encargos", m.go.bind(m.jobs.page_board), 32))
+	if g.wanted(): l.append(Kit.button("Entregarte a la policía", surrender, 32))
+	if g.session == null and g.meets.here() and not g.wanted(): l.append(m.meets.button(g.meets.here()))
 	if g.session:
-		v.add_child(Kit.button("Volver a empezar la carrera", m.restart, 32))
-		v.add_child(Kit.button("Abandonar la carrera", keep_driving, 32))
-	if not g.goals.route.is_empty(): v.add_child(Kit.button("Abandonar la ruta", func() -> void:
+		l.append(Kit.button("Volver a empezar la carrera", m.restart, 32))
+		l.append(Kit.button("Abandonar la carrera", keep_driving, 32))
+	if not g.goals.route.is_empty(): l.append(Kit.button("Abandonar la ruta", func() -> void:
 		g.goals.abort_route()
 		m.resume(), 32))
 	var cost := g.repair_price()
-	if cost > 0: v.add_child(Kit.guarded("Reparar el coche · %s" % Career.fmt(cost), "Con la policía detrás no puedes reparar" if g.wanted() else "" if Career.money() >= cost else "Te faltan %s" % Career.fmt(cost - Career.money()), func() -> void:
+	if cost > 0: l.append(Kit.guarded("Reparar el coche · %s" % Career.fmt(cost), "Con la policía detrás no puedes reparar" if g.wanted() else "" if Career.money() >= cost else "Te faltan %s" % Career.fmt(cost - Career.money()), func() -> void:
 		if g.repair(): m.toast("Coche reparado")
 		m._rebuild(), 32, false))
-	v.add_child(m.photo.button(32))
-	v.add_child(Kit.button("Ajustes", m.go.bind(m.page_settings), 32))
-	v.add_child(Kit.button("Salir al menú", m.quit_to_menu, 32))
+	l.append(m.photo.button(32))
+	l.append(Kit.button("Ajustes", m.go.bind(m.page_settings), 32))
+	l.append(Kit.button("Salir al menú", m.quit_to_menu, 32))
+	# con mucho que hacer (policía, encargos, quedadas…) no cabe en una columna: se reparte en dos
+	var two := l.size() > (5 if Kit.big() else 7)
+	var v: VBoxContainer = m._panel(minf(960.0, m.size.x - 2.0 * m.margin() - 2.0 * m._safe()) if two else 520.0, "Pausa", summary(g.net))
+	m._gap(v)
+	v.add_child(Kit.button("Continuar", m.resume, 32, true))
+	var gr := GridContainer.new()
+	gr.columns = 2 if two else 1
+	v.add_child(gr)
+	for b in l:
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if two and b is Button: b.add_theme_font_size_override("font_size", 26)
+		gr.add_child(b)
 	m._gap(v)
 
 

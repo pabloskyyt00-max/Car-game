@@ -57,13 +57,13 @@ func _ready() -> void:
 
 
 func _state() -> int:
-	return hash([var_to_str([SaveGame.data.rally, SaveGame.data.sponsors, SaveGame.data.team]), [m.rally.tab, m.rally.diff, m.rally.weather, m.rally.hour, m.rally.back_way, m.sponsors.slot, m.practice.o, m.practice.place, m.practice.track, m.practice.back_way, m.practice.now, m.team._c1, m.team._c2, m.team._gift, Team.busy, Team.seen, Net.phase, m.show3d.shown if m.show3d else "", Net.pick], PlayerInput.capture.is_valid(), Cloud.state, Cloud.note, var_to_str(Settings.data), var_to_str([SaveGame.data.money, SaveGame.data.garage, SaveGame.data.current, SaveGame.data.slots, SaveGame.data.challenges, SaveGame.data.licences, SaveGame.data.id, SaveGame.data.cups]), m.cups.tab, m.cups.level, m.garage.sel, m.garage.tab, m.custom.tab, var_to_str(m.custom.draft), m.career.tab, m.dealer.sel, m.dealer.paint, m.dealer.sort, var_to_str([m.dealer.flt, m.dealer.cmp]), m.show3d.visual.paint_mat.get_shader_parameter("color") if m.show3d else null, m.stack.map(func(c: Callable) -> String: return str(c.get_method(), c.get_bound_arguments())), m._tab, var_to_str(m._last_cfg), m.game != null, get_tree().paused, Net.phase, var_to_str([Net.room, Net.running, Net.players.keys()]), m._toast.get_instance_id() if is_instance_valid(m._toast) else 0, _work_state()])
+	return hash([var_to_str([SaveGame.data.rally, SaveGame.data.sponsors, SaveGame.data.team]), [m.rally.tab, m.rally.diff, m.rally.weather, m.rally.hour, m.rally.back_way, m.sponsors.slot, m.practice.o, m.roam._meet, m.practice.place, m.practice.track, m.practice.back_way, m.practice.now, m.team._c1, m.team._c2, m.team._gift, Team.busy, Team.seen, Net.phase, m.show3d.shown if m.show3d else "", Net.pick], PlayerInput.capture.is_valid(), Cloud.state, Cloud.note, var_to_str(Settings.data), var_to_str([SaveGame.data.money, SaveGame.data.garage, SaveGame.data.current, SaveGame.data.slots, SaveGame.data.challenges, SaveGame.data.licences, SaveGame.data.id, SaveGame.data.cups]), m.cups.tab, m.cups.level, m.garage.sel, m.garage.tab, m.custom.tab, var_to_str(m.custom.draft), m.career.tab, m.dealer.sel, m.dealer.paint, m.dealer.sort, var_to_str([m.dealer.flt, m.dealer.cmp]), m.show3d.visual.paint_mat.get_shader_parameter("color") if m.show3d else null, m.stack.map(func(c: Callable) -> String: return str(c.get_method(), c.get_bound_arguments())), m._tab, var_to_str(m._last_cfg), m.game != null, get_tree().paused, Net.phase, var_to_str([Net.room, Net.running, Net.players.keys()]), m._toast.get_instance_id() if is_instance_valid(m._toast) else 0, _work_state()])
 
 
 func _work_state() -> int:
 	var s: Dictionary = SaveGame.data.scrap
 	var t := m.stage as ShopScene
-	return hash([var_to_str(s), m.yard.sel, m.yard.said, m.yard.tried.keys(), m.shop.st, m.shop.part, m.shop.todo, m.shop.bulk_q, m.shop.run.size(), m.shop.power, m.shop.faults.size(), [t.busy, t.tool, t.job.get("key", ""), t._hold, t._flip_to, t._shake] if t else [m.stage._shake if m.stage else 0.0]])
+	return hash([var_to_str(s), m.yard.sel, m.yard.said, m.yard.tried.keys(), m.shop.st, m.shop.part, m.shop.todo, m.shop.bulk_q, m.shop.run.size(), m.shop.power, m.shop.faults.size(), [t.busy, t.tool, t.job.get("key", ""), t._hold, t._flip_to, t._shake] if t else [m.stage._shake if m.stage and "_shake" in m.stage else 0.0]])
 
 
 func _controls(k: Node) -> Array:
@@ -142,6 +142,18 @@ func _at() -> String:
 
 ## Lleva la selección hasta un botón pulsando la cruceta, como lo haría una persona
 func _joy_to(t: String) -> bool:
+	for i in 60:      # hacia donde se ve el botón, como quien mira la pantalla; si por ahí no avanza, por el otro eje
+		if _at() == t: return true
+		var to := _controls(m.layer).filter(func(c: Control) -> bool: return c is Button and c.text == t and c.is_visible_in_tree())
+		var was := get_viewport().gui_get_focus_owner()
+		if to.is_empty(): break
+		var d: Vector2 = to[0].get_global_rect().get_center() - was.get_global_rect().get_center() if was else Vector2.DOWN
+		var h := 14 if d.x > 0.0 else 13
+		var v := 12 if d.y > 0.0 else 11
+		var first := v if absf(d.y) > 20.0 else h
+		await _joy(first)
+		if get_viewport().gui_get_focus_owner() == was: await _joy(h if first == v else v)
+		if get_viewport().gui_get_focus_owner() == was: break
 	for d in [12, 14, 11, 13, 12, 14, 12]:
 		for i in 26:
 			if _at() == t: return true
@@ -152,7 +164,7 @@ func _joy_to(t: String) -> bool:
 
 
 func _joy_open(t: String) -> void:
-	if not await _joy_to(t): print("    no se llega a «%s»: está en «%s»" % [t, _at()])
+	if not await _joy_to(t): _ok("con la cruceta se llega a «%s» (está en «%s»)" % [t, _at()], false)
 	await _joy(0)
 	for i in 3: await get_tree().process_frame
 
@@ -992,7 +1004,7 @@ func _buy_flow() -> void:
 	await _click("Comprar por")
 	_ok("comprado: queda en el garaje, en uso, y se cobra", Career.garage().size() == 1 and Career.current().id == "solenne_pico" and Career.money() == 15500 and m.stack[-1].get_method() == "page_garage")
 	await _click("Taller")
-	await _click("Neumáticos")
+	await _click("Ruedas")
 	var cost := Career.tyre_price(VehicleSpec.load_id("solenne_pico"), "Deportivo")
 	var before := Career.money()
 	await _click(Career.fmt(cost))

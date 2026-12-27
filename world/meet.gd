@@ -24,6 +24,7 @@ var _spots: Array = []
 var _cones: Array = []             ## [transformación, cuerpo]
 var _bulbs: MultiMeshInstance3D
 var _bulb_mat: StandardMaterial3D
+var _crowd: Array = []             ## las personas que ha puesto esta quedada
 var _rows: Array = []              ## gente: [sitio, mirada, cota, postura]
 var _arm := 0.0
 var _told := false                 ## ya se ha avisado de la llegada
@@ -87,7 +88,7 @@ func setup(q: Dictionary, r: Roam) -> void:
 func _exit_tree() -> void:
 	if roam and is_instance_valid(roam.meets) and roam.meets.live.size() < 2: ShopProps.forget()
 	if roam and is_instance_valid(roam.people):
-		roam.people.clear_crowd(2)
+		roam.people.dismiss(_crowd)      # solo los suyos: puede haber otra quedada montándose
 		if place.has("walk"): roam.people.close(Vector2(place.bay[0], place.bay[1]), false)
 
 
@@ -397,7 +398,7 @@ func _n(k: int) -> int:
 func _folk() -> void:
 	var l := _rows
 	if Lite.on(): l = l.filter(func(q: Array) -> bool: return l.find(q) % 2 == 0)
-	if roam.people: roam.people.crowd(l, 2)
+	if roam.people: _crowd = roam.people.crowd(l, 2)
 
 
 ## En el navegador, el modelo completo de cada coche llega cuando te acercas
