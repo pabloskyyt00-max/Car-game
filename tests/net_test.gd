@@ -281,6 +281,7 @@ func _paseo() -> void:
 	await get_tree().create_timer(2.0 + 2.5 * int(Net.players[Net.me].slot)).timeout
 	g.pilot = true
 	await get_tree().create_timer(float(arg.get("segundos", "20"))).timeout
+	if not is_instance_valid(g): return      # el anfitrión ya ha terminado la partida
 	print("CIELO %s hora %.4f nubes %.3f lluvia %.3f mojado %.3f a %.1f" % [arg.nombre, g.atmo.hour, g.atmo.cover, g.atmo.rain, g.atmo.wetness, Net.now() - float(g.cfg.t0)])
 	ok(g.mate_dots().size() == g.mates.size(), "todos en el mapa")
 	g.pilot = false

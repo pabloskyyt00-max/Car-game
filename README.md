@@ -338,7 +338,7 @@ godot --headless --max-fps 60 res://tests/cloud_test.tscn -- paso=… comun=… 
 godot --headless --fixed-fps 60 res://tests/ai_test.tscn -- 8 3 2 290       # coches, nivel, vueltas, segundos
 ```
 
-Una compilación exportada se comprueba sola con `Vertice.exe -- --autoprueba`.
+Una compilación exportada se comprueba sola con `Vertice.exe -- --autoprueba`. Con `motor` detrás hace un cambio de motor entero y corre con él (solo si la partida está vacía).
 
 ## Licencias
 

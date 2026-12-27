@@ -115,6 +115,9 @@ func _self_test() -> void:
 	if "mundo" in OS.get_cmdline_user_args():
 		await _self_test_world()
 		return
+	if OS.get_cmdline_user_args().has("motor"):
+		await _self_test_engine()
+		return
 	if "subasta" in OS.get_cmdline_user_args():
 		go(auction.page_hall)
 		while not stage is AuctionScene: await get_tree().process_frame
@@ -190,6 +193,55 @@ func _self_test_net() -> void:
 		worst = maxf(worst, mate.fresh)
 	var ok := far > 15.0 and worst < 3.0
 	print("AUTOPRUEBA EN RED %s · %s ve a %s moverse %.0f m · peor silencio %.2f s · %d ms · %d FPS · %.0f kB enviados" % ["CORRECTA" if ok else "FALLIDA", Settings.data.net_name, mate.driver_name if is_instance_valid(mate) else "nadie", far, worst, Net.players[Net.me].ping if Net.active() else 0, Engine.get_frames_per_second(), Net.sent / 1000.0])
+	if not Settings.is_web(): get_tree().quit(0 if ok else 1)
+
+
+## Cambio de motor de principio a fin: verlo, oírlo, montarlo y correr con él. Solo con la partida vacía, para no tocar la de nadie.
+func _self_test_engine() -> void:
+	if not Career.garage().is_empty():
+		print("AUTOPRUEBA MOTOR: hace falta una partida vacía")
+		return
+	var id := "hoshiro_sori"
+	var e := "v8_62"
+	var secs := 15.0
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("coche="): id = arg.get_slice("=", 1)
+		if arg.begins_with("cual="): e = arg.get_slice("=", 1)
+		if arg.begins_with("segundos="): secs = float(arg.get_slice("=", 1))
+		if arg.begins_with("calidad="): Settings.set_quality(int(arg.get_slice("=", 1)))
+	SaveGame.data.money = 2000000
+	Career.buy(id, 5)
+	garage.tab = 5
+	stack = [page_home, garage.page_garage, garage.page_workshop.bind(1)]
+	_rebuild()
+	while HoodKit.on(show3d.visual) == null: await get_tree().process_frame
+	print("AUTOPRUEBA MOTOR · capó levantado · caben %d" % Engines.list_for(id).size())
+	await get_tree().create_timer(4.0).timeout
+	engines.in_car = false
+	go(engines.page_engine.bind(1, e, -1))
+	while show3d.stand == null: await get_tree().process_frame
+	print("AUTOPRUEBA MOTOR · %s en el soporte" % Engines.name_of(e))
+	engines.hear(e)
+	var top := 0.0
+	var t := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t < 20000:
+		await get_tree().process_frame
+		for q in get_children(): if q is EngineDemo and not q.is_queued_for_deletion(): top = maxf(top, q._rpm)
+		if top > float(Engines.of(e).redline) * 0.95: break
+	print("AUTOPRUEBA MOTOR · ha sonado hasta %d rpm" % top)
+	engines._mount(1, e, -1)
+	await get_tree().create_timer(4.0).timeout
+	var cfg := Game.default_config()
+	cfg.merge({"mode": RaceSession.Mode.RACE, "laps": 1, "rivals": 3, "difficulty": 2, "weather": 0, "hour": 12.0}, true)
+	await start(cfg)
+	if game == null:
+		print("AUTOPRUEBA sin partida: ha vuelto al menú")
+		return
+	game.session._give_ai(game.player, 0.9, 0.5, 1.0, 3)
+	while game.session.clock < secs: await get_tree().process_frame
+	var p := game.player
+	var ok := p.spec.swapped == e and p.spec.sound_bank == String(Engines.of(e).bank) and p.speed > 5.0 and top > 3000.0
+	print("AUTOPRUEBA MOTOR %s · %s · %s con %s, %d CV · %.0f km/h · %d FPS" % ["CORRECTA" if ok else "FALLIDA", OS.get_name(), p.spec.id, Engines.name_of(p.spec.swapped), roundi(p.spec.peak_power().x), p.speed * 3.6, Engine.get_frames_per_second()])
 	if not Settings.is_web(): get_tree().quit(0 if ok else 1)
 
 
