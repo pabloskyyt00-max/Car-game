@@ -1,0 +1,211 @@
+{
+ "id": "norrland_rask",
+ "manufacturer": "Norrland",
+ "model": "Rask WR",
+ "year": 2021,
+ "category": "Rally",
+ "price": 192000,
+ "measured": {
+  "brake": 38.7,
+  "index": 760,
+  "lap": 109.99,
+  "lat_g": 1.27,
+  "t_0_100": 3.41,
+  "t_0_200": 11.77,
+  "v_max": 216
+ },
+ "description": "Coche de rally de verdad: cada marcha dura un suspiro, el turbo no se apaga nunca y las cuatro ruedas tiran igual. Corto de velocidad punta y largo de todo lo demás.",
+ "tech": {
+  "engine": "4 cilindros en línea · 1.6",
+  "aspiration": "Turbo",
+  "position": "Delantero transversal",
+  "gearbox": "6 marchas"
+ },
+ "scene": "res://assets/car/gen/norrland_rask.glb",
+ "sound_bank": "i4_rally",
+ "drivetrain": "AWD",
+ "awd_front_split": 0.5,
+ "mass": 1230,
+ "weight_front": 0.56,
+ "cg_height": 0.42,
+ "dimensions": [
+  1.88,
+  1.56,
+  4.174
+ ],
+ "wheelbase_front_z": -1.3,
+ "wheelbase_rear_z": 1.3,
+ "track_half": 0.814,
+ "wheel_radius": 0.325,
+ "wheel_y": 0.325,
+ "wheel_inertia": 0.72,
+ "engine": {
+  "idle": 1300,
+  "redline": 7600,
+  "limiter": 7800,
+  "inertia": 0.133,
+  "friction_base": 14.0,
+  "friction_rpm": 0.00489,
+  "torque": [
+   [
+    1300,
+    196
+   ],
+   [
+    2180,
+    361
+   ],
+   [
+    3100,
+    421
+   ],
+   [
+    3800,
+    425
+   ],
+   [
+    5100,
+    423
+   ],
+   [
+    6400,
+    419
+   ],
+   [
+    7600,
+    318
+   ],
+   [
+    7940,
+    293
+   ]
+  ],
+  "turbo_share": 0.3,
+  "turbo_lag": 0.12
+ },
+ "gearbox": {
+  "ratios": [
+   3.265,
+   2.399,
+   1.867,
+   1.478,
+   1.183,
+   0.955
+  ],
+  "reverse": 3.13,
+  "final": 4.6,
+  "shift_time": 0.05,
+  "efficiency": 0.9,
+  "clutch_torque": 728
+ },
+ "differential": {
+  "preload": 140,
+  "power_lock": 0.6,
+  "coast_lock": 0.4
+ },
+ "suspension": {
+  "freq_front": 1.95,
+  "freq_rear": 2.0,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.17,
+  "arb_front": 19600.0,
+  "arb_rear": 10700.0
+ },
+ "brakes": {
+  "torque": 6270.0,
+  "bias": 0.765,
+  "handbrake": 2550.0
+ },
+ "aero": {
+  "cda": 0.92,
+  "cla_front": 0.38,
+  "cla_rear": 0.62
+ },
+ "tyres": {
+  "compound": "Semislick",
+  "mu_long": 1.38,
+  "mu_lat": 1.34,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.096,
+  "slip_angle_peak_deg": 6.6,
+  "relax_long": 0.16,
+  "relax_lat": 0.348,
+  "temp_opt": 86,
+  "temp_width": 65,
+  "wear_rate": 1.5
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 360
+ },
+ "cameras": {
+  "cockpit": [
+   -0.368,
+   1.036,
+   0.442
+  ],
+  "hood": [
+   0,
+   1.043,
+   -1.274
+  ],
+  "chase_dist": 5.19,
+  "chase_height": 1.9
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.655,
+   0.742,
+   -1.883
+  ],
+  "tail": [
+   0.0,
+   0.88,
+   2.04
+  ],
+  "column": [
+   0.0,
+   0.3907,
+   0.9205
+  ],
+  "dash": [
+   -0.368,
+   0.853,
+   -0.338,
+   0,
+   0.235
+  ],
+  "dash_type": "race",
+  "z_front": -2.127,
+  "z_rear": 2.048,
+  "belt": 0.93,
+  "glass_front": -0.973764258555133,
+  "glass_rear": 1.913421052631579,
+  "open": false,
+  "engine_z": -1.15,
+  "colors": {
+   "livery": [
+    0.012,
+    0.1,
+    0.42
+   ],
+   "accent": [
+    0.7,
+    0.52,
+    0.01
+   ],
+   "rim": [
+    0.7,
+    0.7,
+    0.69
+   ]
+  }
+ },
+ "tone": 1.0,
+ "paint": 5
+}

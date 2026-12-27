@@ -1,0 +1,205 @@
+{
+ "id": "hoshiro_akatsuki",
+ "manufacturer": "Hoshiro",
+ "model": "Akatsuki",
+ "year": 1991,
+ "category": "Superdeportivo",
+ "price": 118000,
+ "measured": {
+  "brake": 36.5,
+  "index": 634,
+  "lap": 119.43,
+  "lat_g": 1.17,
+  "t_0_100": 4.93,
+  "t_0_200": 17.27,
+  "v_max": 273
+ },
+ "description": "El superdeportivo que se podía usar para ir a comprar el pan. Aluminio, visibilidad de caza y un V6 que obligó a los italianos a espabilar.",
+ "tech": {
+  "engine": "V6 · 3.0",
+  "aspiration": "Atmosférico",
+  "position": "Central trasero",
+  "gearbox": "5 marchas"
+ },
+ "scene": "res://assets/car/gen/hoshiro_akatsuki.glb",
+ "sound_bank": "v6_35",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1365,
+ "weight_front": 0.42,
+ "cg_height": 0.425,
+ "dimensions": [
+  1.81,
+  1.167,
+  4.446
+ ],
+ "wheelbase_front_z": -1.265,
+ "wheelbase_rear_z": 1.265,
+ "track_half": 0.79,
+ "wheel_radius": 0.325,
+ "wheel_y": 0.325,
+ "wheel_inertia": 0.9,
+ "engine": {
+  "idle": 850,
+  "redline": 8000,
+  "limiter": 8200,
+  "inertia": 0.103,
+  "friction_base": 9.7,
+  "friction_rpm": 0.00338,
+  "torque": [
+   [
+    850,
+    182
+   ],
+   [
+    2440,
+    244
+   ],
+   [
+    4130,
+    284
+   ],
+   [
+    5400,
+    294
+   ],
+   [
+    6350,
+    285
+   ],
+   [
+    7300,
+    269
+   ],
+   [
+    8000,
+    233
+   ],
+   [
+    8360,
+    189
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.383,
+   2.201,
+   1.55,
+   1.12,
+   0.821
+  ],
+  "reverse": 3.25,
+  "final": 4.39,
+  "shift_time": 0.13,
+  "efficiency": 0.93,
+  "clutch_torque": 531
+ },
+ "differential": {
+  "preload": 45,
+  "power_lock": 0.38,
+  "coast_lock": 0.26
+ },
+ "suspension": {
+  "freq_front": 1.85,
+  "freq_rear": 1.95,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.178,
+  "arb_front": 16300.0,
+  "arb_rear": 11900.0
+ },
+ "brakes": {
+  "torque": 6310.0,
+  "bias": 0.612,
+  "handbrake": 2830.0
+ },
+ "aero": {
+  "cda": 0.6,
+  "cla_front": 0.02,
+  "cla_rear": 0.1
+ },
+ "tyres": {
+  "compound": "Altas prestaciones",
+  "mu_long": 1.24,
+  "mu_lat": 1.2,
+  "grip_front": 1,
+  "grip_rear": 1.03,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.105,
+  "slip_angle_peak_deg": 7.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.38,
+  "temp_opt": 82,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 430
+ },
+ "cameras": {
+  "cockpit": [
+   -0.356,
+   0.965,
+   0.33
+  ],
+  "hood": [
+   0,
+   0.804,
+   -1.36
+  ],
+  "chase_dist": 5.44,
+  "chase_height": 1.7
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.69,
+   0.41,
+   -1.958
+  ],
+  "tail": [
+   0.0,
+   0.767,
+   2.205
+  ],
+  "column": [
+   0.0,
+   0.3584,
+   0.9336
+  ],
+  "dash": [
+   -0.356,
+   0.735,
+   -0.477,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.226,
+  "z_rear": 2.22,
+  "belt": 0.8,
+  "glass_front": -1.06,
+  "glass_rear": 1.62,
+  "open": false,
+  "engine_z": 1.165,
+  "colors": {
+   "rim2": [
+    0.66,
+    0.67,
+    0.68
+   ],
+   "accent": [
+    0.03,
+    0.03,
+    0.035
+   ]
+  }
+ },
+ "tone": 1.14,
+ "paint": 15
+}

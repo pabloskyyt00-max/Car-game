@@ -1,0 +1,209 @@
+{
+ "id": "tarvos_vento",
+ "manufacturer": "Tarvos",
+ "model": "Vento V10",
+ "year": 2020,
+ "category": "Superdeportivo",
+ "price": 238000,
+ "measured": {
+  "brake": 37.1,
+  "index": 748,
+  "lap": 110.87,
+  "lat_g": 1.18,
+  "t_0_100": 3.09,
+  "t_0_200": 8.35,
+  "v_max": 330
+ },
+ "description": "Aristas de origami y diez cilindros atmosféricos a la espalda. La tracción total perdona la entrada en curva; el sonido por encima de 8.000 vueltas no se olvida.",
+ "tech": {
+  "engine": "V10 · 5.2",
+  "aspiration": "Atmosférico",
+  "position": "Central trasero",
+  "gearbox": "7 marchas"
+ },
+ "scene": "res://assets/car/gen/tarvos_vento.glb",
+ "sound_bank": "v10_52",
+ "drivetrain": "AWD",
+ "awd_front_split": 0.3,
+ "mass": 1480,
+ "weight_front": 0.42,
+ "cg_height": 0.42,
+ "dimensions": [
+  1.936,
+  1.16,
+  4.516
+ ],
+ "wheelbase_front_z": -1.33,
+ "wheelbase_rear_z": 1.3,
+ "track_half": 0.796,
+ "wheel_radius": 0.35,
+ "wheel_y": 0.35,
+ "wheel_inertia": 1.12,
+ "engine": {
+  "idle": 950,
+  "redline": 8600,
+  "limiter": 8800,
+  "inertia": 0.173,
+  "friction_base": 19.8,
+  "friction_rpm": 0.0069,
+  "torque": [
+   [
+    950,
+    372
+   ],
+   [
+    2890,
+    497
+   ],
+   [
+    4950,
+    579
+   ],
+   [
+    6500,
+    600
+   ],
+   [
+    8000,
+    562
+   ],
+   [
+    8600,
+    500
+   ],
+   [
+    8990,
+    393
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.717,
+   2.69,
+   2.066,
+   1.617,
+   1.281,
+   1.022,
+   0.821
+  ],
+  "reverse": 3.57,
+  "final": 4.24,
+  "shift_time": 0.05,
+  "efficiency": 0.9,
+  "clutch_torque": 990
+ },
+ "differential": {
+  "preload": 70,
+  "power_lock": 0.44,
+  "coast_lock": 0.3
+ },
+ "suspension": {
+  "freq_front": 2.1,
+  "freq_rear": 2.2,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.161,
+  "arb_front": 20600.0,
+  "arb_rear": 20500.0
+ },
+ "brakes": {
+  "torque": 8540.0,
+  "bias": 0.602,
+  "handbrake": 3300.0
+ },
+ "aero": {
+  "cda": 0.76,
+  "cla_front": 0.22,
+  "cla_rear": 0.4
+ },
+ "tyres": {
+  "compound": "Altas prestaciones",
+  "mu_long": 1.24,
+  "mu_lat": 1.2,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.105,
+  "slip_angle_peak_deg": 7.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.38,
+  "temp_opt": 82,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 370
+ },
+ "cameras": {
+  "cockpit": [
+   -0.319,
+   0.924,
+   0.25
+  ],
+  "hood": [
+   0,
+   0.802,
+   -1.44
+  ],
+  "chase_dist": 5.5,
+  "chase_height": 1.7
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.77,
+   0.569,
+   -1.877
+  ],
+  "tail": [
+   0.0,
+   0.752,
+   2.26
+  ],
+  "column": [
+   0.0,
+   0.2588,
+   0.9659
+  ],
+  "dash": [
+   -0.319,
+   0.715,
+   -0.557,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.246,
+  "z_rear": 2.27,
+  "belt": 0.82,
+  "glass_front": -1.14,
+  "glass_rear": 2.0,
+  "open": false,
+  "engine_z": 1.2,
+  "colors": {
+   "accent": [
+    0.02,
+    0.2,
+    0.2
+   ],
+   "rim": [
+    0.05,
+    0.05,
+    0.055
+   ],
+   "glossrim": true,
+   "caliper": [
+    0.55,
+    0.3,
+    0.01
+   ]
+  }
+ },
+ "tone": 1.0,
+ "paint": 6
+}

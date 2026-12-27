@@ -1,0 +1,210 @@
+{
+ "id": "dunmore_stocker",
+ "manufacturer": "Dunmore",
+ "model": "Stocker",
+ "year": 2022,
+ "category": "Stock car",
+ "price": 245000,
+ "measured": {
+  "brake": 34.0,
+  "index": 883,
+  "lap": 100.76,
+  "lat_g": 1.43,
+  "t_0_100": 2.99,
+  "t_0_200": 8.3,
+  "v_max": 317
+ },
+ "description": "Construido para rodar pegado a otros treinta a 300 km/h. Chasis tubular, V8 rugiendo a 8.900 rpm y cero ayudas. Fuera de los óvalos, un animal enjaulado.",
+ "tech": {
+  "engine": "V8 de cigüeñal cruzado · 5.9",
+  "aspiration": "Atmosférico",
+  "position": "Delantero central",
+  "gearbox": "5 marchas"
+ },
+ "scene": "res://assets/car/gen/dunmore_stocker.glb",
+ "sound_bank": "v8_carreras",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1480,
+ "weight_front": 0.5,
+ "cg_height": 0.42,
+ "dimensions": [
+  1.98,
+  1.294,
+  4.88
+ ],
+ "wheelbase_front_z": -1.4,
+ "wheelbase_rear_z": 1.37,
+ "track_half": 0.805,
+ "wheel_radius": 0.347,
+ "wheel_y": 0.347,
+ "wheel_inertia": 0.88,
+ "engine": {
+  "idle": 1100,
+  "redline": 8900,
+  "limiter": 9100,
+  "inertia": 0.201,
+  "friction_base": 23.8,
+  "friction_rpm": 0.00828,
+  "torque": [
+   [
+    1100,
+    446
+   ],
+   [
+    2740,
+    597
+   ],
+   [
+    4480,
+    695
+   ],
+   [
+    5800,
+    720
+   ],
+   [
+    7000,
+    664
+   ],
+   [
+    8200,
+    574
+   ],
+   [
+    8900,
+    503
+   ],
+   [
+    9300,
+    402
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   2.486,
+   1.776,
+   1.35,
+   1.047,
+   0.821
+  ],
+  "reverse": 2.39,
+  "final": 4.46,
+  "shift_time": 0.14,
+  "efficiency": 0.93,
+  "clutch_torque": 1170
+ },
+ "differential": {
+  "preload": 150,
+  "power_lock": 0.6,
+  "coast_lock": 0.45
+ },
+ "suspension": {
+  "freq_front": 2.2,
+  "freq_rear": 2.2,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.156,
+  "arb_front": 42400.0,
+  "arb_rear": 14100.0
+ },
+ "brakes": {
+  "torque": 8060.0,
+  "bias": 0.718,
+  "handbrake": 3270.0
+ },
+ "aero": {
+  "cda": 0.98,
+  "cla_front": 0.4,
+  "cla_rear": 0.55
+ },
+ "tyres": {
+  "compound": "Slick",
+  "mu_long": 1.56,
+  "mu_lat": 1.52,
+  "grip_front": 1,
+  "grip_rear": 1.03,
+  "load_sens": 0.09,
+  "slip_ratio_peak": 0.087,
+  "slip_angle_peak_deg": 6.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.317,
+  "temp_opt": 90,
+  "temp_width": 65,
+  "wear_rate": 1.7
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 420
+ },
+ "cameras": {
+  "cockpit": [
+   -0.39,
+   1.022,
+   0.57
+  ],
+  "hood": [
+   0,
+   1.067,
+   -0.98
+  ],
+  "chase_dist": 5.84,
+  "chase_height": 1.77
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.73,
+   0.65,
+   -2.32
+  ],
+  "tail": [
+   0.0,
+   0.78,
+   2.46
+  ],
+  "column": [
+   0.0,
+   0.342,
+   0.9397
+  ],
+  "dash": [
+   -0.39,
+   0.85,
+   -0.267,
+   0,
+   0.235
+  ],
+  "dash_type": "race",
+  "z_front": -2.42,
+  "z_rear": 2.46,
+  "belt": 0.925,
+  "glass_front": -0.6799999999999999,
+  "glass_rear": 1.909906542056075,
+  "open": false,
+  "engine_z": -1.25,
+  "colors": {
+   "livery": [
+    0.8,
+    0.55,
+    0.01
+   ],
+   "accent": [
+    0.02,
+    0.05,
+    0.25
+   ],
+   "rim": [
+    0.04,
+    0.04,
+    0.045
+   ]
+  }
+ },
+ "tone": 1.0,
+ "paint": 12
+}

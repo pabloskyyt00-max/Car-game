@@ -1,0 +1,222 @@
+{
+ "id": "kessin_e1",
+ "manufacturer": "Kessin",
+ "model": "E1 Turbo",
+ "year": 2024,
+ "category": "Eléctrico",
+ "price": 158000,
+ "measured": {
+  "brake": 40.8,
+  "index": 711,
+  "lap": 113.65,
+  "lat_g": 1.15,
+  "t_0_100": 3.22,
+  "t_0_200": 9.37,
+  "v_max": 263
+ },
+ "description": "Sin cambios, sin ruido y con todo el par desde cero: la salida corta la respiración. Pesa 2.290 kilos, aunque van en el suelo, y en las curvas rápidas hay que recordarlo.",
+ "tech": {
+  "engine": "Dos motores eléctricos",
+  "aspiration": "Eléctrico",
+  "position": "Delantero y trasero",
+  "gearbox": "1 marcha directa"
+ },
+ "scene": "res://assets/car/gen/kessin_e1.glb",
+ "sound_bank": "electrico",
+ "drivetrain": "AWD",
+ "awd_front_split": 0.38,
+ "mass": 2290,
+ "weight_front": 0.49,
+ "cg_height": 0.43,
+ "dimensions": [
+  1.96,
+  1.391,
+  4.974
+ ],
+ "wheelbase_front_z": -1.56,
+ "wheelbase_rear_z": 1.5,
+ "track_half": 0.848,
+ "wheel_radius": 0.37,
+ "wheel_y": 0.37,
+ "wheel_inertia": 1.33,
+ "engine": {
+  "idle": 400,
+  "redline": 15500,
+  "limiter": 15700,
+  "inertia": 0.05,
+  "friction_base": 34.6,
+  "friction_rpm": 0.01208,
+  "torque": [
+   [
+    300,
+    1050
+   ],
+   [
+    4900,
+    1050
+   ],
+   [
+    5300,
+    1007
+   ],
+   [
+    6580,
+    811
+   ],
+   [
+    7850,
+    676
+   ],
+   [
+    9120,
+    577
+   ],
+   [
+    10400,
+    500
+   ],
+   [
+    11680,
+    439
+   ],
+   [
+    12950,
+    389
+   ],
+   [
+    14220,
+    347
+   ],
+   [
+    15500,
+    310
+   ],
+   [
+    16120,
+    207
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   1.0
+  ],
+  "reverse": 0.96,
+  "final": 8.25,
+  "shift_time": 0.05,
+  "efficiency": 0.9,
+  "clutch_torque": 1665
+ },
+ "differential": {
+  "preload": 60,
+  "power_lock": 0.4,
+  "coast_lock": 0.3
+ },
+ "suspension": {
+  "freq_front": 1.85,
+  "freq_rear": 1.95,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.178,
+  "arb_front": 28800.0,
+  "arb_rear": 21900.0
+ },
+ "brakes": {
+  "torque": 13300.0,
+  "bias": 0.65,
+  "handbrake": 5400.0
+ },
+ "aero": {
+  "cda": 0.58,
+  "cla_front": 0.0,
+  "cla_rear": 0.03
+ },
+ "tyres": {
+  "compound": "Altas prestaciones",
+  "mu_long": 1.24,
+  "mu_lat": 1.2,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.105,
+  "slip_angle_peak_deg": 7.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.38,
+  "temp_opt": 82,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 420
+ },
+ "cameras": {
+  "cockpit": [
+   -0.397,
+   1.067,
+   0.511
+  ],
+  "hood": [
+   0,
+   1.031,
+   -1.42
+  ],
+  "chase_dist": 5.93,
+  "chase_height": 1.82
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.745,
+   0.687,
+   -2.193
+  ],
+  "tail": [
+   0.0,
+   0.869,
+   2.56
+  ],
+  "column": [
+   0.0,
+   0.4067,
+   0.9135
+  ],
+  "dash": [
+   -0.397,
+   0.844,
+   -0.328,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.408,
+  "z_rear": 2.566,
+  "belt": 0.915,
+  "glass_front": -1.12,
+  "glass_rear": 2.16,
+  "open": false,
+  "engine_z": -1.41,
+  "colors": {
+   "accent": [
+    0.06,
+    0.12,
+    0.16
+   ],
+   "rim": [
+    0.1,
+    0.1,
+    0.11
+   ],
+   "caliper": [
+    0.3,
+    0.55,
+    0.02
+   ]
+  }
+ },
+ "tone": 1.0,
+ "paint": 5
+}

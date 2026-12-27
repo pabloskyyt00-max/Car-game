@@ -1,0 +1,211 @@
+{
+ "id": "edelhorn_lawine",
+ "manufacturer": "Edelhorn",
+ "model": "Lawine S1",
+ "year": 1985,
+ "category": "Rally",
+ "price": 1650000,
+ "measured": {
+  "brake": 33.2,
+  "index": 852,
+  "lap": 103.11,
+  "lat_g": 1.34,
+  "t_0_100": 3.5,
+  "t_0_200": 8.77,
+  "v_max": 229
+ },
+ "description": "Le cortaron 32 centímetros, le pusieron alas en los dos extremos y lo soltaron por los puertos de los Alpes. El público se apartaba en el último segundo. Lo prohibieron, claro.",
+ "tech": {
+  "engine": "5 cilindros en línea · 2.1",
+  "aspiration": "Turbo",
+  "position": "Delantero longitudinal",
+  "gearbox": "6 marchas"
+ },
+ "scene": "res://assets/car/gen/edelhorn_lawine.glb",
+ "sound_bank": "i4_rally",
+ "drivetrain": "AWD",
+ "awd_front_split": 0.5,
+ "mass": 1090,
+ "weight_front": 0.57,
+ "cg_height": 0.44,
+ "dimensions": [
+  1.87,
+  1.4,
+  4.55
+ ],
+ "wheelbase_front_z": -1.11,
+ "wheelbase_rear_z": 1.11,
+ "track_half": 0.828,
+ "wheel_radius": 0.322,
+ "wheel_y": 0.322,
+ "wheel_inertia": 0.7,
+ "engine": {
+  "idle": 1200,
+  "redline": 8000,
+  "limiter": 8200,
+  "inertia": 0.171,
+  "friction_base": 19.5,
+  "friction_rpm": 0.00679,
+  "torque": [
+   [
+    1200,
+    271
+   ],
+   [
+    2700,
+    501
+   ],
+   [
+    4300,
+    584
+   ],
+   [
+    5500,
+    590
+   ],
+   [
+    6500,
+    566
+   ],
+   [
+    7500,
+    506
+   ],
+   [
+    8000,
+    456
+   ],
+   [
+    8360,
+    354
+   ]
+  ],
+  "turbo_share": 0.55,
+  "turbo_lag": 0.55
+ },
+ "gearbox": {
+  "ratios": [
+   3.77,
+   2.658,
+   1.999,
+   1.534,
+   1.192,
+   0.934
+  ],
+  "reverse": 3.62,
+  "final": 4.6,
+  "shift_time": 0.12,
+  "efficiency": 0.9,
+  "clutch_torque": 975
+ },
+ "differential": {
+  "preload": 110,
+  "power_lock": 0.52,
+  "coast_lock": 0.42
+ },
+ "suspension": {
+  "freq_front": 2.0,
+  "freq_rear": 2.05,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.167,
+  "arb_front": 16700.0,
+  "arb_rear": 9300.0
+ },
+ "brakes": {
+  "torque": 4960.0,
+  "bias": 0.8,
+  "handbrake": 2240.0
+ },
+ "aero": {
+  "cda": 0.98,
+  "cla_front": 0.34,
+  "cla_rear": 0.55
+ },
+ "tyres": {
+  "compound": "Semislick",
+  "mu_long": 1.38,
+  "mu_lat": 1.34,
+  "grip_front": 1.08,
+  "grip_rear": 1.06,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.096,
+  "slip_angle_peak_deg": 6.6,
+  "relax_long": 0.16,
+  "relax_lat": 0.348,
+  "temp_opt": 86,
+  "temp_width": 65,
+  "wear_rate": 1.5
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 400
+ },
+ "cameras": {
+  "cockpit": [
+   -0.377,
+   1.019,
+   0.501
+  ],
+  "hood": [
+   0,
+   0.991,
+   -0.88
+  ],
+  "chase_dist": 5.54,
+  "chase_height": 1.82
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.61,
+   0.66,
+   -1.978
+  ],
+  "tail": [
+   0.0,
+   0.76,
+   2.13
+  ],
+  "column": [
+   0.0,
+   0.4067,
+   0.9135
+  ],
+  "dash": [
+   -0.377,
+   0.795,
+   -0.124,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -2.14,
+  "z_rear": 2.41,
+  "belt": 0.88,
+  "glass_front": -0.58,
+  "glass_rear": 1.58,
+  "open": false,
+  "engine_z": -0.96,
+  "colors": {
+   "livery": [
+    0.7,
+    0.48,
+    0.01
+   ],
+   "accent": [
+    0.4,
+    0.03,
+    0.02
+   ],
+   "rim": [
+    0.8,
+    0.79,
+    0.76
+   ]
+  }
+ },
+ "tone": 0.86,
+ "paint": 4
+}

@@ -1,0 +1,205 @@
+{
+ "id": "tarvos_conchiglia",
+ "manufacturer": "Tarvos",
+ "model": "Conchiglia Spider",
+ "year": 1966,
+ "category": "Clásico",
+ "price": 43500,
+ "measured": {
+  "brake": 43.3,
+  "index": 357,
+  "lap": 140.22,
+  "lat_g": 0.9,
+  "t_0_100": 7.98,
+  "t_0_200": 0.0,
+  "v_max": 189
+ },
+ "description": "Redondo por los dos extremos, como un canto de río. Película, playa y un graduado que no sabe qué hacer con su vida: el coche tampoco tiene prisa por decidirlo.",
+ "tech": {
+  "engine": "4 cilindros en línea · 1.6",
+  "aspiration": "Carburadores",
+  "position": "Delantero longitudinal",
+  "gearbox": "5 marchas"
+ },
+ "scene": "res://assets/car/gen/tarvos_conchiglia.glb",
+ "sound_bank": "i4_16v",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 940,
+ "weight_front": 0.52,
+ "cg_height": 0.44,
+ "dimensions": [
+  1.61,
+  1.114,
+  4.16
+ ],
+ "wheelbase_front_z": -1.125,
+ "wheelbase_rear_z": 1.125,
+ "track_half": 0.706,
+ "wheel_radius": 0.31,
+ "wheel_y": 0.31,
+ "wheel_inertia": 0.78,
+ "engine": {
+  "idle": 850,
+  "redline": 6800,
+  "limiter": 7100,
+  "inertia": 0.067,
+  "friction_base": 4.6,
+  "friction_rpm": 0.0016,
+  "torque": [
+   [
+    850,
+    97
+   ],
+   [
+    1530,
+    120
+   ],
+   [
+    2250,
+    134
+   ],
+   [
+    2800,
+    139
+   ],
+   [
+    4400,
+    135
+   ],
+   [
+    6000,
+    128
+   ],
+   [
+    6800,
+    104
+   ],
+   [
+    7110,
+    89
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.455,
+   2.327,
+   1.685,
+   1.249,
+   0.939
+  ],
+  "reverse": 3.32,
+  "final": 4.6,
+  "shift_time": 0.22,
+  "efficiency": 0.93,
+  "clutch_torque": 298
+ },
+ "differential": {
+  "preload": 45,
+  "power_lock": 0.34,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 1.4,
+  "freq_rear": 1.4,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.232,
+  "arb_front": 4700.0,
+  "arb_rear": 0.0
+ },
+ "brakes": {
+  "torque": 3140.0,
+  "bias": 0.691,
+  "handbrake": 1860.0
+ },
+ "aero": {
+  "cda": 0.6,
+  "cla_front": -0.06,
+  "cla_rear": -0.05
+ },
+ "tyres": {
+  "compound": "Clásico",
+  "mu_long": 0.95,
+  "mu_lat": 0.91,
+  "grip_front": 1.05,
+  "grip_rear": 1.06,
+  "load_sens": 0.14,
+  "slip_ratio_peak": 0.146,
+  "slip_angle_peak_deg": 10.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.528,
+  "temp_opt": 65,
+  "temp_width": 65,
+  "wear_rate": 0.9
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 440
+ },
+ "cameras": {
+  "cockpit": [
+   -0.308,
+   0.994,
+   0.557
+  ],
+  "hood": [
+   0,
+   0.902,
+   -0.62
+  ],
+  "chase_dist": 5.18,
+  "chase_height": 1.68
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.555,
+   0.56,
+   -1.634
+  ],
+  "tail": [
+   0.0,
+   0.46,
+   2.085
+  ],
+  "column": [
+   0.0,
+   0.2924,
+   0.9563
+  ],
+  "dash": [
+   -0.308,
+   0.707,
+   -0.1,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -2.055,
+  "z_rear": 2.105,
+  "belt": 0.78,
+  "glass_front": -0.32,
+  "glass_rear": 1.5920270270270271,
+  "open": true,
+  "engine_z": -0.975,
+  "colors": {
+   "accent": [
+    0.05,
+    0.05,
+    0.055
+   ],
+   "rim": [
+    0.56,
+    0.56,
+    0.57
+   ]
+  }
+ },
+ "tone": 1.12,
+ "paint": 15
+}

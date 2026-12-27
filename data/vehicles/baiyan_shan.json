@@ -1,0 +1,217 @@
+{
+ "id": "baiyan_shan",
+ "manufacturer": "Baiyan",
+ "model": "Shan 8",
+ "year": 2023,
+ "category": "Todoterreno",
+ "price": 148000,
+ "measured": {
+  "brake": 39.7,
+  "index": 621,
+  "lap": 120.42,
+  "lat_g": 1.04,
+  "t_0_100": 3.98,
+  "t_0_200": 10.32,
+  "v_max": 201
+ },
+ "description": "Una fortaleza de tres toneladas y media que flota en los ríos y gira sobre sí misma como un tanque. Mil doscientos caballos para que los ladrillos también lleguen pronto.",
+ "tech": {
+  "engine": "Cuatro motores eléctricos",
+  "aspiration": "Eléctrico",
+  "position": "Un motor por rueda",
+  "gearbox": "1 marcha directa"
+ },
+ "scene": "res://assets/car/gen/baiyan_shan.glb",
+ "sound_bank": "electrico_grave",
+ "drivetrain": "AWD",
+ "awd_front_split": 0.46,
+ "mass": 3460,
+ "weight_front": 0.5,
+ "cg_height": 0.7,
+ "dimensions": [
+  2.05,
+  2.065,
+  5.553
+ ],
+ "wheelbase_front_z": -1.525,
+ "wheelbase_rear_z": 1.525,
+ "track_half": 0.918,
+ "wheel_radius": 0.425,
+ "wheel_y": 0.425,
+ "wheel_inertia": 2.01,
+ "engine": {
+  "idle": 300,
+  "redline": 14000,
+  "limiter": 14200,
+  "inertia": 0.05,
+  "friction_base": 42.2,
+  "friction_rpm": 0.01472,
+  "torque": [
+   [
+    300,
+    1280
+   ],
+   [
+    2600,
+    1280
+   ],
+   [
+    6600,
+    1274
+   ],
+   [
+    7520,
+    1115
+   ],
+   [
+    8450,
+    989
+   ],
+   [
+    9380,
+    884
+   ],
+   [
+    10300,
+    796
+   ],
+   [
+    11220,
+    720
+   ],
+   [
+    12150,
+    653
+   ],
+   [
+    13080,
+    594
+   ],
+   [
+    14000,
+    540
+   ],
+   [
+    14560,
+    360
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   1.0
+  ],
+  "reverse": 0.96,
+  "final": 11.1,
+  "shift_time": 0.05,
+  "efficiency": 0.9,
+  "clutch_torque": 2010
+ },
+ "differential": {
+  "preload": 60,
+  "power_lock": 0.4,
+  "coast_lock": 0.3
+ },
+ "suspension": {
+  "freq_front": 1.45,
+  "freq_rear": 1.55,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.223,
+  "arb_front": 27300.0,
+  "arb_rear": 20500.0
+ },
+ "brakes": {
+  "torque": 18750.0,
+  "bias": 0.711,
+  "handbrake": 9380.0
+ },
+ "aero": {
+  "cda": 1.36,
+  "cla_front": 0.0,
+  "cla_rear": 0.0
+ },
+ "tyres": {
+  "compound": "Todoterreno",
+  "mu_long": 1.0,
+  "mu_lat": 0.95,
+  "grip_front": 1.18,
+  "grip_rear": 1.18,
+  "load_sens": 0.13,
+  "slip_ratio_peak": 0.131,
+  "slip_angle_peak_deg": 9.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.475,
+  "temp_opt": 68,
+  "temp_width": 65,
+  "wear_rate": 0.7
+ },
+ "steering": {
+  "lock_deg": 37,
+  "wheel_turns_deg": 560
+ },
+ "cameras": {
+  "cockpit": [
+   -0.409,
+   1.359,
+   0.455
+  ],
+  "hood": [
+   0,
+   1.361,
+   -1.36
+  ],
+  "chase_dist": 6.46,
+  "chase_height": 2.15
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.77,
+   0.96,
+   -2.397
+  ],
+  "tail": [
+   0.0,
+   0.95,
+   2.895
+  ],
+  "column": [
+   0.0,
+   0.454,
+   0.891
+  ],
+  "dash": [
+   -0.409,
+   1.158,
+   -0.375,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.433,
+  "z_rear": 3.12,
+  "belt": 1.24,
+  "glass_front": -1.06,
+  "glass_rear": 2.32,
+  "open": false,
+  "engine_z": 1.425,
+  "colors": {
+   "accent": [
+    0.34,
+    0.24,
+    0.16
+   ],
+   "rim": [
+    0.09,
+    0.09,
+    0.095
+   ]
+  }
+ },
+ "tone": 0.96,
+ "paint": 11
+}

@@ -1,0 +1,218 @@
+{
+ "id": "dunmore_rampart",
+ "manufacturer": "Dunmore",
+ "model": "Rampart 427",
+ "year": 1970,
+ "category": "Muscle car",
+ "price": 58000,
+ "measured": {
+  "brake": 47.1,
+  "index": 475,
+  "lap": 131.39,
+  "lat_g": 0.85,
+  "t_0_100": 5.98,
+  "t_0_200": 16.21,
+  "v_max": 221
+ },
+ "description": "Siete litros, cuatro marchas y unos frenos de otra época. En recta aplasta a coches mucho más caros; en la primera curva hay que haber pensado en frenar bastante antes.",
+ "tech": {
+  "engine": "V8 de cigüeñal cruzado · 7.0",
+  "aspiration": "Carburador",
+  "position": "Delantero longitudinal",
+  "gearbox": "4 marchas"
+ },
+ "scene": "res://assets/car/gen/dunmore_rampart.glb",
+ "sound_bank": "v8_cruzado",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1640,
+ "weight_front": 0.56,
+ "cg_height": 0.51,
+ "dimensions": [
+  1.93,
+  1.324,
+  4.78
+ ],
+ "wheelbase_front_z": -1.44,
+ "wheelbase_rear_z": 1.33,
+ "track_half": 0.78,
+ "wheel_radius": 0.345,
+ "wheel_y": 0.345,
+ "wheel_inertia": 1.08,
+ "engine": {
+  "idle": 750,
+  "redline": 5900,
+  "limiter": 6200,
+  "inertia": 0.26,
+  "friction_base": 20.6,
+  "friction_rpm": 0.00719,
+  "torque": [
+   [
+    700,
+    420
+   ],
+   [
+    1500,
+    540
+   ],
+   [
+    2500,
+    605
+   ],
+   [
+    3400,
+    625
+   ],
+   [
+    4200,
+    612
+   ],
+   [
+    5000,
+    572
+   ],
+   [
+    5600,
+    528
+   ],
+   [
+    6000,
+    470
+   ],
+   [
+    6400,
+    370
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   2.52,
+   1.88,
+   1.46,
+   1.0
+  ],
+  "reverse": 2.42,
+  "final": 3.55,
+  "shift_time": 0.3,
+  "efficiency": 0.93,
+  "clutch_torque": 900
+ },
+ "differential": {
+  "preload": 40,
+  "power_lock": 0.3,
+  "coast_lock": 0.15
+ },
+ "suspension": {
+  "freq_front": 1.45,
+  "freq_rear": 1.4,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.232,
+  "arb_front": 15200.0,
+  "arb_rear": 600.0
+ },
+ "brakes": {
+  "torque": 5660.0,
+  "bias": 0.721,
+  "handbrake": 3610.0
+ },
+ "aero": {
+  "cda": 0.86,
+  "cla_front": -0.08,
+  "cla_rear": -0.1
+ },
+ "tyres": {
+  "compound": "Clásico",
+  "mu_long": 0.95,
+  "mu_lat": 0.91,
+  "grip_front": 1,
+  "grip_rear": 1.1,
+  "load_sens": 0.14,
+  "slip_ratio_peak": 0.146,
+  "slip_angle_peak_deg": 10.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.528,
+  "temp_opt": 65,
+  "temp_width": 65,
+  "wear_rate": 0.9
+ },
+ "steering": {
+  "lock_deg": 35,
+  "wheel_turns_deg": 620
+ },
+ "cameras": {
+  "cockpit": [
+   -0.38,
+   1.06,
+   0.53
+  ],
+  "hood": [
+   0,
+   1.087,
+   -1.02
+  ],
+  "chase_dist": 5.75,
+  "chase_height": 1.78
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.565,
+   0.69,
+   -2.311
+  ],
+  "tail": [
+   0.0,
+   0.75,
+   2.4
+  ],
+  "column": [
+   0.0,
+   0.342,
+   0.9397
+  ],
+  "dash": [
+   -0.38,
+   0.855,
+   -0.308,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -2.365,
+  "z_rear": 2.415,
+  "belt": 0.945,
+  "glass_front": -0.72,
+  "glass_rear": 1.86,
+  "open": false,
+  "engine_z": -1.29,
+  "colors": {
+   "livery": [
+    0.012,
+    0.012,
+    0.013
+   ],
+   "accent": [
+    0.05,
+    0.05,
+    0.052
+   ],
+   "rim": [
+    0.16,
+    0.165,
+    0.17
+   ],
+   "caliper": [
+    0.12,
+    0.12,
+    0.12
+   ]
+  }
+ },
+ "tone": 1.0,
+ "paint": 6
+}

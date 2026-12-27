@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Vértice</title>
+<meta name="claude:search" content="Vértice, simulador de conducción y carreras en 3D para jugar en el navegador. Se compra un coche en el concesionario, se corre en siete circuitos contra rivales o contra amigos en línea y se recorre un mundo abierto, con garaje, personalización, licencias y dinero. Funciona con teclado, mando o pantalla táctil. Pantalla oscura con un coche en pista y un botón para jugar.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>
+/*LETRA*/
+:root{color-scheme:dark;--bg:#0b0c0f;--ink:#f3f4f6;--dim:#b3b8c2;--go:#ff6b1a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:500 16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;outline:0;display:block}
+#portada{position:fixed;inset:0;display:grid;align-content:end;background:#0b0c0f url(portada.jpg) 50% 35%/cover;overflow:auto;touch-action:auto}
+#portada::before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,#0b0c0f33 0,#0b0c0f55 40%,#0b0c0ff2 82%)}
+main{position:relative;width:100%;max-width:1180px;margin:0 auto;padding:24px 24px 28px;display:grid;gap:18px}
+h1{margin:0;font-weight:900;font-size:clamp(44px,8vw,92px);line-height:1;letter-spacing:-.03em}
+.fila{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+button{font:700 18px/1 Inter,system-ui,sans-serif;min-height:52px;padding:0 28px;border:0;border-radius:6px;background:#ffffff24;color:var(--ink);cursor:pointer}
+button.go{background:var(--go);color:#17100b}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button[hidden]{display:none}
+#barra{height:6px;border-radius:3px;background:#ffffff2e;overflow:hidden}
+#barra i{display:block;height:100%;width:0;background:var(--go)}
+#estado{margin:0}
+dl{margin:0;display:flex;flex-wrap:wrap;gap:6px 22px;color:var(--dim);font-size:15px}
+dl div{display:flex;gap:7px}dt{color:var(--ink);font-weight:700}dd{margin:0}
+#gira{display:none;position:fixed;inset:0;place-content:center;text-align:center;padding:24px;background:var(--bg);font-weight:700;font-size:22px}
+@media (orientation:portrait) and (pointer:coarse){body.jugando #gira{display:grid}}
+@media (max-height:480px){main{gap:10px;padding:12px 18px}h1{font-size:40px}dl{font-size:13px}}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<div id="portada"><main>
+<h1>VÉRTICE</h1>
+<p id="estado" role="status">Preparando el juego…</p>
+<div id="barra"><i></i></div>
+<div class="fila"><button id="completa" class="go" hidden>Jugar a pantalla completa</button><button id="jugar" hidden>Jugar en esta ventana</button><button id="otra" hidden>Reintentar</button></div>
+<dl id="teclas">
+<div><dt>W S</dt><dd>acelerar y frenar</dd></div><div><dt>A D</dt><dd>girar</dd></div><div><dt>Espacio</dt><dd>freno de mano</dd></div><div><dt>E Q</dt><dd>subir y bajar marcha</dd></div><div><dt>C</dt><dd>cámara</dd></div><div><dt>R</dt><dd>volver a pista</dd></div><div><dt>M</dt><dd>mapa del mundo abierto</dd></div><div><dt>P</dt><dd>pausa</dd></div>
+</dl>
+</main></div>
+<div id="gira">Gira el móvil para conducir en horizontal</div>
+<!--MOTOR-->
+<script>
+{
+/*PIEZAS*/
+const $ = i => document.getElementById(i), sleep = ms => new Promise(r => setTimeout(r, ms));
+const total = [...PACK, ...WASM].reduce((a, p) => a + p.n, 0), mb = n => Math.round(n / 1048576);
+let got = 0, motor = null;
+const say = t => { $('estado').textContent = t; };
+if (matchMedia('(pointer:coarse)').matches) $('teclas').innerHTML = '<div><dd>Volante, pedales, marchas y cámara aparecen en la pantalla. Se pueden mover y ajustar en Ajustes.</dd></div>';
+
+const infla = async b => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+// Baja una pieza contando los bytes que llegan; si se corta, lo vuelve a intentar.
+async function pieza(p) {
+	if (p.d) {      // versión de un solo archivo: la pieza viene dentro de la página, en base64
+		const n = $(p.d), t = atob(n.textContent); n.remove();
+		const buf = new Uint8Array(t.length);
+		for (let i = 0; i < t.length; i++) buf[i] = t.charCodeAt(i);
+		got += p.n; pinta(); await sleep(0);
+		return infla(buf);
+	}
+	for (let k = 0; ; k++) {
+		let mine = 0;
+		try {
+			const r = await fetch(p.u);
+			if (!r.ok) throw new Error(p.u + ': error ' + r.status);
+			const rd = r.body.getReader(), buf = new Uint8Array(p.n);
+			for (;;) {
+				const { done, value } = await rd.read();
+				if (done) break;
+				if (mine + value.length > p.n) throw new Error(p.u + ': tamaño inesperado');
+				buf.set(value, mine); mine += value.length; got += value.length; pinta();
+			}
+			if (mine !== p.n) throw new Error(p.u + ': descarga incompleta');
+			return infla(buf);
+		} catch (e) {
+			got -= mine;
+			if (k >= 3) throw e;
+			await sleep(800 * (k + 1));
+		}
+	}
+}
+let due = 0;
+function pinta() {
+	const now = performance.now();
+	if (now < due && got < total) return;
+	due = now + 100;
+	$('barra').firstElementChild.style.width = (100 * got / total).toFixed(1) + '%';
+	say(DENTRO ? `Preparando el juego: ${Math.round(100 * got / total)} %` : `Descargando el juego: ${mb(got)} de ${mb(total)} MB`);
+}
+async function junta(list) {
+	const out = new Array(list.length); let i = 0;
+	await Promise.all([0, 1, 2].map(async () => { while (i < list.length) { const k = i++; out[k] = await pieza(list[k]); } }));
+	const all = new Uint8Array(out.reduce((a, b) => a + b.length, 0)); let at = 0;
+	for (let k = 0; k < out.length; k++) { all.set(out[k], at); at += out[k].length; out[k] = null; }
+	return all;
+}
+function falla(e) {
+	console.error(e);
+	$('portada').hidden = false; $('portada').style.display = ''; document.body.classList.remove('jugando');
+	say('No se ha podido abrir el juego. ' + (e && e.message || e));
+	$('otra').hidden = false; $('jugar').hidden = $('completa').hidden = true;
+}
+let pack = null, wasm = null;
+async function baja() {
+	$('otra').hidden = true; got = 0;
+	try {
+		const falta = Engine.getMissingFeatures({ threads: false });
+		if (falta.length) throw new Error('A este navegador le falta: ' + falta.join(', '));
+		[wasm, pack] = await Promise.all([junta(WASM), junta(PACK)]);
+		$('barra').style.visibility = 'hidden';
+		say('Listo. Mejor con auriculares.');
+		$('jugar').hidden = false; $('completa').hidden = !document.fullscreenEnabled;
+		if ($('completa').hidden) $('jugar').classList.add('go');
+		(document.fullscreenEnabled ? $('completa') : $('jugar')).focus();
+	} catch (e) { falla(e); }
+}
+async function arranca(full) {
+	if (motor) return;
+	if (full) { try { await document.documentElement.requestFullscreen(); navigator.keyboard?.lock?.(['Escape']).catch(() => {}); screen.orientation?.lock?.('landscape').catch(() => {}); } catch (e) { console.warn(e); } }
+	$('jugar').hidden = $('completa').hidden = true;
+	say('Arrancando el motor…');
+	const real = window.fetch;
+	window.fetch = (u, o) => String(u.url || u).endsWith('index.wasm') ? Promise.resolve(new Response(wasm, { headers: { 'content-type': 'application/wasm' } })) : real(u, o);
+	try {
+		await sleep(60);
+		const extra = new URLSearchParams(location.search).get('args');      // solo para las pruebas automáticas
+		motor = new Engine({ canvas: $('canvas'), canvasResizePolicy: 2, executable: 'index', focusCanvas: true,
+			args: ['--main-pack', 'index.pck', ...(extra ? ['--', ...extra.split(' ')] : [])],
+			onExit: () => { falla('El juego se ha cerrado.'); } });
+		// Coches y circuitos completos: el juego los pide por aquí cuando hacen falta y quedan en su disco virtual.
+		// Con una sala abierta el juego sigue aunque la pestaña quede detrás; si se parase, se pararía la partida de todos.
+		const raf = window.requestAnimationFrame.bind(window), cola = new Map(); let nr = 0, reloj = null;
+		window.requestAnimationFrame = f => { const i = ++nr, g = t => { if (cola.delete(i)) f(t); }; cola.set(i, g); raf(g); return i; };
+		window.cancelAnimationFrame = i => { cola.delete(i); };
+		window.VTX = { enSala(si) {
+			if (si && !reloj) {
+				reloj = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),40)'])));
+				reloj.onmessage = () => { if (document.hidden) for (const g of [...cola.values()]) g(performance.now()); };
+			} else if (!si && reloj) { reloj.terminate(); reloj = null; }
+		}, j: {}, estado() { return JSON.stringify(this.j); }, async get(k, u, p) {
+			const J = this.j[k] = { n: 0, s: 0 };
+			for (let t = 0; t < 5; t++) {
+				try {
+					const r = await fetch(u); if (!r.ok) throw new Error('HTTP ' + r.status);
+					const rd = r.body.getReader(), c = []; J.n = 0;
+					for (;;) { const { done, value } = await rd.read(); if (done) break; c.push(value); J.n += value.length; }
+					const a = new Uint8Array(J.n); let i = 0; for (const x of c) { a.set(x, i); i += x.length; }
+					motor.copyToFS(p, a); J.s = 1; return;
+				} catch (e) { console.warn(k, e); await sleep(500 * 2 ** t); }
+			}
+			J.s = -1;
+		} };
+		await motor.init('index');
+		window.fetch = real; wasm = null;
+		await motor.preloadFile(pack.buffer, 'index.pck'); pack = null;
+		await motor.start({});
+		await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+		$('portada').style.display = 'none'; document.body.classList.add('jugando'); $('canvas').focus();
+	} catch (e) { window.fetch = real; falla(e); }
+}
+$('jugar').onclick = () => arranca(false);
+$('completa').onclick = () => arranca(true);
+$('otra').onclick = () => location.reload();
+addEventListener('contextmenu', e => e.preventDefault());
+baja();
+}
+</script>
+</body>
+</html>

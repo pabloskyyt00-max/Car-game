@@ -1,0 +1,199 @@
+{
+ "id": "brennard_osprey",
+ "manufacturer": "Brennard",
+ "model": "Osprey 3.8",
+ "year": 1961,
+ "category": "Clásico",
+ "price": 172000,
+ "measured": {
+  "brake": 40.1,
+  "index": 487,
+  "lap": 130.49,
+  "lat_g": 0.95,
+  "t_0_100": 5.57,
+  "t_0_200": 19.94,
+  "v_max": 244
+ },
+ "description": "La mitad del coche es capó y a nadie se le ocurre pedir que se recorte. Prometía 240 por hora por la mitad de precio que cualquier italiano, y casi los cumplía.",
+ "tech": {
+  "engine": "6 cilindros en línea · 3.8",
+  "aspiration": "Carburadores",
+  "position": "Delantero longitudinal",
+  "gearbox": "4 marchas"
+ },
+ "scene": "res://assets/car/gen/brennard_osprey.glb",
+ "sound_bank": "i6_clasico",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1220,
+ "weight_front": 0.49,
+ "cg_height": 0.44,
+ "dimensions": [
+  1.62,
+  1.146,
+  4.495
+ ],
+ "wheelbase_front_z": -1.22,
+ "wheelbase_rear_z": 1.22,
+ "track_half": 0.728,
+ "wheel_radius": 0.328,
+ "wheel_y": 0.328,
+ "wheel_inertia": 0.93,
+ "engine": {
+  "idle": 650,
+  "redline": 6100,
+  "limiter": 6400,
+  "inertia": 0.116,
+  "friction_base": 11.6,
+  "friction_rpm": 0.00406,
+  "torque": [
+   [
+    650,
+    247
+   ],
+   [
+    1820,
+    305
+   ],
+   [
+    3060,
+    341
+   ],
+   [
+    4000,
+    353
+   ],
+   [
+    4750,
+    326
+   ],
+   [
+    5500,
+    281
+   ],
+   [
+    6100,
+    238
+   ],
+   [
+    6370,
+    197
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   2.93,
+   1.786,
+   1.193,
+   0.82
+  ],
+  "reverse": 2.81,
+  "final": 3.9,
+  "shift_time": 0.24,
+  "efficiency": 0.93,
+  "clutch_torque": 620
+ },
+ "differential": {
+  "preload": 45,
+  "power_lock": 0.34,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 1.45,
+  "freq_rear": 1.55,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.223,
+  "arb_front": 10400.0,
+  "arb_rear": 1500.0
+ },
+ "brakes": {
+  "torque": 4400.0,
+  "bias": 0.648,
+  "handbrake": 2550.0
+ },
+ "aero": {
+  "cda": 0.56,
+  "cla_front": -0.12,
+  "cla_rear": -0.06
+ },
+ "tyres": {
+  "compound": "Clásico",
+  "mu_long": 0.95,
+  "mu_lat": 0.91,
+  "grip_front": 1.1,
+  "grip_rear": 1.12,
+  "load_sens": 0.14,
+  "slip_ratio_peak": 0.146,
+  "slip_angle_peak_deg": 10.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.528,
+  "temp_opt": 65,
+  "temp_width": 65,
+  "wear_rate": 0.9
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 470
+ },
+ "cameras": {
+  "cockpit": [
+   -0.274,
+   0.907,
+   0.89
+  ],
+  "hood": [
+   0,
+   0.927,
+   -0.28
+  ],
+  "chase_dist": 5.49,
+  "chase_height": 1.69
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.5,
+   0.575,
+   -1.649
+  ],
+  "tail": [
+   0.0,
+   0.5,
+   2.25
+  ],
+  "column": [
+   0.0,
+   0.2588,
+   0.9659
+  ],
+  "dash": [
+   -0.274,
+   0.674,
+   0.141,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -2.258,
+  "z_rear": 2.238,
+  "belt": 0.79,
+  "glass_front": 0.02,
+  "glass_rear": 1.74,
+  "open": false,
+  "engine_z": -1.07,
+  "colors": {
+   "accent": [
+    0.28,
+    0.15,
+    0.05
+   ]
+  }
+ },
+ "tone": 0.94,
+ "paint": 11
+}

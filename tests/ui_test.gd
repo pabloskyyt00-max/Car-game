@@ -1,0 +1,1820 @@
+extends Node
+## Recorre los menús, acciona todos los controles y exige que cada uno produzca un cambio. Después juega por la interfaz.
+## Con «foto <carpeta>» guarda capturas de cada página en lugar de probar.
+var m: Control
+var fails := 0
+var n := 0
+var seed_setup := 0
+var touch := false
+var seed_cur := 2
+
+
+func _ready() -> void:
+	var a := OS.get_cmdline_user_args()
+	Cloud.leave()
+	Cloud.url = "http://127.0.0.1:9"      # aquí nunca se toca la nube de verdad
+	m = load("res://ui/main.tscn").instantiate()
+	get_tree().root.add_child.call_deferred(m)
+	if DisplayServer.get_name() == "headless": get_window().size = Vector2i(1600, 900)
+	for i in 4: await get_tree().process_frame
+	if "tactil" in a:
+		touch = true
+		Settings.data.touch_force = true
+		m._scale_ui()
+		m._rebuild()
+		for i in 3: await get_tree().process_frame
+	for x in a:
+		if x.begins_with("pista="): m.pick_circuit(x.substr(6))
+		if x.begins_with("solo="): _only = x.substr(5).replace("_", " ")
+		if x.begins_with("parte="):      # las páginas se reparten entre varios procesos
+			_part = int(x.substr(6))
+			_parts = 4
+	print("ventana ", get_window().size, " lienzo ", m.size)
+	if "foto" in a: await _photos(a[a.find("foto") + 1], a)
+	elif "partida" in a: await _play()
+	elif "compra" in a: await _buy_flow()
+	elif "mando" in a: await _pad_flow()
+	elif "alcance" in a:
+		_reach = true
+		await _press_all()
+		await _yard_pages()
+	elif "mundo" in a: await _world_flow()
+	elif "copa" in a: await _cup_flow()
+	elif "calle" in a: await _street_flow()
+	elif "rally" in a: await _rally_flow()
+	elif "tramo" in a: await _stage_flow()
+	elif "entreno" in a: await _drill_flow()
+	elif "prueba" in a: await _skill_flow()
+	elif "desguace" in a: await _yard_flow()
+	elif "paginas" in a: await _yard_pages()
+	else: await _press_all()
+	get_tree().quit(1 if fails > 0 else 0)
+
+
+func _state() -> int:
+	return hash([var_to_str([SaveGame.data.rally, SaveGame.data.sponsors, SaveGame.data.team]), [m.rally.tab, m.rally.diff, m.rally.weather, m.rally.hour, m.rally.back_way, m.sponsors.slot, m.practice.o, m.practice.place, m.practice.track, m.practice.back_way, m.practice.now, m.team._c1, m.team._c2, m.team._gift, Team.busy, Team.seen, Net.phase, m.show3d.shown if m.show3d else "", Net.pick], PlayerInput.capture.is_valid(), Cloud.state, Cloud.note, var_to_str(Settings.data), var_to_str([SaveGame.data.money, SaveGame.data.garage, SaveGame.data.current, SaveGame.data.slots, SaveGame.data.challenges, SaveGame.data.licences, SaveGame.data.id, SaveGame.data.cups]), m.cups.tab, m.cups.level, m.garage.sel, m.garage.tab, m.custom.tab, var_to_str(m.custom.draft), m.career.tab, m.dealer.sel, m.dealer.paint, m.dealer.sort, var_to_str([m.dealer.flt, m.dealer.cmp]), m.show3d.visual.paint_mat.get_shader_parameter("color") if m.show3d else null, m.stack.map(func(c: Callable) -> String: return str(c.get_method(), c.get_bound_arguments())), m._tab, var_to_str(m._last_cfg), m.game != null, get_tree().paused, Net.phase, var_to_str([Net.room, Net.running, Net.players.keys()]), m._toast.get_instance_id() if is_instance_valid(m._toast) else 0, _work_state()])
+
+
+func _work_state() -> int:
+	var s: Dictionary = SaveGame.data.scrap
+	var t := m.stage as ShopScene
+	return hash([var_to_str(s), m.yard.sel, m.yard.said, m.yard.tried.keys(), m.shop.st, m.shop.part, m.shop.todo, m.shop.bulk_q, m.shop.run.size(), m.shop.power, m.shop.faults.size(), [t.busy, t.tool, t.job.get("key", ""), t._hold, t._flip_to, t._shake] if t else [m.stage._shake if m.stage else 0.0]])
+
+
+func _controls(k: Node) -> Array:
+	var r := []
+	for c in k.get_children():
+		if c is BaseButton or c is HSlider: r.append(c)
+		r.append_array(_controls(c))
+	return r
+
+
+func _name(c: Control) -> String:
+	if c is Button and c.text != "": return c.text
+	var p := c.get_parent()
+	while p and p != m.layer:
+		var l := p.find_children("*", "Label", true, false)
+		if l.size(): return l[0].text
+		p = p.get_parent()
+	return c.tooltip_text
+
+
+## Con un mando hay que poder llegar a todo: desde lo primero que sale elegido, con la cruceta y LB/RB
+var _reach := false
+func _reachable(title: String, open: Callable) -> void:
+	_seed()
+	PlayerInput.last_device = "mando"
+	open.call()
+	for i in 3: await get_tree().process_frame
+	var all: Array[Control] = m.focusables(m.layer)
+	if all.is_empty():
+		fails += 1
+		print("  SIN NADA QUE ELEGIR: ", title)
+		return
+	if get_viewport().gui_get_focus_owner() == null:
+		fails += 1
+		print("  NADA ELEGIDO AL ABRIR: ", title)
+	var seen := {all[0]: true}
+	var l := [all[0]]
+	for t in m.layer.find_children("*", "Container", true, false):      # las pestañas se alcanzan con LB y RB
+		if t.has_meta("tabs"): for b in t.get_children(): if b in all and not seen.has(b):
+			seen[b] = true
+			l.append(b)
+	while l.size():
+		var c: Control = l.pop_back()
+		for s in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+			if c is HSlider and s.x != 0.0: continue
+			var q := PadNav.neighbor(c, all, s)
+			if q and not seen.has(q):
+				seen[q] = true
+				l.append(q)
+	n += all.size()
+	for c in all: if not seen.has(c):
+		fails += 1
+		print("  NO SE LLEGA CON EL MANDO: %s / %s" % [title, _name(c)])
+
+
+func _joy(b: int, frames := 3) -> void:
+	for on in [true, false]:
+		var ev := InputEventJoypadButton.new()
+		ev.button_index = b as JoyButton
+		ev.pressed = on
+		Input.parse_input_event(ev)
+		for i in frames: await get_tree().process_frame
+
+
+func _joy_axis(a: int, v: float) -> void:
+	var ev := InputEventJoypadMotion.new()
+	ev.axis = a as JoyAxis
+	ev.axis_value = v
+	Input.parse_input_event(ev)
+
+
+func _at() -> String:
+	var o := get_viewport().gui_get_focus_owner()
+	return "" if o == null else (o.text if o is Button else o.get_class())
+
+
+## Lleva la selección hasta un botón pulsando la cruceta, como lo haría una persona
+func _joy_to(t: String) -> bool:
+	for d in [12, 14, 11, 13, 12, 14, 12]:
+		for i in 26:
+			if _at() == t: return true
+			var was := get_viewport().gui_get_focus_owner()
+			await _joy(d)
+			if get_viewport().gui_get_focus_owner() == was: break
+	return _at() == t
+
+
+func _joy_open(t: String) -> void:
+	if not await _joy_to(t): print("    no se llega a «%s»: está en «%s»" % [t, _at()])
+	await _joy(0)
+	for i in 3: await get_tree().process_frame
+
+
+## Partida entera sin teclado ni ratón: portada, reasignar un botón, escribir, taller con la herramienta, carrera, pausa y salir
+func _pad_flow() -> void:
+	seed_cur = 1
+	_seed()
+	Settings.data.quality = 0
+	Settings.data.auto_gears = true
+	m.stack = [m.page_home]
+	m._rebuild()
+	await _joy(12)
+	_ok("con el mando hay algo elegido («%s»)" % _at(), _at() != "" and PlayerInput.last_device == "mando")
+	_ok("abajo sale la leyenda de botones (%d)" % m.pad._hints.size(), m.pad._hints.size() >= 2)
+	await _joy_open("Ajustes")
+	_ok("A abre Ajustes", m.stack[-1].get_method() == "page_settings")
+	var tab: int = m._tab
+	await _joy(10)
+	_ok("RB pasa de pestaña", m._tab == tab + 1)
+	await _joy(10)
+	await _joy_open("Cambiar teclas y botones")
+	_ok("se abre la página de reasignar", m.stack[-1].get_method() == "page_binds")
+	# freno de mano (B) y subir marcha (A) se intercambian
+	for i in 4: await _joy(12)
+	await _joy(0)
+	_ok("espera a que se pulse un botón", PlayerInput.capture.is_valid())
+	await _joy(0)
+	for i in 3: await get_tree().process_frame
+	_ok("A pasa al freno de mano y B a subir marcha", PlayerInput.pad_of("freno_mano") == ["b", 0] and PlayerInput.pad_of("subir_marcha") == ["b", 1])
+	_ok("el motor lo sabe", InputMap.action_get_events("freno_mano").any(func(e: InputEvent) -> bool: return e is InputEventJoypadButton and e.button_index == 0))
+	PlayerInput.listen(func(kind: String, x: Variant) -> void: PlayerInput.assign("gas", kind, x))
+	PlayerInput._rest[2] = -1.0
+	_joy_axis(2, 1.0)
+	for i in 3: await get_tree().process_frame
+	_ok("un pedal que descansa en −1 se calibra solo", PlayerInput.pad_of("gas") == ["a", 2, -1.0, 1.0])
+	_joy_axis(2, 0.0)
+	await get_tree().process_frame
+	_ok("a medio pisar da la mitad (%.2f)" % PlayerInput.strength("gas"), absf(PlayerInput.strength("gas") - 0.5) < 0.02)
+	_joy_axis(2, -1.0)
+	PlayerInput.restore()
+	_ok("«como venía» lo deja de fábrica", PlayerInput.pad_of("gas") == PlayerInput.def_of("gas")[3] and PlayerInput.pad_of("freno_mano") == ["b", 1])
+	_joy_axis(2, 0.0)
+	await _joy(1)
+	_ok("B vuelve a Ajustes con el mismo botón elegido", m.stack[-1].get_method() == "page_settings" and _at() == "Cambiar teclas y botones")
+	await _joy_open("Probar el mando")
+	await _joy(1)
+	_ok("en la prueba, B suelto no sale", m.stack[-1].get_method() == "page_test")
+	await _joy(1, 60)
+	_ok("y mantenido, sí", m.stack[-1].get_method() == "page_settings")
+	# deslizador
+	m._tab = 3
+	m._rebuild()
+	for i in 3: await get_tree().process_frame
+	(m.layer.find_children("*", "HSlider", true, false)[0] as Control).grab_focus()
+	var vol: float = Settings.data.vol_master
+	await _joy(13)
+	_ok("izquierda baja el volumen (%.2f → %.2f)" % [vol, Settings.data.vol_master], float(Settings.data.vol_master) < vol)
+	# lista desplegable
+	m._tab = 1
+	m._rebuild()
+	for i in 3: await get_tree().process_frame
+	(m.layer.find_children("*", "OptionButton", true, false)[0] as Control).grab_focus()
+	var gears: bool = Settings.data.auto_gears
+	await _joy(0)
+	_ok("A abre la lista", m.pad._popup())
+	await _joy(11)
+	await _joy(0)
+	for i in 4: await get_tree().process_frame
+	_ok("se elige otra opción", bool(Settings.data.auto_gears) != gears and not m.pad._popup())
+	Settings.setv("auto_gears", true)
+	# escribir
+	m.stack = [m.page_home, m.net.page_net]
+	m._rebuild()
+	for i in 3: await get_tree().process_frame
+	var e: LineEdit = m.layer.find_children("*", "LineEdit", true, false)[0]
+	e.grab_focus()
+	await _joy(0)
+	_ok("A en una casilla abre el teclado", m.pad.osk != null)
+	while m.pad.osk.text != "": await _joy(2)
+	for d in [12, 0]: await _joy(d)      # de la Q a la A
+	await _joy(6)
+	_ok("se escribe con el mando («%s»)" % Settings.data.net_name, Settings.data.net_name == "A" and m.pad.osk == null)
+	# girar el coche y acercar
+	m.stack = [m.page_home]
+	m._rebuild()
+	for i in 3: await get_tree().process_frame
+	var yaw: float = m.show3d.yaw
+	_joy_axis(2, 1.0)
+	for i in 20: await get_tree().process_frame
+	_joy_axis(2, 0.0)
+	_ok("la palanca derecha gira el coche", absf(m.show3d.yaw - yaw) > 0.1)
+	var z: float = m.show3d.dist
+	_joy_axis(5, 1.0)
+	for i in 20: await get_tree().process_frame
+	_joy_axis(5, 0.0)
+	_ok("RT acerca", m.show3d.dist < z)
+	# correr
+	await _joy_open("Carrera")
+	_ok("se abre Carrera", m.stack[-1].get_method() == "page_setup")
+	await _joy_open("Salir a pista")
+	await _wait_game()
+	var g: Game = m.game
+	while g.session.state != RaceSession.State.RUNNING: await get_tree().process_frame
+	_ok("en carrera no hay menú ni leyenda", m.pad._hints.is_empty())
+	_joy_axis(5, 1.0)
+	for i in 200: await get_tree().process_frame
+	_ok("RT acelera (%.0f km/h)" % (g.player.speed * 3.6), g.player.speed > 8.0)
+	_joy_axis(0, 0.7)
+	for i in 6: await get_tree().process_frame
+	_ok("la palanca gira (%.2f)" % g.player.input.steer, g.player.input.steer > 0.3)
+	_joy_axis(0, 0.05)
+	for i in 6: await get_tree().process_frame
+	_ok("dentro de la zona muerta no gira (%.3f)" % g.player.input.steer, absf(g.player.input.steer) < 0.001)
+	_joy_axis(0, 0.0)
+	_joy_axis(5, 0.0)
+	_joy_axis(4, 1.0)
+	for i in 5: await get_tree().process_frame
+	_ok("LT frena", g.player.input.brake > 0.9)
+	_joy_axis(4, 0.0)
+	await _joy(6)
+	_ok("START para el juego", m.stack.size() == 1 and get_tree().paused)
+	await _joy(6)
+	_ok("y START sigue", m.stack.is_empty() and not get_tree().paused)
+	PlayerInput.pad_plugged.emit("", false)
+	for i in 3: await get_tree().process_frame
+	_ok("si el mando se desconecta, se para solo", m.stack.size() == 1 and get_tree().paused)
+	await _joy_open("Salir al menú")
+	for i in 4: await get_tree().process_frame
+	_ok("se sale al menú con el mando", m.game == null and m.stack[-1] == m.page_home)
+	print("RESULTADO MANDO: ", "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
+
+
+var _only := ""      ## solo=título_de_la_página
+var _part := 0
+var _parts := 1
+var _k := 0
+
+
+func _page(title: String, open: Callable) -> void:
+	_k += 1
+	if _only != "" and title != _only or _only == "" and _k % _parts != _part: return
+	if _reach:
+		await _reachable(title, open)
+		return
+	_seed()
+	open.call()
+	for i in 3: await get_tree().process_frame
+	_layout(title)
+	var cnt := _controls(m.layer).size()
+	var done := 0
+	var why := 0
+	for i in cnt:
+		_seed()
+		open.call()
+		await get_tree().process_frame
+		var cs := _controls(m.layer)
+		if i >= cs.size(): continue
+		var c: Control = cs[i]
+		var nm := _name(c)
+		if nm in ["Salir", "Salir a pista", "Salir a la carretera", "Probar", "Probarlo en contrarreloj", "Empezar", "Entrar en el paseo", "Salir a pista"]: continue      # abren una partida: se prueban en «partida» y «compra»
+		if c.has_meta("starts") and not c.disabled: continue      # también abren partida: se prueban en «copa»
+		if c is BaseButton and c.disabled:
+			why += 1
+			if nm == "": print("  BOTÓN APAGADO SIN EXPLICACIÓN: ", title)
+			continue
+		if c is Button and _is_current(c, title): continue
+		if nm == "Restaurar posiciones": Settings.data.touch_layout = {"gas": [0.5, 0.5, 1.0]}
+		if title == "editor táctil" and c is HSlider: m._editor.selected = "gas"
+		var before := _state()
+		var cl := c.get_class()
+		if c is OptionButton:
+			var k: int = (c.selected + 1) % c.item_count
+			c.selected = k
+			c.item_selected.emit(k)
+		elif c is CheckButton: c.button_pressed = not c.button_pressed
+		elif c is HSlider: c.value = c.min_value if c.value > (c.min_value + c.max_value) * 0.5 else c.max_value
+		else: c.pressed.emit()
+		await get_tree().process_frame
+		if nm == "Echar": await get_tree().create_timer(0.4).timeout      # antes de cortar espera a que le llegue el aviso
+		n += 1
+		if _state() == before:
+			fails += 1
+			print("  SIN EFECTO: %s / %s (%s)" % [title, nm, cl])
+		else: done += 1
+	print("%-24s %d controles, %d con efecto comprobado%s" % [title, cnt, done, ", %d apagados con su motivo" % why if why else ""])
+
+
+## Pestaña, coche o color que ya está elegido: volver a pulsarlo no cambia nada
+func _is_current(c: Button, title: String) -> bool:
+	var sb := c.get_theme_stylebox("normal") as StyleBoxFlat
+	if c.tooltip_text != "": return sb.border_color == Color.WHITE
+	if title.begins_with("ajustes") and c.text == Settings.Q_NAMES[int(Settings.data.quality)]: return true
+	if title == "ediciones" and c.text == "En uso": return true
+	if title.begins_with("ajustes") and c.text == ["Gráficos", "Conducción", "Controles", "Sonido", "Partida"][m._tab]: return true
+	if title.begins_with("competiciones") and c.text == CupPages.TABS[m.cups.tab][1]: return true
+	if title.begins_with("rally") and c.text == RallyPages.TABS[m.rally.tab][1]: return true
+	if title.begins_with("equipo") and c.text == "Equipo": return true
+	if (title.begins_with("rally") or title.begins_with("tramo")) and c.text.begins_with(String(Career.current().get("compound", "-"))) and sb and sb.bg_color.is_equal_approx(Kit.ACC): return true
+	if title.begins_with("progreso") and c.text == CareerPages.TABS[m.career.tab]: return true
+	if title.begins_with("personalizar"):
+		if c.text == CustomPages.TABS[m.custom.tab]: return true
+		if sb and sb.border_color == Color.WHITE: return true
+	if title.begins_with("puesto") and c.text == ShopPages.STATIONS.filter(func(x: Array) -> bool: return x[0] == m.shop.st)[0][1]: return true
+	if title.begins_with("taller"):
+		if c.text == ["Reparar", "Mejoras", "Ruedas", "Rally", "Reglajes"][m.garage.tab]: return true
+		var st := int(Career.car(m.garage.sel).setup)
+		if c.text == ("De serie" if st < 0 else "Reglaje %d" % (st + 1)): return true
+	return c.text == "" and not c is CheckButton and not c is OptionButton and sb and sb.border_width_left > 0
+
+
+## Los paneles y la barra de saldo caben en la pantalla y no se pisan
+func _layout(title: String) -> void:
+	var l: Array[Control] = []
+	for c in m.layer.get_children():
+		if c is PanelContainer or c is HBoxContainer: l.append(c)
+	for c in l:
+		var r := c.get_global_rect()
+		if not Rect2(Vector2.ZERO, m.size).grow(1.0).encloses(r):
+			fails += 1
+			print("  FUERA DE LA PANTALLA: %s %s en %s" % [title, r, m.size])
+		for d in l:
+			if d.get_index() > c.get_index() and r.intersects(d.get_global_rect()):
+				fails += 1
+				print("  PANELES PISADOS: %s %s con %s" % [title, r, d.get_global_rect()])
+
+
+## Partida de prueba con de todo: varios coches, daños, juegos de neumáticos y dinero
+func _seed() -> void:
+	PlayerInput.capture = Callable()
+	if Cloud.state != Cloud.OFF: Cloud._go(Cloud.OFF, "")
+	Settings.data.edition_seen = true
+	Settings.data.cloud_asked = true
+	SaveGame.data = SaveGame._defaults()
+	SaveGame.data.money = 90000
+	for id in ["solenne_pico", "hoshiro_sori"]: Career.buy(id, 5)
+	Career.buy_tyres(1, "Semislick")
+	var c := Career.car(1)
+	c.dmg = {"engine": 0.3, "gearbox": 0.1, "aero": 0.4, "suspension": -0.2, "wheels": [0.1, 0.0, 0.0, 0.0]}
+	c.sets["Económico"] = [0.4, 0.4, 0.3, 0.3]
+	c.setups[0] = {"final": 5, "arb_f": 2}
+	Career.set_setup(1, seed_setup)
+	Career.select(seed_cur)
+	m.garage.sel = 1
+	m.dealer.flt = DealerPages.NO_FILTER.duplicate()
+	m.dealer.flt.price = 100000
+	m.dealer.sort = 0
+	m.dealer.cmp = ["solenne_pico", "hoshiro_sori", ""]
+	m.dealer.sel = "hoshiro_kanna"
+
+
+func _open(p: Callable, tab := -1) -> Callable:
+	return func() -> void:
+		if tab >= 0: m._tab = tab
+		m.stack = [m.page_home, p]
+		m._rebuild()
+
+
+## Páginas de rally y de patrocinios en todos sus estados
+const SCENES := ["rally sin licencia", "rally con licencia", "rally temporada nueva", "rally temporada", "rally inscripción", "rally sin coche", "rally asistencia 0", "rally asistencia 1", "rally final", "rally podio", "rally sueltos", "tramo", "tramo sin jaula", "tramo coche no válido",
+	"taller rally completo", "taller rally no", "taller cerrado", "patrocinios", "patrocinios vacío", "patrocinio oferta", "patrocinio romper"]
+func _scene(k: String) -> Callable:
+	return func() -> void:
+		seed(7)
+		SaveGame.data.money = 400000
+		SaveGame.data.slots = 8
+		m.rally.tab = 0
+		m.rally.diff = -1
+		m.rally.back_way = false
+		m.rally.weather = 0
+		m.rally.hour = 11.0
+		var uid := Career.buy("hoshiro_kanna", 9)
+		var c := Career.car(uid)
+		var fit := func() -> void:
+			for q in [["kit", 1], ["susp", 2], ["guard", 1], ["hb", 1], ["pods", 2], ["flaps", 1], ["scoop", 1], ["spare", 1]]: RallyKit.fit(uid, q[0], q[1])
+			Career.buy_tyres(uid, "Tierra blanda")
+			Career.buy_tyres(uid, "Rally asfalto")
+		if k != "tramo sin jaula" and k != "rally sin coche": fit.call()
+		if k in ["tramo coche no válido", "taller rally no", "rally sin coche"]:
+			var bad := Career.buy("tarvos_vento", 3)
+			Career.select(bad)
+			if k == "rally sin coche":
+				for x in Career.garage().duplicate(): if int(x.uid) != bad: Career.garage().erase(x)
+			uid = bad
+		m.garage.sel = uid
+		if not k in ["rally sin licencia"]: Rally.data().licence = 2
+		if k in ["rally temporada", "rally inscripción", "rally sin coche", "rally asistencia 0", "rally asistencia 1", "rally final", "rally podio", "taller cerrado"]: Rally.new_season(0, 1)
+		var run := func(nst: int, t: float) -> void:
+			for i in nst:
+				var tm := Rally.rival_times(Rally.season(), Rally.event(), int(Rally.event().next))
+				var l := tm.map(func(r: Dictionary) -> float: return r.times[-1])
+				l.sort()
+				m.rally._last = Rally.stage_done(l[4] * t, tm, {"clean": i % 2 == 0})
+		if k in ["rally asistencia 0", "rally asistencia 1", "taller cerrado"]:
+			Rally.enter(uid)
+			if k != "rally asistencia 0":
+				run.call(1, 0.99)
+				c.dmg = {"engine": 0.12, "gearbox": 0.0, "aero": 0.35, "suspension": -0.22, "wheels": [0.2, 0.0, 0.0, 0.1]}
+				c.sets["Tierra blanda"] = [0.4, 0.38, 0.5, 0.52]
+		if k == "rally podio":
+			Rally.enter(uid)
+			run.call(3, 0.97)
+		if k == "rally final":
+			for i in 3:
+				if Rally.enter(uid) != "": print("  NO SE PUDO INSCRIBIR: ", Rally.enter(uid))
+				run.call(3, 0.97)
+		if k in ["patrocinios", "patrocinio oferta", "patrocinio romper"]:
+			SaveGame.data.xp = 60000
+			Sponsors.refresh(true)
+			Sponsors.sign_deal(0, uid, Sponsors.free_slots(uid)[0])
+			Sponsors.sign_deal(0, uid, Sponsors.free_slots(uid)[0])
+			Sponsors.refresh(true)
+			m.sponsors.slot = Sponsors.free_slots(uid)[0]
+		if k == "patrocinios vacío": SaveGame.data.garage = []
+		m.garage.tab = 3
+		if k == "rally sueltos": m.rally.tab = 1
+		var p := {"rally temporada nueva": m.rally.page_new_season.bind(1), "rally inscripción": m.rally.page_enter, "rally sin coche": m.rally.page_enter, "rally asistencia 0": m.rally.page_event, "rally asistencia 1": m.rally.page_event, "rally podio": m.rally.page_podium,
+			"tramo": m.rally.page_stage.bind("cortijo"), "tramo sin jaula": m.rally.page_stage.bind("revueltas"), "tramo coche no válido": m.rally.page_stage.bind("lago"), "taller rally completo": m.garage.page_workshop.bind(uid), "taller rally no": m.garage.page_workshop.bind(uid),
+			"taller cerrado": m.garage.page_workshop.bind(uid), "patrocinios": m.sponsors.page_sponsors, "patrocinios vacío": m.sponsors.page_sponsors, "patrocinio oferta": m.sponsors.page_offer.bind(0)}
+		if k == "patrocinio romper": p[k] = m.sponsors._ask_break.bind(Sponsors.active()[0])
+		_open(p.get(k, m.rally.page_rally)).call()
+
+
+const DRILLS := ["entrenar circuito", "entrenar tramo", "entrenar sin coche", "elegir coche", "elegir coche rally"]
+func _drill(k: String) -> Callable:
+	return func() -> void:
+		var P: PracticePages = m.practice
+		P.o = {"pick": "", "stage": "", "rivals": 3, "level": 1, "weather": 0, "hour": 12.0, "speed": 0.0, "tyre": ""}
+		P.place = 1 if k in ["entrenar tramo", "elegir coche rally"] else 0
+		P.track = "umbria"
+		P.back_way = false
+		Net.pick = "" if k != "elegir coche" else "tarvos_vento"
+		m.dealer.flt = DealerPages.NO_FILTER.duplicate()
+		if k.begins_with("elegir"): m.dealer.flt.cv = 300      # con los filtros la lista es corta y se puede pulsar entera
+		if k == "entrenar sin coche": SaveGame.data.garage = []
+		m.stack = [m.page_home, P.page_practice]
+		if k.begins_with("elegir"): m.stack.append(P.pick_page(func() -> String: return P.o.pick, func(id: String) -> void: P.o.pick = id, P.place == 1))
+		m._rebuild()
+
+
+const TEAMS := ["equipo sin nube", "equipo buscando", "equipo ninguno", "equipo dentro", "equipo jefe", "equipo tramo", "equipo fundar", "equipo sin dinero", "equipo editar", "equipo dejar", "equipo dejar último", "equipo sacar"]
+## Equipo de mentira, sin servidor, para ver y accionar sus páginas
+func _crew(k: String) -> Callable:
+	return func() -> void:
+		Net.leave()
+		Cloud.url = "http://127.0.0.1:9"
+		Cloud.key = "" if k == "equipo sin nube" else "ABCDEFGHJKMNPQRS"
+		Cloud.state = Cloud.IDLE if Cloud.key != "" else Cloud.OFF
+		SaveGame.data.money = 200000 if k == "equipo sin dinero" else 2500000
+		SaveGame.data.team = {}
+		Team._key = Cloud.key
+		Team.busy = false
+		Team.seen = Time.get_ticks_msec() / 1000.0
+		Team.note = "No se ha podido llegar a la nube. Comprueba la conexión."
+		Team.live = {}
+		if k in ["equipo sin nube", "equipo buscando"]: return _rally_tab()
+		var w := {"n": 2800, "fin": int(Time.get_unix_time_from_system()) + 260000, "coche": "moravik_130", "tramos": [{"id": "saltos", "clima": 0, "hora": 9}, {"id": "cala_r", "clima": 2, "hora": 17}, {"id": "lobo", "clima": 3, "hora": 12}],
+			"tabla": [{"puesto": 1, "nombre": "Los del Puerto", "c1": 14, "c2": 0, "tramos": 3, "ms": 561230, "tuyo": false}, {"puesto": 2, "nombre": "Escudería Ámbar", "c1": 6, "c2": 1, "tramos": 3, "ms": 571894, "tuyo": true}, {"puesto": 3, "nombre": "Trasera Suelta", "c1": 10, "c2": 8, "tramos": 1, "ms": 181002, "tuyo": false}],
+			"total": 3, "tiempos": [{"tramo": 0, "hueco": 1, "ms": 181230, "p1": 60000, "p2": 120000}, {"tramo": 0, "hueco": 0, "ms": 184230, "p1": 61000, "p2": 121000}, {"tramo": 1, "hueco": 0, "ms": 190664, "p1": 62000, "p2": 125000}, {"tramo": 2, "hueco": 2, "ms": 200000, "p1": 66000, "p2": 130000}]}
+		var t: Variant = {"codigo": "AVRJHXZB", "nombre": "Escudería Ámbar", "c1": 6, "c2": 1, "caja": 460000, "mejoras": {"service": 1, "entry": 0, "parts": 3}, "jefe": k != "equipo dentro", "yo": 1 if k == "equipo dentro" else 0, "anterior": {"n": 2799, "puesto": 2, "total": 7, "premio": 160000},
+			"pilotos": [{"hueco": 0, "apodo": "Marta", "desde": 1, "aportado": 1250000, "jefe": true}, {"hueco": 1, "apodo": "Iker", "desde": 1, "aportado": 200000, "jefe": false}, {"hueco": 2, "apodo": "ElRápido99", "desde": 1, "aportado": 0, "jefe": false}]}
+		if k == "equipo dejar último": t.pilotos.resize(1)
+		if k in ["equipo ninguno", "equipo fundar", "equipo sin dinero"]: t = null
+		Team._take({"equipo": t, "semana": w})
+		_rally_tab()
+		if k == "equipo tramo": m.go(m.team.page_week.bind(0))
+		if k in ["equipo fundar", "equipo sin dinero"]: m.go(m.team.page_found)
+		if k == "equipo editar": m.team._edit()
+		if k.begins_with("equipo dejar"): m.go(m.team.page_leave)
+		if k == "equipo sacar": m.go(m.team.page_kick.bind(1, "Iker"))
+
+
+func _rally_tab() -> void:
+	m.team._dirty = false
+	m.rally.tab = 2
+	m.stack = [m.page_home, m.rally.page_rally]
+	m._rebuild()
+
+
+func _keep() -> String:
+	var d: Dictionary = SaveGame.data
+	var st: Dictionary = d.stats.duplicate()
+	st.erase("time")
+	return JSON.stringify([d.money, d.xp, st, d.garage, d.records.keys(), d.challenges])
+
+
+## Entrenamiento en solitario: coche prestado, compañía en pista, vueltas, taller gratis y nada en la cuenta
+func _drill_flow() -> void:
+	_seed()
+	m.stack = [m.page_home]
+	m._rebuild()
+	m.dealer.flt = DealerPages.NO_FILTER.duplicate()
+	var was := _keep()
+	await _click("Entrenamiento")
+	await _click("Cambiar de coche")
+	_ok("se puede elegir un coche que no es mío", not Career.owns("tarvos_vento") and await _row("Tarvos Vento V10") and await _click("Usar este coche") and m.practice.o.pick == "tarvos_vento" and _has("Prestado"))
+	m.pick_circuit("desierto")
+	m.practice.o.rivals = 3
+	m._rebuild()
+	await _click("Salir a entrenar")
+	await _wait_game()
+	var ses: RaceSession = m.game.session
+	var car: Car = m.game.player
+	_ok("en pista con otros tres, repartidos", car.spec.id == "tarvos_vento" and ses.cars.size() == 4 and ses.cars.all(func(c: Car) -> bool: return c == car or c.global_position.distance_to(car.global_position) > 200.0) and ses.state == RaceSession.State.RUNNING)
+	ses._give_ai(car, 0.9, 0.3, 1.0, 3)
+	await _run(110.0)
+	_ok("vueltas en la tabla: %s" % [ses.board().map(func(q: Array) -> String: return "%s %s" % [q[0], q[1]])], ses.timers[car].best > 0.0 and ses.board().size() >= 3)
+	_ok("con fantasma de mi mejor vuelta", ses.ghost_ref.size() > 700)
+	car.damage.engine = 0.5
+	car.wheels[0].wear = 0.6
+	m.pause()
+	await get_tree().process_frame
+	_ok("arreglo gratis", await _click("Coche nuevo") and car.damage.engine == 0.0 and car.wheels[0].wear == 0.0)
+	_ok("vuelta a la ficha", await _click("Cambiar de coche o de sitio") and m.game == null and m.stack[-1].get_method() == "page_practice")
+	_ok("nada ha cambiado en la partida", _keep() == was)
+	m.practice.o.pick = ""
+	m.practice.place = 1
+	m.practice.track = "cala"
+	m._rebuild()
+	await _click("Salir a entrenar")
+	await _wait_game()
+	var rs := m.game.session as RallySession
+	_ok("tramo con el coche de la escuela: %s" % m.game.player.spec.compound, rs != null and m.game.player.spec.id == Rally.SCHOOL and m.game.player.spec.compound == "Rally asfalto")
+	await _near_end(110.0)
+	_ok("llega y no se apunta", await _results_up("page_results") and _has("Entrenando no se apuntan"))
+	_ok("sale a la ficha", await _click("Salir") and m.game == null and m.stack[-1].get_method() == "page_practice")
+	_ok("y sigue sin cambiar nada", _keep() == was)
+	print("RESULTADO ENTRENO: ", "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
+
+
+## Sala de mentira, sin conexión, para ver y accionar sus páginas
+func _room(kind: String) -> Callable:
+	return func() -> void:
+		Net.leave()
+		Settings.data.net_name = "Marta"
+		if kind == "red" or kind == "conectando":
+			if kind == "conectando":
+				Net.phase = Net.Phase.CONNECTING
+				Net.note = "Nadie contesta en la sala K7PQM. ¿Está bien el código? Sigo intentándolo…"
+			_open(m.net.page_net).call()
+			return
+		var guest := kind in ["salainvitado"]
+		Net.me = 2 if guest else 1
+		Net.code = "K7PQM"
+		Net.phase = Net.Phase.LOBBY
+		for i in 4:
+			var id := i + 1
+			Net.players[id] = Net._clean({"name": ["Marta", "Iker", "Lucía R.", "ElRápido99"][i], "car": ["hoshiro_sori", "kessin_540", "tarvos_vento", "dunmore_talon"][i], "look": Look.of({"paint": i * 4}), "ix": [330, 560, 610, 540][i]}, id)
+			Net.players[id].slot = i
+			Net.players[id].ping = i * 23
+		Net.room.mode = {"salapaseo": 0, "salaenmarcha": 0, "salaentreno": 2, "salaentrenando": 2, "salatramo": 3}.get(kind, 1)
+		Net.room.stage = "lago_r"
+		if kind == "salaenmarcha":
+			Net.cfg = Net._clean_cfg({"play": 0, "mode": 0, "seed": 7, "order": [1, 2, 3], "people": Net.players, "t0": Net.now()})
+			Net.running = true
+			Net.players[2].game = 7
+		if kind == "salaentrenando":
+			Net.cfg = Net._clean_cfg({"play": 2, "mode": 2, "seed": 7, "order": [1, 2, 3], "people": Net.players, "t0": Net.now()})
+			Net.running = true
+			Net.players[2].game = 7
+		m.stack = [m.page_home, m.net.page_net, m.net.page_room]
+		m._rebuild()
+
+
+func _press_all() -> void:
+	await _page("inicio", func() -> void:
+		m.stack = [m.page_home]
+		m._rebuild())
+	await _page("carrera", _open(m.page_setup.bind(RaceSession.Mode.RACE)))
+	await _page("contrarreloj", _open(m.page_setup.bind(RaceSession.Mode.TIME_TRIAL)))
+	await _page("circuitos", _open(m.circuits.page))
+	await _page("mundo abierto", _open(m.roam.page_setup))
+	await _page("multijugador", _room("red"))
+	for k in ["conectando", "sala", "salapaseo", "salainvitado", "salaenmarcha", "salatramo", "salaentreno", "salaentrenando"]: await _page(k, _room(k))
+	Net.leave()
+	await _page("concesionario", _open(m.dealer.page_dealer))
+	await _page("filtros", _open(m.dealer.page_filters))
+	await _page("ficha", _open(m.dealer.page_car.bind("kessin_540")))
+	await _page("comparador", _open(m.dealer.page_compare))
+	await _page("compra", _open(m.dealer.page_buy.bind("hoshiro_kanna")))
+	await _page("compra imposible", _open(m.dealer.page_buy.bind("kessin_k90_gt3")))
+	await _page("garaje", _open(m.garage.page_garage))
+	for t in 5:
+		await _page("taller %d" % t, func() -> void:
+			m.garage.tab = t
+			_open(m.garage.page_workshop.bind(1)).call())
+	seed_setup = -1
+	await _page("taller de serie", func() -> void:
+		m.garage.tab = 4
+		_open(m.garage.page_workshop.bind(1)).call())
+	seed_setup = 0
+	for t in 5:
+		await _page("personalizar %d" % t, func() -> void:
+			m.custom.uid = 1
+			m.custom.tab = t
+			m.custom.draft = Look.of({"paint": 3, "hsv": [0.6, 0.8, 0.5], "finish": 1, "pattern": 1, "c2": 1, "c3": 4, "number": 27, "wing": 3})
+			_open(m.custom.page.bind(1)).call())
+	await _page("venta", _open(m.garage.page_sell.bind(1)))
+	for t in 5:
+		await _page("progreso %d" % t, func() -> void:
+			m.career.tab = t
+			_open(m.career.page_progress).call())
+	for t in CupPages.TABS.size():
+		await _page("competiciones %d" % t, func() -> void:
+			m.cups.tab = t
+			_open(m.cups.page_cups).call())
+	for q in _cup_pages(): await _page(q[0], q[1])
+	for k in SCENES: await _page(k, _scene(k))
+	for k in DRILLS: await _page(k, _drill(k))
+	Net.pick = ""
+	for k in TEAMS: await _page(k, _crew(k))
+	_crew("equipo sin nube").call()
+	Net.leave()
+	await _page("partida nueva", _open(m.page_new_game))
+	for t in 5: await _page("ajustes %d" % t, _open(m.page_settings, t))
+	await _page("editor táctil", _open(m.page_touch_editor))
+	await _page("ediciones", _open(m.page_editions))
+	await _page("guardar y cargar", _open(m.saves.page_saves))
+	await _page("reasignar", _open(m.controls.page_binds))
+	await _page("probar mando", _open(m.controls.page_test))
+	await _page("nube, pregunta", _open(m.saves.page_ask))
+	await _page("nube, enlace", _open(m.saves.page_link))
+	await _page("créditos", _open(m.page_credits))
+	print("Total: %d acciones, %d sin efecto" % [n, fails])
+	print("RESULTADO MENÚS: ", "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
+
+
+## Fichas de competición en sus distintos estados: sin inscribir, a medias, coche no válido, préstamo y desafío ganado
+func _cup_pages() -> Array:
+	var half := func() -> void:
+		Cups.enter("primer_volante", 1)
+		Cups.round_done("primer_volante", [2, 0, 1, 3, 4, 5], 2)
+		Career.select(1)
+		_open(m.cups.page_cup.bind("primer_volante")).call()
+	return [["copa", _open(m.cups.page_cup.bind("primer_volante"))], ["copa a medias", half], ["copa sin coche", _open(m.cups.page_cup.bind("mundial"))],
+		["copa monomarca", _open(m.cups.page_cup.bind("modelo_hoshiro_sori"))], ["copa monomarca sin coche", _open(m.cups.page_cup.bind("modelo_kessin_k90s"))], ["copa por caballos", _open(m.cups.page_cup.bind("cv_cv110"))], ["resistencia", _open(m.cups.page_cup.bind("res_landas"))], ["evento del día", _open(m.cups.page_cup.bind("dia:2027-01-05"))], ["duelo", _open(m.cups.page_cup.bind("duelo_imp"))]]
+
+
+func _wait_game() -> void:
+	while m.game == null or not m.game.ready_to_run: await get_tree().process_frame
+
+
+func _has(t: String) -> bool:
+	return m.layer.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return t in l.text)
+
+
+## Campeonato por la interfaz: inscribirse, correr una ronda, cobrar, ver la clasificación, siguiente ronda, salir y abandonar
+func _cup_flow() -> void:
+	SaveGame.new_game()
+	SaveGame.data.money = 90000
+	Career.buy("solenne_pico", 5)
+	Settings.data.quality = 0
+	m.stack = [m.page_home]
+	m._rebuild()
+	_ok("la portada ofrece las competiciones", await _click("Competiciones"))
+	_ok("se abre la ficha de la copa", await _row("Copa Primer Volante") and m.stack[-1].get_method() == "page_cup")
+	await _click("Inscribirme y correr")
+	await _wait_game()
+	var g: Game = m.game
+	_ok("sale en %s con 5 rivales inscritos" % g.track.data.name, g.cars.size() == 6 and g.session.cup == "primer_volante" and g.cars.filter(func(c: Car) -> bool: return c.has_meta("who")).size() == 5)
+	g.session.laps = 1
+	g.session._give_ai(g.player, 1.0, 0.8, 1.0, 3)
+	var before := Career.money()
+	while m.stack.is_empty(): await get_tree().process_frame
+	_ok("al acabar salen los resultados", m.stack[-1].get_method() == "page_results")
+	_layout("resultados")
+	_ok("ver premios", await _click("Ver premios"))
+	_layout("premios")
+	_ok("sin «Repetir la carrera»: la ronda ya cuenta", not _controls(m.layer).any(func(c: Control) -> bool: return c is Button and c.text.begins_with("Repetir")))
+	_ok("se cobra la carrera (%s)" % Career.fmt(Career.money() - before), Career.money() > before)
+	await _click("Continuar")
+	_layout("clasificación")
+	var a := Cups.active("primer_volante")
+	_ok("clasificación tras la ronda 1 con %d puntos míos" % int(a.pts[0]), int(a.round) == 1 and int(a.pts[0]) > 0 and _has("CLASIFICACIÓN"))
+	await _click("Siguiente ronda")
+	await get_tree().process_frame
+	await _wait_game()
+	_ok("segunda ronda en %s contra los mismos" % m.game.track.data.name, m.game.track.data.id == "kurohane" and m.game.cars.filter(func(c: Car) -> bool: return c.has_meta("who")).all(func(c: Car) -> bool: return c.driver_name == a.field[int(c.get_meta("who")) - 1].name))
+	for i in 30: await get_tree().process_frame
+	m.pause()
+	for i in 2: await get_tree().process_frame
+	await _click("Salir al menú")
+	for i in 4: await get_tree().process_frame
+	_ok("salir vuelve a la ficha, y la ronda sin acabar no cuenta", m.game == null and m.stack[-1].get_method() == "page_cup" and int(Cups.active("primer_volante").round) == 1)
+	await _click("Abandonar")
+	await _click("Abandonar la competición")
+	_ok("se puede abandonar y volver a inscribirse", Cups.active("primer_volante").is_empty() and _controls(m.layer).any(func(c: Control) -> bool: return c is Button and c.text == "Inscribirme y correr"))
+	print("RESULTADO COPA: ", "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
+
+
+## Prueba de habilidad por la interfaz: elegirla, hacerla, medalla, repetir sin recargar y volver
+func _skill_flow() -> void:
+	SaveGame.new_game()
+	Settings.data.quality = 0
+	m.cups.tab = 0
+	m.stack = [m.page_home, m.cups.page_cups]
+	m._rebuild()
+	await _click("Pruebas")
+	_ok("se puede hacer una prueba sin tener coche", Career.garage().is_empty() and await _row("Cuatrocientos metros"))
+	await _wait_game()
+	var g: Game = m.game
+	_ok("coche prestado y cuenta atrás", g.player.spec.id == "hoshiro_sori" and g.skill.state == Skill.READY and g.cars.size() == 1)
+	g.skill.pilot = func(_dt: float) -> void:
+		g.player.input.throttle = 1.0
+		g.player.input.steer = 0.0
+	while m.stack.is_empty(): await get_tree().process_frame
+	_layout("resultado de prueba")
+	print("     ", m.cups._last.get("why", ""), " ", m.cups._last.value)
+	_ok("medalla y premio en pantalla", Skill.medal("recta") > 0 and _has("Medalla de") and Career.money() > 25000)
+	var cash := Career.money()
+	await _click("Otra vez")
+	_ok("repite sin volver a cargar", m.game == g and g.skill.state == Skill.READY and g.player.speed < 0.5 and m.stack.is_empty())
+	while m.stack.is_empty(): await get_tree().process_frame
+	_ok("la misma medalla no se paga dos veces", Career.money() == cash)
+	await _click("Más pruebas")
+	for i in 4: await get_tree().process_frame
+	_ok("vuelve a la lista de pruebas", m.game == null and m.stack[-1].get_method() == "page_cups" and _has("Tu marca"))
+	print("RESULTADO PRUEBA: ", "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
+
+
+## Pulsa el botón que lleva ese texto (o empieza por él) en la página abierta
+func _click(t: String) -> bool:
+	for c in _controls(m.layer):
+		if c is Button and not c.disabled and (c.text == t or c.text.begins_with(t)):
+			c.pressed.emit()
+			for i in 2: await get_tree().process_frame
+			return true
+	print("    no hay botón «%s» entre %s" % [t, _controls(m.layer).map(func(c: Control) -> String: return c.text if c is Button else "·")])
+	return false
+
+
+## Pulsa la fila de una lista que contiene ese texto
+func _row(t: String) -> bool:
+	for c in _controls(m.layer):
+		if c is Button and c.text == "" and c.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return t in l.text):
+			c.pressed.emit()
+			for i in 2: await get_tree().process_frame
+			return true
+	return false
+
+
+## Coloca el coche a pocos metros de la meta con los parciales hechos y deja que llegue
+func _near_end(t: float) -> void:
+	var ses := m.game.session as RallySession
+	while ses.state != RaceSession.State.RUNNING: await get_tree().process_frame
+	await _run(1.0)
+	var lt: StageTimer = ses.timers[ses.player]
+	while lt.next < ses.sd.gates.size() - 1:
+		lt.splits.append(t * (lt.next + 1) / 3.0)
+		lt.next += 1
+	lt.time = t
+	var s := ses.sd.finish - 60.0
+	ses.player.place(ses.sd.frame(s, 0.0, 0.1), 15.0)
+	ses.player.track_s = s
+	lt.moved(s)
+	ses._give_ai(ses.player, 0.6, 0.3, 1.0, 3)
+
+
+func _run(sec: float) -> void:
+	var t: float = m.game._secs
+	while m.game and m.game._secs - t < sec: await get_tree().process_frame
+
+
+func _results_up(what: String) -> bool:
+	var i := 0
+	while i < 60 * 400 and not (m.stack.size() and m.stack[-1].get_method() == what):
+		await get_tree().process_frame
+		i += 1
+	return m.stack.size() > 0 and m.stack[-1].get_method() == what
+
+
+## Campeonato de rally de principio a fin: licencia, jaula, inscripción, tramo corrido, asistencia, abandono, podio
+func _rally_flow() -> void:
+	_seed()
+	SaveGame.data.money = 160000
+	var uid := Career.buy("hoshiro_kanna", 4)
+	m.stack = [m.page_home]
+	m._rebuild()
+	var cash := Career.money()
+	_ok("abre el rally desde la portada", await _click("Rally") and m.stack[-1].get_method() == "page_rally")
+	_ok("compra la licencia con créditos", await _click("Licencia") and Rally.licence() == 1 and Career.money() == cash - 12000)
+	_ok("empieza la temporada", await _click("Empezar temporada") and await _click("Empezar") and not Rally.season().is_empty())
+	_ok("ficha de inscripción", await _click("Inscribirme en el") and m.stack[-1].get_method() == "page_enter")
+	_ok("sin jaula no deja", not await _enabled("Inscribirme ·") and _has("Le falta la jaula"))
+	_ok("lleva al taller", await _click("Prepararlo en el taller") and m.garage.tab == 3)
+	var kit := RallyKit.price(VehicleSpec.peek("hoshiro_kanna"), "kit", 1)
+	cash = Career.money()
+	_ok("compra la jaula", await _click(Career.fmt(kit)) and RallyKit.has_kit(Career.car(uid)) and Career.money() == cash - kit)
+	for q in [["susp", 2], ["guard", 1], ["spare", 1], ["flaps", 1]]: RallyKit.fit(uid, q[0], q[1])
+	Career.buy_tyres(uid, "Tierra blanda")
+	m.back()
+	await get_tree().process_frame
+	_ok("se inscribe", await _click("Inscribirme ·") and m.stack[-1].get_method() == "page_event" and Rally.season().field.size() == 9)
+	_ok("los rivales no se pasan de clase", Rally.season().field.all(func(f: Dictionary) -> bool: return Rally.group_ok(0, int(RallyKit.table()[f.id][int(f.up)]))))
+	_ok("no se puede vender el inscrito", Career.cannot_sell(Career.car(uid)) != "")
+	print("    coches: ", Rally.season().field.map(func(f: Dictionary) -> String: return "%s+%d" % [f.id, f.up]))
+	await _click("Salir al tramo")
+	await _wait_game()
+	var ses := m.game.session as RallySession
+	var bare := Perf.tuned("hoshiro_kanna", {})
+	_ok("sale en el tramo que toca", m.game.track is Stage and m.game.cfg.stage == Rally.event().stages[0].id and ses.rivals.size() == 9 and ses.rally)
+	_ok("el coche lleva lo de rally", m.game.player.spec.compound == "Tierra blanda" and absf(m.game.player.spec.mass - bare.mass) > 40.0 and m.game.player.rough and m.game.player.visual.rparts != null and ses.spares == 1)
+	ses.autopilot = {"skill": 0.9}
+	_ok("llega a la meta por sí mismo", await _results_up("page_results"))
+	var row: Array = Rally.event().times[0]
+	print("    tramo: ", row.map(func(t: float) -> String: return LapTimer.fmt(t)), " premios ", ses.reward.lines)
+	_ok("apunta el tiempo y los nueve rivales", row.size() == 10 and int(Rally.event().next) == 1 and absf(float(row[0]) - float(m._results.filter(func(r: Dictionary) -> bool: return r.player)[0].time)) < 0.01)
+	var worn := 0.0
+	for w in m.game.player.wheels: worn = maxf(worn, w.wear)
+	_ok("vuelve a la asistencia", await _click("Continuar") and m.game == null and m.stack[-1].get_method() == "page_event" and _has("ASISTENCIA"))
+	_ok("las ruedas vuelven gastadas", absf(Career.wear_of(Career.car(uid), "Tierra blanda") - worn) < 0.02 and worn > 0.0)
+	Career.car(uid).dmg.engine = 0.2
+	m._rebuild()
+	await get_tree().process_frame
+	var job := Rally.service_job("engine")
+	cash = Career.money()
+	var left := int(Rally.event().left)
+	_ok("arregla lo que da tiempo", await _click("Arreglar") and float(Career.car(uid).dmg.engine) < 0.2 and Career.money() == cash - int(job[1]) and int(Rally.event().left) == left - int(job[0]))
+	_ok("el taller está cerrado para él", not Career.repair(uid) and not Career.set_upgrade(uid, "engine", 1) and not RallyKit.fit(uid, "pods", 1))
+	m.go(m.garage.page_workshop.bind(uid))
+	_ok("y lo dice", _has("En parque cerrado"))
+	m.back()
+	await get_tree().process_frame
+	await _click("Salir al tramo")
+	await _wait_game()
+	m.pause()
+	await get_tree().process_frame
+	_ok("en la pausa no se puede repetir", await _enabled("Abandonar el tramo") and not await _enabled("Volver a empezar"))
+	_ok("abandona", await _click("Abandonar el tramo") and await _click("Abandonar el tramo") and int(Rally.event().next) == 2 and m.stack[-1].get_method() == "page_event")
+	var r2: Array = Rally.event().times[1]
+	_ok("con el peor tiempo más dos minutos", absf(float(r2[0]) - float(r2.slice(1).max()) - 120.0) < 0.01)
+	SaveGame.save_game()
+	SaveGame.load_game()
+	_ok("el rally a medias se conserva al recargar", int(Rally.event().next) == 2 and Rally.event().times.size() == 2)
+	m._rebuild()
+	await get_tree().process_frame
+	await _click("Salir al tramo")
+	await _wait_game()
+	await _near_end(150.0)
+	_ok("acaba el último tramo", await _results_up("page_results"))
+	cash = Career.money()
+	_ok("va al podio", await _click("Continuar") and m.stack[-1].get_method() == "page_podium" and _has("GENERAL DEL RALLY") and Rally.event().is_empty())
+	print("    general: %dº, +%d puntos, %s" % [int(m.rally._last.rally_pos), int(m.rally._last.points), str(m.rally._last.lines)])
+	var tot := 0
+	for w in Rally.season().points: tot += int(Rally.season().points[w])
+	_ok("reparte los puntos de un rally", tot <= 101 + 15 and tot >= 80)
+	_ok("vuelve a la temporada", await _click("Continuar") and _has("CALENDARIO") and int(Rally.season().round) == 1)
+	print("RESULTADO RALLY: ", "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
+
+
+## Tramo suelto: medalla, récord, pinchazo, rueda de repuesto y coche de la escuela
+func _stage_flow() -> void:
+	_seed()
+	SaveGame.data.money = 160000
+	var uid := Career.buy("hoshiro_kanna", 4)
+	for q in [["kit", 1], ["susp", 2], ["spare", 1]]: RallyKit.fit(uid, q[0], q[1])
+	Career.buy_tyres(uid, "Tierra blanda")
+	m.stack = [m.page_home]
+	m._rebuild()
+	await _click("Rally")
+	_ok("abre un tramo suelto", await _click("Tramos sueltos") and await _row("Cortijo Viejo") and m.stack[-1].get_method() == "page_stage")
+	await _click("Salir al tramo")
+	await _wait_game()
+	var ses := m.game.session as RallySession
+	var car: Car = m.game.player
+	while ses.state != RaceSession.State.RUNNING: await get_tree().process_frame
+	ses._give_ai(car, 0.8, 0.3, 1.0, 3)
+	await _run(14.0)
+	var v0 := car.speed
+	ses.puncture(0)
+	ses.puncture(2)
+	_ok("pincha en marcha", ses.has_flat() and v0 > 10.0)
+	ses.ai.erase(car)
+	var i := 0
+	while car.speed > 1.0 and i < 900:
+		car.input.brake = 0.6
+		m.game.held = true
+		await get_tree().process_frame
+		i += 1
+	m.game.held = false
+	var pen := float(ses.penalties[car])
+	var res0 := ses.resets
+	PlayerInput.reset_pressed.emit()
+	await get_tree().process_frame
+	_ok("cambia una rueda con el repuesto", ses.changes == 1 and ses.spares == 0 and float(ses.penalties[car]) == pen + 25.0 and car.wheels.filter(func(w: WheelState) -> bool: return w.flat).size() == 1)
+	PlayerInput.reset_pressed.emit()
+	await get_tree().process_frame
+	_ok("sin más repuestos, solo queda el rescate", ses.changes == 1 and ses.resets == res0 + 1 and ses.has_flat())
+	print("    rescates %d → %d, velocidad %.1f" % [res0, ses.resets, car.speed])
+	var cash := Career.money()
+	await _near_end(105.0)
+	_ok("llega a la meta", await _results_up("page_results"))
+	print("    medalla %d, total %s, %s" % [ses.medal, LapTimer.fmt(float(m._results[0].time)), str(ses.reward)])
+	print("    récords ", SaveGame.data.records.keys())
+	_ok("cobra y guarda el récord", Career.money() > cash and not SaveGame.get_record("tramo_cortijo", "hoshiro_kanna", false).is_empty())
+	_ok("sale a la ficha del tramo", await _click("Salir") and m.game == null and m.stack[-1].get_method() == "page_stage" and _has("Tu récord"))
+	_ok("la rueda pinchada vuelve para tirar", Career.wear_of(Career.car(uid), "Tierra blanda") >= 0.99)
+	cash = Career.money()
+	await _click("Probar con el coche de la escuela")
+	await _wait_game()
+	ses = m.game.session as RallySession
+	_ok("coche de la escuela preparado", m.game.player.spec.id == Rally.SCHOOL and m.game.player.spec.compound == "Tierra blanda" and not ses.official)
+	await _near_end(100.0)
+	await _results_up("page_results")
+	_ok("no cuenta para nada", Career.money() == cash and SaveGame.get_record("tramo_cortijo", Rally.SCHOOL, false).is_empty())
+	_ok("repite el tramo", await _click("Repetir el tramo"))
+	await _wait_game()
+	m.pause()
+	await get_tree().process_frame
+	_ok("y sale desde la pausa", await _click("Salir") and m.game == null and m.stack[-1].get_method() == "page_stage")
+	print("RESULTADO TRAMO: ", "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
+
+
+## Primera sesión de un jugador nuevo, solo con botones: probar, comprar, taller y volver a cargar la partida
+func _buy_flow() -> void:
+	SaveGame.new_game()
+	Settings.data.quality = 0
+	m.stack = [m.page_home]
+	m._rebuild()
+	_ok("sin coche no se ofrece correr", not _controls(m.layer).any(func(c: Control) -> bool: return c is Button and c.text in ["Carrera", "Contrarreloj"]))
+	_ok("entra al concesionario", await _click("Elegir mi primer coche"))
+	_ok("elige el Pico en la lista y sale en el expositor", await _row("Pico") and m.show3d.shown == "solenne_pico")
+	await _click("Probar")
+	while m.game == null or not m.game.ready_to_run: await get_tree().process_frame
+	var g: Game = m.game
+	_ok("la prueba arranca con el Pico, solo y sin premios", g.player.spec.id == "solenne_pico" and g.cars.size() == 1 and not g.session.official)
+	g.player.input.throttle = 1.0
+	g.session._give_ai(g.player, 0.9, 0.5, 1.0, 3)
+	g.player.damage.engine = 0.5
+	for i in 900: await get_tree().process_frame
+	var v := g.player.speed
+	m.quit_to_menu()
+	for i in 3: await get_tree().process_frame
+	_ok("se ha conducido de verdad (%.0f km/h) y no cuenta nada" % (v * 3.6), v > 15.0 and Career.garage().is_empty() and Career.money() == 25000 and float(SaveGame.data.stats.km) == 0.0)
+	_ok("al salir vuelve a la ficha del coche probado", m.stack.size() == 3 and m.stack[-1].get_method() == "page_car" and m.show3d.shown == "solenne_pico")
+	await _click("Comprar")
+	await _click("Comprar por")
+	_ok("comprado: queda en el garaje, en uso, y se cobra", Career.garage().size() == 1 and Career.current().id == "solenne_pico" and Career.money() == 15500 and m.stack[-1].get_method() == "page_garage")
+	await _click("Taller")
+	await _click("Neumáticos")
+	var cost := Career.tyre_price(VehicleSpec.load_id("solenne_pico"), "Deportivo")
+	var before := Career.money()
+	await _click(Career.fmt(cost))
+	_ok("compra y monta neumáticos deportivos (%s)" % Career.fmt(cost), Career.current().compound == "Deportivo" and Career.money() == before - cost)
+	await _click("Reglajes")
+	await _click("Reglaje 1")
+	for c in _controls(m.layer):
+		if c is HSlider:
+			c.value = 3
+			break
+	m.back()
+	SaveGame.load_game()
+	_ok("todo sigue ahí al volver a cargar la partida", Career.current().compound == "Deportivo" and int(Career.current().setup) == 0 and int(Career.current().setups[0].get("spring_f", 0)) == 3 and Career.money() == before - cost)
+	m.stack = [m.page_home]
+	m._rebuild()
+	await _click("Carrera")
+	_ok("con licencia D se puede salir a correr", _controls(m.layer).any(func(c: Control) -> bool: return c is Button and c.text == "Salir a pista"))
+	SaveGame.data.money = 90000
+	Career.buy("hoshiro_sori", 5)
+	m._rebuild()
+	_ok("con un coche de clase A sin licencia, ofrece sacarla", await _click("Sacar la licencia A") and m.stack[-1].get_method() == "page_progress")
+	print("RESULTADO COMPRA: ", "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
+
+
+## Modo libre por la interfaz: entrar, mapa, destino, viajar, ruta, pausa, reparar y salir
+func _world_flow() -> void:
+	SaveGame.new_game()
+	SaveGame.data.money = 90000
+	Career.buy("hoshiro_kanna", 5)
+	Settings.data.quality = 0
+	Settings.data.touch_force = true
+	m.stack = [m.page_home]
+	m._rebuild()
+	_ok("la portada ofrece el mundo abierto", await _click("Mundo abierto"))
+	await _click("Salir a la carretera")
+	while m.game == null or not m.game.ready_to_run: await get_tree().process_frame
+	var g: Roam = m.game
+	for i in 30: await get_tree().process_frame
+	_ok("aparece en %s con %d coches de tráfico" % [g.place, g.traffic.cars.size()], g.traffic.cars.size() >= 6 and g.player.on_track_wheels == 4)
+	# tocar el minimapa abre el mapa
+	var r: Rect2 = g.hud.map_rect()
+	for down in [true, false]:
+		var tap := InputEventScreenTouch.new()
+		tap.index = 7
+		tap.pressed = down
+		tap.position = get_window().get_final_transform() * g.hud.get_global_transform_with_canvas() * r.get_center()
+		Input.parse_input_event(tap)
+		for i in 2: await get_tree().process_frame
+	_ok("tocar el minimapa abre el mapa y para la partida", get_tree().paused and m.stack.size() == 2 and m.stack[-1].get_method() == "page_map")
+	_layout("mapa")
+	var mp: RoadMap = m.roam._map
+	var z0 := mp.zoom
+	m.roam._zoom(1.5, mp.size * 0.6)
+	_ok("el mapa se amplía sin moverse bajo el dedo", mp.zoom > z0 and mp.to_screen(mp.to_world(mp.size * 0.6)).distance_to(mp.size * 0.6) < 0.1)
+	var a0 := mp.at
+	m.roam._shift(Vector2(120, 0))
+	_ok("el mapa se arrastra", mp.at.x < a0.x)
+	for q: String in ["travel", "radar", "zone", "drift", "route"]:
+		var l: Array = Goals.list(g.net).filter(func(x: Dictionary) -> bool: return x.kind == q)
+		if q != "travel": m.roam.pick(l[0], true)
+		else: await _click("  " + g.net.meta.travel[2].name)
+		await get_tree().process_frame
+		_layout("mapa " + q)
+		_ok("ficha de %s con «Guiarme»" % m.roam._sel.name, _controls(m.layer).any(func(c: Control) -> bool: return c is Button and c.text == "Guiarme"))
+	m.roam.pick(Goals.list(g.net)[3], true)
+	await _click("Guiarme")
+	for i in 40: await get_tree().process_frame
+	_ok("«Guiarme» vuelve al juego con ruta de %.1f km" % (g.gps_left / 1000.0), not get_tree().paused and g.gps.size() > 5 and g.gps_left > 50.0)
+	PlayerInput.map_pressed.emit()
+	for i in 3: await get_tree().process_frame
+	var p0 := g.player.global_position
+	await _click("  " + g.net.meta.travel[3].name)
+	await _click("Viajar")
+	while not g.ready_to_run: await get_tree().process_frame
+	for i in 20: await get_tree().process_frame
+	_ok("«Viajar» lleva a %s (%.1f km) y sigue la partida" % [g.net.meta.travel[3].name, p0.distance_to(g.player.global_position) / 1000.0], g.player.global_position.distance_to(Vector3(g.net.meta.travel[3].pos[0], g.net.meta.travel[3].pos[1], g.net.meta.travel[3].pos[2])) < 6.0 and not get_tree().paused and m._loading == null)
+	PlayerInput.map_pressed.emit()
+	for i in 3: await get_tree().process_frame
+	m.roam.pick(Goals.list(g.net).filter(func(x: Dictionary) -> bool: return x.kind == "route")[0], true)
+	await get_tree().process_frame
+	await _click("Empezar")
+	while not g.ready_to_run: await get_tree().process_frame
+	for i in 10: await get_tree().process_frame
+	_ok("la ruta empieza con cuenta atrás (%s)" % g.goals.active.get("text", ""), not g.goals.route.is_empty())
+	g.player.damage.engine = 0.4
+	m.pause()
+	for i in 3: await get_tree().process_frame
+	_layout("pausa del mundo")
+	var before := Career.money()
+	_ok("en pausa se puede reparar", await _click("Reparar el coche"))
+	_ok("reparar cobra %s y arregla" % Career.fmt(before - Career.money()), Career.money() < before and float(g.player.damage.engine) == 0.0)
+	_ok("abandonar la ruta", await _click("Abandonar la ruta") and g.goals.route.is_empty() and not get_tree().paused)
+	g.player.input.throttle = 1.0
+	for i in 200: await get_tree().process_frame
+	var last := g.player.global_position
+	m.pause()
+	await get_tree().process_frame
+	await _click("Salir al menú")
+	for i in 5: await get_tree().process_frame
+	SaveGame.load_game()
+	var sp: Array = Goals.state().pos
+	_ok("se guarda dónde lo dejas", m.game == null and sp.size() == 4 and Vector2(sp[0] - last.x, sp[2] - last.z).length() < 8.0)
+	await _click("Mundo abierto")
+	_ok("y ofrece volver ahí", _controls(m.layer).any(func(c: Control) -> bool: return c is OptionButton and c.get_item_text(0) == "Donde lo dejaste"))
+	print("RESULTADO MUNDO: ", "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
+
+
+## Carreras de calle desde los menús: mapa, ficha, carrera entera, premio, nivel siguiente, repetir y abandonar
+func _street_flow() -> void:
+	SaveGame.new_game()
+	SaveGame.data.money = 90000
+	Career.buy("kessin_340c", 5)
+	Settings.data.quality = 0
+	Settings.data.touch_force = true
+	m.stack = [m.page_home]
+	m._rebuild()
+	await _click("Mundo abierto")
+	await _click("Salir a la carretera")
+	while m.game == null or not m.game.ready_to_run: await get_tree().process_frame
+	var g: Roam = m.game
+	for i in 20: await get_tree().process_frame
+	# entrar en el círculo rojo y parar abre la ficha
+	var q: Dictionary = Goals.list(g.net).filter(func(x: Dictionary) -> bool: return x.get("id", "") == "cuarto")[0]
+	m.roam_travel(Transform3D(Basis(Vector3.UP, 0.0), q.pos + Vector3(0, 0.3, 0)))
+	while not g.ready_to_run: await get_tree().process_frame
+	for i in 240:
+		await get_tree().process_frame
+		if get_tree().paused: break
+	_ok("pararse en el círculo abre la ficha", get_tree().paused and m.stack.size() > 0 and m.stack[-1].get_method() == "page_race")
+	_layout("ficha de carrera")
+	_ok("el segundo nivel está cerrado", _controls(m.layer).any(func(c: Control) -> bool: return c is Button and c.disabled and c.text == "Gana antes en Aficionados"))
+	await _click("Volver")
+	m.resume()
+	for i in 200: await get_tree().process_frame
+	_ok("no insiste mientras no salgas del círculo", not get_tree().paused)
+	PlayerInput.map_pressed.emit()
+	for i in 3: await get_tree().process_frame
+	m.roam.pick(q, true)
+	await get_tree().process_frame
+	_layout("mapa race")
+	await _click("Ver carrera")
+	var money := Career.money()
+	var hour := g.atmo.hour
+	var goal0 := g.traffic.goal
+	await _click("Correr")
+	while not g.ready_to_run: await get_tree().process_frame
+	for i in 5: await get_tree().process_frame
+	var s: StreetSession = g.session
+	_ok("parrilla montada: %d coches, de noche (%.1f h)" % [g.cars.size(), g.atmo.hour], g.cars.size() == 2 and g.atmo.hour > 21.0 and m._loading == null and not get_tree().paused)
+	_ok("los rivales llevan las luces", g.cars.all(func(c: Car) -> bool: return c.visual.lights_on))
+	PlayerInput.map_pressed.emit()
+	for i in 3: await get_tree().process_frame
+	_ok("en carrera no hay mapa ni viajes", not get_tree().paused)
+	m.pause()
+	for i in 3: await get_tree().process_frame
+	_layout("pausa en carrera")
+	_ok("la pausa ofrece abandonar y no el mapa", _controls(m.layer).any(func(c: Control) -> bool: return c is Button and c.text == "Abandonar la carrera") and not _controls(m.layer).any(func(c: Control) -> bool: return c is Button and c.text == "Mapa"))
+	await _click("Volver a empezar la carrera")
+	while not g.ready_to_run: await get_tree().process_frame
+	for i in 5: await get_tree().process_frame
+	_ok("volver a empezar monta otra sesión", g.session != s and g.cars.size() == 2 and not get_tree().paused)
+	s = g.session
+	s._give_ai(g.player, 1.0, 0.6, 0.95, 3)
+	s.ai[g.player].home_bias = s.road.lane_of(s.cars.find(g.player))
+	s.ai[s.cars[1 - s.cars.find(g.player)]].skill = 0.2
+	for i in 3600:
+		await get_tree().process_frame
+		if not m.stack.is_empty(): break
+	_ok("la carrera acaba y salen los resultados", not m.stack.is_empty() and m.stack[-1].get_method() == "page_results")
+	_layout("resultados")
+	_ok("ganada en %s" % LapTimer.fmt(m._results[0].time), m._results[0].player)
+	_ok("ganancias: %s" % Career.fmt(Career.money() - money), Career.money() - money > StreetSession.FIRST[0] and StreetSession.won("cuarto") == 1 and Goals.best("race", q.name) > 5.0)
+	m.back()
+	for i in 3: await get_tree().process_frame
+	_ok("atrás no deja la carrera a medias", m.stack.size() == 1 and m.stack[0].get_method() == "page_results")
+	if m.stack.is_empty() or m.stack[-1].get_method() != "page_results": print("    pila ", m.stack.map(func(c: Callable) -> String: return c.get_method()))
+	await _click("Ver premios")
+	_layout("premios")
+	_ok("ofrece el nivel siguiente", _controls(m.layer).any(func(c: Control) -> bool: return c is Button and c.text == "Correr en nivel Expertos"))
+	await _click("Correr en nivel Expertos")
+	while not g.ready_to_run: await get_tree().process_frame
+	for i in 5: await get_tree().process_frame
+	_ok("nivel Expertos en marcha", (g.session as StreetSession).level == 1)
+	m.pause()
+	for i in 3: await get_tree().process_frame
+	await _click("Abandonar la carrera")
+	for i in 5: await get_tree().process_frame
+	_ok("abandonar deja la ciudad como estaba (%.1f h, antes %.1f)" % [g.atmo.hour, hour], g.session == null and g.cars.size() == 1 and absf(g.atmo.hour - hour) < 0.3 and not get_tree().paused and not g.player.frozen_controls)
+	_ok("vuelve el tráfico (hasta %d coches)" % g.traffic.goal, g.traffic.goal == goal0)
+	SaveGame.load_game()
+	_ok("la victoria queda guardada", StreetSession.won("cuarto") == 1)
+	m.pause()
+	await get_tree().process_frame
+	await _click("Salir al menú")
+	print("RESULTADO CALLE: ", "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
+
+
+func _play() -> void:
+	SaveGame.new_game()
+	SaveGame.data.money = 90000
+	SaveGame.data.licences = Career.CLASSES.duplicate()
+	Career.buy("hoshiro_kanna", 5)
+	var m0 := Career.money()
+	Settings.data.laps = 1
+	Settings.data.rivals = 3
+	Settings.data.quality = 0
+	Settings.data.touch_force = true
+	Settings.data.weather = 0
+	Settings.data.touch_mode = "wheel"
+	Settings.data.touch_layout = {}
+	_open(m.page_setup.bind(RaceSession.Mode.RACE)).call()
+	await get_tree().process_frame
+	for c in _controls(m.layer):
+		if c is Button and c.text == "Salir a pista": c.pressed.emit()
+	while m.game == null or not m.game.ready_to_run: await get_tree().process_frame
+	var g: Game = m.game
+	_ok("el circuito es el elegido (%s)" % m.track_info.name, g.track.data.id == String(Settings.data.track))
+	_ok("carga la carrera con 4 coches", g.cars.size() == 4)
+	_ok("los mandos están bloqueados antes de la salida", g.player.frozen_controls)
+	while g.session.state != RaceSession.State.RUNNING: await get_tree().process_frame
+	# acelerador táctil real, con eventos de pantalla
+	var tc := g.touch
+	_touch(1, tc, "gas", Vector2(0, -90), true)
+	for i in 180: await get_tree().process_frame
+	if g.player.speed < 8.0: print('    dedos ', tc._fing, ' táctil ', PlayerInput.touch, ' gas ', g.player.input.throttle, ' marcha ', g.player.gear, ' tam ', tc.size, ' centro ', tc.center('gas'), ' visible ', tc.is_visible_in_tree(), ' pausa ', get_tree().paused, ' motor ', g.player.rpm(), ' v ', g.player.speed)
+	_ok("el acelerador táctil mueve el coche (%.0f km/h)" % (g.player.speed * 3.6), g.player.speed > 8.0)
+	_touch(2, tc, "wheel", Vector2(0, -150), true)
+	var e := InputEventScreenDrag.new()
+	e.index = 2
+	e.position = get_window().get_final_transform() * tc.get_global_transform_with_canvas() * (tc.center("wheel") + Vector2(110, -100))
+	Input.parse_input_event(e)
+	for i in 6: await get_tree().process_frame
+	_ok("el volante virtual gira a la derecha (%.2f)" % g.player.input.steer, g.player.input.steer > 0.2 and g.player.input.throttle > 0.3)
+	_touch(2, tc, "wheel", Vector2.ZERO, false)
+	_touch(1, tc, "gas", Vector2.ZERO, false)
+	_touch(3, tc, "brake", Vector2(0, -80), true)
+	var v0 := g.player.speed
+	for i in 40: await get_tree().process_frame
+	_ok("el freno táctil frena (%.0f → %.0f km/h)" % [v0 * 3.6, g.player.speed * 3.6], g.player.speed < v0 - 1.0)
+	_touch(3, tc, "brake", Vector2.ZERO, false)
+	var cm := g.rig.mode
+	_touch(4, tc, "cam", Vector2.ZERO, true)
+	_touch(4, tc, "cam", Vector2.ZERO, false)
+	for i in 3: await get_tree().process_frame
+	_ok("el botón de cámara cambia la cámara", g.rig.mode != cm)
+	_touch(5, tc, "pause", Vector2.ZERO, true)
+	_touch(5, tc, "pause", Vector2.ZERO, false)
+	for i in 3: await get_tree().process_frame
+	_ok("el botón de pausa detiene la partida", get_tree().paused and m.stack.size() == 1)
+	var p0 := g.player.global_position
+	for i in 20: await get_tree().process_frame
+	_ok("en pausa el coche no se mueve", g.player.global_position.distance_to(p0) < 0.001)
+	_ok("con el menú abierto se ocultan el HUD y los mandos", not g.hud.is_visible_in_tree() and not tc.is_visible_in_tree())
+	var cb: Button = _controls(m.layer).filter(func(c: Control) -> bool: return c is Button and c.text == "Continuar")[0]
+	for down in [true, false]:
+		var tap := InputEventScreenTouch.new()
+		tap.pressed = down
+		tap.position = get_window().get_final_transform() * cb.get_global_transform_with_canvas() * (cb.size * 0.5)
+		Input.parse_input_event(tap)
+		for i in 2: await get_tree().process_frame
+	_ok("tocar «Continuar» reanuda y vuelven el HUD y los mandos", not get_tree().paused and g.hud.is_visible_in_tree() and tc.is_visible_in_tree())
+	# el jugador pasa a conducirse solo para acabar la vuelta y llegar a los resultados
+	g.session._give_ai(g.player, 0.95, 0.5, 1.0, 3)
+	var t := 0
+	while m._results.is_empty() and t < 60 * 230:
+		t += 1
+		await get_tree().process_frame
+	_ok("la carrera termina y aparecen los resultados", not m._results.is_empty() and m.stack.size() == 1 and not g.hud.is_visible_in_tree())
+	for r in m._results: print("     %-12s %-26s %s  mejor %s  final=%s" % [r.name, r.model, LapTimer.fmt(r.time), LapTimer.fmt(r.best), r.finished])
+	_ok("los rivales no llevan todos el mismo coche", m._results.any(func(r: Dictionary) -> bool: return r.model != m._results[0].model))
+	var rw: Dictionary = g.session.reward
+	_ok("la carrera paga %s y el saldo cuadra" % Career.fmt(int(rw.total)), int(rw.total) > 0 and Career.money() > m0 and int(SaveGame.data.stats.races) == 1)
+	await _click("Ver premios")
+	_ok("se abre la liquidación", m.stack[-1].get_method() == "page_rewards")
+	var wear := g.player.wheels[0].wear
+	_ok("todos tienen tiempo final", m._results.all(func(r: Dictionary) -> bool: return r.finished and r.time > 40.0))
+	m.quit_to_menu()
+	for i in 5: await get_tree().process_frame
+	_ok("vuelve al menú", m.game == null and m.show3d != null)
+	SaveGame.load_game()
+	_ok("el coche vuelve con %.1f km y %.1f %% de desgaste" % [float(Career.current().km), Career.wear_of(Career.current(), Career.current().compound) * 100.0], float(Career.current().km) > m.track_info.length / 1200.0 and float(Career.current().sets[Career.current().compound][0]) >= snappedf(wear, 0.001) - 0.0006 and wear > 0.0003)
+	_ok("la partida guardada conserva la carrera (%d)" % int(SaveGame.data.stats.races), int(SaveGame.data.stats.races) >= 1)
+	print("RESULTADO PARTIDA: ", "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
+
+
+func _ok(t: String, v: bool) -> void:
+	print("%s %s" % ["OK  " if v else "MAL ", t])
+	if not v: fails += 1
+
+
+func _touch(i: int, tc: TouchControls, k: String, off: Vector2, down: bool) -> void:
+	var e := InputEventScreenTouch.new()
+	e.index = i
+	e.pressed = down
+	e.position = get_window().get_final_transform() * tc.get_global_transform_with_canvas() * (tc.center(k) + off)
+	Input.parse_input_event(e)
+
+
+## Partida en red con los demás coches movidos por la prueba
+func _net_photo(dir: String, free: bool) -> void:
+	_seed()
+	_room("salapaseo" if free else "sala").call()
+	Net.room.merge({"track": "puerto", "hour": 17.0, "start": 4}, true)
+	get_viewport().disable_3d = true
+	Net.start_game()
+	while m.game == null or not m.game.ready_to_run: await get_tree().process_frame
+	var g: Game = m.game
+	Settings.data.camera = 1
+	g.rig.mode = 1
+	for id in g.mates.keys() + [2, 3, 4]: Net._mark(id, int(Net.cfg.seed))
+	if not free: Net._launch()
+	Engine.max_physics_steps_per_frame = 60
+	var base := g.player.global_transform
+	for f in 200:
+		for id in g.mates:
+			var b := RemoteCar.pack(g.player, Net.tick())
+			var k := int(Net.players[id].slot)
+			var xf: Transform3D = base.translated_local(Vector3(-3.4 if k % 2 else 0.4, 0, -9.0 * k)) if free else g.track.data.grid_frame(int(g.cfg.order.find(id)))
+			if not free: xf.origin.y = g.player.global_position.y
+			for i in 3: b.encode_float(4 + i * 4, xf.origin[i])
+			g.mates[id].push(b, 0)
+		await get_tree().process_frame
+	get_viewport().disable_3d = false
+	for w in 6:
+		for id in g.mates: g.mates[id].fresh = 0.0
+		await get_tree().process_frame
+	await _snap(dir, "ui_redpaseo" if free else "ui_redcarrera", 3)
+	m.pause()
+	await _snap(dir, "ui_redpausa" if free else "ui_redpausac", 3)
+	if free:
+		m.go(m.roam.page_map)
+		await _snap(dir, "ui_redmapa", 3)
+
+
+func _snap(dir: String, nm: String, frames := 5) -> void:
+	for i in frames: await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var im := get_viewport().get_texture().get_image()
+	im.save_png("%s/%s.png" % [dir, nm])
+	# Mitad inferior central, sin el HUD: ahí van el suelo y los coches. Casi toda negra o blanca delata un fallo de iluminación.
+	var cut := im.get_region(Rect2i(im.get_width() * 3 / 10, im.get_height() * 4 / 10, im.get_width() * 4 / 10, im.get_height() * 4 / 10))
+	cut.convert(Image.FORMAT_RGB8)
+	cut.resize(48, 27, Image.INTERPOLATE_BILINEAR)
+	var black := 0
+	var white := 0
+	for y in 27:
+		for x in 48:
+			var l := cut.get_pixel(x, y).get_luminance()
+			if l < 0.012: black += 1
+			if l > 0.985: white += 1
+	var bad := maxi(black, white) > 48 * 27 * 7 / 10
+	print("captura %s %s (negro %d %%, quemado %d %%)" % [nm, "MAL" if bad else "OK", black * 100 / 1296, white * 100 / 1296])
+
+
+func _photos(dir: String, a: PackedStringArray) -> void:
+	if "tactil" in a: Settings.data.touch_force = true
+	else: Settings.data.touch_force = false
+	m._scale_ui()
+	Settings.data.gfx = Settings.PRESETS["pc"][0 if "minima" in a else (1 if "rapido" in a else 2)].duplicate()
+	if "menus" in a:
+		var k := a.find("menus")
+		var want := a[k + 1].split(",") if a.size() > k + 1 and not a[k + 1].begins_with("-") else PackedStringArray()
+		_seed()
+		var pages := {"nuevo": m.page_home, "inicio": m.page_home, "carrera": m.page_setup.bind(RaceSession.Mode.RACE), "crono": m.page_setup.bind(RaceSession.Mode.TIME_TRIAL), "mundo": m.roam.page_setup, "ajustes": m.page_settings, "ediciones": m.page_editions, "estreno": m.page_editions, "circuitos": m.circuits.page,
+			"concesionario": m.dealer.page_dealer, "filtros": m.dealer.page_filters, "ficha": m.dealer.page_car.bind("kessin_540"), "comparador": m.dealer.page_compare, "compra": m.dealer.page_buy.bind("hoshiro_kanna"),
+			"garaje": m.garage.page_garage, "taller0": m.garage.page_workshop.bind(1), "taller1": m.garage.page_workshop.bind(1), "taller2": m.garage.page_workshop.bind(1), "taller3": m.garage.page_workshop.bind(1), "taller4": m.garage.page_workshop.bind(1), "color0": m.custom.page.bind(1), "color1": m.custom.page.bind(1), "color2": m.custom.page.bind(1), "color3": m.custom.page.bind(1), "color4": m.custom.page.bind(1), "venta": m.garage.page_sell.bind(1),
+			"progreso0": m.career.page_progress, "progreso1": m.career.page_progress, "progreso2": m.career.page_progress, "progreso4": m.career.page_progress,
+			"guardar": m.saves.page_saves, "teclas": m.controls.page_binds, "pruebamando": m.controls.page_test, "qr": m.saves.page_qr, "clave": m.saves.page_cloud, "enlace": m.saves.page_link, "aviso": m.saves.page_ask, "ajustes2": m.page_settings,
+			"copas0": m.cups.page_cups, "copas1": m.cups.page_cups, "copas2": m.cups.page_cups, "copas3": m.cups.page_cups, "copas4": m.cups.page_cups, "copamodelo": m.cups.page_cup.bind("modelo_kessin_k90s"), "copacv": m.cups.page_cup.bind("cv_cv110"), "copa": m.cups.page_cup.bind("mundial"), "copamedias": m.cups.page_cup.bind("primer_volante"), "resistencia": m.cups.page_cup.bind("res_landas"), "duelo": m.cups.page_cup.bind("duelo_imp")}
+		for q in ["salatramo", "salaentreno", "salaentrenando", "sala"]: pages[q] = null
+		for q in TEAMS: pages[q.replace(" ", "_")] = null
+		for q in DRILLS: pages[q.replace(" ", "_")] = null
+		for p: String in pages:
+			if want.size() and not p in want: continue
+			if p == "nuevo": SaveGame.data = SaveGame._defaults()
+			else: _seed()
+			if p == "estreno": Settings.data.edition_seen = false
+			Cloud.key = "ABCDEFGHJKLMNPQR" if p in ["qr", "clave"] else ""
+			Cloud.state = Cloud.IDLE if p in ["qr", "clave"] else Cloud.OFF
+			if "conmando" in a: PlayerInput.last_device = "mando"
+			if p.begins_with("ajustes"): m._tab = int(p.right(1))
+			if p.begins_with("taller"): m.garage.tab = int(p.right(1))
+			if p.begins_with("progreso"): m.career.tab = int(p.right(1))
+			if p.begins_with("copas"):
+				m.cups.tab = int(p.right(1))
+				SaveGame.data.cups = {"active": {}, "best": {"primer_volante": 1, "delantera": 3, "duelo_imp": 1}, "skill": {"recta": {"best": 15.2, "medal": 2}, "frenada": {"best": 14.9, "medal": 3}, "primera": {"best": 18.2, "medal": 1}}}
+			if p == "copamedias":
+				Cups.enter("primer_volante", 1)
+				Cups.round_done("primer_volante", [2, 0, 1, 3, 4, 5], 2)
+				Career.select(1)
+			m.dealer.flt = DealerPages.NO_FILTER.duplicate()
+			if pages[p] == null: (_room(p) if p.begins_with("sala") else _crew(p.replace("_", " ")) if p.begins_with("equipo") else _drill(p.replace("_", " "))).call()
+			elif p != "inicio" and p != "nuevo": _open(pages[p]).call()
+			else: m._rebuild()
+			if p.begins_with("color"):
+				m.custom.tab = int(p.right(1))
+				m._rebuild()
+			if p in ["inicio", "nuevo"]:
+				m.stack = [m.page_home]
+				m._rebuild()
+			await _snap(dir, "ui_" + p, 8)
+	if "escenas" in a:
+		var want := a[a.find("escenas") + 1].split(",")
+		for k in SCENES:
+			if not k.replace(" ", "_") in want and want[0] != "todas": continue
+			_seed()
+			_scene(k).call()
+			await _snap(dir, "ui_" + k.replace(" ", "_"), 10)
+	if "yard" in a:
+		var want := a[a.find("yard") + 1].split(",")
+		for q: String in want:
+			_seed()
+			_work_seed("hoshiro_kanna", "frontal", 3, q.contains("+"))
+			var pg := {"desguace": m.yard.page_yard, "lote": m.yard.page_lot, "transporte": m.yard.page_buy, "sueltas": m.yard.page_parts, "tienda": m.shop.page_shop, "papeles": m.shop.page_papers, "lotes": m.shop.page_bulk, "color": m.shop.page_color, "util": m.shop.page_tools, "almacen": m.shop.page_store}
+			if q == "lote":
+				m.yard.tried = {}
+				m.yard.sel = 2
+				Scrap.inspect(2)
+				m.yard.said = "Con eso no pago ni la grúa."
+				m.yard.tried[Scrap.lots()[2].seed] = Scrap.start(Scrap.lots()[2], true)
+			if q == "papeles": m.shop.faults = Scrap.itv_faults(Scrap.projects()[0])
+			var act := q.split(":")
+			if pg.has(q):
+				m.stack = [m.page_home, pg[q]]
+				m._rebuild()
+			else:      # puesto:pieza[:tornillos]
+				m.shop.st = act[0].trim_suffix("+")
+				m.shop.part = act[1]
+				m.stack = [m.page_home, m.shop.page_shop, m.shop.page_work]
+				m._rebuild()
+				m.stage.go(m.shop.st, true)
+				m.stage.select(act[1])
+				if act.size() > 2 and act[2] == "tornillos":
+					m.shop._begin(false)
+					m.stage.hold(true)
+				elif act.size() > 2:
+					m.stage.set_tool(act[2])
+					m.shop._fill_card()
+			await _snap(dir, "ui_" + q.replace(":", "_"), 24)
+	for k in ["red", "conectando", "sala", "salapaseo", "salainvitado", "salaenmarcha"]: if k in a:
+		_seed()
+		_room(k).call()
+		await _snap(dir, "ui_" + k, 8)
+	if "redcarrera" in a or "redpaseo" in a: await _net_photo(dir, "redpaseo" in a)
+	if "editor" in a:
+		_open(m.page_touch_editor).call(); await _snap(dir, "ui_editor")
+	if "final" in a:
+		_seed()
+		SaveGame.data.licences = Career.CLASSES.duplicate()
+		var cfg := Game.default_config()
+		cfg.merge({"mode": RaceSession.Mode.RACE, "laps": 3, "rivals": 7, "difficulty": 2, "weather": 0, "hour": 17.0, "grid": 1, "seed": 5}, true)
+		get_viewport().disable_3d = true
+		await m.start(cfg)
+		get_viewport().disable_3d = false
+		var g: Game = m.game
+		var res := []
+		for i in g.cars.size():
+			var c: Car = g.cars[i]
+			res.append({"name": c.driver_name, "model": c.spec.display_name(), "player": c == g.player, "time": 412.3 + i * 1.7, "best": 135.2 + absf(i - 2) * 0.4, "finished": true, "laps": 3, "penalty": 5.0 if i == 4 else 0.0})
+		g.player.damage.aero = 0.35
+		g.session.pit_bill = 640
+		g.session.reward = g.session._settle(res)
+		m._results = res
+		m.stack = [m.page_results]
+		m._rebuild()
+		await _snap(dir, "ui_resultados", 4)
+		m.go(m.career.page_rewards)
+		await _snap(dir, "ui_premios", 4)
+	for x in a: if x.begins_with("prueba="):      # una prueba de habilidad en marcha: prueba=<id>:<segundos>
+		get_viewport().disable_3d = true
+		await m.start(Skill.config(x.get_slice("=", 1).get_slice(":", 0)))
+		var gk: Game = m.game
+		var until := float(x.get_slice(":", 1))
+		gk.skill.pilot = func(_dt: float) -> void:
+			gk.player.input.throttle = 1.0 if gk.player.speed < 15.0 else 0.0
+			gk.player.input.steer = 0.0
+		while gk.skill.state == Skill.READY or gk.skill.clock < until: await get_tree().process_frame
+		get_viewport().disable_3d = false
+		await _snap(dir, "prueba_" + gk.skill.def.id, 2)
+	for x in a: if x.begins_with("reglas="):      # una competición en marcha: reglas=<id>:<segundos de carrera>
+		_seed()
+		SaveGame.data.licences = Career.CLASSES.duplicate()
+		var id := x.get_slice("=", 1).get_slice(":", 0)
+		Cups.enter(id, 1)
+		get_viewport().disable_3d = true
+		await m.start(Cups.config(id))
+		var gc: Game = m.game
+		gc.session._give_ai(gc.player, 0.9, 0.5, 1.0, 3)
+		while gc.session.clock < float(x.get_slice(":", 1)): await get_tree().process_frame
+		get_viewport().disable_3d = false
+		await _snap(dir, "reglas_" + id, 2)
+	if "mapa" in a:
+		_seed()
+		for k in ["Puerto de Aldamar", "Gran Vía"]: Goals.state().medals["radar:" + k] = 3
+		get_viewport().disable_3d = true
+		var rc := Roam.default_roam()
+		rc.merge({"start": 0, "hour": 17.0}, true)
+		await m.start(rc)
+		get_viewport().disable_3d = false
+		m.open_map()
+		await _snap(dir, "ui_mapa1", 4)
+		m.roam.pick(Goals.list(m.game.net).filter(func(x: Dictionary) -> bool: return x.kind == "route")[3], true)
+		m.roam._zoom(0.6, m.size * 0.5)
+		await _snap(dir, "ui_mapa2", 4)
+		m.back()
+		await _snap(dir, "ui_mapa3", 4)
+	if "juego" in a:
+		var i := a.find("juego")
+		for x in a:
+			if x.begins_with("con="):
+				SaveGame.data = SaveGame._defaults()
+				SaveGame.data.money = 9000000
+				Career.buy(x.trim_prefix("con="), VehicleSpec.load_id(x.trim_prefix("con=")).default_paint)
+		var cfg := Game.default_config()
+		cfg.merge({"mode": RaceSession.Mode.RACE, "laps": 2, "rivals": 7, "difficulty": 2, "weather": int(a[i + 3]), "hour": float(a[i + 2]), "grid": 1, "seed": 5}, true)
+		Settings.data.camera = int(a[i + 4])
+		get_viewport().disable_3d = true      # sin GPU, dibujar la carga y la simulación cuesta un minuto
+		await m.start(cfg)
+		var g: Game = m.game
+		g.session._give_ai(g.player, 0.9, 0.5, 1.0, 3)
+		# Avanza la simulación sin dibujar hasta el segundo pedido.
+		Engine.max_physics_steps_per_frame = 240
+		var t := 0.0
+		while g.session.clock < float(a[i + 1]):
+			await get_tree().process_frame
+		get_viewport().disable_3d = false
+		print("simulado en %.1f s" % (Time.get_ticks_msec() / 1000.0))
+		if "limpio" in a:
+			g.ui.visible = false
+			g.track.line_mesh.visible = false
+			for n in m.get_children(): if n is CanvasItem: n.visible = false
+		await _snap(dir, "ui_juego_%s" % a[i + 5], 10)
+
+
+# --- Desguace y taller -------------------------------------------------------------------------------------------------------
+var _w := {}
+
+## Un proyecto a medias en el taller, siempre igual
+func _work_seed(id := "hoshiro_kanna", story := "frontal", sd := 3, strip_ := false) -> Dictionary:
+	SaveGame.data.scrap = {}
+	Scrap._lots = {}
+	SaveGame.data.money = 60000
+	m.yard.sel = 0
+	m.yard.said = ""
+	m.yard.tried = {}
+	var key := "%s%s%d%s" % [id, story, sd, strip_]
+	var u := Scrap._adopt(Scrap.make(sd, 0, [], id, story), 1000, 0, "urgente")
+	var p := Scrap.project(u)
+	p.where = "taller"
+	if strip_: for x in Scrap.engine_chain(p):
+		if x == "#motor": Scrap.lift_engine(p)
+		else: Scrap.remove(p, x)
+	m.shop._fresh()
+	m.shop.todo = false
+	return p
+
+
+func _yard_pages() -> void:
+	var lot := func(p: Callable) -> Callable: return func() -> void:
+		_work_seed()
+		m.stack = [m.page_home, p]
+		m._rebuild()
+	var work := func(st: String, part: String, strip_ := false) -> Callable: return func() -> void:
+		_work_seed("hoshiro_kanna", "frontal", 3, strip_)
+		m.shop.st = st
+		m.shop.part = part
+		m.stack = [m.page_home, m.shop.page_shop, m.shop.page_work]
+		m._rebuild()
+		m.stage._shake = 0.0
+	var sub := func(p: Callable, itv := false) -> Callable: return func() -> void:
+		var q := _work_seed()
+		q.itv = itv
+		SaveGame.data.scrap.inv = [{"k": "bateria", "id": "hoshiro_kanna", "c": 0.3, "q": 0}, {"k": "pinza_di", "id": "hoshiro_kanna", "c": 0.7, "q": 1}]
+		m.stack = [m.page_home, m.shop.page_shop, m.shop.page_work, p]
+		m._rebuild()
+		m.stage._shake = 0.0
+	await _page("desguace", lot.call(m.yard.page_yard))
+	await _page("lote", lot.call(m.yard.page_lot))
+	await _page("compra del lote", lot.call(m.yard.page_buy))
+	await _page("piezas sueltas", lot.call(m.yard.page_parts))
+	await _page("mi taller", lot.call(m.shop.page_shop))
+	await _page("puesto chapa", work.call("chapa", ""))
+	await _page("puesto chapa, panel", work.call("chapa", "z3"))
+	await _page("puesto chapa, techo", work.call("chapa", "z13"))
+	await _page("puesto vano", work.call("vano", "radiador"))
+	await _page("puesto bajos", work.call("elevador", "disco_di"))
+	await _page("puesto motor", work.call("motor", "alternador"))
+	await _page("puesto motor fuera", work.call("motor", "culata", true))
+	await _page("puesto motor, pistón", work.call("motor", "piston_1", true))
+	await _page("puesto interior", work.call("interior", "aro"))
+	await _page("color", sub.call(m.shop.page_color))
+	await _page("por lotes", sub.call(m.shop.page_bulk))
+	await _page("papeles", sub.call(m.shop.page_papers))
+	await _page("papeles con ITV", sub.call(m.shop.page_papers, true))
+	await _page("subasta", sub.call(m.shop.page_sell, true))
+	await _page("a la prensa", sub.call(m.shop.page_sure.bind("press")))
+	await _page("como está", sub.call(m.shop.page_sure.bind("as_is")))
+	await _page("herramientas", sub.call(m.shop.page_tools))
+	await _page("almacén", sub.call(m.shop.page_store))
+	print("Total: %d acciones, %d sin efecto" % [n, fails])
+	print("RESULTADO PÁGINAS DEL DESGUACE: ", "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
+
+
+func _wait(cond: Callable, secs := 20.0) -> bool:
+	for i in int(secs * 60.0):
+		if cond.call(): return true
+		await get_tree().process_frame
+	return cond.call()
+
+
+## Quita o monta la pieza elegida apretando de verdad el botón de los tornillos
+func _screws() -> bool:
+	var s: ShopScene = m.stage
+	var k: String = s.job.get("key", "")
+	if k == "": return false
+	var b: Button = _controls(m.layer).filter(func(c: Control) -> bool: return c is Button and c.text.begins_with("Mantén")).front()
+	b.button_down.emit()
+	var r := await _wait(func() -> bool: return not s.job.has("key"), 40.0)
+	if is_instance_valid(b): b.button_up.emit()
+	s.hold(false)
+	return r
+
+
+func _calm() -> bool:
+	return await _wait(func() -> bool: return m.stage is ShopScene and not m.stage.busy, 90.0)
+
+
+## Un jugador que restaura su primer coche por la interfaz, de la compra a la subasta
+func _yard_flow() -> void:
+	SaveGame.new_game()
+	Settings.data.edition_seen = true
+	SaveGame.data.money = 90000
+	Career.buy("solenne_pico", 5)
+	m.stack = [m.page_home]
+	m._rebuild()
+	_ok("la portada ofrece el desguace", await _click("Desguace"))
+	_ok("se abre el patio en 3D", m.stage is YardScene and m.show3d == null)
+	_ok("hay ocho coches", m.layer.find_children("*", "ScrollContainer", true, false)[0].find_children("*", "Button", true, false).size() == 8)
+	await _click("Mirarlo bien")
+	_ok("girar la llave da un diagnóstico", await _click("Girar la llave") and _has("La llave:"))
+	_ok("regatear tiene respuesta", await _click("−5 %") and _has("«"))
+	_ok("el mecánico revisa todo", await _click("Que lo mire un mecánico") and _has("Arreglarlo costaría"))
+	await _click("Llevármelo por")
+	var id: String = m.yard.lot().id
+	var before := Career.money()
+	_ok("se pide la grúa", await _click("Grúa ·") and Scrap.projects().size() == 1)
+	_ok("se cobra el coche y la grúa (%s)" % Career.fmt(before - Career.money()), Career.money() < before)
+	_ok("se ve la cuenta atrás", _has("Llega en"))
+	Scrap.clock_offset += 200
+	_ok("al cumplirse el tiempo llega la grúa", await _wait(func() -> bool: return m.shop._arriving, 3.0))
+	_ok("entra en el taller", await _wait(func() -> bool: return m.stack[-1].get_method() == "page_work", 20.0))
+	var s: ShopScene = m.stage
+	var p := Scrap.project(int(Scrap.data().sel))
+	_ok("es el mismo coche y está en el taller", p.id == id and p.where == "taller" and s.car.spec.id == id)
+	print("coche: ", id, " · ", p.story)
+	# otro coche conocido para el resto, con motor delantero y de todo por hacer
+	p = _work_seed("hoshiro_kanna", "frontal", 3)
+	SaveGame.data.money = 90000
+	m.stack = [m.page_home, m.shop.page_shop, m.shop.page_work]
+	m._rebuild()
+	await get_tree().process_frame
+	_ok("bajos: el elevador sube el coche", await _click("Bajos") and await _wait(func() -> bool: return m.stage.lift > 0.99, 4.0))
+	var d0: float = m.stage.dist
+	var y0: float = m.stage.yaw
+	var c := get_viewport().get_visible_rect().size * 0.5
+	for i in 2:      # dos dedos que se separan
+		var dn := InputEventScreenTouch.new()
+		dn.index = i
+		dn.pressed = true
+		dn.position = c + Vector2(-60 + 120 * i, -200)
+		m._unhandled_input(dn)
+	for k in 6:
+		var dr := InputEventScreenDrag.new()
+		dr.index = 1
+		dr.position = c + Vector2(60 + 20 * (k + 1), -200)
+		m._unhandled_input(dr)
+		var mo := InputEventMouseMotion.new()
+		mo.button_mask = MOUSE_BUTTON_MASK_LEFT
+		mo.relative = Vector2(20, 0)
+		m._unhandled_input(mo)
+	_ok("pellizco: acerca la vista (%.2f → %.2f) y no la gira" % [d0, m.stage.dist], m.stage.dist < d0 * 0.6 and is_equal_approx(m.stage.yaw, y0))
+	for i in 2:
+		var up := InputEventScreenTouch.new()
+		up.index = i
+		m._unhandled_input(up)
+	_ok("al soltar no queda ningún dedo", m._fingers.is_empty())
+	m.shop._go_part("elevador", "llanta_di")
+	await get_tree().process_frame
+	await _click("Quitar")
+	_ok("se afloja la rueda tornillo a tornillo", await _screws() and not Scrap.on(p, "llanta_di"))
+	m.shop._go_part("elevador", "disco_di")
+	await get_tree().process_frame
+	_ok("el disco pide quitar antes lo que estorba", await _click("Quitar lo que estorba"))
+	await _calm()
+	_ok("y queda fuera", not Scrap.on(p, "disco_di"))
+	await get_tree().process_frame
+	before = Career.money()
+	_ok("se compra uno nuevo", await _click("Nueva ·") and float(p.parts.disco_di[0]) == 1.0 and Career.money() < before)
+	await _click("Montar")
+	_ok("se monta apretando los tornillos", await _screws() and Scrap.on(p, "disco_di"))
+	await _click("Motor")
+	_ok("se saca el motor con la grúa", await _click("Sacar el motor"))
+	await _calm()
+	_ok("el motor está en el soporte", p.engine == "banco")
+	m.shop._go_part("motor", "piston_1")
+	await get_tree().process_frame
+	await _click("Quitar lo que estorba")
+	await _calm()
+	_ok("el motor se abre hasta los pistones", not Scrap.on(p, "piston_1"))
+	_ok("las piezas quedan en el suelo del taller", await _wait(func() -> bool: return m.stage.items.piston_1.n.get_parent() == m.stage.floor_, 3.0))
+	# desmontar lo malo de cada puesto, pedir y montar, por lotes
+	for st in ["motor", "vano", "elevador", "interior", "chapa"]:
+		for k in 2:
+			m.shop._go_part(st, "")
+			await _click("Por lotes")
+			if k == 0 and _enabled("Desmontar lo malo"):
+				await _click("Desmontar lo malo")
+				await _calm()
+	# lo que no estaba a la vista: el escáner y el compresímetro no lo cubren todo, así que se revisa el resto
+	Scrap.reveal(p, func(_k: String) -> bool: return true)
+	for st in ["elevador", "vano", "interior", "chapa", "motor"]:
+		m.shop._go_part(st, "")
+		await _click("Por lotes")
+		if _enabled("Desmontar lo malo"):
+			await _click("Desmontar lo malo")
+			await _calm()
+	m.shop._go_part("motor", "")
+	m.shop.bulk_q = CarParts.NEW
+	await _click("Por lotes")
+	_ok("se pide todo lo que falta de una vez", await _click("Pedir") and Scrap.to_order(p).is_empty())
+	if _enabled("Montar lo que está listo"):
+		await _click("Montar lo que está listo")
+		await _calm()
+	await _click("Por lotes") if m.stack[-1].get_method() == "page_work" else null
+	_ok("el motor vuelve al coche", await _click("Meter el motor"))
+	await _calm()
+	for r in 2:
+		for st in ["motor", "vano", "elevador", "interior", "chapa"]:
+			m.shop._go_part(st, "")
+			await _click("Por lotes")
+			if _enabled("Montar lo que está listo"):
+				await _click("Montar lo que está listo")
+				await _calm()
+	var left: Array = p.parts.keys().filter(func(k: String) -> bool: return not Scrap.on(p, k))
+	_ok("todo montado (%s)" % [left], left.is_empty())
+	# chapa y pintura a mano en un panel, con el ratón
+	m.shop._go_part("chapa", "z13")
+	if not p.aligned: await _click("Enderezar")
+	_ok("chasis recto", p.aligned)
+	m.shop._go_part("chapa", "z3")
+	await get_tree().process_frame
+	await _paint_zone(p, 3)
+	_ok("un capó pintado a mano queda acabado", Scrap.zone_state(p, 3).ok)
+	for z in range(1, 15):
+		if not p.parts.has("z%d" % z) or Scrap.zone_state(p, z).ok: continue
+		m.shop._go_part("chapa", "z%d" % z)
+		await get_tree().process_frame
+		if not await _click("Que lo haga el chapista"): print("    panel ", z, " ", Scrap.zone_state(p, z))
+	await _click("Papeles")
+	_ok("arranca", await _click("Girar la llave") and m.shop.run.ok)
+	_ok("se puede probar en el circuito", await _click("Probarlo en el circuito"))
+	await _wait_game()
+	_ok("sale a pista con el coche del taller", m.game.cfg.vehicle == p.id and m.game.player.find_children("*", "", true, false).any(func(x: Node) -> bool: return x is WreckVisual) and m.stage == null)
+	for i in 120: await get_tree().process_frame
+	m.pause()
+	await get_tree().process_frame
+	_ok("vuelve al taller", await _click("Volver al taller") and m.stage is ShopScene and m.stack[-1].get_method() == "page_papers")
+	p = Scrap.project(int(p.uid))
+	await _click("Pasar la ITV")
+	for x in m.shop.faults: print("    defecto: ", x[1])
+	_ok("pasa la ITV", p.itv)
+	before = Career.money()
+	await _click("Subastarlo")
+	_ok("se vende en la subasta", await _click("Vender por") and Scrap.projects().is_empty() and Career.money() > before)
+	_ok("el taller queda vacío", _has("El taller está vacío"))
+	await _click("Volver")
+	_ok("al volver a la portada está el expositor", m.stage == null and m.show3d != null)
+	print("RESULTADO DESGUACE: ", "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
+
+
+func _enabled(t: String) -> bool:
+	return _controls(m.layer).any(func(c: Control) -> bool: return c is Button and not c.disabled and c.text.begins_with(t))
+
+
+## Trabaja un panel pasando el ratón por toda la pantalla con cada herramienta que haga falta
+func _paint_zone(p: Dictionary, z: int) -> void:
+	var s: ShopScene = m.stage
+	s.yaw = 0.0
+	s.pitch = 0.95
+	s.dist = 4.0
+	for i in 60: await get_tree().process_frame
+	for t in ["agua", "masilla", "soldar", "lija", "imprimacion", "pintura"]:
+		var e := Scrap.zone_state(p, z)
+		if t == "masilla" and e.dents == 0 or t == "soldar" and e.hole <= 0.0: continue
+		if t == "soldar": Scrap.buy_tool("soldadora")
+		s.set_tool(t)
+		if t == "masilla":
+			for g in 12:
+				var ds: Array = p.body.dents.filter(func(d: Array) -> bool: return int(d[8]) == z)
+				if ds.is_empty(): break
+				await _stroke([s.cam.unproject_position(s.car.global_transform * Vector3(ds[0][0], ds[0][1], ds[0][2]))], 75)
+			continue
+		var pts := []
+		var i := 0
+		for q in range(0, s.wreck.zm.zones.size(), 29):
+			if s.wreck.zm.zones[q] != z: continue
+			var w: Array = s.wreck.zm.point(q)
+			if w.size() == 2: pts.append(s.cam.unproject_position(s.car.global_transform * (w[0] as Vector3)))
+		if t == "soldar": pts = [pts[pts.size() / 2]]
+		await _stroke(pts, 150 if t == "soldar" else 2)
+	s.set_tool("")
+	m.shop._fill()
+
+
+func _stroke(pts: Array, hold: int) -> void:
+	var b := InputEventMouseButton.new()
+	b.button_index = MOUSE_BUTTON_LEFT
+	b.pressed = true
+	b.position = pts[0]
+	m.stage.input(b)
+	for q in pts:
+		var mv := InputEventMouseMotion.new()
+		mv.position = q
+		mv.button_mask = MOUSE_BUTTON_MASK_LEFT
+		m.stage.input(mv)
+		for i in hold: await get_tree().process_frame
+	b = b.duplicate()
+	b.pressed = false
+	m.stage.input(b)
+	await get_tree().process_frame

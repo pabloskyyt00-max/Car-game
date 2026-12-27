@@ -1,0 +1,4 @@
+# hash.sh [intentos]: espera a que Pages sirva la última versión y compara todos los archivos por su huella
+cd /home/user/car-game; U=https://pabloskyyt00-max.github.io/Car-game; W=$(git show HEAD:index.html | sha256sum | cut -c1-64); S=no
+for i in $(seq 1 ${1:-5}); do [ "$(curl -s "$U/index.html?x=$RANDOM" | sha256sum | cut -c1-64)" = "$W" ] && { S=si; break; }; sleep 8; done; echo "portada nueva servida: $S"; [ $S = si ] || exit 1
+git ls-files | grep -vE "^README|^\.|LICEN" | xargs -P 12 -I{} sh -c 'a=$(sha256sum "{}" | cut -c1-64); b=$(curl -s "'$U'/{}?x='$RANDOM'" | sha256sum | cut -c1-64); [ "$a" = "$b" ] && echo igual || echo "DISTINTO {}"' > /tmp/claude-0/s/934942036064/scratchpad/hash.out; grep -c igual /tmp/claude-0/s/934942036064/scratchpad/hash.out; grep DISTINTO /tmp/claude-0/s/934942036064/scratchpad/hash.out | head -5

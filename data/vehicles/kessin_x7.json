@@ -1,0 +1,214 @@
+{
+ "id": "kessin_x7",
+ "manufacturer": "Kessin",
+ "model": "X7 Performance",
+ "year": 2023,
+ "category": "SUV deportivo",
+ "price": 146000,
+ "measured": {
+  "brake": 42.0,
+  "index": 659,
+  "lap": 117.61,
+  "lat_g": 1.12,
+  "t_0_100": 3.89,
+  "t_0_200": 12.16,
+  "v_max": 301
+ },
+ "description": "Dos toneladas y cuarto que aceleran como un superdeportivo. La física acaba pasando factura en los cambios de apoyo, pero hasta entonces impresiona.",
+ "tech": {
+  "engine": "V8 · 4.0",
+  "aspiration": "Biturbo",
+  "position": "Delantero longitudinal",
+  "gearbox": "8 marchas"
+ },
+ "scene": "res://assets/car/gen/kessin_x7.glb",
+ "sound_bank": "v8_biturbo",
+ "drivetrain": "AWD",
+ "awd_front_split": 0.4,
+ "mass": 2220,
+ "weight_front": 0.55,
+ "cg_height": 0.6,
+ "dimensions": [
+  2.0,
+  1.619,
+  4.851
+ ],
+ "wheelbase_front_z": -1.46,
+ "wheelbase_rear_z": 1.52,
+ "track_half": 0.852,
+ "wheel_radius": 0.402,
+ "wheel_y": 0.402,
+ "wheel_inertia": 1.7,
+ "engine": {
+  "idle": 650,
+  "redline": 6800,
+  "limiter": 7100,
+  "inertia": 0.231,
+  "friction_base": 28.1,
+  "friction_rpm": 0.00978,
+  "torque": [
+   [
+    650,
+    391
+   ],
+   [
+    1260,
+    721
+   ],
+   [
+    1910,
+    842
+   ],
+   [
+    2400,
+    850
+   ],
+   [
+    4200,
+    822
+   ],
+   [
+    6000,
+    749
+   ],
+   [
+    6800,
+    613
+   ],
+   [
+    7110,
+    524
+   ]
+  ],
+  "turbo_share": 0.45,
+  "turbo_lag": 0.35
+ },
+ "gearbox": {
+  "ratios": [
+   4.663,
+   3.365,
+   2.579,
+   2.015,
+   1.592,
+   1.268,
+   1.017,
+   0.819
+  ],
+  "reverse": 4.48,
+  "final": 4.25,
+  "shift_time": 0.08,
+  "efficiency": 0.9,
+  "clutch_torque": 1365
+ },
+ "differential": {
+  "preload": 60,
+  "power_lock": 0.32,
+  "coast_lock": 0.18
+ },
+ "suspension": {
+  "freq_front": 1.85,
+  "freq_rear": 1.95,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.178,
+  "arb_front": 51100.0,
+  "arb_rear": 34500.0
+ },
+ "brakes": {
+  "torque": 13570.0,
+  "bias": 0.78,
+  "handbrake": 5690.0
+ },
+ "aero": {
+  "cda": 0.98,
+  "cla_front": 0.0,
+  "cla_rear": 0.03
+ },
+ "tyres": {
+  "compound": "Altas prestaciones",
+  "mu_long": 1.24,
+  "mu_lat": 1.2,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.105,
+  "slip_angle_peak_deg": 7.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.38,
+  "temp_opt": 82,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 430
+ },
+ "cameras": {
+  "cockpit": [
+   -0.399,
+   1.28,
+   0.48
+  ],
+  "hood": [
+   0,
+   1.218,
+   -1.302
+  ],
+  "chase_dist": 5.81,
+  "chase_height": 1.93
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.745,
+   0.851,
+   -2.236
+  ],
+  "tail": [
+   0.0,
+   1.002,
+   2.48
+  ],
+  "column": [
+   0.0,
+   0.454,
+   0.891
+  ],
+  "dash": [
+   -0.399,
+   1.029,
+   -0.333,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.368,
+  "z_rear": 2.483,
+  "belt": 1.1,
+  "glass_front": -1.0015384615384615,
+  "glass_rear": 2.3,
+  "open": false,
+  "engine_z": -1.31,
+  "colors": {
+   "accent": [
+    0.24,
+    0.05,
+    0.02
+   ],
+   "rim": [
+    0.05,
+    0.05,
+    0.055
+   ],
+   "glossrim": true,
+   "caliper": [
+    0.55,
+    0.3,
+    0.01
+   ]
+  }
+ },
+ "tone": 0.9,
+ "paint": 7
+}

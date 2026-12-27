@@ -1,0 +1,227 @@
+{
+ "id": "solenne_eclair",
+ "manufacturer": "Solenne",
+ "model": "Éclair",
+ "year": 2024,
+ "category": "Eléctrico",
+ "price": 38900,
+ "measured": {
+  "brake": 37.3,
+  "index": 530,
+  "lap": 127.23,
+  "lat_g": 1.1,
+  "t_0_100": 6.26,
+  "t_0_200": 0.0,
+  "v_max": 179
+ },
+ "description": "Un cubo con hombros que sale de los semáforos como un gato asustado. La batería va en el suelo y se nota: gira plano y sin balancear.",
+ "tech": {
+  "engine": "Motor eléctrico",
+  "aspiration": "Eléctrico",
+  "position": "Delantero transversal",
+  "gearbox": "1 marcha directa"
+ },
+ "scene": "res://assets/car/gen/solenne_eclair.glb",
+ "sound_bank": "electrico_agudo",
+ "drivetrain": "FWD",
+ "awd_front_split": 0,
+ "mass": 1450,
+ "weight_front": 0.58,
+ "cg_height": 0.46,
+ "dimensions": [
+  1.8,
+  1.499,
+  3.936
+ ],
+ "wheelbase_front_z": -1.27,
+ "wheelbase_rear_z": 1.27,
+ "track_half": 0.808,
+ "wheel_radius": 0.335,
+ "wheel_y": 0.335,
+ "wheel_inertia": 0.99,
+ "engine": {
+  "idle": 300,
+  "redline": 12800,
+  "limiter": 13000,
+  "inertia": 0.05,
+  "friction_base": 9.9,
+  "friction_rpm": 0.00345,
+  "torque": [
+   [
+    300,
+    300
+   ],
+   [
+    3200,
+    300
+   ],
+   [
+    5200,
+    297
+   ],
+   [
+    6150,
+    251
+   ],
+   [
+    7100,
+    216
+   ],
+   [
+    8050,
+    189
+   ],
+   [
+    9000,
+    167
+   ],
+   [
+    9950,
+    149
+   ],
+   [
+    10900,
+    134
+   ],
+   [
+    11850,
+    120
+   ],
+   [
+    12800,
+    109
+   ],
+   [
+    13312,
+    72
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   1.0
+  ],
+  "reverse": 0.96,
+  "final": 9.08,
+  "shift_time": 0.05,
+  "efficiency": 0.93,
+  "clutch_torque": 540
+ },
+ "differential": {
+  "preload": 60,
+  "power_lock": 0.34,
+  "coast_lock": 0.1
+ },
+ "suspension": {
+  "freq_front": 1.75,
+  "freq_rear": 1.9,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.186,
+  "arb_front": 15300.0,
+  "arb_rear": 17400.0
+ },
+ "brakes": {
+  "torque": 6290.0,
+  "bias": 0.78,
+  "handbrake": 3100.0
+ },
+ "aero": {
+  "cda": 0.7,
+  "cla_front": 0.0,
+  "cla_rear": 0.04
+ },
+ "tyres": {
+  "compound": "Deportivo",
+  "mu_long": 1.2,
+  "mu_lat": 1.16,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.11,
+  "slip_ratio_peak": 0.111,
+  "slip_angle_peak_deg": 7.6,
+  "relax_long": 0.16,
+  "relax_lat": 0.401,
+  "temp_opt": 80,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 420
+ },
+ "cameras": {
+  "cockpit": [
+   -0.36,
+   1.136,
+   0.543
+  ],
+  "hood": [
+   0,
+   1.058,
+   -1.16
+  ],
+  "chase_dist": 4.97,
+  "chase_height": 1.87
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.651,
+   0.671,
+   -1.932
+  ],
+  "tail": [
+   0.0,
+   0.73,
+   1.91
+  ],
+  "column": [
+   0.0,
+   0.454,
+   0.891
+  ],
+  "dash": [
+   -0.36,
+   0.886,
+   -0.236,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.018,
+  "z_rear": 1.918,
+  "belt": 0.93,
+  "glass_front": -0.86,
+  "glass_rear": 1.86,
+  "open": false,
+  "engine_z": -1.12,
+  "colors": {
+   "livery": [
+    0.015,
+    0.015,
+    0.017
+   ],
+   "accent": [
+    0.6,
+    0.42,
+    0.01
+   ],
+   "rim": [
+    0.05,
+    0.05,
+    0.055
+   ],
+   "caliper": [
+    0.7,
+    0.52,
+    0.01
+   ]
+  }
+ },
+ "tone": 1.05,
+ "paint": 3
+}

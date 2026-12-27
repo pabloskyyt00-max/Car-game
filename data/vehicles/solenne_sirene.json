@@ -1,0 +1,200 @@
+{
+ "id": "solenne_sirene",
+ "manufacturer": "Solenne",
+ "model": "Sirène 23",
+ "year": 1972,
+ "category": "Clásico",
+ "price": 38500,
+ "measured": {
+  "brake": 47.3,
+  "index": 289,
+  "lap": 145.34,
+  "lat_g": 0.79,
+  "t_0_100": 9.24,
+  "t_0_200": 63.47,
+  "v_max": 201
+ },
+ "description": "Ruedas traseras tapadas, morro de cristal y una suspensión que flota. Vino del futuro en 1972 y todavía no ha llegado nadie. Suave en línea recta, terca en la horquilla.",
+ "tech": {
+  "engine": "4 cilindros en línea · 2.3",
+  "aspiration": "Carburadores",
+  "position": "Delantero longitudinal",
+  "gearbox": "5 marchas"
+ },
+ "scene": "res://assets/car/gen/solenne_sirene.glb",
+ "sound_bank": "i4_clasico",
+ "drivetrain": "FWD",
+ "awd_front_split": 0,
+ "mass": 1330,
+ "weight_front": 0.63,
+ "cg_height": 0.5,
+ "dimensions": [
+  1.78,
+  1.352,
+  4.784
+ ],
+ "wheelbase_front_z": -1.475,
+ "wheelbase_rear_z": 1.475,
+ "track_half": 0.695,
+ "wheel_radius": 0.32,
+ "wheel_y": 0.32,
+ "wheel_inertia": 0.86,
+ "engine": {
+  "idle": 800,
+  "redline": 6100,
+  "limiter": 6400,
+  "inertia": 0.077,
+  "friction_base": 6.0,
+  "friction_rpm": 0.0021,
+  "torque": [
+   [
+    800,
+    128
+   ],
+   [
+    1740,
+    158
+   ],
+   [
+    2740,
+    177
+   ],
+   [
+    3500,
+    183
+   ],
+   [
+    4500,
+    177
+   ],
+   [
+    5500,
+    166
+   ],
+   [
+    6100,
+    141
+   ],
+   [
+    6370,
+    116
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.493,
+   2.25,
+   1.572,
+   1.126,
+   0.82
+  ],
+  "reverse": 3.35,
+  "final": 4.58,
+  "shift_time": 0.3,
+  "efficiency": 0.93,
+  "clutch_torque": 364
+ },
+ "differential": {
+  "preload": 40,
+  "power_lock": 0.22,
+  "coast_lock": 0.08
+ },
+ "suspension": {
+  "freq_front": 1.0,
+  "freq_rear": 1.0,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.353,
+  "arb_front": 6600.0,
+  "arb_rear": 500.0
+ },
+ "brakes": {
+  "torque": 4800.0,
+  "bias": 0.778,
+  "handbrake": 2710.0
+ },
+ "aero": {
+  "cda": 0.62,
+  "cla_front": -0.02,
+  "cla_rear": -0.02
+ },
+ "tyres": {
+  "compound": "Clásico",
+  "mu_long": 0.95,
+  "mu_lat": 0.91,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.14,
+  "slip_ratio_peak": 0.146,
+  "slip_angle_peak_deg": 10.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.528,
+  "temp_opt": 65,
+  "temp_width": 65,
+  "wear_rate": 0.9
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 360
+ },
+ "cameras": {
+  "cockpit": [
+   -0.361,
+   1.019,
+   0.532
+  ],
+  "hood": [
+   0,
+   0.947,
+   -1.22
+  ],
+  "chase_dist": 5.75,
+  "chase_height": 1.8
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.632,
+   0.566,
+   -2.075
+  ],
+  "tail": [
+   0.0,
+   0.655,
+   2.305
+  ],
+  "column": [
+   0.0,
+   0.4067,
+   0.9135
+  ],
+  "dash": [
+   -0.361,
+   0.813,
+   -0.282,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -2.492,
+  "z_rear": 2.291,
+  "belt": 0.9,
+  "glass_front": -0.92,
+  "glass_rear": 1.9,
+  "open": false,
+  "engine_z": -1.325,
+  "colors": {
+   "accent": [
+    0.22,
+    0.13,
+    0.05
+   ]
+  }
+ },
+ "tone": 0.86,
+ "paint": 22
+}

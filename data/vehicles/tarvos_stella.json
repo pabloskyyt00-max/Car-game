@@ -1,0 +1,200 @@
+{
+ "id": "tarvos_stella",
+ "manufacturer": "Tarvos",
+ "model": "Stella 300",
+ "year": 1963,
+ "category": "Clásico",
+ "price": 395000,
+ "measured": {
+  "brake": 44.2,
+  "index": 529,
+  "lap": 127.31,
+  "lat_g": 0.86,
+  "t_0_100": 5.27,
+  "t_0_200": 14.71,
+  "v_max": 268
+ },
+ "description": "El doce cilindros con el que empezó la leyenda. Ligero, bellísimo y con neumáticos de bicicleta: hay que llevarlo de lado con cariño. Cada arañazo cuesta como un coche nuevo.",
+ "tech": {
+  "engine": "V12 · 3.0",
+  "aspiration": "Carburadores",
+  "position": "Delantero longitudinal",
+  "gearbox": "5 marchas"
+ },
+ "scene": "res://assets/car/gen/tarvos_stella.glb",
+ "sound_bank": "v12_clasico",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 980,
+ "weight_front": 0.5,
+ "cg_height": 0.43,
+ "dimensions": [
+  1.67,
+  1.214,
+  4.333
+ ],
+ "wheelbase_front_z": -1.2,
+ "wheelbase_rear_z": 1.22,
+ "track_half": 0.67,
+ "wheel_radius": 0.326,
+ "wheel_y": 0.326,
+ "wheel_inertia": 0.91,
+ "engine": {
+  "idle": 900,
+  "redline": 8000,
+  "limiter": 8200,
+  "inertia": 0.103,
+  "friction_base": 9.7,
+  "friction_rpm": 0.00338,
+  "torque": [
+   [
+    900,
+    182
+   ],
+   [
+    2480,
+    244
+   ],
+   [
+    4140,
+    284
+   ],
+   [
+    5400,
+    294
+   ],
+   [
+    6450,
+    289
+   ],
+   [
+    7500,
+    281
+   ],
+   [
+    8000,
+    253
+   ],
+   [
+    8360,
+    197
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   2.894,
+   1.974,
+   1.445,
+   1.082,
+   0.821
+  ],
+  "reverse": 2.78,
+  "final": 4.47,
+  "shift_time": 0.24,
+  "efficiency": 0.93,
+  "clutch_torque": 531
+ },
+ "differential": {
+  "preload": 45,
+  "power_lock": 0.34,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 1.7,
+  "freq_rear": 1.7,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.191,
+  "arb_front": 12900.0,
+  "arb_rear": 600.0
+ },
+ "brakes": {
+  "torque": 3510.0,
+  "bias": 0.655,
+  "handbrake": 2040.0
+ },
+ "aero": {
+  "cda": 0.62,
+  "cla_front": -0.05,
+  "cla_rear": 0.0
+ },
+ "tyres": {
+  "compound": "Clásico",
+  "mu_long": 0.95,
+  "mu_lat": 0.91,
+  "grip_front": 1.0,
+  "grip_rear": 1.15,
+  "load_sens": 0.14,
+  "slip_ratio_peak": 0.146,
+  "slip_angle_peak_deg": 10.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.528,
+  "temp_opt": 65,
+  "temp_width": 65,
+  "wear_rate": 0.9
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 520
+ },
+ "cameras": {
+  "cockpit": [
+   -0.311,
+   0.938,
+   0.863
+  ],
+  "hood": [
+   0,
+   0.946,
+   -0.649
+  ],
+  "chase_dist": 5.34,
+  "chase_height": 1.73
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.62,
+   0.565,
+   -1.85
+  ],
+  "tail": [
+   0.0,
+   0.645,
+   2.14
+  ],
+  "column": [
+   0.0,
+   0.342,
+   0.9397
+  ],
+  "dash": [
+   -0.311,
+   0.743,
+   0.157,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -2.184,
+  "z_rear": 2.148,
+  "belt": 0.83,
+  "glass_front": -0.34851851851851856,
+  "glass_rear": 1.8333333333333335,
+  "open": false,
+  "engine_z": -1.05,
+  "colors": {
+   "accent": [
+    0.24,
+    0.11,
+    0.05
+   ]
+  }
+ },
+ "tone": 1.06,
+ "paint": 15
+}

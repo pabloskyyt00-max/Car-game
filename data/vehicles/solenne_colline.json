@@ -1,0 +1,209 @@
+{
+ "id": "solenne_colline",
+ "manufacturer": "Solenne",
+ "model": "Colline",
+ "year": 1962,
+ "category": "Clásico",
+ "price": 8900,
+ "measured": {
+  "brake": 44.2,
+  "index": 86,
+  "lap": 160.57,
+  "lat_g": 0.76,
+  "t_0_100": 17.15,
+  "t_0_200": 0.0,
+  "v_max": 130
+ },
+ "description": "Suspensión blandísima, portón y suelo plano: hecha para cruzar un campo arado con una cesta de huevos. Inclina tanto en las curvas que asusta, pero no se suelta.",
+ "tech": {
+  "engine": "4 cilindros en línea · 0,85",
+  "aspiration": "Carburadores",
+  "position": "Delantero longitudinal",
+  "gearbox": "4 marchas"
+ },
+ "scene": "res://assets/car/gen/solenne_colline.glb",
+ "sound_bank": "i4_clasico",
+ "drivetrain": "FWD",
+ "awd_front_split": 0,
+ "mass": 640,
+ "weight_front": 0.57,
+ "cg_height": 0.56,
+ "dimensions": [
+  1.48,
+  1.635,
+  3.775
+ ],
+ "wheelbase_front_z": -1.21,
+ "wheelbase_rear_z": 1.21,
+ "track_half": 0.671,
+ "wheel_radius": 0.3,
+ "wheel_y": 0.3,
+ "wheel_inertia": 0.71,
+ "engine": {
+  "idle": 750,
+  "redline": 5300,
+  "limiter": 5600,
+  "inertia": 0.05,
+  "friction_base": 2.1,
+  "friction_rpm": 0.00074,
+  "torque": [
+   [
+    750,
+    45
+   ],
+   [
+    1360,
+    55
+   ],
+   [
+    2010,
+    62
+   ],
+   [
+    2500,
+    64
+   ],
+   [
+    3600,
+    62
+   ],
+   [
+    4700,
+    60
+   ],
+   [
+    5300,
+    49
+   ],
+   [
+    5540,
+    42
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.833,
+   2.289,
+   1.504,
+   1.018
+  ],
+  "reverse": 3.68,
+  "final": 4.6,
+  "shift_time": 0.36,
+  "efficiency": 0.93,
+  "clutch_torque": 186
+ },
+ "differential": {
+  "preload": 40,
+  "power_lock": 0.22,
+  "coast_lock": 0.08
+ },
+ "suspension": {
+  "freq_front": 1.05,
+  "freq_rear": 1.1,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.33,
+  "arb_front": 800.0,
+  "arb_rear": 0.0
+ },
+ "brakes": {
+  "torque": 1850.0,
+  "bias": 0.772,
+  "handbrake": 1220.0
+ },
+ "aero": {
+  "cda": 0.74,
+  "cla_front": -0.04,
+  "cla_rear": -0.05
+ },
+ "tyres": {
+  "compound": "Clásico",
+  "mu_long": 0.95,
+  "mu_lat": 0.91,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.14,
+  "slip_ratio_peak": 0.146,
+  "slip_angle_peak_deg": 10.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.528,
+  "temp_opt": 65,
+  "temp_width": 65,
+  "wear_rate": 0.9
+ },
+ "steering": {
+  "lock_deg": 40,
+  "wheel_turns_deg": 560
+ },
+ "cameras": {
+  "cockpit": [
+   -0.296,
+   1.099,
+   0.509
+  ],
+  "hood": [
+   0,
+   1.036,
+   -1.16
+  ],
+  "chase_dist": 4.82,
+  "chase_height": 1.94
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.5,
+   0.68,
+   -1.714
+  ],
+  "tail": [
+   0.0,
+   0.65,
+   1.91
+  ],
+  "column": [
+   0.0,
+   0.454,
+   0.891
+  ],
+  "dash": [
+   -0.296,
+   0.834,
+   -0.254,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -1.824,
+  "z_rear": 1.951,
+  "belt": 0.89,
+  "glass_front": -0.86,
+  "glass_rear": 1.8,
+  "open": false,
+  "engine_z": -1.06,
+  "colors": {
+   "rim2": [
+    0.7,
+    0.68,
+    0.6
+   ],
+   "accent": [
+    0.12,
+    0.16,
+    0.2
+   ],
+   "livery": [
+    0.62,
+    0.6,
+    0.52
+   ]
+  }
+ },
+ "tone": 0.92,
+ "paint": 19
+}

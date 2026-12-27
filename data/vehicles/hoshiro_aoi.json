@@ -1,0 +1,206 @@
+{
+ "id": "hoshiro_aoi",
+ "manufacturer": "Hoshiro",
+ "model": "Aoi Roadster",
+ "year": 2019,
+ "category": "Descapotable",
+ "price": 26500,
+ "measured": {
+  "brake": 38.1,
+  "index": 569,
+  "lap": 124.35,
+  "lat_g": 1.1,
+  "t_0_100": 5.59,
+  "t_0_200": 23.25,
+  "v_max": 222
+ },
+ "description": "Ligero, con el peso repartido y sin más techo que el cielo. No necesita potencia para divertir: habla por el volante y por el asiento desde la primera curva.",
+ "tech": {
+  "engine": "4 cilindros en línea · 2.0",
+  "aspiration": "Atmosférico",
+  "position": "Delantero longitudinal",
+  "gearbox": "6 marchas"
+ },
+ "scene": "res://assets/car/gen/hoshiro_aoi.glb",
+ "sound_bank": "i4_24",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1035,
+ "weight_front": 0.52,
+ "cg_height": 0.44,
+ "dimensions": [
+  1.73,
+  1.157,
+  3.931
+ ],
+ "wheelbase_front_z": -1.18,
+ "wheelbase_rear_z": 1.13,
+ "track_half": 0.725,
+ "wheel_radius": 0.312,
+ "wheel_y": 0.312,
+ "wheel_inertia": 0.8,
+ "engine": {
+  "idle": 850,
+  "redline": 7500,
+  "limiter": 7700,
+  "inertia": 0.082,
+  "friction_base": 6.8,
+  "friction_rpm": 0.00236,
+  "torque": [
+   [
+    850,
+    127
+   ],
+   [
+    1950,
+    170
+   ],
+   [
+    3120,
+    198
+   ],
+   [
+    4000,
+    205
+   ],
+   [
+    5500,
+    197
+   ],
+   [
+    7000,
+    185
+   ],
+   [
+    7500,
+    165
+   ],
+   [
+    7840,
+    129
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.306,
+   2.37,
+   1.807,
+   1.404,
+   1.104,
+   0.876
+  ],
+  "reverse": 3.17,
+  "final": 4.6,
+  "shift_time": 0.15,
+  "efficiency": 0.93,
+  "clutch_torque": 398
+ },
+ "differential": {
+  "preload": 45,
+  "power_lock": 0.34,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 1.6,
+  "freq_rear": 1.65,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.202,
+  "arb_front": 11400.0,
+  "arb_rear": 5300.0
+ },
+ "brakes": {
+  "torque": 4050.0,
+  "bias": 0.73,
+  "handbrake": 2060.0
+ },
+ "aero": {
+  "cda": 0.66,
+  "cla_front": -0.02,
+  "cla_rear": -0.01
+ },
+ "tyres": {
+  "compound": "Deportivo",
+  "mu_long": 1.2,
+  "mu_lat": 1.16,
+  "grip_front": 1,
+  "grip_rear": 1.03,
+  "load_sens": 0.11,
+  "slip_ratio_peak": 0.111,
+  "slip_angle_peak_deg": 7.6,
+  "relax_long": 0.16,
+  "relax_lat": 0.401,
+  "temp_opt": 80,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 420
+ },
+ "cameras": {
+  "cockpit": [
+   -0.327,
+   0.998,
+   0.42
+  ],
+  "hood": [
+   0,
+   0.938,
+   -0.91
+  ],
+  "chase_dist": 4.97,
+  "chase_height": 1.7
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.62,
+   0.621,
+   -1.717
+  ],
+  "tail": [
+   0.0,
+   0.666,
+   1.97
+  ],
+  "column": [
+   0.0,
+   0.2924,
+   0.9563
+  ],
+  "dash": [
+   -0.327,
+   0.759,
+   -0.328,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -1.955,
+  "z_rear": 1.976,
+  "belt": 0.825,
+  "glass_front": -0.61,
+  "glass_rear": 1.5386486486486488,
+  "open": true,
+  "engine_z": -1.03,
+  "colors": {
+   "accent": [
+    0.03,
+    0.03,
+    0.035
+   ],
+   "rim": [
+    0.1,
+    0.1,
+    0.11
+   ]
+  }
+ },
+ "tone": 1.05,
+ "paint": 0
+}

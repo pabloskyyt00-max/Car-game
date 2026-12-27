@@ -1,0 +1,208 @@
+{
+ "id": "solenne_athis",
+ "manufacturer": "Solenne",
+ "model": "Athis",
+ "year": 2021,
+ "category": "Berlina",
+ "price": 41800,
+ "measured": {
+  "brake": 43.1,
+  "index": 594,
+  "lap": 122.46,
+  "lat_g": 1.09,
+  "t_0_100": 4.96,
+  "t_0_200": 17.42,
+  "v_max": 262
+ },
+ "description": "Una berlina con caída de cupé y motor eléctrico en el eje trasero. No presume de nada, y por eso sorprende cuando sale de una curva mojada por delante de un deportivo.",
+ "tech": {
+  "engine": "4 cilindros en línea · 1.6 híbrido",
+  "aspiration": "Turbo e híbrido",
+  "position": "Delantero transversal",
+  "gearbox": "8 marchas"
+ },
+ "scene": "res://assets/car/gen/solenne_athis.glb",
+ "sound_bank": "i4_turbo",
+ "drivetrain": "AWD",
+ "awd_front_split": 0.55,
+ "mass": 1810,
+ "weight_front": 0.58,
+ "cg_height": 0.5,
+ "dimensions": [
+  1.86,
+  1.427,
+  4.707
+ ],
+ "wheelbase_front_z": -1.395,
+ "wheelbase_rear_z": 1.395,
+ "track_half": 0.824,
+ "wheel_radius": 0.345,
+ "wheel_y": 0.345,
+ "wheel_inertia": 1.08,
+ "engine": {
+  "idle": 700,
+  "redline": 6800,
+  "limiter": 7100,
+  "inertia": 0.155,
+  "friction_base": 17.2,
+  "friction_rpm": 0.00598,
+  "torque": [
+   [
+    700,
+    239
+   ],
+   [
+    1160,
+    441
+   ],
+   [
+    1640,
+    515
+   ],
+   [
+    2000,
+    520
+   ],
+   [
+    4000,
+    491
+   ],
+   [
+    6000,
+    416
+   ],
+   [
+    6800,
+    340
+   ],
+   [
+    7110,
+    291
+   ]
+  ],
+  "turbo_share": 0.28,
+  "turbo_lag": 0.18
+ },
+ "gearbox": {
+  "ratios": [
+   4.133,
+   3.051,
+   2.383,
+   1.894,
+   1.521,
+   1.231,
+   1.002,
+   0.82
+  ],
+  "reverse": 3.97,
+  "final": 4.28,
+  "shift_time": 0.16,
+  "efficiency": 0.9,
+  "clutch_torque": 870
+ },
+ "differential": {
+  "preload": 60,
+  "power_lock": 0.32,
+  "coast_lock": 0.18
+ },
+ "suspension": {
+  "freq_front": 1.5,
+  "freq_rear": 1.6,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.215,
+  "arb_front": 17700.0,
+  "arb_rear": 9600.0
+ },
+ "brakes": {
+  "torque": 8210.0,
+  "bias": 0.778,
+  "handbrake": 3980.0
+ },
+ "aero": {
+  "cda": 0.62,
+  "cla_front": 0.0,
+  "cla_rear": 0.03
+ },
+ "tyres": {
+  "compound": "Deportivo",
+  "mu_long": 1.2,
+  "mu_lat": 1.16,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.11,
+  "slip_ratio_peak": 0.111,
+  "slip_angle_peak_deg": 7.6,
+  "relax_long": 0.16,
+  "relax_lat": 0.401,
+  "temp_opt": 80,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 440
+ },
+ "cameras": {
+  "cockpit": [
+   -0.377,
+   1.044,
+   0.462
+  ],
+  "hood": [
+   0,
+   1.031,
+   -1.28
+  ],
+  "chase_dist": 5.68,
+  "chase_height": 1.83
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.685,
+   0.712,
+   -2.212
+  ],
+  "tail": [
+   0.0,
+   0.873,
+   2.365
+  ],
+  "column": [
+   0.0,
+   0.4067,
+   0.9135
+  ],
+  "dash": [
+   -0.377,
+   0.854,
+   -0.347,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.346,
+  "z_rear": 2.361,
+  "belt": 0.93,
+  "glass_front": -0.98,
+  "glass_rear": 2.1,
+  "open": false,
+  "engine_z": -1.245,
+  "colors": {
+   "accent": [
+    0.1,
+    0.07,
+    0.16
+   ],
+   "rim": [
+    0.3,
+    0.31,
+    0.32
+   ]
+  }
+ },
+ "tone": 0.92,
+ "paint": 18
+}

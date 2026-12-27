@@ -1,0 +1,206 @@
+{
+ "id": "solenne_porter",
+ "manufacturer": "Solenne",
+ "model": "Porter 2.0",
+ "year": 2018,
+ "category": "Furgoneta",
+ "price": 12800,
+ "measured": {
+  "brake": 46.1,
+  "index": 262,
+  "lap": 147.34,
+  "lat_g": 0.86,
+  "t_0_100": 10.3,
+  "t_0_200": 0.0,
+  "v_max": 180
+ },
+ "description": "Una furgoneta de reparto en un circuito. Balancea como un barco, frena cuando puede y tiene más par que muchos deportivos. Ganar algo con ella vale el doble.",
+ "tech": {
+  "engine": "4 cilindros en línea · 2.0 diésel",
+  "aspiration": "Turbodiésel",
+  "position": "Delantero transversal",
+  "gearbox": "6 marchas"
+ },
+ "scene": "res://assets/car/gen/solenne_porter.glb",
+ "sound_bank": "i4_diesel",
+ "drivetrain": "FWD",
+ "awd_front_split": 0,
+ "mass": 1720,
+ "weight_front": 0.6,
+ "cg_height": 0.72,
+ "dimensions": [
+  1.89,
+  1.965,
+  4.875
+ ],
+ "wheelbase_front_z": -1.62,
+ "wheelbase_rear_z": 1.46,
+ "track_half": 0.797,
+ "wheel_radius": 0.345,
+ "wheel_y": 0.345,
+ "wheel_inertia": 1.08,
+ "engine": {
+  "idle": 800,
+  "redline": 4600,
+  "limiter": 4900,
+  "inertia": 0.118,
+  "friction_base": 11.9,
+  "friction_rpm": 0.00414,
+  "torque": [
+   [
+    800,
+    180
+   ],
+   [
+    1150,
+    310
+   ],
+   [
+    1520,
+    347
+   ],
+   [
+    1800,
+    360
+   ],
+   [
+    2800,
+    329
+   ],
+   [
+    3800,
+    277
+   ],
+   [
+    4600,
+    204
+   ],
+   [
+    4810,
+    194
+   ]
+  ],
+  "turbo_share": 0.4,
+  "turbo_lag": 0.3
+ },
+ "gearbox": {
+  "ratios": [
+   3.84,
+   2.608,
+   1.903,
+   1.419,
+   1.074,
+   0.82
+  ],
+  "reverse": 3.69,
+  "final": 4.1,
+  "shift_time": 0.26,
+  "efficiency": 0.93,
+  "clutch_torque": 630
+ },
+ "differential": {
+  "preload": 40,
+  "power_lock": 0.22,
+  "coast_lock": 0.08
+ },
+ "suspension": {
+  "freq_front": 1.35,
+  "freq_rear": 1.6,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.241,
+  "arb_front": 13400.0,
+  "arb_rear": 11100.0
+ },
+ "brakes": {
+  "torque": 6690.0,
+  "bias": 0.8,
+  "handbrake": 3780.0
+ },
+ "aero": {
+  "cda": 1.05,
+  "cla_front": 0.0,
+  "cla_rear": 0.03
+ },
+ "tyres": {
+  "compound": "Económico",
+  "mu_long": 1.02,
+  "mu_lat": 0.98,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.13,
+  "slip_ratio_peak": 0.12,
+  "slip_angle_peak_deg": 8.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.433,
+  "temp_opt": 70,
+  "temp_width": 65,
+  "wear_rate": 0.8
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 580
+ },
+ "cameras": {
+  "cockpit": [
+   -0.377,
+   1.291,
+   -0.05
+  ],
+  "hood": [
+   0,
+   1.256,
+   -1.82
+  ],
+  "chase_dist": 5.83,
+  "chase_height": 2.1
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.705,
+   0.865,
+   -2.239
+  ],
+  "tail": [
+   0.0,
+   1.03,
+   2.5
+  ],
+  "column": [
+   0.0,
+   0.5592,
+   0.829
+  ],
+  "dash": [
+   -0.377,
+   1.114,
+   -0.838,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.368,
+  "z_rear": 2.507,
+  "belt": 1.2,
+  "glass_front": -1.52,
+  "glass_rear": 2.47,
+  "open": false,
+  "engine_z": -1.47,
+  "colors": {
+   "accent": [
+    0.05,
+    0.05,
+    0.055
+   ],
+   "rim": [
+    0.3,
+    0.31,
+    0.32
+   ]
+  }
+ },
+ "tone": 0.95,
+ "paint": 5
+}

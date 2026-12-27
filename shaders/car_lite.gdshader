@@ -1,0 +1,31 @@
+shader_type spatial;
+render_mode cull_disabled, diffuse_lambert, specular_schlick_ggx;
+// Coche en una sola malla. El alfa del vértice dice qué es: 1 pintura, .8 cristal, .6 faro, .4 luz de freno, .2 resto.
+#include "res://shaders/livery.gdshaderinc"
+uniform vec3 color : source_color = vec3(0.6, 0.02, 0.02);
+uniform vec3 color_edge : source_color = vec3(0.2, 0.0, 0.02);
+uniform float metallic = 0.4;
+uniform float head = 0.0;
+uniform float brake = 0.0;
+varying vec3 lp;
+varying vec3 ln;
+void vertex() { lp = VERTEX; ln = NORMAL; }
+void fragment() {
+	float k = COLOR.a;
+	vec3 c = COLOR.rgb * COLOR.rgb;
+	float paint = step(0.9, k), glass = step(0.7, k) * (1.0 - paint);
+	float hd = step(0.5, k) * step(k, 0.7), br = step(0.3, k) * step(k, 0.5);
+	float ndv = clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0);
+	vec3 pc = mix(color_edge, color, ndv);
+	if (paint > 0.5) {
+		if (pattern > 0) pc = livery(pc, lp, ln);
+		vec4 ad = livery_ads(lp, ln);
+		pc = mix(pc, ad.rgb, ad.a);
+		vec4 nb = livery_number(lp, ln);
+		pc = mix(pc, nb.rgb, nb.a);
+	}
+	ALBEDO = c * mix(vec3(1.0), pc, paint);
+	METALLIC = metallic * 0.6 * paint;
+	ROUGHNESS = mix(mix(0.75, 0.24, paint), 0.08, glass);
+	EMISSION = vec3(0.75, 0.86, 1.0) * hd * head + vec3(1.0, 0.02, 0.006) * br * brake;
+}

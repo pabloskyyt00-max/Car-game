@@ -1,0 +1,30 @@
+"""Monta la versión web: tools/web_pack.py <carpeta exportada> <carpeta de salida>
+El juego base va troceado y comprimido; los coches y circuitos completos, en paquetes sueltos que se descargan al elegirlos."""
+import base64, gzip, io, json, os, shutil, sys
+src, out = sys.argv[1:3]
+R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+os.makedirs(os.path.join(out, "datos"), exist_ok=True)
+shutil.rmtree(os.path.join(out, "datos")); shutil.copytree(os.path.join(src, "paquetes"), os.path.join(out, "datos"))
+read = lambda *p: open(os.path.join(*p), "rb").read()
+b64 = lambda b: base64.b64encode(b).decode()
+blobs = {}
+def cut(name, tag, size):
+    b = read(src, name); l = []
+    for i in range(0, len(b), size):
+        z = gzip.compress(b[i:i + size], 6, mtime=0); k = "%s%02d" % (tag, len(l))
+        open(os.path.join(out, "datos", k + ".bin"), "wb").write(z); blobs[k] = z; l.append((k, len(z)))
+    return l
+def font(w):      # Inter Display (licencia OFL) reducida a los caracteres de la portada
+    from fontTools import subset
+    o = subset.Options(); o.flavor = "woff"; o.layout_features = ["kern"]
+    f = subset.load_font(os.path.join(R, "assets", "fonts", "InterDisplay-%s.otf" % w), o)
+    s = subset.Subsetter(o); s.populate(unicodes=[*range(32, 127), *map(ord, "ÁÉÍÓÚÑÜáéíóúñü¿¡…·%")]); s.subset(f)
+    b = io.BytesIO(); subset.save_font(f, b, o); return b64(b.getvalue())
+a, w = cut("index.pck", "p", 12 << 20), cut("index.wasm", "w", 16 << 20)
+css = "".join("@font-face{font-family:Inter;font-weight:%d;src:url(data:font/woff;base64,%s)}" % (n, font(k)) for n, k in ((500, "Medium"), (700, "Bold"), (900, "Black")))
+page = read(R, "web", "index.html").decode().replace("/*LETRA*/", css)
+lists = lambda key, val, inside: "const DENTRO = %s;\n" % inside + "\n".join("const %s = %s;" % (n, json.dumps([{key: val % k, "n": s} for k, s in l])) for n, l in (("PACK", a), ("WASM", w)))
+open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(page.replace("<!--MOTOR-->", '<script src="index.js"></script>').replace("/*PIEZAS*/", lists("u", "datos/%s.bin", "false")))
+for f in ("index.js", "index.audio.worklet.js", "index.audio.position.worklet.js"): shutil.copy(os.path.join(src, f), out)
+shutil.copy(os.path.join(R, "web", "portada.jpg"), out)
+print("piezas", len(blobs), "· base", round(sum(map(len, blobs.values())) / 1048576, 1), "MB · carpeta completa", round(sum(os.path.getsize(os.path.join(d, f)) for d, _, l in os.walk(out) for f in l) / 1048576, 1), "MB")

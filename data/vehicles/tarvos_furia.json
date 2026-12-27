@@ -1,0 +1,212 @@
+{
+ "id": "tarvos_furia",
+ "manufacturer": "Tarvos",
+ "model": "Furia",
+ "year": 2024,
+ "category": "Hiperdeportivo",
+ "price": 1480000,
+ "measured": {
+  "brake": 31.8,
+  "index": 901,
+  "lap": 99.46,
+  "lat_g": 1.31,
+  "t_0_100": 2.52,
+  "t_0_200": 5.66,
+  "v_max": 374
+ },
+ "description": "Más de mil caballos y un V12 que grita hasta 9.200 rpm con la ayuda de tres motores eléctricos. A baja velocidad es un coche muy rápido; a alta, la aerodinámica lo convierte en otra cosa.",
+ "tech": {
+  "engine": "V12 híbrido · 6.5",
+  "aspiration": "Atmosférico e híbrido",
+  "position": "Central trasero",
+  "gearbox": "7 marchas"
+ },
+ "scene": "res://assets/car/gen/tarvos_furia.glb",
+ "sound_bank": "v12_63",
+ "drivetrain": "AWD",
+ "awd_front_split": 0.24,
+ "mass": 1390,
+ "weight_front": 0.42,
+ "cg_height": 0.385,
+ "dimensions": [
+  2.03,
+  1.206,
+  4.68
+ ],
+ "wheelbase_front_z": -1.36,
+ "wheelbase_rear_z": 1.37,
+ "track_half": 0.843,
+ "wheel_radius": 0.357,
+ "wheel_y": 0.357,
+ "wheel_inertia": 0.95,
+ "engine": {
+  "idle": 1000,
+  "redline": 9200,
+  "limiter": 9400,
+  "inertia": 0.263,
+  "friction_base": 32.7,
+  "friction_rpm": 0.01138,
+  "torque": [
+   [
+    1000,
+    614
+   ],
+   [
+    2820,
+    821
+   ],
+   [
+    4740,
+    955
+   ],
+   [
+    6200,
+    990
+   ],
+   [
+    7400,
+    929
+   ],
+   [
+    8600,
+    829
+   ],
+   [
+    9200,
+    744
+   ],
+   [
+    9610,
+    580
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.631,
+   2.64,
+   2.036,
+   1.599,
+   1.271,
+   1.017,
+   0.82
+  ],
+  "reverse": 3.49,
+  "final": 4.06,
+  "shift_time": 0.04,
+  "efficiency": 0.9,
+  "clutch_torque": 1575
+ },
+ "differential": {
+  "preload": 90,
+  "power_lock": 0.46,
+  "coast_lock": 0.34
+ },
+ "suspension": {
+  "freq_front": 2.4,
+  "freq_rear": 2.5,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.148,
+  "arb_front": 25200.0,
+  "arb_rear": 24900.0
+ },
+ "brakes": {
+  "torque": 9010.0,
+  "bias": 0.599,
+  "handbrake": 3160.0
+ },
+ "aero": {
+  "cda": 0.86,
+  "cla_front": 0.55,
+  "cla_rear": 0.85
+ },
+ "tyres": {
+  "compound": "Semislick",
+  "mu_long": 1.38,
+  "mu_lat": 1.34,
+  "grip_front": 1,
+  "grip_rear": 1.06,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.096,
+  "slip_angle_peak_deg": 6.6,
+  "relax_long": 0.16,
+  "relax_lat": 0.348,
+  "temp_opt": 86,
+  "temp_width": 65,
+  "wear_rate": 1.5
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 360
+ },
+ "cameras": {
+  "cockpit": [
+   -0.335,
+   0.929,
+   0.19
+  ],
+  "hood": [
+   0,
+   0.777,
+   -1.5
+  ],
+  "chase_dist": 5.66,
+  "chase_height": 1.72
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.8,
+   0.604,
+   -1.889
+  ],
+  "tail": [
+   0.0,
+   0.735,
+   2.36
+  ],
+  "column": [
+   0.0,
+   0.2588,
+   0.9659
+  ],
+  "dash": [
+   -0.335,
+   0.7,
+   -0.617,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.28,
+  "z_rear": 2.4,
+  "belt": 0.8,
+  "glass_front": -1.2,
+  "glass_rear": 2.12,
+  "open": false,
+  "engine_z": 1.27,
+  "colors": {
+   "accent": [
+    0.45,
+    0.02,
+    0.02
+   ],
+   "rim": [
+    0.42,
+    0.28,
+    0.06
+   ],
+   "caliper": [
+    0.65,
+    0.5,
+    0.01
+   ]
+  }
+ },
+ "tone": 1.03,
+ "paint": 0
+}

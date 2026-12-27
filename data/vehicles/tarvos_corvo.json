@@ -1,0 +1,206 @@
+{
+ "id": "tarvos_corvo",
+ "manufacturer": "Tarvos",
+ "model": "Corvo 2 Litri",
+ "year": 1967,
+ "category": "Clásico de carreras",
+ "price": 1350000,
+ "measured": {
+  "brake": 38.0,
+  "index": 581,
+  "lap": 123.44,
+  "lat_g": 0.99,
+  "t_0_100": 4.96,
+  "t_0_200": 13.95,
+  "v_max": 255
+ },
+ "description": "Dieciocho unidades, curvas de escultura y un V8 de juguete que gira a 9.600. Muchos dicen que es el coche más bonito jamás hecho; los otros no lo han visto en persona.",
+ "tech": {
+  "engine": "V8 · 2.0",
+  "aspiration": "Carburadores",
+  "position": "Central trasero",
+  "gearbox": "6 marchas"
+ },
+ "scene": "res://assets/car/gen/tarvos_corvo.glb",
+ "sound_bank": "v8_plano",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 740,
+ "weight_front": 0.41,
+ "cg_height": 0.39,
+ "dimensions": [
+  1.7,
+  1.049,
+  4.088
+ ],
+ "wheelbase_front_z": -1.14,
+ "wheelbase_rear_z": 1.14,
+ "track_half": 0.756,
+ "wheel_radius": 0.325,
+ "wheel_y": 0.325,
+ "wheel_inertia": 0.9,
+ "engine": {
+  "idle": 1200,
+  "redline": 9600,
+  "limiter": 9800,
+  "inertia": 0.082,
+  "friction_base": 6.8,
+  "friction_rpm": 0.00237,
+  "torque": [
+   [
+    1200,
+    128
+   ],
+   [
+    3230,
+    171
+   ],
+   [
+    5380,
+    199
+   ],
+   [
+    7000,
+    206
+   ],
+   [
+    7900,
+    198
+   ],
+   [
+    8800,
+    186
+   ],
+   [
+    9600,
+    162
+   ],
+   [
+    10030,
+    130
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   4.124,
+   2.891,
+   2.164,
+   1.654,
+   1.279,
+   0.999
+  ],
+  "reverse": 3.96,
+  "final": 4.6,
+  "shift_time": 0.18,
+  "efficiency": 0.93,
+  "clutch_torque": 399
+ },
+ "differential": {
+  "preload": 50,
+  "power_lock": 0.4,
+  "coast_lock": 0.3
+ },
+ "suspension": {
+  "freq_front": 1.7,
+  "freq_rear": 1.75,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.191,
+  "arb_front": 4300.0,
+  "arb_rear": 2600.0
+ },
+ "brakes": {
+  "torque": 2830.0,
+  "bias": 0.559,
+  "handbrake": 1530.0
+ },
+ "aero": {
+  "cda": 0.5,
+  "cla_front": -0.04,
+  "cla_rear": -0.02
+ },
+ "tyres": {
+  "compound": "Clásico",
+  "mu_long": 0.95,
+  "mu_lat": 0.91,
+  "grip_front": 1.12,
+  "grip_rear": 1.16,
+  "load_sens": 0.14,
+  "slip_ratio_peak": 0.146,
+  "slip_angle_peak_deg": 10.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.528,
+  "temp_opt": 65,
+  "temp_width": 65,
+  "wear_rate": 0.9
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 400
+ },
+ "cameras": {
+  "cockpit": [
+   -0.281,
+   0.836,
+   0.432
+  ],
+  "hood": [
+   0,
+   0.85,
+   -0.92
+  ],
+  "chase_dist": 5.11,
+  "chase_height": 1.64
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.606,
+   0.549,
+   -1.485
+  ],
+  "tail": [
+   0.0,
+   0.56,
+   1.97
+  ],
+  "column": [
+   0.0,
+   0.2588,
+   0.9659
+  ],
+  "dash": [
+   -0.281,
+   0.634,
+   -0.196,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -2.054,
+  "z_rear": 2.035,
+  "belt": 0.74,
+  "glass_front": -0.62,
+  "glass_rear": 1.68,
+  "open": false,
+  "engine_z": 1.04,
+  "colors": {
+   "accent": [
+    0.34,
+    0.16,
+    0.06
+   ],
+   "rim": [
+    0.46,
+    0.46,
+    0.47
+   ]
+  }
+ },
+ "tone": 1.12,
+ "paint": 7
+}

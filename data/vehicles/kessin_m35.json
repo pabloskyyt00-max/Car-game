@@ -1,0 +1,205 @@
+{
+ "id": "kessin_m35",
+ "manufacturer": "Kessin",
+ "model": "M35",
+ "year": 1978,
+ "category": "Superdeportivo",
+ "price": 465000,
+ "measured": {
+  "brake": 36.4,
+  "index": 613,
+  "lap": 120.99,
+  "lat_g": 1.14,
+  "t_0_100": 4.92,
+  "t_0_200": 17.38,
+  "v_max": 262
+ },
+ "description": "El único deportivo de motor central que hizo la casa, y casi la arruina. Seis en línea detrás de la nuca, dirección sin asistencia y el morro más afilado de Baviera.",
+ "tech": {
+  "engine": "6 cilindros en línea · 3.5",
+  "aspiration": "Atmosférico",
+  "position": "Central trasero",
+  "gearbox": "5 marchas"
+ },
+ "scene": "res://assets/car/gen/kessin_m35.glb",
+ "sound_bank": "i6_30",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1300,
+ "weight_front": 0.44,
+ "cg_height": 0.42,
+ "dimensions": [
+  1.82,
+  1.152,
+  4.375
+ ],
+ "wheelbase_front_z": -1.28,
+ "wheelbase_rear_z": 1.28,
+ "track_half": 0.786,
+ "wheel_radius": 0.328,
+ "wheel_y": 0.328,
+ "wheel_inertia": 0.93,
+ "engine": {
+  "idle": 900,
+  "redline": 7200,
+  "limiter": 7500,
+  "inertia": 0.111,
+  "friction_base": 10.9,
+  "friction_rpm": 0.0038,
+  "torque": [
+   [
+    900,
+    205
+   ],
+   [
+    2340,
+    274
+   ],
+   [
+    3850,
+    318
+   ],
+   [
+    5000,
+    330
+   ],
+   [
+    5750,
+    318
+   ],
+   [
+    6500,
+    299
+   ],
+   [
+    7200,
+    254
+   ],
+   [
+    7520,
+    210
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.36,
+   2.191,
+   1.546,
+   1.118,
+   0.821
+  ],
+  "reverse": 3.23,
+  "final": 4.14,
+  "shift_time": 0.18,
+  "efficiency": 0.93,
+  "clutch_torque": 585
+ },
+ "differential": {
+  "preload": 75,
+  "power_lock": 0.42,
+  "coast_lock": 0.3
+ },
+ "suspension": {
+  "freq_front": 1.7,
+  "freq_rear": 1.8,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.191,
+  "arb_front": 13700.0,
+  "arb_rear": 9300.0
+ },
+ "brakes": {
+  "torque": 5440.0,
+  "bias": 0.621,
+  "handbrake": 2720.0
+ },
+ "aero": {
+  "cda": 0.68,
+  "cla_front": 0.0,
+  "cla_rear": 0.03
+ },
+ "tyres": {
+  "compound": "Deportivo",
+  "mu_long": 1.2,
+  "mu_lat": 1.16,
+  "grip_front": 1,
+  "grip_rear": 1.03,
+  "load_sens": 0.11,
+  "slip_ratio_peak": 0.111,
+  "slip_angle_peak_deg": 7.6,
+  "relax_long": 0.16,
+  "relax_lat": 0.401,
+  "temp_opt": 80,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 470
+ },
+ "cameras": {
+  "cockpit": [
+   -0.358,
+   0.968,
+   0.61
+  ],
+  "hood": [
+   0,
+   0.878,
+   -1.08
+  ],
+  "chase_dist": 5.38,
+  "chase_height": 1.7
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.67,
+   0.44,
+   -2.101
+  ],
+  "tail": [
+   0.0,
+   0.72,
+   2.1
+  ],
+  "column": [
+   0.0,
+   0.3584,
+   0.9336
+  ],
+  "dash": [
+   -0.358,
+   0.741,
+   -0.198,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -2.268,
+  "z_rear": 2.107,
+  "belt": 0.82,
+  "glass_front": -0.78,
+  "glass_rear": 1.5,
+  "open": false,
+  "engine_z": 1.18,
+  "colors": {
+   "rim": [
+    0.55,
+    0.56,
+    0.57
+   ],
+   "accent": [
+    0.05,
+    0.06,
+    0.09
+   ]
+  }
+ },
+ "tone": 0.98,
+ "paint": 5
+}

@@ -1,0 +1,213 @@
+{
+ "id": "kessin_k90s",
+ "manufacturer": "Kessin",
+ "model": "K90 S",
+ "year": 2022,
+ "category": "Deportivo",
+ "price": 132000,
+ "measured": {
+  "brake": 35.7,
+  "index": 691,
+  "lap": 115.19,
+  "lat_g": 1.2,
+  "t_0_100": 3.99,
+  "t_0_200": 11.63,
+  "v_max": 310
+ },
+ "description": "El motor cuelga por detrás del eje trasero, como manda la tradición. Eso da una tracción de salida insuperable y exige respeto si se frena tarde con el volante girado.",
+ "tech": {
+  "engine": "6 cilindros bóxer · 3.0",
+  "aspiration": "Biturbo",
+  "position": "Trasero",
+  "gearbox": "8 marchas"
+ },
+ "scene": "res://assets/car/gen/kessin_k90s.glb",
+ "sound_bank": "h6_turbo",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1510,
+ "weight_front": 0.385,
+ "cg_height": 0.455,
+ "dimensions": [
+  1.88,
+  1.294,
+  4.505
+ ],
+ "wheelbase_front_z": -1.22,
+ "wheelbase_rear_z": 1.23,
+ "track_half": 0.768,
+ "wheel_radius": 0.348,
+ "wheel_y": 0.348,
+ "wheel_inertia": 1.11,
+ "engine": {
+  "idle": 800,
+  "redline": 7500,
+  "limiter": 7700,
+  "inertia": 0.157,
+  "friction_base": 17.5,
+  "friction_rpm": 0.00609,
+  "torque": [
+   [
+    800,
+    244
+   ],
+   [
+    1320,
+    450
+   ],
+   [
+    1880,
+    525
+   ],
+   [
+    2300,
+    530
+   ],
+   [
+    4400,
+    518
+   ],
+   [
+    6500,
+    486
+   ],
+   [
+    7500,
+    387
+   ],
+   [
+    7840,
+    340
+   ]
+  ],
+  "turbo_share": 0.32,
+  "turbo_lag": 0.22
+ },
+ "gearbox": {
+  "ratios": [
+   4.482,
+   3.259,
+   2.514,
+   1.975,
+   1.569,
+   1.257,
+   1.013,
+   0.82
+  ],
+  "reverse": 4.3,
+  "final": 3.92,
+  "shift_time": 0.06,
+  "efficiency": 0.93,
+  "clutch_torque": 885
+ },
+ "differential": {
+  "preload": 45,
+  "power_lock": 0.34,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 1.95,
+  "freq_rear": 2.15,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.17,
+  "arb_front": 18300.0,
+  "arb_rear": 16900.0
+ },
+ "brakes": {
+  "torque": 8350.0,
+  "bias": 0.597,
+  "handbrake": 3350.0
+ },
+ "aero": {
+  "cda": 0.64,
+  "cla_front": 0.05,
+  "cla_rear": 0.14
+ },
+ "tyres": {
+  "compound": "Altas prestaciones",
+  "mu_long": 1.24,
+  "mu_lat": 1.2,
+  "grip_front": 1,
+  "grip_rear": 1.03,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.105,
+  "slip_angle_peak_deg": 7.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.38,
+  "temp_opt": 82,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 400
+ },
+ "cameras": {
+  "cockpit": [
+   -0.31,
+   0.962,
+   0.561
+  ],
+  "hood": [
+   0,
+   0.919,
+   -1.154
+  ],
+  "chase_dist": 5.49,
+  "chase_height": 1.77
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.665,
+   0.635,
+   -1.92
+  ],
+  "tail": [
+   0.0,
+   0.745,
+   2.28
+  ],
+  "column": [
+   0.0,
+   0.2588,
+   0.9659
+  ],
+  "dash": [
+   -0.31,
+   0.778,
+   -0.259,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.218,
+  "z_rear": 2.287,
+  "belt": 0.9,
+  "glass_front": -0.8544758064516129,
+  "glass_rear": 2.0353398058252425,
+  "open": false,
+  "engine_z": 1.13,
+  "colors": {
+   "accent": [
+    0.24,
+    0.1,
+    0.04
+   ],
+   "rim": [
+    0.42,
+    0.43,
+    0.44
+   ],
+   "caliper": [
+    0.55,
+    0.01,
+    0.01
+   ]
+  }
+ },
+ "tone": 1.0,
+ "paint": 2
+}

@@ -1,0 +1,199 @@
+{
+ "id": "kessin_schwinge",
+ "manufacturer": "Kessin",
+ "model": "290 Schwinge",
+ "year": 1955,
+ "category": "Clásico",
+ "price": 1150000,
+ "measured": {
+  "brake": 40.2,
+  "index": 460,
+  "lap": 132.52,
+  "lat_g": 0.95,
+  "t_0_100": 6.58,
+  "t_0_200": 24.49,
+  "v_max": 249
+ },
+ "description": "El chasis de tubos era tan alto que no cabían puertas normales, así que abren hacia el cielo. El coche de serie más rápido de su década y el más difícil de abandonar con elegancia.",
+ "tech": {
+  "engine": "6 cilindros en línea · 3.0",
+  "aspiration": "Inyección mecánica",
+  "position": "Delantero longitudinal",
+  "gearbox": "4 marchas"
+ },
+ "scene": "res://assets/car/gen/kessin_schwinge.glb",
+ "sound_bank": "i6_clasico",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1300,
+ "weight_front": 0.48,
+ "cg_height": 0.46,
+ "dimensions": [
+  1.79,
+  1.291,
+  4.616
+ ],
+ "wheelbase_front_z": -1.2,
+ "wheelbase_rear_z": 1.2,
+ "track_half": 0.824,
+ "wheel_radius": 0.335,
+ "wheel_y": 0.335,
+ "wheel_inertia": 0.99,
+ "engine": {
+  "idle": 700,
+  "redline": 6400,
+  "limiter": 6700,
+  "inertia": 0.098,
+  "friction_base": 9.0,
+  "friction_rpm": 0.00315,
+  "torque": [
+   [
+    700,
+    192
+   ],
+   [
+    2060,
+    237
+   ],
+   [
+    3510,
+    264
+   ],
+   [
+    4600,
+    274
+   ],
+   [
+    5200,
+    269
+   ],
+   [
+    5800,
+    260
+   ],
+   [
+    6400,
+    222
+   ],
+   [
+    6690,
+    182
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   2.724,
+   1.708,
+   1.167,
+   0.819
+  ],
+  "reverse": 2.62,
+  "final": 4.01,
+  "shift_time": 0.28,
+  "efficiency": 0.93,
+  "clutch_torque": 501
+ },
+ "differential": {
+  "preload": 45,
+  "power_lock": 0.34,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 1.45,
+  "freq_rear": 1.45,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.223,
+  "arb_front": 7800.0,
+  "arb_rear": 0.0
+ },
+ "brakes": {
+  "torque": 4490.0,
+  "bias": 0.648,
+  "handbrake": 2780.0
+ },
+ "aero": {
+  "cda": 0.58,
+  "cla_front": -0.08,
+  "cla_rear": -0.06
+ },
+ "tyres": {
+  "compound": "Clásico",
+  "mu_long": 0.95,
+  "mu_lat": 0.91,
+  "grip_front": 1.1,
+  "grip_rear": 1.08,
+  "load_sens": 0.14,
+  "slip_ratio_peak": 0.146,
+  "slip_angle_peak_deg": 10.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.528,
+  "temp_opt": 65,
+  "temp_width": 65,
+  "wear_rate": 0.9
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 480
+ },
+ "cameras": {
+  "cockpit": [
+   -0.295,
+   0.953,
+   0.563
+  ],
+  "hood": [
+   0,
+   0.98,
+   -0.72
+  ],
+  "chase_dist": 5.6,
+  "chase_height": 1.77
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.6,
+   0.655,
+   -1.827
+  ],
+  "tail": [
+   0.0,
+   0.56,
+   2.38
+  ],
+  "column": [
+   0.0,
+   0.2588,
+   0.9659
+  ],
+  "dash": [
+   -0.295,
+   0.739,
+   -0.028,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -2.199,
+  "z_rear": 2.417,
+  "belt": 0.87,
+  "glass_front": -0.42,
+  "glass_rear": 1.5,
+  "open": false,
+  "engine_z": -1.05,
+  "colors": {
+   "accent": [
+    0.32,
+    0.04,
+    0.04
+   ]
+  }
+ },
+ "tone": 0.94,
+ "paint": 2
+}

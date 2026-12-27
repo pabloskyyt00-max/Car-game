@@ -1,0 +1,210 @@
+{
+ "id": "brennard_wisp",
+ "manufacturer": "Brennard",
+ "model": "Wisp",
+ "year": 2020,
+ "category": "Track day",
+ "price": 48000,
+ "measured": {
+  "brake": 30.2,
+  "index": 827,
+  "lap": 105.0,
+  "lat_g": 1.39,
+  "t_0_100": 3.24,
+  "t_0_200": 10.58,
+  "v_max": 244
+ },
+ "description": "Sin techo, sin puertas y con 575 kg. Cambia de dirección como un kart y frena donde los demás ya están girando. En las rectas largas el aire se lo cobra.",
+ "tech": {
+  "engine": "4 cilindros en línea · 2.0",
+  "aspiration": "Atmosférico",
+  "position": "Central trasero",
+  "gearbox": "6 marchas"
+ },
+ "scene": "res://assets/car/gen/brennard_wisp.glb",
+ "sound_bank": "i4_carreras",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 575,
+ "weight_front": 0.41,
+ "cg_height": 0.36,
+ "dimensions": [
+  1.73,
+  1.095,
+  3.619
+ ],
+ "wheelbase_front_z": -1.12,
+ "wheelbase_rear_z": 1.16,
+ "track_half": 0.745,
+ "wheel_radius": 0.3,
+ "wheel_y": 0.3,
+ "wheel_inertia": 0.57,
+ "engine": {
+  "idle": 1000,
+  "redline": 8500,
+  "limiter": 8800,
+  "inertia": 0.07,
+  "friction_base": 7.1,
+  "friction_rpm": 0.00246,
+  "torque": [
+   [
+    800,
+    110
+   ],
+   [
+    2000,
+    160
+   ],
+   [
+    3500,
+    190
+   ],
+   [
+    5000,
+    207
+   ],
+   [
+    6500,
+    214
+   ],
+   [
+    7400,
+    207
+   ],
+   [
+    8200,
+    191
+   ],
+   [
+    8700,
+    168
+   ],
+   [
+    9000,
+    130
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   2.92,
+   2.08,
+   1.62,
+   1.32,
+   1.12,
+   0.96
+  ],
+  "reverse": 2.8,
+  "final": 4.05,
+  "shift_time": 0.06,
+  "efficiency": 0.93,
+  "clutch_torque": 420
+ },
+ "differential": {
+  "preload": 35,
+  "power_lock": 0.36,
+  "coast_lock": 0.24
+ },
+ "suspension": {
+  "freq_front": 2.35,
+  "freq_rear": 2.5,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.15,
+  "arb_front": 8700.0,
+  "arb_rear": 5900.0
+ },
+ "brakes": {
+  "torque": 2740.0,
+  "bias": 0.61,
+  "handbrake": 1100.0
+ },
+ "aero": {
+  "cda": 0.74,
+  "cla_front": 0.42,
+  "cla_rear": 0.64
+ },
+ "tyres": {
+  "compound": "Semislick",
+  "mu_long": 1.38,
+  "mu_lat": 1.34,
+  "grip_front": 1,
+  "grip_rear": 1.1,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.096,
+  "slip_angle_peak_deg": 6.6,
+  "relax_long": 0.16,
+  "relax_lat": 0.348,
+  "temp_opt": 86,
+  "temp_width": 65,
+  "wear_rate": 1.5
+ },
+ "steering": {
+  "lock_deg": 30,
+  "wheel_turns_deg": 340
+ },
+ "cameras": {
+  "cockpit": [
+   0.29,
+   0.9,
+   0.57
+  ],
+  "hood": [
+   0,
+   0.733,
+   -0.8
+  ],
+  "chase_dist": 4.68,
+  "chase_height": 1.67
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.663,
+   0.524,
+   -1.347
+  ],
+  "tail": [
+   0.0,
+   0.555,
+   1.7
+  ],
+  "column": [
+   0.0,
+   0.2419,
+   0.9703
+  ],
+  "dash": [
+   0.29,
+   0.577,
+   -0.198,
+   0,
+   0.235
+  ],
+  "dash_type": "race",
+  "z_front": -1.85,
+  "z_rear": 1.77,
+  "belt": 0.66,
+  "glass_front": -0.5,
+  "glass_rear": 1.5,
+  "open": true,
+  "engine_z": 1.06,
+  "colors": {
+   "accent": [
+    0.55,
+    0.3,
+    0.01
+   ],
+   "caliper": [
+    0.55,
+    0.3,
+    0.01
+   ]
+  }
+ },
+ "tone": 1.0,
+ "paint": 6
+}

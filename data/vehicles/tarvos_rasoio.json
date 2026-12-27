@@ -1,0 +1,205 @@
+{
+ "id": "tarvos_rasoio",
+ "manufacturer": "Tarvos",
+ "model": "Rasoio 500",
+ "year": 1985,
+ "category": "Superdeportivo",
+ "price": 595000,
+ "measured": {
+  "brake": 33.4,
+  "index": 714,
+  "lap": 113.48,
+  "lat_g": 1.23,
+  "t_0_100": 3.97,
+  "t_0_200": 12.2,
+  "v_max": 292
+ },
+ "description": "El póster de todas las habitaciones de los ochenta. Doce cilindros, puertas de tijera y visibilidad trasera puramente teórica: para aparcar hay que sentarse en el umbral.",
+ "tech": {
+  "engine": "V12 · 5.2",
+  "aspiration": "Atmosférico",
+  "position": "Central trasero",
+  "gearbox": "5 marchas"
+ },
+ "scene": "res://assets/car/gen/tarvos_rasoio.glb",
+ "sound_bank": "v12_65",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1490,
+ "weight_front": 0.42,
+ "cg_height": 0.42,
+ "dimensions": [
+  1.98,
+  1.164,
+  4.566
+ ],
+ "wheelbase_front_z": -1.225,
+ "wheelbase_rear_z": 1.225,
+ "track_half": 0.841,
+ "wheel_radius": 0.345,
+ "wheel_y": 0.345,
+ "wheel_inertia": 1.08,
+ "engine": {
+  "idle": 850,
+  "redline": 7600,
+  "limiter": 7800,
+  "inertia": 0.15,
+  "friction_base": 16.5,
+  "friction_rpm": 0.00575,
+  "torque": [
+   [
+    850,
+    310
+   ],
+   [
+    2370,
+    414
+   ],
+   [
+    3980,
+    482
+   ],
+   [
+    5200,
+    500
+   ],
+   [
+    6100,
+    483
+   ],
+   [
+    7000,
+    457
+   ],
+   [
+    7600,
+    400
+   ],
+   [
+    7940,
+    320
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.091,
+   2.066,
+   1.488,
+   1.097,
+   0.82
+  ],
+  "reverse": 2.97,
+  "final": 4.1,
+  "shift_time": 0.22,
+  "efficiency": 0.93,
+  "clutch_torque": 840
+ },
+ "differential": {
+  "preload": 65,
+  "power_lock": 0.42,
+  "coast_lock": 0.28
+ },
+ "suspension": {
+  "freq_front": 1.6,
+  "freq_rear": 1.75,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.202,
+  "arb_front": 13300.0,
+  "arb_rear": 10400.0
+ },
+ "brakes": {
+  "torque": 6760.0,
+  "bias": 0.616,
+  "handbrake": 3280.0
+ },
+ "aero": {
+  "cda": 0.86,
+  "cla_front": 0.02,
+  "cla_rear": 0.12
+ },
+ "tyres": {
+  "compound": "Altas prestaciones",
+  "mu_long": 1.24,
+  "mu_lat": 1.2,
+  "grip_front": 1.05,
+  "grip_rear": 1.06,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.105,
+  "slip_angle_peak_deg": 7.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.38,
+  "temp_opt": 82,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 480
+ },
+ "cameras": {
+  "cockpit": [
+   -0.389,
+   0.834,
+   0.29
+  ],
+  "hood": [
+   0,
+   0.78,
+   -1.4
+  ],
+  "chase_dist": 5.55,
+  "chase_height": 1.7
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.66,
+   0.363,
+   -1.994
+  ],
+  "tail": [
+   0.0,
+   0.68,
+   1.955
+  ],
+  "column": [
+   0.0,
+   0.3584,
+   0.9336
+  ],
+  "dash": [
+   -0.389,
+   0.76,
+   -0.519,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -2.187,
+  "z_rear": 2.379,
+  "belt": 0.84,
+  "glass_front": -1.1,
+  "glass_rear": 1.55,
+  "open": false,
+  "engine_z": 1.125,
+  "colors": {
+   "accent": [
+    0.6,
+    0.52,
+    0.4
+   ],
+   "rim": [
+    0.6,
+    0.5,
+    0.24
+   ]
+  }
+ },
+ "tone": 0.98,
+ "paint": 5
+}

@@ -1,0 +1,213 @@
+{
+ "id": "brennard_braemar",
+ "manufacturer": "Brennard",
+ "model": "Braemar V8",
+ "year": 2022,
+ "category": "SUV de lujo",
+ "price": 148000,
+ "measured": {
+  "brake": 36.9,
+  "index": 635,
+  "lap": 119.4,
+  "lat_g": 1.15,
+  "t_0_100": 4.65,
+  "t_0_200": 16.21,
+  "v_max": 259
+ },
+ "description": "Un salón con vistas que vadea noventa centímetros de agua. Silencioso, solemne y, cuando nadie mira, capaz de plantarse a cien en cuatro segundos y medio.",
+ "tech": {
+  "engine": "V8 · 4.4",
+  "aspiration": "Biturbo",
+  "position": "Delantero longitudinal",
+  "gearbox": "8 marchas"
+ },
+ "scene": "res://assets/car/gen/brennard_braemar.glb",
+ "sound_bank": "v8_biturbo",
+ "drivetrain": "AWD",
+ "awd_front_split": 0.45,
+ "mass": 2510,
+ "weight_front": 0.51,
+ "cg_height": 0.68,
+ "dimensions": [
+  2.02,
+  1.82,
+  5.106
+ ],
+ "wheelbase_front_z": -1.5,
+ "wheelbase_rear_z": 1.5,
+ "track_half": 0.893,
+ "wheel_radius": 0.41,
+ "wheel_y": 0.41,
+ "wheel_inertia": 1.81,
+ "engine": {
+  "idle": 650,
+  "redline": 6800,
+  "limiter": 7100,
+  "inertia": 0.208,
+  "friction_base": 24.8,
+  "friction_rpm": 0.00863,
+  "torque": [
+   [
+    650,
+    345
+   ],
+   [
+    1050,
+    637
+   ],
+   [
+    1480,
+    742
+   ],
+   [
+    1800,
+    750
+   ],
+   [
+    3900,
+    714
+   ],
+   [
+    6000,
+    620
+   ],
+   [
+    6800,
+    508
+   ],
+   [
+    7110,
+    434
+   ]
+  ],
+  "turbo_share": 0.26,
+  "turbo_lag": 0.12
+ },
+ "gearbox": {
+  "ratios": [
+   4.57,
+   3.379,
+   2.642,
+   2.102,
+   1.69,
+   1.369,
+   1.116,
+   0.914
+  ],
+  "reverse": 4.39,
+  "final": 4.6,
+  "shift_time": 0.12,
+  "efficiency": 0.9,
+  "clutch_torque": 1215
+ },
+ "differential": {
+  "preload": 60,
+  "power_lock": 0.32,
+  "coast_lock": 0.18
+ },
+ "suspension": {
+  "freq_front": 1.4,
+  "freq_rear": 1.45,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.232,
+  "arb_front": 18800.0,
+  "arb_rear": 12800.0
+ },
+ "brakes": {
+  "torque": 14340.0,
+  "bias": 0.76,
+  "handbrake": 6560.0
+ },
+ "aero": {
+  "cda": 0.98,
+  "cla_front": -0.02,
+  "cla_rear": 0.0
+ },
+ "tyres": {
+  "compound": "Deportivo",
+  "mu_long": 1.2,
+  "mu_lat": 1.16,
+  "grip_front": 1.1,
+  "grip_rear": 1.1,
+  "load_sens": 0.11,
+  "slip_ratio_peak": 0.111,
+  "slip_angle_peak_deg": 7.6,
+  "relax_long": 0.16,
+  "relax_lat": 0.401,
+  "temp_opt": 80,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 560
+ },
+ "cameras": {
+  "cockpit": [
+   -0.403,
+   1.307,
+   0.412
+  ],
+  "hood": [
+   0,
+   1.276,
+   -1.42
+  ],
+  "chase_dist": 6.05,
+  "chase_height": 2.03
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.765,
+   0.85,
+   -2.242
+  ],
+  "tail": [
+   0.0,
+   0.91,
+   2.76
+  ],
+  "column": [
+   0.0,
+   0.454,
+   0.891
+  ],
+  "dash": [
+   -0.403,
+   1.093,
+   -0.426,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.348,
+  "z_rear": 2.758,
+  "belt": 1.17,
+  "glass_front": -1.12,
+  "glass_rear": 2.42,
+  "open": false,
+  "engine_z": -1.35,
+  "colors": {
+   "livery": [
+    0.52,
+    0.53,
+    0.54
+   ],
+   "accent": [
+    0.52,
+    0.42,
+    0.3
+   ],
+   "rim": [
+    0.6,
+    0.61,
+    0.62
+   ]
+  }
+ },
+ "tone": 0.88,
+ "paint": 7
+}

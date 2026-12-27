@@ -1,0 +1,199 @@
+{
+ "id": "moravik_aero",
+ "manufacturer": "Moravik",
+ "model": "Aero 603",
+ "year": 1962,
+ "category": "Clásico de lujo",
+ "price": 74000,
+ "measured": {
+  "brake": 41.7,
+  "index": 278,
+  "lap": 146.15,
+  "lat_g": 0.88,
+  "t_0_100": 12.0,
+  "t_0_200": 0.0,
+  "v_max": 170
+ },
+ "description": "El coche de los ministros: un V8 colgado detrás del eje trasero, aleta dorsal y silbido de turbina. En recta flota; en curva conviene no contradecir al péndulo.",
+ "tech": {
+  "engine": "V8 refrigerado por aire · 2.5",
+  "aspiration": "Carburadores",
+  "position": "Trasero",
+  "gearbox": "4 marchas"
+ },
+ "scene": "res://assets/car/gen/moravik_aero.glb",
+ "sound_bank": "v8_clasico",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1470,
+ "weight_front": 0.44,
+ "cg_height": 0.52,
+ "dimensions": [
+  1.89,
+  1.519,
+  5.093
+ ],
+ "wheelbase_front_z": -1.375,
+ "wheelbase_rear_z": 1.375,
+ "track_half": 0.76,
+ "wheel_radius": 0.348,
+ "wheel_y": 0.348,
+ "wheel_inertia": 1.11,
+ "engine": {
+  "idle": 750,
+  "redline": 5400,
+  "limiter": 5700,
+  "inertia": 0.075,
+  "friction_base": 5.8,
+  "friction_rpm": 0.00201,
+  "torque": [
+   [
+    750,
+    122
+   ],
+   [
+    1540,
+    151
+   ],
+   [
+    2370,
+    169
+   ],
+   [
+    3000,
+    175
+   ],
+   [
+    3900,
+    167
+   ],
+   [
+    4800,
+    154
+   ],
+   [
+    5400,
+    127
+   ],
+   [
+    5640,
+    108
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.667,
+   2.17,
+   1.415,
+   0.951
+  ],
+  "reverse": 3.52,
+  "final": 4.6,
+  "shift_time": 0.32,
+  "efficiency": 0.93,
+  "clutch_torque": 352
+ },
+ "differential": {
+  "preload": 45,
+  "power_lock": 0.34,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 1.15,
+  "freq_rear": 1.25,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.293,
+  "arb_front": 6100.0,
+  "arb_rear": 0.0
+ },
+ "brakes": {
+  "torque": 5120.0,
+  "bias": 0.605,
+  "handbrake": 3260.0
+ },
+ "aero": {
+  "cda": 0.62,
+  "cla_front": -0.06,
+  "cla_rear": -0.05
+ },
+ "tyres": {
+  "compound": "Clásico",
+  "mu_long": 0.95,
+  "mu_lat": 0.91,
+  "grip_front": 1.04,
+  "grip_rear": 1.14,
+  "load_sens": 0.14,
+  "slip_ratio_peak": 0.146,
+  "slip_angle_peak_deg": 10.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.528,
+  "temp_opt": 65,
+  "temp_width": 65,
+  "wear_rate": 0.9
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 600
+ },
+ "cameras": {
+  "cockpit": [
+   -0.385,
+   1.09,
+   0.498
+  ],
+  "hood": [
+   0,
+   1.09,
+   -1.18
+  ],
+  "chase_dist": 6.04,
+  "chase_height": 1.88
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.7,
+   0.705,
+   -2.102
+  ],
+  "tail": [
+   0.0,
+   0.555,
+   2.665
+  ],
+  "column": [
+   0.0,
+   0.4067,
+   0.9135
+  ],
+  "dash": [
+   -0.385,
+   0.896,
+   -0.278,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -2.447,
+  "z_rear": 2.645,
+  "belt": 0.99,
+  "glass_front": -0.88,
+  "glass_rear": 1.8,
+  "open": false,
+  "engine_z": 1.275,
+  "colors": {
+   "accent": [
+    0.28,
+    0.05,
+    0.04
+   ]
+  }
+ },
+ "tone": 1.04,
+ "paint": 12
+}

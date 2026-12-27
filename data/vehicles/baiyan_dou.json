@@ -1,0 +1,222 @@
+{
+ "id": "baiyan_dou",
+ "manufacturer": "Baiyan",
+ "model": "Dou",
+ "year": 2021,
+ "category": "Kei",
+ "price": 5900,
+ "measured": {
+  "brake": 39.7,
+  "index": 50,
+  "lap": 169.36,
+  "lat_g": 0.87,
+  "t_0_100": 19.13,
+  "t_0_200": 0.0,
+  "v_max": 106
+ },
+ "description": "Cuesta menos que unas llantas de los demás. Treinta y cuatro caballos, dos plazas y un radio de giro de patinete: en ciudad no hay hueco donde no quepa.",
+ "tech": {
+  "engine": "Motor eléctrico",
+  "aspiration": "Eléctrico",
+  "position": "Trasero",
+  "gearbox": "1 marcha directa"
+ },
+ "scene": "res://assets/car/gen/baiyan_dou.glb",
+ "sound_bank": "electrico_agudo",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 690,
+ "weight_front": 0.47,
+ "cg_height": 0.5,
+ "dimensions": [
+  1.51,
+  1.62,
+  3.004
+ ],
+ "wheelbase_front_z": -0.98,
+ "wheelbase_rear_z": 0.98,
+ "track_half": 0.686,
+ "wheel_radius": 0.288,
+ "wheel_y": 0.288,
+ "wheel_inertia": 0.63,
+ "engine": {
+  "idle": 200,
+  "redline": 9000,
+  "limiter": 9200,
+  "inertia": 0.05,
+  "friction_base": 3.0,
+  "friction_rpm": 0.00106,
+  "torque": [
+   [
+    300,
+    92
+   ],
+   [
+    2200,
+    92
+   ],
+   [
+    3400,
+    70
+   ],
+   [
+    4100,
+    58
+   ],
+   [
+    4800,
+    49
+   ],
+   [
+    5500,
+    43
+   ],
+   [
+    6200,
+    38
+   ],
+   [
+    6900,
+    33
+   ],
+   [
+    7600,
+    30
+   ],
+   [
+    8300,
+    27
+   ],
+   [
+    9000,
+    24
+   ],
+   [
+    9360,
+    16
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   1.0
+  ],
+  "reverse": 0.96,
+  "final": 9.4,
+  "shift_time": 0.05,
+  "efficiency": 0.93,
+  "clutch_torque": 228
+ },
+ "differential": {
+  "preload": 60,
+  "power_lock": 0.4,
+  "coast_lock": 0.3
+ },
+ "suspension": {
+  "freq_front": 1.5,
+  "freq_rear": 1.6,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.215,
+  "arb_front": 4000.0,
+  "arb_rear": 1100.0
+ },
+ "brakes": {
+  "torque": 2180.0,
+  "bias": 0.709,
+  "handbrake": 1270.0
+ },
+ "aero": {
+  "cda": 0.66,
+  "cla_front": -0.02,
+  "cla_rear": -0.02
+ },
+ "tyres": {
+  "compound": "Económico",
+  "mu_long": 1.02,
+  "mu_lat": 0.98,
+  "grip_front": 1.06,
+  "grip_rear": 1.1,
+  "load_sens": 0.13,
+  "slip_ratio_peak": 0.12,
+  "slip_angle_peak_deg": 8.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.433,
+  "temp_opt": 70,
+  "temp_width": 65,
+  "wear_rate": 0.8
+ },
+ "steering": {
+  "lock_deg": 42,
+  "wheel_turns_deg": 460
+ },
+ "cameras": {
+  "cockpit": [
+   -0.302,
+   1.104,
+   0.395
+  ],
+  "hood": [
+   0,
+   1.058,
+   -1.16
+  ],
+  "chase_dist": 4.11,
+  "chase_height": 1.93
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.52,
+   0.72,
+   -1.377
+  ],
+  "tail": [
+   0.0,
+   0.74,
+   1.51
+  ],
+  "column": [
+   0.0,
+   0.454,
+   0.891
+  ],
+  "dash": [
+   -0.302,
+   0.902,
+   -0.289,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -1.487,
+  "z_rear": 1.517,
+  "belt": 0.95,
+  "glass_front": -0.86,
+  "glass_rear": 1.5,
+  "open": false,
+  "engine_z": 0.88,
+  "colors": {
+   "livery": [
+    0.8,
+    0.8,
+    0.77
+   ],
+   "rim2": [
+    0.8,
+    0.8,
+    0.77
+   ],
+   "accent": [
+    0.55,
+    0.3,
+    0.32
+   ]
+  }
+ },
+ "tone": 1.14,
+ "paint": 23
+}

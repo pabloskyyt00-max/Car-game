@@ -1,0 +1,206 @@
+{
+ "id": "edelhorn_firn",
+ "manufacturer": "Edelhorn",
+ "model": "Firn GT",
+ "year": 2005,
+ "category": "Gran turismo",
+ "price": 118000,
+ "measured": {
+  "brake": 37.3,
+  "index": 691,
+  "lap": 115.18,
+  "lat_g": 1.2,
+  "t_0_100": 4.57,
+  "t_0_200": 15.05,
+  "v_max": 318
+ },
+ "description": "Un club privado con doce cilindros. Es capaz de rodar a trescientos por la autopista con el café sin derramar; cambiar de dirección ya lo consulta con el abogado.",
+ "tech": {
+  "engine": "W12 · 6.0",
+  "aspiration": "Biturbo",
+  "position": "Delantero longitudinal",
+  "gearbox": "6 marchas"
+ },
+ "scene": "res://assets/car/gen/edelhorn_firn.glb",
+ "sound_bank": "v12_biturbo",
+ "drivetrain": "AWD",
+ "awd_front_split": 0.45,
+ "mass": 2320,
+ "weight_front": 0.57,
+ "cg_height": 0.5,
+ "dimensions": [
+  1.92,
+  1.396,
+  4.824
+ ],
+ "wheelbase_front_z": -1.375,
+ "wheelbase_rear_z": 1.375,
+ "track_half": 0.826,
+ "wheel_radius": 0.358,
+ "wheel_y": 0.358,
+ "wheel_inertia": 1.2,
+ "engine": {
+  "idle": 650,
+  "redline": 6500,
+  "limiter": 6800,
+  "inertia": 0.184,
+  "friction_base": 21.4,
+  "friction_rpm": 0.00747,
+  "torque": [
+   [
+    650,
+    299
+   ],
+   [
+    1000,
+    552
+   ],
+   [
+    1370,
+    644
+   ],
+   [
+    1650,
+    650
+   ],
+   [
+    3880,
+    649
+   ],
+   [
+    6100,
+    645
+   ],
+   [
+    6500,
+    582
+   ],
+   [
+    6790,
+    451
+   ]
+  ],
+  "turbo_share": 0.32,
+  "turbo_lag": 0.22
+ },
+ "gearbox": {
+  "ratios": [
+   3.626,
+   2.499,
+   1.845,
+   1.392,
+   1.064,
+   0.821
+  ],
+  "reverse": 3.48,
+  "final": 3.36,
+  "shift_time": 0.16,
+  "efficiency": 0.9,
+  "clutch_torque": 1065
+ },
+ "differential": {
+  "preload": 60,
+  "power_lock": 0.32,
+  "coast_lock": 0.18
+ },
+ "suspension": {
+  "freq_front": 1.5,
+  "freq_rear": 1.55,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.215,
+  "arb_front": 22300.0,
+  "arb_rear": 11800.0
+ },
+ "brakes": {
+  "torque": 12060.0,
+  "bias": 0.777,
+  "handbrake": 5300.0
+ },
+ "aero": {
+  "cda": 0.76,
+  "cla_front": 0.0,
+  "cla_rear": 0.03
+ },
+ "tyres": {
+  "compound": "Altas prestaciones",
+  "mu_long": 1.24,
+  "mu_lat": 1.2,
+  "grip_front": 1.08,
+  "grip_rear": 1.08,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.105,
+  "slip_angle_peak_deg": 7.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.38,
+  "temp_opt": 82,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 480
+ },
+ "cameras": {
+  "cockpit": [
+   -0.357,
+   1.085,
+   0.87
+  ],
+  "hood": [
+   0,
+   1.087,
+   -0.92
+  ],
+  "chase_dist": 5.79,
+  "chase_height": 1.82
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.7,
+   0.69,
+   -2.035
+  ],
+  "tail": [
+   0.0,
+   0.74,
+   2.515
+  ],
+  "column": [
+   0.0,
+   0.342,
+   0.9397
+  ],
+  "dash": [
+   -0.357,
+   0.863,
+   0.018,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.302,
+  "z_rear": 2.522,
+  "belt": 0.95,
+  "glass_front": -0.62,
+  "glass_rear": 1.98,
+  "open": false,
+  "engine_z": -1.225,
+  "colors": {
+   "accent": [
+    0.4,
+    0.22,
+    0.1
+   ],
+   "rim": [
+    0.66,
+    0.67,
+    0.68
+   ]
+  }
+ },
+ "tone": 0.92,
+ "paint": 9
+}

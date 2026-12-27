@@ -1,0 +1,205 @@
+{
+ "id": "solenne_famille",
+ "manufacturer": "Solenne",
+ "model": "Famille 2.0",
+ "year": 1999,
+ "category": "Monovolumen",
+ "price": 6900,
+ "measured": {
+  "brake": 45.2,
+  "index": 303,
+  "lap": 144.26,
+  "lat_g": 0.9,
+  "t_0_100": 9.69,
+  "t_0_200": 0.0,
+  "v_max": 189
+ },
+ "description": "Siete plazas, tres sillas infantiles y migas en los asientos. Nadie espera que gane; por eso da tanto gusto adelantar con él por el exterior.",
+ "tech": {
+  "engine": "4 cilindros en línea · 2.0",
+  "aspiration": "Atmosférico",
+  "position": "Delantero transversal",
+  "gearbox": "5 marchas"
+ },
+ "scene": "res://assets/car/gen/solenne_famille.glb",
+ "sound_bank": "i4_16v",
+ "drivetrain": "FWD",
+ "awd_front_split": 0,
+ "mass": 1470,
+ "weight_front": 0.59,
+ "cg_height": 0.62,
+ "dimensions": [
+  1.81,
+  1.729,
+  4.534
+ ],
+ "wheelbase_front_z": -1.35,
+ "wheelbase_rear_z": 1.35,
+ "track_half": 0.818,
+ "wheel_radius": 0.315,
+ "wheel_y": 0.315,
+ "wheel_inertia": 0.82,
+ "engine": {
+  "idle": 750,
+  "redline": 6300,
+  "limiter": 6600,
+  "inertia": 0.078,
+  "friction_base": 6.2,
+  "friction_rpm": 0.00216,
+  "torque": [
+   [
+    750,
+    117
+   ],
+   [
+    1890,
+    156
+   ],
+   [
+    3090,
+    181
+   ],
+   [
+    4000,
+    188
+   ],
+   [
+    4750,
+    184
+   ],
+   [
+    5500,
+    176
+   ],
+   [
+    6300,
+    142
+   ],
+   [
+    6580,
+    123
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.388,
+   2.232,
+   1.588,
+   1.157,
+   0.856
+  ],
+  "reverse": 3.25,
+  "final": 4.6,
+  "shift_time": 0.26,
+  "efficiency": 0.93,
+  "clutch_torque": 372
+ },
+ "differential": {
+  "preload": 40,
+  "power_lock": 0.22,
+  "coast_lock": 0.08
+ },
+ "suspension": {
+  "freq_front": 1.25,
+  "freq_rear": 1.45,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.264,
+  "arb_front": 9600.0,
+  "arb_rear": 8000.0
+ },
+ "brakes": {
+  "torque": 5090.0,
+  "bias": 0.8,
+  "handbrake": 2950.0
+ },
+ "aero": {
+  "cda": 0.86,
+  "cla_front": 0.0,
+  "cla_rear": 0.03
+ },
+ "tyres": {
+  "compound": "Económico",
+  "mu_long": 1.02,
+  "mu_lat": 0.98,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.13,
+  "slip_ratio_peak": 0.12,
+  "slip_angle_peak_deg": 8.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.433,
+  "temp_opt": 70,
+  "temp_width": 65,
+  "wear_rate": 0.8
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 560
+ },
+ "cameras": {
+  "cockpit": [
+   -0.361,
+   1.195,
+   0.287
+  ],
+  "hood": [
+   0,
+   1.073,
+   -1.52
+  ],
+  "chase_dist": 5.52,
+  "chase_height": 1.98
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.623,
+   0.731,
+   -2.06
+  ],
+  "tail": [
+   0.0,
+   1.16,
+   2.27
+  ],
+  "column": [
+   0.0,
+   0.454,
+   0.891
+  ],
+  "dash": [
+   -0.361,
+   0.948,
+   -0.539,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.257,
+  "z_rear": 2.277,
+  "belt": 1.02,
+  "glass_front": -1.22,
+  "glass_rear": 2.08,
+  "open": false,
+  "engine_z": -1.2,
+  "colors": {
+   "rim": [
+    0.5,
+    0.51,
+    0.52
+   ],
+   "accent": [
+    0.1,
+    0.14,
+    0.18
+   ]
+  }
+ },
+ "tone": 0.9,
+ "paint": 4
+}

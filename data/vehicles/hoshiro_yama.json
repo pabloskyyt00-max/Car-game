@@ -1,0 +1,206 @@
+{
+ "id": "hoshiro_yama",
+ "manufacturer": "Hoshiro",
+ "model": "Yama 4x4",
+ "year": 2017,
+ "category": "Pick-up",
+ "price": 29500,
+ "measured": {
+  "brake": 47.3,
+  "index": 298,
+  "lap": 144.65,
+  "lat_g": 0.89,
+  "t_0_100": 9.25,
+  "t_0_200": 0.0,
+  "v_max": 187
+ },
+ "description": "Bastidor de largueros, ruedas altas y un diésel que empuja desde el ralentí. En asfalto obliga a pensar; fuera de él, a nadie le importa lo que hayas pisado.",
+ "tech": {
+  "engine": "4 cilindros en línea · 2.8 diésel",
+  "aspiration": "Turbodiésel",
+  "position": "Delantero longitudinal",
+  "gearbox": "6 marchas"
+ },
+ "scene": "res://assets/car/gen/hoshiro_yama.glb",
+ "sound_bank": "i4_diesel",
+ "drivetrain": "AWD",
+ "awd_front_split": 0.4,
+ "mass": 2060,
+ "weight_front": 0.55,
+ "cg_height": 0.72,
+ "dimensions": [
+  1.9,
+  1.795,
+  5.315
+ ],
+ "wheelbase_front_z": -1.5,
+ "wheelbase_rear_z": 1.66,
+ "track_half": 0.802,
+ "wheel_radius": 0.388,
+ "wheel_y": 0.388,
+ "wheel_inertia": 1.53,
+ "engine": {
+  "idle": 750,
+  "redline": 4500,
+  "limiter": 4800,
+  "inertia": 0.15,
+  "friction_base": 16.5,
+  "friction_rpm": 0.00575,
+  "torque": [
+   [
+    750,
+    250
+   ],
+   [
+    1150,
+    430
+   ],
+   [
+    1580,
+    482
+   ],
+   [
+    1900,
+    500
+   ],
+   [
+    2700,
+    466
+   ],
+   [
+    3500,
+    409
+   ],
+   [
+    4500,
+    274
+   ],
+   [
+    4700,
+    287
+   ]
+  ],
+  "turbo_share": 0.4,
+  "turbo_lag": 0.3
+ },
+ "gearbox": {
+  "ratios": [
+   4.01,
+   2.694,
+   1.948,
+   1.442,
+   1.082,
+   0.82
+  ],
+  "reverse": 3.85,
+  "final": 4.56,
+  "shift_time": 0.26,
+  "efficiency": 0.9,
+  "clutch_torque": 840
+ },
+ "differential": {
+  "preload": 60,
+  "power_lock": 0.32,
+  "coast_lock": 0.18
+ },
+ "suspension": {
+  "freq_front": 1.45,
+  "freq_rear": 1.6,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.223,
+  "arb_front": 17900.0,
+  "arb_rear": 11700.0
+ },
+ "brakes": {
+  "torque": 9250.0,
+  "bias": 0.76,
+  "handbrake": 5100.0
+ },
+ "aero": {
+  "cda": 0.93,
+  "cla_front": 0.0,
+  "cla_rear": 0.03
+ },
+ "tyres": {
+  "compound": "Todoterreno",
+  "mu_long": 1.0,
+  "mu_lat": 0.95,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.13,
+  "slip_ratio_peak": 0.131,
+  "slip_angle_peak_deg": 9.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.475,
+  "temp_opt": 68,
+  "temp_width": 65,
+  "wear_rate": 0.7
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 580
+ },
+ "cameras": {
+  "cockpit": [
+   -0.379,
+   1.287,
+   0.29
+  ],
+  "hood": [
+   0,
+   1.275,
+   -1.38
+  ],
+  "chase_dist": 6.24,
+  "chase_height": 2.02
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.7,
+   0.89,
+   -2.278
+  ],
+  "tail": [
+   0.0,
+   0.96,
+   2.9
+  ],
+  "column": [
+   0.0,
+   0.454,
+   0.891
+  ],
+  "dash": [
+   -0.379,
+   1.077,
+   -0.438,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.408,
+  "z_rear": 2.907,
+  "belt": 1.155,
+  "glass_front": -1.08,
+  "glass_rear": 1.04,
+  "open": false,
+  "engine_z": -1.35,
+  "colors": {
+   "accent": [
+    0.06,
+    0.06,
+    0.065
+   ],
+   "rim": [
+    0.12,
+    0.12,
+    0.125
+   ]
+  }
+ },
+ "tone": 0.93,
+ "paint": 11
+}

@@ -1,0 +1,208 @@
+{
+ "id": "kessin_tourer",
+ "manufacturer": "Kessin",
+ "model": "450 Tourer",
+ "year": 2021,
+ "category": "Familiar deportivo",
+ "price": 88000,
+ "measured": {
+  "brake": 39.6,
+  "index": 645,
+  "lap": 118.65,
+  "lat_g": 1.13,
+  "t_0_100": 4.11,
+  "t_0_200": 13.86,
+  "v_max": 290
+ },
+ "description": "Un familiar capaz de seguir a un deportivo con la bici en el techo. Estable, rapidísimo en mojado y con un V6 que nunca parece esforzarse.",
+ "tech": {
+  "engine": "V6 · 2.9",
+  "aspiration": "Biturbo",
+  "position": "Delantero longitudinal",
+  "gearbox": "8 marchas"
+ },
+ "scene": "res://assets/car/gen/kessin_tourer.glb",
+ "sound_bank": "v6_biturbo",
+ "drivetrain": "AWD",
+ "awd_front_split": 0.4,
+ "mass": 1820,
+ "weight_front": 0.55,
+ "cg_height": 0.522,
+ "dimensions": [
+  1.87,
+  1.472,
+  4.934
+ ],
+ "wheelbase_front_z": -1.48,
+ "wheelbase_rear_z": 1.46,
+ "track_half": 0.803,
+ "wheel_radius": 0.352,
+ "wheel_y": 0.352,
+ "wheel_inertia": 1.14,
+ "engine": {
+  "idle": 700,
+  "redline": 6800,
+  "limiter": 7100,
+  "inertia": 0.173,
+  "friction_base": 19.8,
+  "friction_rpm": 0.0069,
+  "torque": [
+   [
+    700,
+    276
+   ],
+   [
+    1120,
+    509
+   ],
+   [
+    1560,
+    594
+   ],
+   [
+    1900,
+    600
+   ],
+   [
+    3800,
+    587
+   ],
+   [
+    5700,
+    554
+   ],
+   [
+    6800,
+    418
+   ],
+   [
+    7110,
+    388
+   ]
+  ],
+  "turbo_share": 0.45,
+  "turbo_lag": 0.35
+ },
+ "gearbox": {
+  "ratios": [
+   4.416,
+   3.22,
+   2.489,
+   1.96,
+   1.56,
+   1.252,
+   1.011,
+   0.82
+  ],
+  "reverse": 4.24,
+  "final": 3.93,
+  "shift_time": 0.09,
+  "efficiency": 0.9,
+  "clutch_torque": 990
+ },
+ "differential": {
+  "preload": 60,
+  "power_lock": 0.32,
+  "coast_lock": 0.18
+ },
+ "suspension": {
+  "freq_front": 1.8,
+  "freq_rear": 1.9,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.182,
+  "arb_front": 24300.0,
+  "arb_rear": 14600.0
+ },
+ "brakes": {
+  "torque": 9300.0,
+  "bias": 0.753,
+  "handbrake": 4090.0
+ },
+ "aero": {
+  "cda": 0.74,
+  "cla_front": 0.0,
+  "cla_rear": 0.03
+ },
+ "tyres": {
+  "compound": "Altas prestaciones",
+  "mu_long": 1.24,
+  "mu_lat": 1.2,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.105,
+  "slip_angle_peak_deg": 7.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.38,
+  "temp_opt": 82,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 430
+ },
+ "cameras": {
+  "cockpit": [
+   -0.379,
+   1.072,
+   0.518
+  ],
+  "hood": [
+   0,
+   1.074,
+   -1.234
+  ],
+  "chase_dist": 5.89,
+  "chase_height": 1.86
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.675,
+   0.716,
+   -2.16
+  ],
+  "tail": [
+   0.0,
+   0.883,
+   2.56
+  ],
+  "column": [
+   0.0,
+   0.4067,
+   0.9135
+  ],
+  "dash": [
+   -0.379,
+   0.873,
+   -0.295,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.368,
+  "z_rear": 2.566,
+  "belt": 0.95,
+  "glass_front": -0.9337162162162161,
+  "glass_rear": 2.48,
+  "open": false,
+  "engine_z": -1.33,
+  "colors": {
+   "accent": [
+    0.03,
+    0.03,
+    0.035
+   ],
+   "rim": [
+    0.16,
+    0.17,
+    0.18
+   ]
+  }
+ },
+ "tone": 1.02,
+ "paint": 4
+}

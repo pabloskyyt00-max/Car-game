@@ -1,0 +1,204 @@
+{
+ "id": "brennard_hackney",
+ "manufacturer": "Brennard",
+ "model": "Hackney FX",
+ "year": 1989,
+ "category": "Servicio público",
+ "price": 13500,
+ "measured": {
+  "brake": 38.6,
+  "index": 114,
+  "lap": 158.42,
+  "lat_g": 0.87,
+  "t_0_100": 21.02,
+  "t_0_200": 0.0,
+  "v_max": 133
+ },
+ "description": "Gira en una baldosa, cabe un señor con sombrero de copa y tarda veinte segundos largos en llegar a cien. El taxista ya te ha contado media vida.",
+ "tech": {
+  "engine": "4 cilindros en línea · 2.7 diésel",
+  "aspiration": "Diésel",
+  "position": "Delantero longitudinal",
+  "gearbox": "4 marchas"
+ },
+ "scene": "res://assets/car/gen/brennard_hackney.glb",
+ "sound_bank": "i4_diesel",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1620,
+ "weight_front": 0.54,
+ "cg_height": 0.68,
+ "dimensions": [
+  1.76,
+  1.845,
+  4.676
+ ],
+ "wheelbase_front_z": -1.405,
+ "wheelbase_rear_z": 1.405,
+ "track_half": 0.78,
+ "wheel_radius": 0.345,
+ "wheel_y": 0.345,
+ "wheel_inertia": 1.08,
+ "engine": {
+  "idle": 700,
+  "redline": 4500,
+  "limiter": 4800,
+  "inertia": 0.072,
+  "friction_base": 5.3,
+  "friction_rpm": 0.00185,
+  "torque": [
+   [
+    700,
+    80
+   ],
+   [
+    1220,
+    138
+   ],
+   [
+    1780,
+    155
+   ],
+   [
+    2200,
+    161
+   ],
+   [
+    3100,
+    147
+   ],
+   [
+    4000,
+    123
+   ],
+   [
+    4500,
+    102
+   ],
+   [
+    4700,
+    86
+   ]
+  ],
+  "turbo_share": 0.4,
+  "turbo_lag": 0.3
+ },
+ "gearbox": {
+  "ratios": [
+   3.742,
+   2.235,
+   1.469,
+   0.994
+  ],
+  "reverse": 3.59,
+  "final": 4.6,
+  "shift_time": 0.34,
+  "efficiency": 0.93,
+  "clutch_torque": 332
+ },
+ "differential": {
+  "preload": 45,
+  "power_lock": 0.34,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 1.2,
+  "freq_rear": 1.25,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.278,
+  "arb_front": 10400.0,
+  "arb_rear": 4600.0
+ },
+ "brakes": {
+  "torque": 5590.0,
+  "bias": 0.767,
+  "handbrake": 3560.0
+ },
+ "aero": {
+  "cda": 1.02,
+  "cla_front": -0.04,
+  "cla_rear": -0.05
+ },
+ "tyres": {
+  "compound": "Económico",
+  "mu_long": 1.02,
+  "mu_lat": 0.98,
+  "grip_front": 1.1,
+  "grip_rear": 1.1,
+  "load_sens": 0.13,
+  "slip_ratio_peak": 0.12,
+  "slip_angle_peak_deg": 8.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.433,
+  "temp_opt": 70,
+  "temp_width": 65,
+  "wear_rate": 0.8
+ },
+ "steering": {
+  "lock_deg": 52,
+  "wheel_turns_deg": 620
+ },
+ "cameras": {
+  "cockpit": [
+   -0.361,
+   1.15,
+   0.524
+  ],
+  "hood": [
+   0,
+   1.141,
+   -1.16
+  ],
+  "chase_dist": 5.65,
+  "chase_height": 2.04
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.6,
+   0.73,
+   -1.975
+  ],
+  "tail": [
+   0.0,
+   0.75,
+   2.455
+  ],
+  "column": [
+   0.0,
+   0.4067,
+   0.9135
+  ],
+  "dash": [
+   -0.361,
+   0.931,
+   -0.256,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -2.178,
+  "z_rear": 2.498,
+  "belt": 1.03,
+  "glass_front": -0.86,
+  "glass_rear": 1.9,
+  "open": false,
+  "engine_z": -1.255,
+  "colors": {
+   "accent": [
+    0.1,
+    0.1,
+    0.11
+   ],
+   "rim2": [
+    0.03,
+    0.03,
+    0.032
+   ]
+  }
+ },
+ "tone": 1.02,
+ "paint": 7
+}

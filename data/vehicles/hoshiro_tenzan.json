@@ -1,0 +1,215 @@
+{
+ "id": "hoshiro_tenzan",
+ "manufacturer": "Hoshiro",
+ "model": "Tenzan R4",
+ "year": 1999,
+ "category": "Rally",
+ "price": 36000,
+ "measured": {
+  "brake": 42.4,
+  "index": 608,
+  "lap": 121.41,
+  "lat_g": 1.09,
+  "t_0_100": 4.75,
+  "t_0_200": 16.87,
+  "v_max": 256
+ },
+ "description": "Berlina homologada para rally. El turbo tarda en despertar, pero cuando llega las cuatro ruedas lo ponen todo en el suelo. En mojado es de lo mejor del catálogo por este dinero.",
+ "tech": {
+  "engine": "4 cilindros bóxer · 2.0",
+  "aspiration": "Turbo",
+  "position": "Delantero longitudinal",
+  "gearbox": "5 marchas"
+ },
+ "scene": "res://assets/car/gen/hoshiro_tenzan.glb",
+ "sound_bank": "h4_turbo",
+ "drivetrain": "AWD",
+ "awd_front_split": 0.46,
+ "mass": 1370,
+ "weight_front": 0.57,
+ "cg_height": 0.485,
+ "dimensions": [
+  1.736,
+  1.418,
+  4.404
+ ],
+ "wheelbase_front_z": -1.27,
+ "wheelbase_rear_z": 1.25,
+ "track_half": 0.762,
+ "wheel_radius": 0.318,
+ "wheel_y": 0.318,
+ "wheel_inertia": 0.84,
+ "engine": {
+  "idle": 900,
+  "redline": 7600,
+  "limiter": 7900,
+  "inertia": 0.115,
+  "friction_base": 13.3,
+  "friction_rpm": 0.00462,
+  "torque": [
+   [
+    800,
+    130
+   ],
+   [
+    2000,
+    215
+   ],
+   [
+    3000,
+    345
+   ],
+   [
+    3800,
+    398
+   ],
+   [
+    4500,
+    402
+   ],
+   [
+    5500,
+    380
+   ],
+   [
+    6500,
+    330
+   ],
+   [
+    7400,
+    272
+   ],
+   [
+    8000,
+    210
+   ]
+  ],
+  "turbo_share": 0.55,
+  "turbo_lag": 0.6
+ },
+ "gearbox": {
+  "ratios": [
+   3.17,
+   1.96,
+   1.41,
+   1.09,
+   0.82
+  ],
+  "reverse": 3.04,
+  "final": 4.44,
+  "shift_time": 0.18,
+  "efficiency": 0.9,
+  "clutch_torque": 640
+ },
+ "differential": {
+  "preload": 80,
+  "power_lock": 0.4,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 1.9,
+  "freq_rear": 1.95,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.174,
+  "arb_front": 18900.0,
+  "arb_rear": 10600.0
+ },
+ "brakes": {
+  "torque": 5810.0,
+  "bias": 0.782,
+  "handbrake": 2780.0
+ },
+ "aero": {
+  "cda": 0.72,
+  "cla_front": 0.04,
+  "cla_rear": 0.2
+ },
+ "tyres": {
+  "compound": "Deportivo",
+  "mu_long": 1.2,
+  "mu_lat": 1.16,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.11,
+  "slip_ratio_peak": 0.111,
+  "slip_angle_peak_deg": 7.6,
+  "relax_long": 0.16,
+  "relax_lat": 0.401,
+  "temp_opt": 80,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 420
+ },
+ "cameras": {
+  "cockpit": [
+   0.345,
+   1.02,
+   0.43
+  ],
+  "hood": [
+   0,
+   1.001,
+   -1.23
+  ],
+  "chase_dist": 5.4,
+  "chase_height": 1.83
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.638,
+   0.641,
+   -2.039
+  ],
+  "tail": [
+   0.0,
+   0.854,
+   2.2
+  ],
+  "column": [
+   0.0,
+   0.3746,
+   0.9272
+  ],
+  "dash": [
+   0.345,
+   0.847,
+   -0.337,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.2,
+  "z_rear": 2.204,
+  "belt": 0.925,
+  "glass_front": -0.93,
+  "glass_rear": 1.6,
+  "open": false,
+  "engine_z": -1.12,
+  "colors": {
+   "rim": [
+    0.42,
+    0.25,
+    0.055
+   ],
+   "accent": [
+    0.018,
+    0.05,
+    0.2
+   ],
+   "caliper": [
+    0.5,
+    0.3,
+    0.01
+   ],
+   "glossrim": true
+  }
+ },
+ "tone": 1.0,
+ "paint": 12
+}

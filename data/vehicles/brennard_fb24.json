@@ -1,0 +1,218 @@
+{
+ "id": "brennard_fb24",
+ "manufacturer": "Brennard",
+ "model": "FB-24",
+ "year": 2024,
+ "category": "Monoplaza",
+ "price": 9800000,
+ "measured": {
+  "brake": 27.2,
+  "index": 999,
+  "lap": 75.93,
+  "lat_g": 2.22,
+  "t_0_100": 3.29,
+  "t_0_200": 6.33,
+  "v_max": 344
+ },
+ "description": "Mil caballos y 798 kilos con piloto. A 200 por hora podría rodar por el techo de un túnel, y frena de 300 a cero en lo que tardas en leer esto.",
+ "tech": {
+  "engine": "V6 · 1.6 híbrido",
+  "aspiration": "Turbo e híbrido",
+  "position": "Central trasero",
+  "gearbox": "8 marchas"
+ },
+ "scene": "res://assets/car/gen/brennard_fb24.glb",
+ "sound_bank": "v6_35",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 798,
+ "weight_front": 0.46,
+ "cg_height": 0.27,
+ "dimensions": [
+  2.0,
+  1.18,
+  5.46
+ ],
+ "wheelbase_front_z": -1.775,
+ "wheelbase_rear_z": 1.775,
+ "track_half": 0.81,
+ "wheel_radius": 0.355,
+ "wheel_y": 0.355,
+ "wheel_inertia": 0.94,
+ "engine": {
+  "idle": 2500,
+  "redline": 12500,
+  "limiter": 12700,
+  "inertia": 0.224,
+  "friction_base": 27.1,
+  "friction_rpm": 0.00943,
+  "torque": [
+   [
+    2500,
+    377
+   ],
+   [
+    4080,
+    696
+   ],
+   [
+    5740,
+    812
+   ],
+   [
+    7000,
+    820
+   ],
+   [
+    9250,
+    761
+   ],
+   [
+    11500,
+    611
+   ],
+   [
+    12500,
+    534
+   ],
+   [
+    13060,
+    428
+   ]
+  ],
+  "turbo_share": 0.15,
+  "turbo_lag": 0.02
+ },
+ "gearbox": {
+  "ratios": [
+   3.788,
+   2.969,
+   2.434,
+   2.024,
+   1.697,
+   1.432,
+   1.214,
+   1.033
+  ],
+  "reverse": 3.64,
+  "final": 4.6,
+  "shift_time": 0.03,
+  "efficiency": 0.93,
+  "clutch_torque": 1320
+ },
+ "differential": {
+  "preload": 120,
+  "power_lock": 0.58,
+  "coast_lock": 0.48
+ },
+ "suspension": {
+  "freq_front": 3.6,
+  "freq_rear": 3.6,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.124,
+  "arb_front": 39400.0,
+  "arb_rear": 22000.0
+ },
+ "brakes": {
+  "torque": 7500.0,
+  "bias": 0.569,
+  "handbrake": 1810.0
+ },
+ "aero": {
+  "cda": 1.15,
+  "cla_front": 2.6,
+  "cla_rear": 3.3
+ },
+ "tyres": {
+  "compound": "Slick",
+  "mu_long": 1.56,
+  "mu_lat": 1.52,
+  "grip_front": 0.94,
+  "grip_rear": 0.98,
+  "load_sens": 0.09,
+  "slip_ratio_peak": 0.087,
+  "slip_angle_peak_deg": 6.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.317,
+  "temp_opt": 90,
+  "temp_width": 65,
+  "wear_rate": 1.7
+ },
+ "steering": {
+  "lock_deg": 22,
+  "wheel_turns_deg": 280
+ },
+ "cameras": {
+  "cockpit": [
+   0.0,
+   0.89,
+   0.17
+  ],
+  "hood": [
+   0,
+   0.735,
+   -1.1
+  ],
+  "chase_dist": 6.37,
+  "chase_height": 1.71
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.25,
+   0.372,
+   -0.676
+  ],
+  "tail": [
+   0.0,
+   0.3,
+   2.505
+  ],
+  "column": [
+   0.0,
+   0.1392,
+   0.9903
+  ],
+  "dash": [
+   0.0,
+   0.532,
+   -0.538,
+   0,
+   0.235
+  ],
+  "dash_type": "race",
+  "z_front": -2.72,
+  "z_rear": 2.74,
+  "belt": 0.62,
+  "glass_front": -0.8,
+  "glass_rear": 2.2346296296296297,
+  "open": true,
+  "engine_z": 1.675,
+  "colors": {
+   "livery": [
+    0.02,
+    0.11,
+    0.3
+   ],
+   "accent": [
+    0.03,
+    0.03,
+    0.035
+   ],
+   "rim": [
+    0.05,
+    0.05,
+    0.055
+   ],
+   "livery2": [
+    0.8,
+    0.3,
+    0.0
+   ]
+  }
+ },
+ "tone": 0.92,
+ "paint": 6
+}

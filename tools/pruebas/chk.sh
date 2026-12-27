@@ -1,0 +1,1 @@
+cd /home/user/vertice; godot --headless --import >/dev/null 2>&1; o=$(timeout 40 godot --headless res://tests/check_scripts.tscn 2>&1 | grep -E 'ERROR|at:|MAL|scripts' | grep -v 'gdscript_resource\|check_scripts.gd:10'); echo "$o" | head -${1:-14}; echo "$o" | grep -q "con errores: 0"

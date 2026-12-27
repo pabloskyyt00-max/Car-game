@@ -1,0 +1,205 @@
+{
+ "id": "kessin_25evo",
+ "manufacturer": "Kessin",
+ "model": "25 Evo II",
+ "year": 1990,
+ "category": "Homologación",
+ "price": 132000,
+ "measured": {
+  "brake": 38.4,
+  "index": 606,
+  "lap": 121.55,
+  "lat_g": 1.15,
+  "t_0_100": 5.68,
+  "t_0_200": 22.02,
+  "v_max": 249
+ },
+ "description": "Alas ensanchadas, alerón ajustable y quinientas dos unidades para poder correr el domingo. Pide vueltas y precisión; a cambio te enseña a frenar tarde.",
+ "tech": {
+  "engine": "4 cilindros en línea · 2.5",
+  "aspiration": "Atmosférico",
+  "position": "Delantero longitudinal",
+  "gearbox": "5 marchas"
+ },
+ "scene": "res://assets/car/gen/kessin_25evo.glb",
+ "sound_bank": "i4_16v",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1300,
+ "weight_front": 0.51,
+ "cg_height": 0.47,
+ "dimensions": [
+  1.72,
+  1.339,
+  4.4
+ ],
+ "wheelbase_front_z": -1.28,
+ "wheelbase_rear_z": 1.28,
+ "track_half": 0.766,
+ "wheel_radius": 0.315,
+ "wheel_y": 0.315,
+ "wheel_inertia": 0.82,
+ "engine": {
+  "idle": 950,
+  "redline": 7700,
+  "limiter": 7900,
+  "inertia": 0.091,
+  "friction_base": 8.1,
+  "friction_rpm": 0.00282,
+  "torque": [
+   [
+    950,
+    152
+   ],
+   [
+    2370,
+    203
+   ],
+   [
+    3870,
+    236
+   ],
+   [
+    5000,
+    245
+   ],
+   [
+    6000,
+    243
+   ],
+   [
+    7000,
+    239
+   ],
+   [
+    7700,
+    205
+   ],
+   [
+    8050,
+    167
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.417,
+   2.216,
+   1.557,
+   1.121,
+   0.82
+  ],
+  "reverse": 3.28,
+  "final": 4.46,
+  "shift_time": 0.15,
+  "efficiency": 0.93,
+  "clutch_torque": 458
+ },
+ "differential": {
+  "preload": 65,
+  "power_lock": 0.42,
+  "coast_lock": 0.3
+ },
+ "suspension": {
+  "freq_front": 1.85,
+  "freq_rear": 1.95,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.178,
+  "arb_front": 22400.0,
+  "arb_rear": 10500.0
+ },
+ "brakes": {
+  "torque": 5540.0,
+  "bias": 0.719,
+  "handbrake": 2610.0
+ },
+ "aero": {
+  "cda": 0.7,
+  "cla_front": 0.08,
+  "cla_rear": 0.2
+ },
+ "tyres": {
+  "compound": "Altas prestaciones",
+  "mu_long": 1.24,
+  "mu_lat": 1.2,
+  "grip_front": 1,
+  "grip_rear": 1.03,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.105,
+  "slip_angle_peak_deg": 7.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.38,
+  "temp_opt": 82,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 430
+ },
+ "cameras": {
+  "cockpit": [
+   -0.349,
+   1.014,
+   0.486
+  ],
+  "hood": [
+   0,
+   0.996,
+   -1.1
+  ],
+  "chase_dist": 5.4,
+  "chase_height": 1.79
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.42,
+   0.665,
+   -1.969
+  ],
+  "tail": [
+   0.0,
+   0.755,
+   2.33
+  ],
+  "column": [
+   0.0,
+   0.4067,
+   0.9135
+  ],
+  "dash": [
+   -0.349,
+   0.812,
+   -0.243,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -2.05,
+  "z_rear": 2.35,
+  "belt": 0.9,
+  "glass_front": -0.8,
+  "glass_rear": 1.46,
+  "open": false,
+  "engine_z": -1.13,
+  "colors": {
+   "rim": [
+    0.5,
+    0.51,
+    0.52
+   ],
+   "accent": [
+    0.03,
+    0.03,
+    0.035
+   ]
+  }
+ },
+ "tone": 1.0,
+ "paint": 8
+}

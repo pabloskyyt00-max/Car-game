@@ -1,0 +1,204 @@
+{
+ "id": "brennard_fulmar",
+ "manufacturer": "Brennard",
+ "model": "Fulmar 3000",
+ "year": 1959,
+ "category": "Clásico",
+ "price": 62000,
+ "measured": {
+  "brake": 41.4,
+  "index": 355,
+  "lap": 140.38,
+  "lat_g": 0.92,
+  "t_0_100": 8.28,
+  "t_0_200": 0.0,
+  "v_max": 188
+ },
+ "description": "Puertas recortadas para apoyar el codo y un seis en línea con más par que modales. Calienta los pies, salpica por todas partes y se le perdona absolutamente todo.",
+ "tech": {
+  "engine": "6 cilindros en línea · 2.9",
+  "aspiration": "Carburadores",
+  "position": "Delantero longitudinal",
+  "gearbox": "4 marchas"
+ },
+ "scene": "res://assets/car/gen/brennard_fulmar.glb",
+ "sound_bank": "i6_clasico",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1130,
+ "weight_front": 0.5,
+ "cg_height": 0.44,
+ "dimensions": [
+  1.52,
+  1.153,
+  3.993
+ ],
+ "wheelbase_front_z": -1.17,
+ "wheelbase_rear_z": 1.17,
+ "track_half": 0.689,
+ "wheel_radius": 0.325,
+ "wheel_y": 0.325,
+ "wheel_inertia": 0.9,
+ "engine": {
+  "idle": 700,
+  "redline": 5500,
+  "limiter": 5800,
+  "inertia": 0.087,
+  "friction_base": 7.5,
+  "friction_rpm": 0.0026,
+  "torque": [
+   [
+    700,
+    158
+   ],
+   [
+    1500,
+    195
+   ],
+   [
+    2360,
+    218
+   ],
+   [
+    3000,
+    226
+   ],
+   [
+    3880,
+    210
+   ],
+   [
+    4750,
+    183
+   ],
+   [
+    5500,
+    145
+   ],
+   [
+    5750,
+    128
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   2.57,
+   1.648,
+   1.147,
+   0.819
+  ],
+  "reverse": 2.47,
+  "final": 4.52,
+  "shift_time": 0.26,
+  "efficiency": 0.93,
+  "clutch_torque": 429
+ },
+ "differential": {
+  "preload": 45,
+  "power_lock": 0.34,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 1.35,
+  "freq_rear": 1.35,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.241,
+  "arb_front": 4100.0,
+  "arb_rear": 0.0
+ },
+ "brakes": {
+  "torque": 3750.0,
+  "bias": 0.664,
+  "handbrake": 2340.0
+ },
+ "aero": {
+  "cda": 0.72,
+  "cla_front": -0.08,
+  "cla_rear": -0.06
+ },
+ "tyres": {
+  "compound": "Clásico",
+  "mu_long": 0.95,
+  "mu_lat": 0.91,
+  "grip_front": 1.06,
+  "grip_rear": 1.08,
+  "load_sens": 0.14,
+  "slip_ratio_peak": 0.146,
+  "slip_angle_peak_deg": 10.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.528,
+  "temp_opt": 65,
+  "temp_width": 65,
+  "wear_rate": 0.9
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 460
+ },
+ "cameras": {
+  "cockpit": [
+   -0.287,
+   1.01,
+   0.61
+  ],
+  "hood": [
+   0,
+   0.971,
+   -0.56
+  ],
+  "chase_dist": 5.02,
+  "chase_height": 1.7
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.55,
+   0.635,
+   -1.864
+  ],
+  "tail": [
+   0.0,
+   0.6,
+   2.01
+  ],
+  "column": [
+   0.0,
+   0.2924,
+   0.9563
+  ],
+  "dash": [
+   -0.287,
+   0.744,
+   -0.042,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -1.981,
+  "z_rear": 2.012,
+  "belt": 0.82,
+  "glass_front": -0.26,
+  "glass_rear": 1.5786486486486486,
+  "open": true,
+  "engine_z": -1.02,
+  "colors": {
+   "accent": [
+    0.05,
+    0.05,
+    0.055
+   ],
+   "rim": [
+    0.6,
+    0.6,
+    0.6
+   ]
+  }
+ },
+ "tone": 1.0,
+ "paint": 1
+}

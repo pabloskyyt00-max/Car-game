@@ -1,0 +1,210 @@
+{
+ "id": "hoshiro_kumo",
+ "manufacturer": "Hoshiro",
+ "model": "Kumo 660",
+ "year": 2020,
+ "category": "Kei",
+ "price": 7400,
+ "measured": {
+  "brake": 42.1,
+  "index": 227,
+  "lap": 149.96,
+  "lat_g": 0.89,
+  "t_0_100": 11.77,
+  "t_0_200": 0.0,
+  "v_max": 147
+ },
+ "description": "Un cubo de 3,40 metros con 660 centímetros cúbicos. En la ciudad se cuela por cualquier sitio; en el circuito es el coche con el que se empieza y con el que más se ríe uno.",
+ "tech": {
+  "engine": "3 cilindros en línea · 0,66",
+  "aspiration": "Turbo",
+  "position": "Delantero transversal",
+  "gearbox": "5 marchas"
+ },
+ "scene": "res://assets/car/gen/hoshiro_kumo.glb",
+ "sound_bank": "i3_kei",
+ "drivetrain": "FWD",
+ "awd_front_split": 0,
+ "mass": 790,
+ "weight_front": 0.6,
+ "cg_height": 0.57,
+ "dimensions": [
+  1.476,
+  1.625,
+  3.389
+ ],
+ "wheelbase_front_z": -1.26,
+ "wheelbase_rear_z": 1.26,
+ "track_half": 0.625,
+ "wheel_radius": 0.275,
+ "wheel_y": 0.275,
+ "wheel_inertia": 0.55,
+ "engine": {
+  "idle": 950,
+  "redline": 7700,
+  "limiter": 7900,
+  "inertia": 0.058,
+  "friction_base": 3.2,
+  "friction_rpm": 0.00113,
+  "torque": [
+   [
+    950,
+    45
+   ],
+   [
+    1810,
+    83
+   ],
+   [
+    2710,
+    97
+   ],
+   [
+    3400,
+    98
+   ],
+   [
+    4700,
+    92
+   ],
+   [
+    6000,
+    75
+   ],
+   [
+    7700,
+    50
+   ],
+   [
+    8050,
+    52
+   ]
+  ],
+  "turbo_share": 0.45,
+  "turbo_lag": 0.35
+ },
+ "gearbox": {
+  "ratios": [
+   4.338,
+   2.935,
+   2.134,
+   1.587,
+   1.197
+  ],
+  "reverse": 4.16,
+  "final": 4.6,
+  "shift_time": 0.2,
+  "efficiency": 0.93,
+  "clutch_torque": 237
+ },
+ "differential": {
+  "preload": 40,
+  "power_lock": 0.22,
+  "coast_lock": 0.08
+ },
+ "suspension": {
+  "freq_front": 1.45,
+  "freq_rear": 1.55,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.223,
+  "arb_front": 7100.0,
+  "arb_rear": 4800.0
+ },
+ "brakes": {
+  "torque": 2450.0,
+  "bias": 0.8,
+  "handbrake": 1390.0
+ },
+ "aero": {
+  "cda": 0.72,
+  "cla_front": -0.02,
+  "cla_rear": -0.03
+ },
+ "tyres": {
+  "compound": "Económico",
+  "mu_long": 1.02,
+  "mu_lat": 0.98,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.13,
+  "slip_ratio_peak": 0.12,
+  "slip_angle_peak_deg": 8.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.433,
+  "temp_opt": 70,
+  "temp_width": 65,
+  "wear_rate": 0.8
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 540
+ },
+ "cameras": {
+  "cockpit": [
+   -0.295,
+   1.089,
+   0.425
+  ],
+  "hood": [
+   0,
+   1.003,
+   -1.42
+  ],
+  "chase_dist": 4.47,
+  "chase_height": 1.93
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.56,
+   0.67,
+   -1.514
+  ],
+  "tail": [
+   0.0,
+   0.67,
+   1.69
+  ],
+  "column": [
+   0.0,
+   0.454,
+   0.891
+  ],
+  "dash": [
+   -0.295,
+   0.882,
+   -0.426,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -1.699,
+  "z_rear": 1.69,
+  "belt": 0.93,
+  "glass_front": -1.12,
+  "glass_rear": 1.64,
+  "open": false,
+  "engine_z": -1.11,
+  "colors": {
+   "livery": [
+    0.8,
+    0.79,
+    0.75
+   ],
+   "accent": [
+    0.45,
+    0.22,
+    0.1
+   ],
+   "rim": [
+    0.62,
+    0.63,
+    0.64
+   ]
+  }
+ },
+ "tone": 1.08,
+ "paint": 14
+}

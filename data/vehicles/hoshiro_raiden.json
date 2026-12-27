@@ -1,0 +1,211 @@
+{
+ "id": "hoshiro_raiden",
+ "manufacturer": "Hoshiro",
+ "model": "Raiden GT",
+ "year": 2023,
+ "category": "GT de carreras",
+ "price": 720000,
+ "measured": {
+  "brake": 28.2,
+  "index": 999,
+  "lap": 90.14,
+  "lat_g": 1.7,
+  "t_0_100": 3.17,
+  "t_0_200": 6.95,
+  "v_max": 308
+ },
+ "description": "De coche de calle solo le quedan los faros. Dos litros, 650 caballos y tanta carga aerodinámica que el público de los noventa lo habría llamado trampa.",
+ "tech": {
+  "engine": "4 cilindros en línea · 2.0",
+  "aspiration": "Turbo",
+  "position": "Delantero central",
+  "gearbox": "6 marchas"
+ },
+ "scene": "res://assets/car/gen/hoshiro_raiden.glb",
+ "sound_bank": "i4_carreras",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1020,
+ "weight_front": 0.5,
+ "cg_height": 0.34,
+ "dimensions": [
+  1.98,
+  1.267,
+  4.81
+ ],
+ "wheelbase_front_z": -1.375,
+ "wheelbase_rear_z": 1.375,
+ "track_half": 0.848,
+ "wheel_radius": 0.345,
+ "wheel_y": 0.345,
+ "wheel_inertia": 0.86,
+ "engine": {
+  "idle": 1500,
+  "redline": 9000,
+  "limiter": 9200,
+  "inertia": 0.196,
+  "friction_base": 23.1,
+  "friction_rpm": 0.00805,
+  "torque": [
+   [
+    1500,
+    322
+   ],
+   [
+    2580,
+    594
+   ],
+   [
+    3730,
+    693
+   ],
+   [
+    4600,
+    700
+   ],
+   [
+    6100,
+    672
+   ],
+   [
+    7600,
+    601
+   ],
+   [
+    9000,
+    458
+   ],
+   [
+    9400,
+    420
+   ]
+  ],
+  "turbo_share": 0.3,
+  "turbo_lag": 0.1
+ },
+ "gearbox": {
+  "ratios": [
+   2.608,
+   1.951,
+   1.54,
+   1.236,
+   1.003,
+   0.819
+  ],
+  "reverse": 2.5,
+  "final": 4.58,
+  "shift_time": 0.04,
+  "efficiency": 0.93,
+  "clutch_torque": 1140
+ },
+ "differential": {
+  "preload": 110,
+  "power_lock": 0.55,
+  "coast_lock": 0.42
+ },
+ "suspension": {
+  "freq_front": 2.9,
+  "freq_rear": 3.0,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.135,
+  "arb_front": 35600.0,
+  "arb_rear": 18100.0
+ },
+ "brakes": {
+  "torque": 7080.0,
+  "bias": 0.677,
+  "handbrake": 2240.0
+ },
+ "aero": {
+  "cda": 1.02,
+  "cla_front": 1.4,
+  "cla_rear": 1.95
+ },
+ "tyres": {
+  "compound": "Slick",
+  "mu_long": 1.56,
+  "mu_lat": 1.52,
+  "grip_front": 1.02,
+  "grip_rear": 1.06,
+  "load_sens": 0.09,
+  "slip_ratio_peak": 0.087,
+  "slip_angle_peak_deg": 6.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.317,
+  "temp_opt": 90,
+  "temp_width": 65,
+  "wear_rate": 1.7
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 340
+ },
+ "cameras": {
+  "cockpit": [
+   -0.327,
+   0.92,
+   0.742
+  ],
+  "hood": [
+   0,
+   0.901,
+   -0.92
+  ],
+  "chase_dist": 5.78,
+  "chase_height": 1.75
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.798,
+   0.6,
+   -1.822
+  ],
+  "tail": [
+   0.0,
+   0.732,
+   2.345
+  ],
+  "column": [
+   0.0,
+   0.2588,
+   0.9659
+  ],
+  "dash": [
+   -0.327,
+   0.737,
+   -0.049,
+   0,
+   0.235
+  ],
+  "dash_type": "race",
+  "z_front": -2.4,
+  "z_rear": 2.41,
+  "belt": 0.85,
+  "glass_front": -0.62,
+  "glass_rear": 1.8,
+  "open": false,
+  "engine_z": -1.225,
+  "colors": {
+   "livery": [
+    0.78,
+    0.78,
+    0.76
+   ],
+   "accent": [
+    0.02,
+    0.02,
+    0.022
+   ],
+   "rim": [
+    0.05,
+    0.05,
+    0.055
+   ]
+  }
+ },
+ "tone": 0.84,
+ "paint": 0
+}

@@ -1,0 +1,207 @@
+{
+ "id": "arrizu_barqueta",
+ "manufacturer": "Arrizu",
+ "model": "Barqueta CM",
+ "year": 2016,
+ "category": "Prototipo de montaña",
+ "price": 118000,
+ "measured": {
+  "brake": 26.9,
+  "index": 999,
+  "lap": 90.8,
+  "lat_g": 1.99,
+  "t_0_100": 2.78,
+  "t_0_200": 8.28,
+  "v_max": 241
+ },
+ "description": "Cuatrocientos ochenta kilos, motor de moto y una carretera de montaña cerrada por la Guardia Civil. Todo ocurre en dos minutos y medio, y el resto del domingo es explicarlo.",
+ "tech": {
+  "engine": "4 cilindros en línea · 1.6",
+  "aspiration": "Atmosférico",
+  "position": "Central trasero",
+  "gearbox": "6 marchas"
+ },
+ "scene": "res://assets/car/gen/arrizu_barqueta.glb",
+ "sound_bank": "i4_carreras",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 485,
+ "weight_front": 0.42,
+ "cg_height": 0.3,
+ "dimensions": [
+  1.8,
+  1.273,
+  4.22
+ ],
+ "wheelbase_front_z": -1.18,
+ "wheelbase_rear_z": 1.18,
+ "track_half": 0.766,
+ "wheel_radius": 0.292,
+ "wheel_y": 0.292,
+ "wheel_inertia": 0.52,
+ "engine": {
+  "idle": 2000,
+  "redline": 12000,
+  "limiter": 12200,
+  "inertia": 0.078,
+  "friction_base": 6.1,
+  "friction_rpm": 0.00213,
+  "torque": [
+   [
+    2000,
+    115
+   ],
+   [
+    4450,
+    153
+   ],
+   [
+    7040,
+    179
+   ],
+   [
+    9000,
+    185
+   ],
+   [
+    11200,
+    166
+   ],
+   [
+    12000,
+    149
+   ],
+   [
+    12540,
+    116
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.263,
+   2.522,
+   2.045,
+   1.682,
+   1.397,
+   1.167
+  ],
+  "reverse": 3.13,
+  "final": 4.6,
+  "shift_time": 0.04,
+  "efficiency": 0.93,
+  "clutch_torque": 368
+ },
+ "differential": {
+  "preload": 70,
+  "power_lock": 0.5,
+  "coast_lock": 0.38
+ },
+ "suspension": {
+  "freq_front": 2.9,
+  "freq_rear": 3.0,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.135,
+  "arb_front": 14200.0,
+  "arb_rear": 10000.0
+ },
+ "brakes": {
+  "torque": 2640.0,
+  "bias": 0.602,
+  "handbrake": 900.0
+ },
+ "aero": {
+  "cda": 0.92,
+  "cla_front": 1.1,
+  "cla_rear": 1.55
+ },
+ "tyres": {
+  "compound": "Slick",
+  "mu_long": 1.56,
+  "mu_lat": 1.52,
+  "grip_front": 1.0,
+  "grip_rear": 1.04,
+  "load_sens": 0.09,
+  "slip_ratio_peak": 0.087,
+  "slip_angle_peak_deg": 6.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.317,
+  "temp_opt": 90,
+  "temp_width": 65,
+  "wear_rate": 1.7
+ },
+ "steering": {
+  "lock_deg": 32,
+  "wheel_turns_deg": 300
+ },
+ "cameras": {
+  "cockpit": [
+   0.0,
+   0.87,
+   0.29
+  ],
+  "hood": [
+   0,
+   0.74,
+   -0.8
+  ],
+  "chase_dist": 5.23,
+  "chase_height": 1.76
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.688,
+   0.46,
+   -1.696
+  ],
+  "tail": [
+   0.0,
+   0.445,
+   1.78
+  ],
+  "column": [
+   0.0,
+   0.1392,
+   0.9903
+  ],
+  "dash": [
+   0.0,
+   0.572,
+   -0.417,
+   0,
+   0.235
+  ],
+  "dash_type": "race",
+  "z_front": -2.19,
+  "z_rear": 2.03,
+  "belt": 0.66,
+  "glass_front": -0.5,
+  "glass_rear": 1.557777777777778,
+  "open": true,
+  "engine_z": 1.08,
+  "colors": {
+   "livery": [
+    0.55,
+    0.03,
+    0.02
+   ],
+   "accent": [
+    0.62,
+    0.4,
+    0.01
+   ],
+   "rim": [
+    0.06,
+    0.06,
+    0.065
+   ]
+  }
+ },
+ "tone": 1.24,
+ "paint": 5
+}

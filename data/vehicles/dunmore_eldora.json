@@ -1,0 +1,203 @@
+{
+ "id": "dunmore_eldora",
+ "manufacturer": "Dunmore",
+ "model": "Eldora",
+ "year": 1959,
+ "category": "Clásico",
+ "price": 68000,
+ "measured": {
+  "brake": 45.2,
+  "index": 399,
+  "lap": 137.08,
+  "lat_g": 0.87,
+  "t_0_100": 6.98,
+  "t_0_200": 0.0,
+  "v_max": 195
+ },
+ "description": "Aletas, cromados y 5,60 metros de optimismo. Se conduce con dos dedos y mucha paciencia: cada curva es una negociación y cada frenada, un acto de fe.",
+ "tech": {
+  "engine": "V8 de cigüeñal cruzado · 6.4",
+  "aspiration": "Carburador",
+  "position": "Delantero longitudinal",
+  "gearbox": "3 marchas"
+ },
+ "scene": "res://assets/car/gen/dunmore_eldora.glb",
+ "sound_bank": "v8_cruzado",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 2140,
+ "weight_front": 0.54,
+ "cg_height": 0.54,
+ "dimensions": [
+  2.0,
+  1.38,
+  5.638
+ ],
+ "wheelbase_front_z": -1.7,
+ "wheelbase_rear_z": 1.6,
+ "track_half": 0.815,
+ "wheel_radius": 0.366,
+ "wheel_y": 0.366,
+ "wheel_inertia": 1.29,
+ "engine": {
+  "idle": 550,
+  "redline": 5300,
+  "limiter": 5600,
+  "inertia": 0.169,
+  "friction_base": 19.2,
+  "friction_rpm": 0.0067,
+  "torque": [
+   [
+    550,
+    408
+   ],
+   [
+    1340,
+    504
+   ],
+   [
+    2170,
+    563
+   ],
+   [
+    2800,
+    583
+   ],
+   [
+    3800,
+    553
+   ],
+   [
+    4800,
+    505
+   ],
+   [
+    5300,
+    431
+   ],
+   [
+    5540,
+    353
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   1.893,
+   1.214,
+   0.846
+  ],
+  "reverse": 1.82,
+  "final": 4.6,
+  "shift_time": 0.45,
+  "efficiency": 0.93,
+  "clutch_torque": 964
+ },
+ "differential": {
+  "preload": 45,
+  "power_lock": 0.34,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 1.15,
+  "freq_rear": 1.2,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.293,
+  "arb_front": 7500.0,
+  "arb_rear": 0.0
+ },
+ "brakes": {
+  "torque": 7300.0,
+  "bias": 0.683,
+  "handbrake": 4990.0
+ },
+ "aero": {
+  "cda": 0.95,
+  "cla_front": -0.06,
+  "cla_rear": -0.08
+ },
+ "tyres": {
+  "compound": "Clásico",
+  "mu_long": 0.95,
+  "mu_lat": 0.91,
+  "grip_front": 1,
+  "grip_rear": 1.03,
+  "load_sens": 0.14,
+  "slip_ratio_peak": 0.146,
+  "slip_angle_peak_deg": 10.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.528,
+  "temp_opt": 65,
+  "temp_width": 65,
+  "wear_rate": 0.9
+ },
+ "steering": {
+  "lock_deg": 38,
+  "wheel_turns_deg": 780
+ },
+ "cameras": {
+  "cockpit": [
+   -0.394,
+   1.04,
+   0.611
+  ],
+  "hood": [
+   0,
+   1.071,
+   -1.08
+  ],
+  "chase_dist": 6.54,
+  "chase_height": 1.81
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.6,
+   0.7,
+   -2.73
+  ],
+  "tail": [
+   0.0,
+   0.865,
+   2.88
+  ],
+  "column": [
+   0.0,
+   0.342,
+   0.9397
+  ],
+  "dash": [
+   -0.394,
+   0.84,
+   -0.356,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -2.759,
+  "z_rear": 2.879,
+  "belt": 0.925,
+  "glass_front": -0.78,
+  "glass_rear": 1.52,
+  "open": false,
+  "engine_z": -1.55,
+  "colors": {
+   "livery": [
+    0.8,
+    0.79,
+    0.75
+   ],
+   "accent": [
+    0.05,
+    0.22,
+    0.24
+   ]
+  }
+ },
+ "tone": 0.9,
+ "paint": 14
+}

@@ -1,0 +1,204 @@
+{
+ "id": "brennard_skiff",
+ "manufacturer": "Brennard",
+ "model": "Skiff 1700",
+ "year": 1968,
+ "category": "Ligero de circuito",
+ "price": 31500,
+ "measured": {
+  "brake": 38.7,
+  "index": 493,
+  "lap": 130.03,
+  "lat_g": 0.96,
+  "t_0_100": 5.46,
+  "t_0_200": 0.0,
+  "v_max": 178
+ },
+ "description": "Media tonelada, cuatro ruedas al aire y ninguna puerta. Las orejas se congelan y la sonrisa no se quita: conducir sin intermediarios.",
+ "tech": {
+  "engine": "4 cilindros en línea · 1.7",
+  "aspiration": "Carburadores",
+  "position": "Delantero longitudinal",
+  "gearbox": "4 marchas"
+ },
+ "scene": "res://assets/car/gen/brennard_skiff.glb",
+ "sound_bank": "i4_clasico",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 540,
+ "weight_front": 0.47,
+ "cg_height": 0.37,
+ "dimensions": [
+  1.6,
+  1.146,
+  3.562
+ ],
+ "wheelbase_front_z": -1.125,
+ "wheelbase_rear_z": 1.125,
+ "track_half": 0.705,
+ "wheel_radius": 0.29,
+ "wheel_y": 0.29,
+ "wheel_inertia": 0.64,
+ "engine": {
+  "idle": 950,
+  "redline": 7200,
+  "limiter": 7500,
+  "inertia": 0.072,
+  "friction_base": 5.4,
+  "friction_rpm": 0.00187,
+  "torque": [
+   [
+    950,
+    114
+   ],
+   [
+    2370,
+    141
+   ],
+   [
+    3870,
+    157
+   ],
+   [
+    5000,
+    163
+   ],
+   [
+    5750,
+    156
+   ],
+   [
+    6500,
+    146
+   ],
+   [
+    7200,
+    124
+   ],
+   [
+    7520,
+    102
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   2.76,
+   1.84,
+   1.322,
+   0.972
+  ],
+  "reverse": 2.65,
+  "final": 4.6,
+  "shift_time": 0.18,
+  "efficiency": 0.93,
+  "clutch_torque": 334
+ },
+ "differential": {
+  "preload": 45,
+  "power_lock": 0.34,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 1.9,
+  "freq_rear": 1.95,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.174,
+  "arb_front": 4700.0,
+  "arb_rear": 1300.0
+ },
+ "brakes": {
+  "torque": 1720.0,
+  "bias": 0.614,
+  "handbrake": 1000.0
+ },
+ "aero": {
+  "cda": 0.72,
+  "cla_front": -0.08,
+  "cla_rear": -0.05
+ },
+ "tyres": {
+  "compound": "Clásico",
+  "mu_long": 0.95,
+  "mu_lat": 0.91,
+  "grip_front": 1.1,
+  "grip_rear": 1.13,
+  "load_sens": 0.14,
+  "slip_ratio_peak": 0.146,
+  "slip_angle_peak_deg": 10.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.528,
+  "temp_opt": 65,
+  "temp_width": 65,
+  "wear_rate": 0.9
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 360
+ },
+ "cameras": {
+  "cockpit": [
+   0.24,
+   0.945,
+   0.87
+  ],
+  "hood": [
+   0,
+   0.838,
+   -0.26
+  ],
+  "chase_dist": 4.63,
+  "chase_height": 1.69
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.25,
+   0.444,
+   -1.339
+  ],
+  "tail": [
+   0.0,
+   0.44,
+   1.835
+  ],
+  "column": [
+   0.0,
+   0.2419,
+   0.9703
+  ],
+  "dash": [
+   0.24,
+   0.672,
+   0.202,
+   0,
+   0.235
+  ],
+  "dash_type": "race",
+  "z_front": -1.552,
+  "z_rear": 2.01,
+  "belt": 0.74,
+  "glass_front": 0.04,
+  "glass_rear": 1.5720370370370371,
+  "open": true,
+  "engine_z": -0.975,
+  "colors": {
+   "accent": [
+    0.36,
+    0.03,
+    0.03
+   ],
+   "rim": [
+    0.46,
+    0.47,
+    0.48
+   ]
+  }
+ },
+ "tone": 1.06,
+ "paint": 4
+}

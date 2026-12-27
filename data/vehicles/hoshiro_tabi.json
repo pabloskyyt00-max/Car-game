@@ -1,0 +1,205 @@
+{
+ "id": "hoshiro_tabi",
+ "manufacturer": "Hoshiro",
+ "model": "Tabi 2.0T",
+ "year": 1997,
+ "category": "Familiar",
+ "price": 21500,
+ "measured": {
+  "brake": 39.5,
+  "index": 555,
+  "lap": 125.4,
+  "lat_g": 1.08,
+  "t_0_100": 5.87,
+  "t_0_200": 22.44,
+  "v_max": 237
+ },
+ "description": "El familiar que llevaba a los niños al colegio y a su dueño a tramos de montaña. Tracción total, maletero enorme y un bóxer turbo con más carácter del que aparenta.",
+ "tech": {
+  "engine": "4 cilindros bóxer · 2.0",
+  "aspiration": "Turbo",
+  "position": "Delantero longitudinal",
+  "gearbox": "5 marchas"
+ },
+ "scene": "res://assets/car/gen/hoshiro_tabi.glb",
+ "sound_bank": "h4_turbo",
+ "drivetrain": "AWD",
+ "awd_front_split": 0.48,
+ "mass": 1455,
+ "weight_front": 0.57,
+ "cg_height": 0.524,
+ "dimensions": [
+  1.73,
+  1.474,
+  4.65
+ ],
+ "wheelbase_front_z": -1.27,
+ "wheelbase_rear_z": 1.32,
+ "track_half": 0.759,
+ "wheel_radius": 0.314,
+ "wheel_y": 0.314,
+ "wheel_inertia": 0.81,
+ "engine": {
+  "idle": 850,
+  "redline": 7000,
+  "limiter": 7300,
+  "inertia": 0.108,
+  "friction_base": 10.5,
+  "friction_rpm": 0.00366,
+  "torque": [
+   [
+    850,
+    146
+   ],
+   [
+    1810,
+    270
+   ],
+   [
+    2830,
+    315
+   ],
+   [
+    3600,
+    318
+   ],
+   [
+    4900,
+    308
+   ],
+   [
+    6200,
+    283
+   ],
+   [
+    7000,
+    233
+   ],
+   [
+    7310,
+    198
+   ]
+  ],
+  "turbo_share": 0.45,
+  "turbo_lag": 0.35
+ },
+ "gearbox": {
+  "ratios": [
+   3.34,
+   2.181,
+   1.541,
+   1.116,
+   0.82
+  ],
+  "reverse": 3.21,
+  "final": 4.43,
+  "shift_time": 0.2,
+  "efficiency": 0.9,
+  "clutch_torque": 567
+ },
+ "differential": {
+  "preload": 60,
+  "power_lock": 0.32,
+  "coast_lock": 0.18
+ },
+ "suspension": {
+  "freq_front": 1.6,
+  "freq_rear": 1.75,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.202,
+  "arb_front": 15900.0,
+  "arb_rear": 9500.0
+ },
+ "brakes": {
+  "torque": 5830.0,
+  "bias": 0.793,
+  "handbrake": 2910.0
+ },
+ "aero": {
+  "cda": 0.69,
+  "cla_front": 0.0,
+  "cla_rear": 0.03
+ },
+ "tyres": {
+  "compound": "Deportivo",
+  "mu_long": 1.2,
+  "mu_lat": 1.16,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.11,
+  "slip_ratio_peak": 0.111,
+  "slip_angle_peak_deg": 7.6,
+  "relax_long": 0.16,
+  "relax_lat": 0.401,
+  "temp_opt": 80,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 470
+ },
+ "cameras": {
+  "cockpit": [
+   0.344,
+   1.016,
+   0.472
+  ],
+  "hood": [
+   0,
+   1.002,
+   -1.221
+  ],
+  "chase_dist": 5.63,
+  "chase_height": 1.86
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.62,
+   0.64,
+   -2.125
+  ],
+  "tail": [
+   0.0,
+   0.86,
+   2.37
+  ],
+  "column": [
+   0.0,
+   0.3746,
+   0.9272
+  ],
+  "dash": [
+   0.344,
+   0.847,
+   -0.312,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.28,
+  "z_rear": 2.37,
+  "belt": 0.925,
+  "glass_front": -0.9205555555555556,
+  "glass_rear": 2.3,
+  "open": false,
+  "engine_z": -1.12,
+  "colors": {
+   "accent": [
+    0.05,
+    0.055,
+    0.07
+   ],
+   "rim": [
+    0.45,
+    0.46,
+    0.47
+   ]
+  }
+ },
+ "tone": 0.94,
+ "paint": 4
+}

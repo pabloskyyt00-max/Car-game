@@ -1,0 +1,205 @@
+{
+ "id": "hoshiro_kaze",
+ "manufacturer": "Hoshiro",
+ "model": "Kaze 86",
+ "year": 1985,
+ "category": "Coupé deportivo",
+ "price": 24500,
+ "measured": {
+  "brake": 40.7,
+  "index": 457,
+  "lap": 132.75,
+  "lat_g": 0.99,
+  "t_0_100": 6.88,
+  "t_0_200": 0.0,
+  "v_max": 198
+ },
+ "description": "Blanco y negro, faros escamoteables y tracción trasera. No tiene potencia para tapar errores, así que enseña a conservar velocidad mejor que cualquier escuela.",
+ "tech": {
+  "engine": "4 cilindros en línea · 1.6",
+  "aspiration": "Atmosférico",
+  "position": "Delantero longitudinal",
+  "gearbox": "5 marchas"
+ },
+ "scene": "res://assets/car/gen/hoshiro_kaze.glb",
+ "sound_bank": "i4_16v",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 940,
+ "weight_front": 0.53,
+ "cg_height": 0.46,
+ "dimensions": [
+  1.64,
+  1.324,
+  4.215
+ ],
+ "wheelbase_front_z": -1.2,
+ "wheelbase_rear_z": 1.2,
+ "track_half": 0.729,
+ "wheel_radius": 0.3,
+ "wheel_y": 0.3,
+ "wheel_inertia": 0.71,
+ "engine": {
+  "idle": 900,
+  "redline": 7700,
+  "limiter": 7900,
+  "inertia": 0.069,
+  "friction_base": 4.9,
+  "friction_rpm": 0.00171,
+  "torque": [
+   [
+    900,
+    92
+   ],
+   [
+    2400,
+    124
+   ],
+   [
+    4000,
+    144
+   ],
+   [
+    5200,
+    149
+   ],
+   [
+    5900,
+    145
+   ],
+   [
+    6600,
+    138
+   ],
+   [
+    7700,
+    108
+   ],
+   [
+    8050,
+    97
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.641,
+   2.434,
+   1.753,
+   1.292,
+   0.966
+  ],
+  "reverse": 3.5,
+  "final": 4.6,
+  "shift_time": 0.18,
+  "efficiency": 0.93,
+  "clutch_torque": 314
+ },
+ "differential": {
+  "preload": 50,
+  "power_lock": 0.42,
+  "coast_lock": 0.3
+ },
+ "suspension": {
+  "freq_front": 1.8,
+  "freq_rear": 1.85,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.182,
+  "arb_front": 12700.0,
+  "arb_rear": 3600.0
+ },
+ "brakes": {
+  "torque": 3210.0,
+  "bias": 0.71,
+  "handbrake": 1800.0
+ },
+ "aero": {
+  "cda": 0.6,
+  "cla_front": -0.03,
+  "cla_rear": 0.0
+ },
+ "tyres": {
+  "compound": "Económico",
+  "mu_long": 1.02,
+  "mu_lat": 0.98,
+  "grip_front": 1.08,
+  "grip_rear": 1.1,
+  "load_sens": 0.13,
+  "slip_ratio_peak": 0.12,
+  "slip_angle_peak_deg": 8.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.433,
+  "temp_opt": 70,
+  "temp_width": 65,
+  "wear_rate": 0.8
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 460
+ },
+ "cameras": {
+  "cockpit": [
+   -0.322,
+   0.962,
+   0.502
+  ],
+  "hood": [
+   0,
+   0.941,
+   -1.02
+  ],
+  "chase_dist": 5.23,
+  "chase_height": 1.78
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.615,
+   0.505,
+   -2.005
+  ],
+  "tail": [
+   0.0,
+   0.75,
+   2.14
+  ],
+  "column": [
+   0.0,
+   0.3584,
+   0.9336
+  ],
+  "dash": [
+   -0.322,
+   0.773,
+   -0.207,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -2.068,
+  "z_rear": 2.147,
+  "belt": 0.86,
+  "glass_front": -0.72,
+  "glass_rear": 1.55,
+  "open": false,
+  "engine_z": -1.05,
+  "colors": {
+   "rim2": [
+    0.62,
+    0.62,
+    0.6
+   ],
+   "accent": [
+    0.1,
+    0.02,
+    0.02
+   ]
+  }
+ },
+ "tone": 1.1,
+ "paint": 5
+}

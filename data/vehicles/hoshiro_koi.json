@@ -1,0 +1,201 @@
+{
+ "id": "hoshiro_koi",
+ "manufacturer": "Hoshiro",
+ "model": "Koi",
+ "year": 1992,
+ "category": "Kei",
+ "price": 21500,
+ "measured": {
+  "brake": 36.5,
+  "index": 394,
+  "lap": 137.44,
+  "lat_g": 1.08,
+  "t_0_100": 10.88,
+  "t_0_200": 0.0,
+  "v_max": 154
+ },
+ "description": "Un superdeportivo en miniatura: motor central, tres cilindros a 9.000 vueltas y el tamaño justo para caber entre dos superdeportivos de verdad.",
+ "tech": {
+  "engine": "3 cilindros en línea · 0,66",
+  "aspiration": "Atmosférico",
+  "position": "Central trasero",
+  "gearbox": "5 marchas"
+ },
+ "scene": "res://assets/car/gen/hoshiro_koi.glb",
+ "sound_bank": "i3_kei",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 755,
+ "weight_front": 0.43,
+ "cg_height": 0.42,
+ "dimensions": [
+  1.4,
+  1.114,
+  3.307
+ ],
+ "wheelbase_front_z": -1.14,
+ "wheelbase_rear_z": 1.14,
+ "track_half": 0.627,
+ "wheel_radius": 0.275,
+ "wheel_y": 0.275,
+ "wheel_inertia": 0.55,
+ "engine": {
+  "idle": 950,
+  "redline": 9000,
+  "limiter": 9200,
+  "inertia": 0.049,
+  "friction_base": 2.0,
+  "friction_rpm": 0.00071,
+  "torque": [
+   [
+    950,
+    38
+   ],
+   [
+    3070,
+    51
+   ],
+   [
+    5310,
+    60
+   ],
+   [
+    7000,
+    62
+   ],
+   [
+    8100,
+    55
+   ],
+   [
+    9000,
+    47
+   ],
+   [
+    9400,
+    39
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   4.829,
+   3.268,
+   2.378,
+   1.769,
+   1.334
+  ],
+  "reverse": 4.64,
+  "final": 4.6,
+  "shift_time": 0.16,
+  "efficiency": 0.93,
+  "clutch_torque": 183
+ },
+ "differential": {
+  "preload": 45,
+  "power_lock": 0.34,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 1.8,
+  "freq_rear": 1.95,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.182,
+  "arb_front": 8700.0,
+  "arb_rear": 6500.0
+ },
+ "brakes": {
+  "torque": 2550.0,
+  "bias": 0.633,
+  "handbrake": 1320.0
+ },
+ "aero": {
+  "cda": 0.54,
+  "cla_front": -0.02,
+  "cla_rear": 0.0
+ },
+ "tyres": {
+  "compound": "Deportivo",
+  "mu_long": 1.2,
+  "mu_lat": 1.16,
+  "grip_front": 1,
+  "grip_rear": 1.03,
+  "load_sens": 0.11,
+  "slip_ratio_peak": 0.111,
+  "slip_angle_peak_deg": 7.6,
+  "relax_long": 0.16,
+  "relax_lat": 0.401,
+  "temp_opt": 80,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 400
+ },
+ "cameras": {
+  "cockpit": [
+   -0.264,
+   0.96,
+   0.368
+  ],
+  "hood": [
+   0,
+   0.831,
+   -1.0
+  ],
+  "chase_dist": 4.39,
+  "chase_height": 1.68
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.5,
+   0.575,
+   -1.281
+  ],
+  "tail": [
+   0.0,
+   0.62,
+   1.64
+  ],
+  "column": [
+   0.0,
+   0.2924,
+   0.9563
+  ],
+  "dash": [
+   -0.264,
+   0.698,
+   -0.42,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -1.66,
+  "z_rear": 1.647,
+  "belt": 0.76,
+  "glass_front": -0.7,
+  "glass_rear": 1.3832432432432433,
+  "open": true,
+  "engine_z": 1.04,
+  "colors": {
+   "accent": [
+    0.05,
+    0.05,
+    0.055
+   ],
+   "rim": [
+    0.62,
+    0.63,
+    0.64
+   ]
+  }
+ },
+ "tone": 1.18,
+ "paint": 3
+}

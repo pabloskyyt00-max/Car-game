@@ -1,0 +1,211 @@
+{
+ "id": "rourke_drover",
+ "manufacturer": "Rourke",
+ "model": "Drover SS",
+ "year": 2015,
+ "category": "Pick-up deportiva",
+ "price": 39800,
+ "measured": {
+  "brake": 38.2,
+  "index": 627,
+  "lap": 119.94,
+  "lat_g": 1.13,
+  "t_0_100": 5.13,
+  "t_0_200": 15.47,
+  "v_max": 259
+ },
+ "description": "Un deportivo por delante y una furgoneta por detrás. Con la caja vacía el eje trasero no pesa nada, así que cada rotonda es una propuesta y cada lluvia una amenaza.",
+ "tech": {
+  "engine": "V8 · 6.2",
+  "aspiration": "Atmosférico",
+  "position": "Delantero longitudinal",
+  "gearbox": "6 marchas"
+ },
+ "scene": "res://assets/car/gen/rourke_drover.glb",
+ "sound_bank": "v8_americano",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1700,
+ "weight_front": 0.54,
+ "cg_height": 0.5,
+ "dimensions": [
+  1.9,
+  1.462,
+  5.094
+ ],
+ "wheelbase_front_z": -1.505,
+ "wheelbase_rear_z": 1.505,
+ "track_half": 0.839,
+ "wheel_radius": 0.345,
+ "wheel_y": 0.345,
+ "wheel_inertia": 1.08,
+ "engine": {
+  "idle": 650,
+  "redline": 6600,
+  "limiter": 6900,
+  "inertia": 0.166,
+  "friction_base": 18.8,
+  "friction_rpm": 0.00656,
+  "torque": [
+   [
+    650,
+    353
+   ],
+   [
+    1960,
+    473
+   ],
+   [
+    3350,
+    550
+   ],
+   [
+    4400,
+    570
+   ],
+   [
+    5200,
+    537
+   ],
+   [
+    6000,
+    482
+   ],
+   [
+    6600,
+    414
+   ],
+   [
+    6900,
+    338
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.336,
+   2.348,
+   1.763,
+   1.351,
+   1.049,
+   0.821
+  ],
+  "reverse": 3.2,
+  "final": 4.15,
+  "shift_time": 0.2,
+  "efficiency": 0.93,
+  "clutch_torque": 945
+ },
+ "differential": {
+  "preload": 70,
+  "power_lock": 0.42,
+  "coast_lock": 0.25
+ },
+ "suspension": {
+  "freq_front": 1.65,
+  "freq_rear": 1.8,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.196,
+  "arb_front": 20700.0,
+  "arb_rear": 10000.0
+ },
+ "brakes": {
+  "torque": 7820.0,
+  "bias": 0.723,
+  "handbrake": 3740.0
+ },
+ "aero": {
+  "cda": 0.8,
+  "cla_front": 0.0,
+  "cla_rear": -0.04
+ },
+ "tyres": {
+  "compound": "Deportivo",
+  "mu_long": 1.2,
+  "mu_lat": 1.16,
+  "grip_front": 1.03,
+  "grip_rear": 1.02,
+  "load_sens": 0.11,
+  "slip_ratio_peak": 0.111,
+  "slip_angle_peak_deg": 7.6,
+  "relax_long": 0.16,
+  "relax_lat": 0.401,
+  "temp_opt": 80,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 440
+ },
+ "cameras": {
+  "cockpit": [
+   0.379,
+   1.155,
+   0.43
+  ],
+  "hood": [
+   0,
+   1.098,
+   -1.24
+  ],
+  "chase_dist": 6.04,
+  "chase_height": 1.85
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.724,
+   0.704,
+   -2.282
+  ],
+  "tail": [
+   0.0,
+   0.78,
+   2.645
+  ],
+  "column": [
+   0.0,
+   0.454,
+   0.891
+  ],
+  "dash": [
+   0.379,
+   0.922,
+   -0.318,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.441,
+  "z_rear": 2.653,
+  "belt": 0.98,
+  "glass_front": -0.94,
+  "glass_rear": 0.8,
+  "open": false,
+  "engine_z": -1.355,
+  "colors": {
+   "accent": [
+    0.5,
+    0.24,
+    0.02
+   ],
+   "rim": [
+    0.42,
+    0.43,
+    0.44
+   ],
+   "caliper": [
+    0.55,
+    0.03,
+    0.02
+   ]
+  }
+ },
+ "tone": 0.96,
+ "paint": 12
+}

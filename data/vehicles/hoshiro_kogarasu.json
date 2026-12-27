@@ -1,0 +1,211 @@
+{
+ "id": "hoshiro_kogarasu",
+ "manufacturer": "Hoshiro",
+ "model": "Kogarasu TA",
+ "year": 2015,
+ "category": "Time attack",
+ "price": 210000,
+ "measured": {
+  "brake": 33.3,
+  "index": 994,
+  "lap": 92.46,
+  "lat_g": 1.5,
+  "t_0_100": 2.82,
+  "t_0_200": 6.34,
+  "v_max": 300
+ },
+ "description": "Una sola vuelta, un solo objetivo. El morro barre el suelo, el alerón tiene el tamaño de una mesa y el turbo sopla lo que un compresor industrial.",
+ "tech": {
+  "engine": "4 cilindros en línea · 2.2",
+  "aspiration": "Turbo",
+  "position": "Delantero longitudinal",
+  "gearbox": "6 marchas"
+ },
+ "scene": "res://assets/car/gen/hoshiro_kogarasu.glb",
+ "sound_bank": "i4_rally",
+ "drivetrain": "AWD",
+ "awd_front_split": 0.45,
+ "mass": 1120,
+ "weight_front": 0.56,
+ "cg_height": 0.4,
+ "dimensions": [
+  1.92,
+  1.68,
+  4.87
+ ],
+ "wheelbase_front_z": -1.275,
+ "wheelbase_rear_z": 1.275,
+ "track_half": 0.827,
+ "wheel_radius": 0.328,
+ "wheel_y": 0.328,
+ "wheel_inertia": 0.74,
+ "engine": {
+  "idle": 1500,
+  "redline": 8800,
+  "limiter": 9000,
+  "inertia": 0.237,
+  "friction_base": 29.0,
+  "friction_rpm": 0.01012,
+  "torque": [
+   [
+    1500,
+    405
+   ],
+   [
+    2800,
+    747
+   ],
+   [
+    4160,
+    871
+   ],
+   [
+    5200,
+    880
+   ],
+   [
+    6400,
+    846
+   ],
+   [
+    7600,
+    758
+   ],
+   [
+    8800,
+    599
+   ],
+   [
+    9200,
+    530
+   ]
+  ],
+  "turbo_share": 0.5,
+  "turbo_lag": 0.4
+ },
+ "gearbox": {
+  "ratios": [
+   2.64,
+   1.97,
+   1.552,
+   1.243,
+   1.006,
+   0.821
+  ],
+  "reverse": 2.53,
+  "final": 4.48,
+  "shift_time": 0.06,
+  "efficiency": 0.9,
+  "clutch_torque": 1410
+ },
+ "differential": {
+  "preload": 180,
+  "power_lock": 0.62,
+  "coast_lock": 0.45
+ },
+ "suspension": {
+  "freq_front": 2.8,
+  "freq_rear": 2.9,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.137,
+  "arb_front": 36900.0,
+  "arb_rear": 20500.0
+ },
+ "brakes": {
+  "torque": 7030.0,
+  "bias": 0.785,
+  "handbrake": 2340.0
+ },
+ "aero": {
+  "cda": 1.12,
+  "cla_front": 1.25,
+  "cla_rear": 1.65
+ },
+ "tyres": {
+  "compound": "Slick",
+  "mu_long": 1.56,
+  "mu_lat": 1.52,
+  "grip_front": 0.98,
+  "grip_rear": 0.98,
+  "load_sens": 0.09,
+  "slip_ratio_peak": 0.087,
+  "slip_angle_peak_deg": 6.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.317,
+  "temp_opt": 90,
+  "temp_width": 65,
+  "wear_rate": 1.7
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 330
+ },
+ "cameras": {
+  "cockpit": [
+   0.382,
+   1.028,
+   0.467
+  ],
+  "hood": [
+   0,
+   0.964,
+   -1.18
+  ],
+  "chase_dist": 5.83,
+  "chase_height": 1.96
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.64,
+   0.657,
+   -1.96
+  ],
+  "tail": [
+   0.0,
+   0.84,
+   2.295
+  ],
+  "column": [
+   0.0,
+   0.3746,
+   0.9272
+  ],
+  "dash": [
+   0.382,
+   0.826,
+   -0.294,
+   0,
+   0.235
+  ],
+  "dash_type": "race",
+  "z_front": -2.46,
+  "z_rear": 2.41,
+  "belt": 0.9,
+  "glass_front": -0.88,
+  "glass_rear": 1.6,
+  "open": false,
+  "engine_z": -1.125,
+  "colors": {
+   "livery": [
+    0.62,
+    0.62,
+    0.6
+   ],
+   "accent": [
+    0.5,
+    0.28,
+    0.01
+   ],
+   "rim": [
+    0.6,
+    0.42,
+    0.08
+   ]
+  }
+ },
+ "tone": 0.95,
+ "paint": 7
+}

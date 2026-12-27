@@ -1,0 +1,209 @@
+{
+ "id": "dunmore_vandal",
+ "manufacturer": "Dunmore",
+ "model": "Vandal Six-Pack",
+ "year": 1971,
+ "category": "Muscle car",
+ "price": 118000,
+ "measured": {
+  "brake": 43.0,
+  "index": 518,
+  "lap": 128.18,
+  "lat_g": 0.9,
+  "t_0_100": 5.63,
+  "t_0_200": 16.72,
+  "v_max": 232
+ },
+ "description": "Amarillo, tres carburadores dobles y una toma de aire que atraviesa el capó y tiembla con el motor. En la recta no hay dudas; en la curva, todas.",
+ "tech": {
+  "engine": "V8 · 7.0",
+  "aspiration": "Carburadores",
+  "position": "Delantero longitudinal",
+  "gearbox": "4 marchas"
+ },
+ "scene": "res://assets/car/gen/dunmore_vandal.glb",
+ "sound_bank": "v8_clasico",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1690,
+ "weight_front": 0.57,
+ "cg_height": 0.5,
+ "dimensions": [
+  1.93,
+  1.299,
+  4.886
+ ],
+ "wheelbase_front_z": -1.37,
+ "wheelbase_rear_z": 1.37,
+ "track_half": 0.846,
+ "wheel_radius": 0.35,
+ "wheel_y": 0.35,
+ "wheel_inertia": 1.12,
+ "engine": {
+  "idle": 700,
+  "redline": 5800,
+  "limiter": 6100,
+  "inertia": 0.181,
+  "friction_base": 21.0,
+  "friction_rpm": 0.0073,
+  "torque": [
+   [
+    700,
+    444
+   ],
+   [
+    1580,
+    549
+   ],
+   [
+    2500,
+    613
+   ],
+   [
+    3200,
+    635
+   ],
+   [
+    4100,
+    602
+   ],
+   [
+    5000,
+    548
+   ],
+   [
+    5800,
+    432
+   ],
+   [
+    6060,
+    383
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   2.647,
+   1.678,
+   1.158,
+   0.82
+  ],
+  "reverse": 2.54,
+  "final": 4.13,
+  "shift_time": 0.24,
+  "efficiency": 0.93,
+  "clutch_torque": 1042
+ },
+ "differential": {
+  "preload": 45,
+  "power_lock": 0.34,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 1.3,
+  "freq_rear": 1.32,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.252,
+  "arb_front": 17700.0,
+  "arb_rear": 0.0
+ },
+ "brakes": {
+  "torque": 6270.0,
+  "bias": 0.729,
+  "handbrake": 3770.0
+ },
+ "aero": {
+  "cda": 0.82,
+  "cla_front": -0.08,
+  "cla_rear": -0.07
+ },
+ "tyres": {
+  "compound": "Clásico",
+  "mu_long": 0.95,
+  "mu_lat": 0.91,
+  "grip_front": 1.08,
+  "grip_rear": 1.18,
+  "load_sens": 0.14,
+  "slip_ratio_peak": 0.146,
+  "slip_angle_peak_deg": 10.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.528,
+  "temp_opt": 65,
+  "temp_width": 65,
+  "wear_rate": 0.9
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 540
+ },
+ "cameras": {
+  "cockpit": [
+   -0.38,
+   1.024,
+   0.647
+  ],
+  "hood": [
+   0,
+   0.999,
+   -0.82
+  ],
+  "chase_dist": 5.84,
+  "chase_height": 1.77
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.6,
+   0.615,
+   -2.253
+  ],
+  "tail": [
+   0.0,
+   0.706,
+   2.61
+  ],
+  "column": [
+   0.0,
+   0.342,
+   0.9397
+  ],
+  "dash": [
+   -0.38,
+   0.834,
+   -0.139,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -2.268,
+  "z_rear": 2.617,
+  "belt": 0.92,
+  "glass_front": -0.52,
+  "glass_rear": 1.72,
+  "open": false,
+  "engine_z": -1.22,
+  "colors": {
+   "livery": [
+    0.012,
+    0.012,
+    0.014
+   ],
+   "accent": [
+    0.04,
+    0.04,
+    0.045
+   ],
+   "rim": [
+    0.34,
+    0.35,
+    0.36
+   ]
+  }
+ },
+ "tone": 1.0,
+ "paint": 3
+}

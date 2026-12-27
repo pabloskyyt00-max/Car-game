@@ -1,0 +1,204 @@
+{
+ "id": "hoshiro_mame",
+ "manufacturer": "Hoshiro",
+ "model": "Mame 360",
+ "year": 1970,
+ "category": "Kei",
+ "price": 6800,
+ "measured": {
+  "brake": 42.4,
+  "index": 141,
+  "lap": 156.43,
+  "lat_g": 0.84,
+  "t_0_100": 13.64,
+  "t_0_200": 0.0,
+  "v_max": 119
+ },
+ "description": "Tres metros justos y 360 centímetros cúbicos que hay que llevar siempre a 8.000 vueltas. Pesa menos que algunas motos con equipaje.",
+ "tech": {
+  "engine": "2 cilindros en línea · 0,36",
+  "aspiration": "Carburadores",
+  "position": "Delantero transversal",
+  "gearbox": "4 marchas"
+ },
+ "scene": "res://assets/car/gen/hoshiro_mame.glb",
+ "sound_bank": "i2_clasico",
+ "drivetrain": "FWD",
+ "awd_front_split": 0,
+ "mass": 475,
+ "weight_front": 0.6,
+ "cg_height": 0.46,
+ "dimensions": [
+  1.3,
+  1.3,
+  3.058
+ ],
+ "wheelbase_front_z": -1.0,
+ "wheelbase_rear_z": 1.0,
+ "track_half": 0.594,
+ "wheel_radius": 0.24,
+ "wheel_y": 0.24,
+ "wheel_inertia": 0.36,
+ "engine": {
+  "idle": 1100,
+  "redline": 9000,
+  "limiter": 9200,
+  "inertia": 0.043,
+  "friction_base": 1.2,
+  "friction_rpm": 0.00041,
+  "torque": [
+   [
+    1100,
+    22
+   ],
+   [
+    2640,
+    30
+   ],
+   [
+    4270,
+    35
+   ],
+   [
+    5500,
+    36
+   ],
+   [
+    6750,
+    34
+   ],
+   [
+    8000,
+    32
+   ],
+   [
+    9000,
+    26
+   ],
+   [
+    9400,
+    22
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   4.917,
+   3.099,
+   2.128,
+   1.5
+  ],
+  "reverse": 4.72,
+  "final": 4.6,
+  "shift_time": 0.28,
+  "efficiency": 0.93,
+  "clutch_torque": 144
+ },
+ "differential": {
+  "preload": 40,
+  "power_lock": 0.22,
+  "coast_lock": 0.08
+ },
+ "suspension": {
+  "freq_front": 1.8,
+  "freq_rear": 1.95,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.182,
+  "arb_front": 6600.0,
+  "arb_rear": 4600.0
+ },
+ "brakes": {
+  "torque": 1170.0,
+  "bias": 0.8,
+  "handbrake": 730.0
+ },
+ "aero": {
+  "cda": 0.5,
+  "cla_front": -0.03,
+  "cla_rear": -0.03
+ },
+ "tyres": {
+  "compound": "Clásico",
+  "mu_long": 0.95,
+  "mu_lat": 0.91,
+  "grip_front": 1.06,
+  "grip_rear": 1.08,
+  "load_sens": 0.14,
+  "slip_ratio_peak": 0.146,
+  "slip_angle_peak_deg": 10.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.528,
+  "temp_opt": 65,
+  "temp_width": 65,
+  "wear_rate": 0.9
+ },
+ "steering": {
+  "lock_deg": 40,
+  "wheel_turns_deg": 460
+ },
+ "cameras": {
+  "cockpit": [
+   -0.26,
+   1.028,
+   0.449
+  ],
+  "hood": [
+   0,
+   0.864,
+   -1.02
+  ],
+  "chase_dist": 4.16,
+  "chase_height": 1.77
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.47,
+   0.545,
+   -1.368
+  ],
+  "tail": [
+   0.0,
+   0.51,
+   1.53
+  ],
+  "column": [
+   0.0,
+   0.454,
+   0.891
+  ],
+  "dash": [
+   -0.26,
+   0.727,
+   -0.213,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -1.508,
+  "z_rear": 1.55,
+  "belt": 0.78,
+  "glass_front": -0.72,
+  "glass_rear": 1.44,
+  "open": false,
+  "engine_z": -0.85,
+  "colors": {
+   "rim2": [
+    0.68,
+    0.68,
+    0.66
+   ],
+   "accent": [
+    0.12,
+    0.1,
+    0.08
+   ]
+  }
+ },
+ "tone": 1.2,
+ "paint": 21
+}

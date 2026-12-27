@@ -1,0 +1,204 @@
+{
+ "id": "dunmore_palomino",
+ "manufacturer": "Dunmore",
+ "model": "Palomino 289",
+ "year": 1965,
+ "category": "Clásico",
+ "price": 44500,
+ "measured": {
+  "brake": 40.2,
+  "index": 510,
+  "lap": 128.76,
+  "lat_g": 0.93,
+  "t_0_100": 6.0,
+  "t_0_200": 18.72,
+  "v_max": 211
+ },
+ "description": "Capó largo, maletero corto y dos franjas blancas: la receta que puso a toda una generación al volante de un V8. Ligero para ser americano y juguetón para ser lo que sea.",
+ "tech": {
+  "engine": "V8 · 4.7",
+  "aspiration": "Carburadores",
+  "position": "Delantero longitudinal",
+  "gearbox": "4 marchas"
+ },
+ "scene": "res://assets/car/gen/dunmore_palomino.glb",
+ "sound_bank": "v8_clasico",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1320,
+ "weight_front": 0.55,
+ "cg_height": 0.49,
+ "dimensions": [
+  1.73,
+  1.299,
+  4.583
+ ],
+ "wheelbase_front_z": -1.37,
+ "wheelbase_rear_z": 1.37,
+ "track_half": 0.761,
+ "wheel_radius": 0.33,
+ "wheel_y": 0.33,
+ "wheel_inertia": 0.94,
+ "engine": {
+  "idle": 750,
+  "redline": 6500,
+  "limiter": 6800,
+  "inertia": 0.132,
+  "friction_base": 14.0,
+  "friction_rpm": 0.00486,
+  "torque": [
+   [
+    750,
+    296
+   ],
+   [
+    1680,
+    366
+   ],
+   [
+    2660,
+    408
+   ],
+   [
+    3400,
+    423
+   ],
+   [
+    4700,
+    385
+   ],
+   [
+    6000,
+    322
+   ],
+   [
+    6500,
+    283
+   ],
+   [
+    6790,
+    225
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   2.835,
+   1.778,
+   1.215,
+   0.853
+  ],
+  "reverse": 2.72,
+  "final": 4.6,
+  "shift_time": 0.26,
+  "efficiency": 0.93,
+  "clutch_torque": 724
+ },
+ "differential": {
+  "preload": 45,
+  "power_lock": 0.34,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 1.45,
+  "freq_rear": 1.45,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.223,
+  "arb_front": 15100.0,
+  "arb_rear": 500.0
+ },
+ "brakes": {
+  "torque": 4700.0,
+  "bias": 0.706,
+  "handbrake": 2780.0
+ },
+ "aero": {
+  "cda": 0.74,
+  "cla_front": -0.08,
+  "cla_rear": -0.06
+ },
+ "tyres": {
+  "compound": "Clásico",
+  "mu_long": 0.95,
+  "mu_lat": 0.91,
+  "grip_front": 1.12,
+  "grip_rear": 1.16,
+  "load_sens": 0.14,
+  "slip_ratio_peak": 0.146,
+  "slip_angle_peak_deg": 10.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.528,
+  "temp_opt": 65,
+  "temp_width": 65,
+  "wear_rate": 0.9
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 520
+ },
+ "cameras": {
+  "cockpit": [
+   -0.341,
+   1.004,
+   0.609
+  ],
+  "hood": [
+   0,
+   0.991,
+   -0.9
+  ],
+  "chase_dist": 5.57,
+  "chase_height": 1.77
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.66,
+   0.62,
+   -2.101
+  ],
+  "tail": [
+   0.0,
+   0.67,
+   2.44
+  ],
+  "column": [
+   0.0,
+   0.342,
+   0.9397
+  ],
+  "dash": [
+   -0.341,
+   0.787,
+   -0.204,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -2.148,
+  "z_rear": 2.435,
+  "belt": 0.87,
+  "glass_front": -0.6,
+  "glass_rear": 1.62,
+  "open": false,
+  "engine_z": -1.22,
+  "colors": {
+   "livery": [
+    0.8,
+    0.79,
+    0.76
+   ],
+   "accent": [
+    0.05,
+    0.05,
+    0.055
+   ]
+  }
+ },
+ "tone": 1.02,
+ "paint": 12
+}

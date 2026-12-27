@@ -1,0 +1,213 @@
+{
+ "id": "tarvos_ardea",
+ "manufacturer": "Tarvos",
+ "model": "Ardea",
+ "year": 2023,
+ "category": "Superdeportivo",
+ "price": 318000,
+ "measured": {
+  "brake": 33.8,
+  "index": 798,
+  "lap": 107.17,
+  "lat_g": 1.21,
+  "t_0_100": 3.72,
+  "t_0_200": 8.38,
+  "v_max": 336
+ },
+ "description": "Seis cilindros, dos turbos y un motor eléctrico que tapa cualquier hueco. Es el Tarvos más preciso que se ha hecho: va donde se mira, y va muy deprisa.",
+ "tech": {
+  "engine": "V6 híbrido · 3.0",
+  "aspiration": "Biturbo e híbrido",
+  "position": "Central trasero",
+  "gearbox": "8 marchas"
+ },
+ "scene": "res://assets/car/gen/tarvos_ardea.glb",
+ "sound_bank": "v6_biturbo",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1470,
+ "weight_front": 0.41,
+ "cg_height": 0.42,
+ "dimensions": [
+  1.96,
+  1.178,
+  4.571
+ ],
+ "wheelbase_front_z": -1.31,
+ "wheelbase_rear_z": 1.33,
+ "track_half": 0.808,
+ "wheel_radius": 0.353,
+ "wheel_y": 0.353,
+ "wheel_inertia": 1.15,
+ "engine": {
+  "idle": 950,
+  "redline": 8500,
+  "limiter": 8700,
+  "inertia": 0.205,
+  "friction_base": 24.4,
+  "friction_rpm": 0.00851,
+  "torque": [
+   [
+    950,
+    340
+   ],
+   [
+    2720,
+    628
+   ],
+   [
+    4590,
+    733
+   ],
+   [
+    6000,
+    740
+   ],
+   [
+    7000,
+    737
+   ],
+   [
+    8000,
+    729
+   ],
+   [
+    8500,
+    661
+   ],
+   [
+    8880,
+    510
+   ]
+  ],
+  "turbo_share": 0.3,
+  "turbo_lag": 0.16
+ },
+ "gearbox": {
+  "ratios": [
+   4.15,
+   3.061,
+   2.389,
+   1.898,
+   1.523,
+   1.232,
+   1.003,
+   0.82
+  ],
+  "reverse": 3.98,
+  "final": 4.13,
+  "shift_time": 0.045,
+  "efficiency": 0.93,
+  "clutch_torque": 1200
+ },
+ "differential": {
+  "preload": 80,
+  "power_lock": 0.46,
+  "coast_lock": 0.34
+ },
+ "suspension": {
+  "freq_front": 2.1,
+  "freq_rear": 2.2,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.161,
+  "arb_front": 22000.0,
+  "arb_rear": 16600.0
+ },
+ "brakes": {
+  "torque": 8760.0,
+  "bias": 0.591,
+  "handbrake": 3310.0
+ },
+ "aero": {
+  "cda": 0.72,
+  "cla_front": 0.24,
+  "cla_rear": 0.42
+ },
+ "tyres": {
+  "compound": "Altas prestaciones",
+  "mu_long": 1.24,
+  "mu_lat": 1.2,
+  "grip_front": 1.02,
+  "grip_rear": 1.1,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.105,
+  "slip_angle_peak_deg": 7.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.38,
+  "temp_opt": 82,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 370
+ },
+ "cameras": {
+  "cockpit": [
+   -0.323,
+   0.926,
+   0.27
+  ],
+  "hood": [
+   0,
+   0.831,
+   -1.42
+  ],
+  "chase_dist": 5.56,
+  "chase_height": 1.71
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.755,
+   0.615,
+   -1.863
+  ],
+  "tail": [
+   0.0,
+   0.745,
+   2.36
+  ],
+  "column": [
+   0.0,
+   0.2588,
+   0.9659
+  ],
+  "dash": [
+   -0.323,
+   0.723,
+   -0.538,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.195,
+  "z_rear": 2.376,
+  "belt": 0.83,
+  "glass_front": -1.12,
+  "glass_rear": 2.1,
+  "open": false,
+  "engine_z": 1.23,
+  "colors": {
+   "accent": [
+    0.32,
+    0.13,
+    0.05
+   ],
+   "rim": [
+    0.3,
+    0.31,
+    0.33
+   ],
+   "caliper": [
+    0.65,
+    0.5,
+    0.01
+   ]
+  }
+ },
+ "tone": 1.0,
+ "paint": 15
+}

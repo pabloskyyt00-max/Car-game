@@ -1,0 +1,209 @@
+{
+ "id": "brennard_imp",
+ "manufacturer": "Brennard",
+ "model": "Imp 1300 S",
+ "year": 1967,
+ "category": "Clásico",
+ "price": 15500,
+ "measured": {
+  "brake": 45.3,
+  "index": 296,
+  "lap": 144.83,
+  "lat_g": 0.82,
+  "t_0_100": 8.55,
+  "t_0_200": 0.0,
+  "v_max": 160
+ },
+ "description": "Tres metros de coche con las ruedas en las esquinas. Ganó rallies a rivales con el triple de potencia porque nunca levantaba el pie. Aquí tampoco hace falta.",
+ "tech": {
+  "engine": "4 cilindros en línea · 1.3",
+  "aspiration": "Carburadores",
+  "position": "Delantero transversal",
+  "gearbox": "4 marchas"
+ },
+ "scene": "res://assets/car/gen/brennard_imp.glb",
+ "sound_bank": "i4_clasico",
+ "drivetrain": "FWD",
+ "awd_front_split": 0,
+ "mass": 640,
+ "weight_front": 0.63,
+ "cg_height": 0.47,
+ "dimensions": [
+  1.404,
+  1.342,
+  3.145
+ ],
+ "wheelbase_front_z": -1.02,
+ "wheelbase_rear_z": 1.02,
+ "track_half": 0.589,
+ "wheel_radius": 0.252,
+ "wheel_y": 0.252,
+ "wheel_inertia": 0.42,
+ "engine": {
+  "idle": 900,
+  "redline": 6600,
+  "limiter": 6900,
+  "inertia": 0.06,
+  "friction_base": 3.6,
+  "friction_rpm": 0.00124,
+  "torque": [
+   [
+    900,
+    76
+   ],
+   [
+    1700,
+    93
+   ],
+   [
+    2560,
+    104
+   ],
+   [
+    3200,
+    108
+   ],
+   [
+    4600,
+    102
+   ],
+   [
+    6000,
+    91
+   ],
+   [
+    6600,
+    78
+   ],
+   [
+    6900,
+    64
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   2.84,
+   1.796,
+   1.236,
+   0.874
+  ],
+  "reverse": 2.73,
+  "final": 4.6,
+  "shift_time": 0.3,
+  "efficiency": 0.93,
+  "clutch_torque": 252
+ },
+ "differential": {
+  "preload": 40,
+  "power_lock": 0.22,
+  "coast_lock": 0.08
+ },
+ "suspension": {
+  "freq_front": 1.9,
+  "freq_rear": 2.0,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.174,
+  "arb_front": 5700.0,
+  "arb_rear": 3700.0
+ },
+ "brakes": {
+  "torque": 1740.0,
+  "bias": 0.8,
+  "handbrake": 1030.0
+ },
+ "aero": {
+  "cda": 0.6,
+  "cla_front": -0.03,
+  "cla_rear": -0.04
+ },
+ "tyres": {
+  "compound": "Clásico",
+  "mu_long": 0.95,
+  "mu_lat": 0.91,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.14,
+  "slip_ratio_peak": 0.146,
+  "slip_angle_peak_deg": 10.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.528,
+  "temp_opt": 65,
+  "temp_width": 65,
+  "wear_rate": 0.9
+ },
+ "steering": {
+  "lock_deg": 38,
+  "wheel_turns_deg": 420
+ },
+ "cameras": {
+  "cockpit": [
+   -0.281,
+   1.045,
+   0.426
+  ],
+  "hood": [
+   0,
+   0.924,
+   -1.1
+  ],
+  "chase_dist": 4.24,
+  "chase_height": 1.79
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.5,
+   0.6,
+   -1.348
+  ],
+  "tail": [
+   0.0,
+   0.6,
+   1.52
+  ],
+  "column": [
+   0.0,
+   0.454,
+   0.891
+  ],
+  "dash": [
+   -0.281,
+   0.761,
+   -0.265,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -1.583,
+  "z_rear": 1.562,
+  "belt": 0.815,
+  "glass_front": -0.8,
+  "glass_rear": 1.42,
+  "open": false,
+  "engine_z": -0.87,
+  "colors": {
+   "livery": [
+    0.8,
+    0.79,
+    0.75
+   ],
+   "accent": [
+    0.25,
+    0.02,
+    0.02
+   ],
+   "rim": [
+    0.7,
+    0.7,
+    0.68
+   ]
+  }
+ },
+ "tone": 1.08,
+ "paint": 15
+}

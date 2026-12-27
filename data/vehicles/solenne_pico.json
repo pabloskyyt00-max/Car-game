@@ -1,0 +1,214 @@
+{
+ "id": "solenne_pico",
+ "manufacturer": "Solenne",
+ "model": "Pico 1.2",
+ "year": 2019,
+ "category": "Utilitario",
+ "price": 9500,
+ "measured": {
+  "brake": 45.8,
+  "index": 294,
+  "lap": 144.97,
+  "lat_g": 0.88,
+  "t_0_100": 10.21,
+  "t_0_200": 0.0,
+  "v_max": 180
+ },
+ "description": "Un utilitario honesto: ligero, estrecho y con muy poca potencia. Obliga a no perder velocidad en las curvas, y por eso enseña a trazar mejor que ningún otro.",
+ "tech": {
+  "engine": "3 cilindros en línea · 1.2",
+  "aspiration": "Atmosférico",
+  "position": "Delantero transversal",
+  "gearbox": "5 marchas"
+ },
+ "scene": "res://assets/car/gen/solenne_pico.glb",
+ "sound_bank": "i3_12",
+ "drivetrain": "FWD",
+ "awd_front_split": 0,
+ "mass": 965,
+ "weight_front": 0.61,
+ "cg_height": 0.53,
+ "dimensions": [
+  1.65,
+  1.502,
+  3.596
+ ],
+ "wheelbase_front_z": -1.16,
+ "wheelbase_rear_z": 1.14,
+ "track_half": 0.712,
+ "wheel_radius": 0.291,
+ "wheel_y": 0.291,
+ "wheel_inertia": 0.65,
+ "engine": {
+  "idle": 850,
+  "redline": 6100,
+  "limiter": 6400,
+  "inertia": 0.075,
+  "friction_base": 4.0,
+  "friction_rpm": 0.0014,
+  "torque": [
+   [
+    800,
+    78
+   ],
+   [
+    1500,
+    98
+   ],
+   [
+    2500,
+    112
+   ],
+   [
+    3500,
+    120
+   ],
+   [
+    4200,
+    122
+   ],
+   [
+    5000,
+    117
+   ],
+   [
+    5700,
+    108
+   ],
+   [
+    6200,
+    96
+   ],
+   [
+    6500,
+    80
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.55,
+   1.95,
+   1.3,
+   0.97,
+   0.76
+  ],
+  "reverse": 3.41,
+  "final": 4.35,
+  "shift_time": 0.22,
+  "efficiency": 0.93,
+  "clutch_torque": 230
+ },
+ "differential": {
+  "preload": 8,
+  "power_lock": 0.04,
+  "coast_lock": 0.03
+ },
+ "suspension": {
+  "freq_front": 1.45,
+  "freq_rear": 1.55,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.223,
+  "arb_front": 9300.0,
+  "arb_rear": 2100.0
+ },
+ "brakes": {
+  "torque": 3250.0,
+  "bias": 0.8,
+  "handbrake": 1790.0
+ },
+ "aero": {
+  "cda": 0.68,
+  "cla_front": -0.02,
+  "cla_rear": -0.03
+ },
+ "tyres": {
+  "compound": "Económico",
+  "mu_long": 1.02,
+  "mu_lat": 0.98,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.13,
+  "slip_ratio_peak": 0.12,
+  "slip_angle_peak_deg": 8.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.433,
+  "temp_opt": 70,
+  "temp_width": 65,
+  "wear_rate": 0.8
+ },
+ "steering": {
+  "lock_deg": 37,
+  "wheel_turns_deg": 520
+ },
+ "cameras": {
+  "cockpit": [
+   -0.33,
+   1.105,
+   0.43
+  ],
+  "hood": [
+   0,
+   1.042,
+   -1.25
+  ],
+  "chase_dist": 4.66,
+  "chase_height": 1.87
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.545,
+   0.7,
+   -1.569
+  ],
+  "tail": [
+   0.0,
+   0.905,
+   1.8
+  ],
+  "column": [
+   0.0,
+   0.454,
+   0.891
+  ],
+  "dash": [
+   -0.33,
+   0.897,
+   -0.337,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -1.796,
+  "z_rear": 1.8,
+  "belt": 0.945,
+  "glass_front": -0.95,
+  "glass_rear": 1.67,
+  "open": false,
+  "engine_z": -1.01,
+  "colors": {
+   "livery": [
+    0.8,
+    0.79,
+    0.75
+   ],
+   "accent": [
+    0.1,
+    0.22,
+    0.24
+   ],
+   "rim2": [
+    0.45,
+    0.46,
+    0.47
+   ]
+  }
+ },
+ "tone": 1.0,
+ "paint": 14
+}

@@ -1,0 +1,213 @@
+{
+ "id": "tarvos_ponente",
+ "manufacturer": "Tarvos",
+ "model": "Ponente Q",
+ "year": 2017,
+ "category": "Berlina deportiva",
+ "price": 82500,
+ "measured": {
+  "brake": 37.1,
+  "index": 711,
+  "lap": 113.66,
+  "lat_g": 1.17,
+  "t_0_100": 4.25,
+  "t_0_200": 11.36,
+  "v_max": 314
+ },
+ "description": "La berlina que devolvió el mal genio a la marca. Dirección rapidísima, un trébol que ya no se menciona y una zaga que siempre está dispuesta a opinar.",
+ "tech": {
+  "engine": "V6 · 2.9",
+  "aspiration": "Biturbo",
+  "position": "Delantero longitudinal",
+  "gearbox": "8 marchas"
+ },
+ "scene": "res://assets/car/gen/tarvos_ponente.glb",
+ "sound_bank": "v6_biturbo",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1580,
+ "weight_front": 0.5,
+ "cg_height": 0.47,
+ "dimensions": [
+  1.88,
+  1.419,
+  4.665
+ ],
+ "wheelbase_front_z": -1.41,
+ "wheelbase_rear_z": 1.41,
+ "track_half": 0.824,
+ "wheel_radius": 0.352,
+ "wheel_y": 0.352,
+ "wheel_inertia": 1.14,
+ "engine": {
+  "idle": 700,
+  "redline": 7300,
+  "limiter": 7600,
+  "inertia": 0.173,
+  "friction_base": 19.8,
+  "friction_rpm": 0.0069,
+  "torque": [
+   [
+    700,
+    276
+   ],
+   [
+    1330,
+    509
+   ],
+   [
+    2000,
+    594
+   ],
+   [
+    2500,
+    600
+   ],
+   [
+    4500,
+    586
+   ],
+   [
+    6500,
+    551
+   ],
+   [
+    7300,
+    458
+   ],
+   [
+    7630,
+    386
+   ]
+  ],
+  "turbo_share": 0.3,
+  "turbo_lag": 0.18
+ },
+ "gearbox": {
+  "ratios": [
+   4.647,
+   3.357,
+   2.575,
+   2.012,
+   1.591,
+   1.268,
+   1.017,
+   0.82
+  ],
+  "reverse": 4.46,
+  "final": 3.86,
+  "shift_time": 0.08,
+  "efficiency": 0.93,
+  "clutch_torque": 990
+ },
+ "differential": {
+  "preload": 75,
+  "power_lock": 0.45,
+  "coast_lock": 0.28
+ },
+ "suspension": {
+  "freq_front": 1.8,
+  "freq_rear": 1.85,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.182,
+  "arb_front": 21200.0,
+  "arb_rear": 10700.0
+ },
+ "brakes": {
+  "torque": 8510.0,
+  "bias": 0.69,
+  "handbrake": 3550.0
+ },
+ "aero": {
+  "cda": 0.68,
+  "cla_front": 0.06,
+  "cla_rear": 0.14
+ },
+ "tyres": {
+  "compound": "Altas prestaciones",
+  "mu_long": 1.24,
+  "mu_lat": 1.2,
+  "grip_front": 1.02,
+  "grip_rear": 1.08,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.105,
+  "slip_angle_peak_deg": 7.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.38,
+  "temp_opt": 82,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 340
+ },
+ "cameras": {
+  "cockpit": [
+   0.374,
+   1.053,
+   0.595
+  ],
+  "hood": [
+   0,
+   1.049,
+   -1.06
+  ],
+  "chase_dist": 5.64,
+  "chase_height": 1.83
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.652,
+   0.718,
+   -2.11
+  ],
+  "tail": [
+   0.0,
+   0.824,
+   2.47
+  ],
+  "column": [
+   0.0,
+   0.3746,
+   0.9272
+  ],
+  "dash": [
+   0.374,
+   0.864,
+   -0.17,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.203,
+  "z_rear": 2.462,
+  "belt": 0.94,
+  "glass_front": -0.76,
+  "glass_rear": 1.8,
+  "open": false,
+  "engine_z": -1.26,
+  "colors": {
+   "accent": [
+    0.4,
+    0.03,
+    0.03
+   ],
+   "rim": [
+    0.2,
+    0.21,
+    0.22
+   ],
+   "caliper": [
+    0.7,
+    0.52,
+    0.01
+   ]
+  }
+ },
+ "tone": 1.04,
+ "paint": 4
+}

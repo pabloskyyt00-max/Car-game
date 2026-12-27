@@ -1,0 +1,213 @@
+{
+ "id": "kessin_540",
+ "manufacturer": "Kessin",
+ "model": "540 S",
+ "year": 2023,
+ "category": "Berlina",
+ "price": 79000,
+ "measured": {
+  "brake": 37.9,
+  "index": 649,
+  "lap": 118.36,
+  "lat_g": 1.14,
+  "t_0_100": 4.66,
+  "t_0_200": 13.67,
+  "v_max": 313
+ },
+ "description": "Una berlina grande que va mucho más rápido de lo que parece desde dentro. El peso manda en las frenadas largas, y los neumáticos lo acusan si se le exige demasiado.",
+ "tech": {
+  "engine": "6 cilindros en línea · 3.0",
+  "aspiration": "Turbo",
+  "position": "Delantero longitudinal",
+  "gearbox": "8 marchas"
+ },
+ "scene": "res://assets/car/gen/kessin_540.glb",
+ "sound_bank": "i6_turbo",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1840,
+ "weight_front": 0.52,
+ "cg_height": 0.52,
+ "dimensions": [
+  1.874,
+  1.455,
+  4.954
+ ],
+ "wheelbase_front_z": -1.5,
+ "wheelbase_rear_z": 1.46,
+ "track_half": 0.805,
+ "wheel_radius": 0.35,
+ "wheel_y": 0.35,
+ "wheel_inertia": 1.12,
+ "engine": {
+  "idle": 700,
+  "redline": 6600,
+  "limiter": 6900,
+  "inertia": 0.17,
+  "friction_base": 20.5,
+  "friction_rpm": 0.00713,
+  "torque": [
+   [
+    700,
+    300
+   ],
+   [
+    1300,
+    470
+   ],
+   [
+    1900,
+    610
+   ],
+   [
+    4600,
+    620
+   ],
+   [
+    5400,
+    585
+   ],
+   [
+    6200,
+    515
+   ],
+   [
+    6700,
+    440
+   ],
+   [
+    7100,
+    350
+   ]
+  ],
+  "turbo_share": 0.35,
+  "turbo_lag": 0.28
+ },
+ "gearbox": {
+  "ratios": [
+   4.71,
+   3.14,
+   2.11,
+   1.67,
+   1.29,
+   1.0,
+   0.84,
+   0.67
+  ],
+  "reverse": 4.52,
+  "final": 3.15,
+  "shift_time": 0.1,
+  "efficiency": 0.93,
+  "clutch_torque": 950
+ },
+ "differential": {
+  "preload": 50,
+  "power_lock": 0.34,
+  "coast_lock": 0.22
+ },
+ "suspension": {
+  "freq_front": 1.65,
+  "freq_rear": 1.7,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.196,
+  "arb_front": 22600.0,
+  "arb_rear": 11100.0
+ },
+ "brakes": {
+  "torque": 8840.0,
+  "bias": 0.72,
+  "handbrake": 4110.0
+ },
+ "aero": {
+  "cda": 0.7,
+  "cla_front": 0.0,
+  "cla_rear": 0.04
+ },
+ "tyres": {
+  "compound": "Altas prestaciones",
+  "mu_long": 1.24,
+  "mu_lat": 1.2,
+  "grip_front": 1,
+  "grip_rear": 1.04,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.105,
+  "slip_angle_peak_deg": 7.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.38,
+  "temp_opt": 82,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 37,
+  "wheel_turns_deg": 460
+ },
+ "cameras": {
+  "cockpit": [
+   -0.38,
+   1.07,
+   0.51
+  ],
+  "hood": [
+   0,
+   1.079,
+   -1.25
+  ],
+  "chase_dist": 5.91,
+  "chase_height": 1.85
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.676,
+   0.71,
+   -2.168
+  ],
+  "tail": [
+   0.0,
+   0.878,
+   2.58
+  ],
+  "column": [
+   0.0,
+   0.4067,
+   0.9135
+  ],
+  "dash": [
+   -0.38,
+   0.877,
+   -0.307,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.368,
+  "z_rear": 2.586,
+  "belt": 0.955,
+  "glass_front": -0.95,
+  "glass_rear": 1.95,
+  "open": false,
+  "engine_z": -1.35,
+  "colors": {
+   "accent": [
+    0.24,
+    0.135,
+    0.07
+   ],
+   "rim2": [
+    0.42,
+    0.43,
+    0.44
+   ],
+   "caliper": [
+    0.1,
+    0.1,
+    0.11
+   ]
+  }
+ },
+ "tone": 1.0,
+ "paint": 4
+}

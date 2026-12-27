@@ -1,0 +1,211 @@
+{
+ "id": "tarvos_ghiro",
+ "manufacturer": "Tarvos",
+ "model": "Ghiro 4WD Evo",
+ "year": 1992,
+ "category": "Homologación",
+ "price": 86000,
+ "measured": {
+  "brake": 42.0,
+  "index": 545,
+  "lap": 126.11,
+  "lat_g": 1.08,
+  "t_0_100": 5.8,
+  "t_0_200": 24.59,
+  "v_max": 230
+ },
+ "description": "Seis títulos mundiales y maletero para la compra. Musculoso como un boxeador y pegado al suelo mojado como si le fuera la vida.",
+ "tech": {
+  "engine": "4 cilindros en línea · 2.0",
+  "aspiration": "Turbo",
+  "position": "Delantero transversal",
+  "gearbox": "6 marchas"
+ },
+ "scene": "res://assets/car/gen/tarvos_ghiro.glb",
+ "sound_bank": "i4_rally",
+ "drivetrain": "AWD",
+ "awd_front_split": 0.47,
+ "mass": 1300,
+ "weight_front": 0.59,
+ "cg_height": 0.49,
+ "dimensions": [
+  1.78,
+  1.41,
+  3.916
+ ],
+ "wheelbase_front_z": -1.24,
+ "wheelbase_rear_z": 1.24,
+ "track_half": 0.805,
+ "wheel_radius": 0.31,
+ "wheel_y": 0.31,
+ "wheel_inertia": 0.78,
+ "engine": {
+  "idle": 900,
+  "redline": 7000,
+  "limiter": 7300,
+  "inertia": 0.104,
+  "friction_base": 9.9,
+  "friction_rpm": 0.00345,
+  "torque": [
+   [
+    900,
+    138
+   ],
+   [
+    1810,
+    255
+   ],
+   [
+    2770,
+    297
+   ],
+   [
+    3500,
+    300
+   ],
+   [
+    4620,
+    289
+   ],
+   [
+    5750,
+    259
+   ],
+   [
+    7000,
+    189
+   ],
+   [
+    7310,
+    181
+   ]
+  ],
+  "turbo_share": 0.38,
+  "turbo_lag": 0.35
+ },
+ "gearbox": {
+  "ratios": [
+   4.178,
+   2.779,
+   1.993,
+   1.464,
+   1.09,
+   0.821
+  ],
+  "reverse": 4.01,
+  "final": 4.45,
+  "shift_time": 0.16,
+  "efficiency": 0.9,
+  "clutch_torque": 540
+ },
+ "differential": {
+  "preload": 80,
+  "power_lock": 0.45,
+  "coast_lock": 0.3
+ },
+ "suspension": {
+  "freq_front": 1.8,
+  "freq_rear": 1.95,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.182,
+  "arb_front": 20600.0,
+  "arb_rear": 12000.0
+ },
+ "brakes": {
+  "torque": 5300.0,
+  "bias": 0.8,
+  "handbrake": 2570.0
+ },
+ "aero": {
+  "cda": 0.72,
+  "cla_front": 0.0,
+  "cla_rear": 0.05
+ },
+ "tyres": {
+  "compound": "Deportivo",
+  "mu_long": 1.2,
+  "mu_lat": 1.16,
+  "grip_front": 1.0,
+  "grip_rear": 1.0,
+  "load_sens": 0.11,
+  "slip_ratio_peak": 0.111,
+  "slip_angle_peak_deg": 7.6,
+  "relax_long": 0.16,
+  "relax_lat": 0.401,
+  "temp_opt": 80,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 420
+ },
+ "cameras": {
+  "cockpit": [
+   -0.354,
+   1.105,
+   0.526
+  ],
+  "hood": [
+   0,
+   0.949,
+   -1.16
+  ],
+  "chase_dist": 4.95,
+  "chase_height": 1.82
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.62,
+   0.6,
+   -1.817
+  ],
+  "tail": [
+   0.0,
+   0.72,
+   1.94
+  ],
+  "column": [
+   0.0,
+   0.454,
+   0.891
+  ],
+  "dash": [
+   -0.354,
+   0.825,
+   -0.246,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -1.968,
+  "z_rear": 1.948,
+  "belt": 0.88,
+  "glass_front": -0.86,
+  "glass_rear": 1.62,
+  "open": false,
+  "engine_z": -1.09,
+  "colors": {
+   "accent": [
+    0.1,
+    0.22,
+    0.3
+   ],
+   "livery": [
+    0.02,
+    0.1,
+    0.34
+   ],
+   "rim": [
+    0.7,
+    0.69,
+    0.66
+   ]
+  }
+ },
+ "tone": 1.02,
+ "paint": 15
+}

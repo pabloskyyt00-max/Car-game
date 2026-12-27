@@ -1,0 +1,209 @@
+{
+ "id": "brennard_special",
+ "manufacturer": "Brennard",
+ "model": "Special R1",
+ "year": 1937,
+ "category": "Monoplaza clásico",
+ "price": 780000,
+ "measured": {
+  "brake": 39.9,
+  "index": 570,
+  "lap": 124.26,
+  "lat_g": 0.95,
+  "t_0_100": 4.78,
+  "t_0_200": 14.12,
+  "v_max": 236
+ },
+ "description": "Aluminio batido a mano, ruedas de radios y el piloto sentado sobre el árbol de transmisión. Se gobierna con los hombros y se frena con la imaginación.",
+ "tech": {
+  "engine": "6 cilindros en línea · 2.0",
+  "aspiration": "Compresor",
+  "position": "Delantero longitudinal",
+  "gearbox": "4 marchas"
+ },
+ "scene": "res://assets/car/gen/brennard_special.glb",
+ "sound_bank": "i6_clasico",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 720,
+ "weight_front": 0.47,
+ "cg_height": 0.46,
+ "dimensions": [
+  1.64,
+  1.017,
+  3.964
+ ],
+ "wheelbase_front_z": -1.25,
+ "wheelbase_rear_z": 1.25,
+ "track_half": 0.735,
+ "wheel_radius": 0.345,
+ "wheel_y": 0.345,
+ "wheel_inertia": 1.08,
+ "engine": {
+  "idle": 1000,
+  "redline": 7200,
+  "limiter": 7500,
+  "inertia": 0.11,
+  "friction_base": 10.7,
+  "friction_rpm": 0.00374,
+  "torque": [
+   [
+    1000,
+    227
+   ],
+   [
+    2330,
+    281
+   ],
+   [
+    3740,
+    314
+   ],
+   [
+    4800,
+    325
+   ],
+   [
+    5700,
+    288
+   ],
+   [
+    6600,
+    229
+   ],
+   [
+    7200,
+    199
+   ],
+   [
+    7520,
+    160
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   2.213,
+   1.544,
+   1.152,
+   0.877
+  ],
+  "reverse": 2.12,
+  "final": 4.6,
+  "shift_time": 0.26,
+  "efficiency": 0.93,
+  "clutch_torque": 578
+ },
+ "differential": {
+  "preload": 45,
+  "power_lock": 0.34,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 1.4,
+  "freq_rear": 1.4,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.232,
+  "arb_front": 0.0,
+  "arb_rear": 0.0
+ },
+ "brakes": {
+  "torque": 2390.0,
+  "bias": 0.631,
+  "handbrake": 1580.0
+ },
+ "aero": {
+  "cda": 0.62,
+  "cla_front": -0.08,
+  "cla_rear": -0.06
+ },
+ "tyres": {
+  "compound": "Clásico",
+  "mu_long": 0.95,
+  "mu_lat": 0.91,
+  "grip_front": 1.12,
+  "grip_rear": 1.18,
+  "load_sens": 0.14,
+  "slip_ratio_peak": 0.146,
+  "slip_angle_peak_deg": 10.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.528,
+  "temp_opt": 65,
+  "temp_width": 65,
+  "wear_rate": 0.9
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 420
+ },
+ "cameras": {
+  "cockpit": [
+   0.0,
+   1.085,
+   0.85
+  ],
+  "hood": [
+   0,
+   1.02,
+   -0.4
+  ],
+  "chase_dist": 5.0,
+  "chase_height": 1.63
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.25,
+   0.504,
+   -1.607
+  ],
+  "tail": [
+   0.0,
+   0.5,
+   2.38
+  ],
+  "column": [
+   0.0,
+   0.2756,
+   0.9613
+  ],
+  "dash": [
+   0.0,
+   0.852,
+   0.202,
+   0,
+   0.235
+  ],
+  "dash_type": "race",
+  "z_front": -1.776,
+  "z_rear": 2.188,
+  "belt": 0.84,
+  "glass_front": -0.1,
+  "glass_rear": 1.9614814814814814,
+  "open": true,
+  "engine_z": -1.1,
+  "colors": {
+   "livery": [
+    0.78,
+    0.77,
+    0.72
+   ],
+   "accent": [
+    0.1,
+    0.16,
+    0.08
+   ],
+   "rim": [
+    0.55,
+    0.55,
+    0.55
+   ]
+  }
+ },
+ "tone": 1.1,
+ "paint": 11
+}

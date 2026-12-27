@@ -1,0 +1,204 @@
+{
+ "id": "rourke_dingo",
+ "manufacturer": "Rourke",
+ "model": "Dingo",
+ "year": 1969,
+ "category": "Buggy",
+ "price": 16800,
+ "measured": {
+  "brake": 37.4,
+  "index": 347,
+  "lap": 140.98,
+  "lat_g": 0.97,
+  "t_0_100": 8.99,
+  "t_0_200": 0.0,
+  "v_max": 151
+ },
+ "description": "Una bañera de fibra con ruedas gordas y arena en todas partes. No tiene puertas, ni techo, ni preocupaciones. En la hierba es donde los demás se hunden y él se divierte.",
+ "tech": {
+  "engine": "4 cilindros bóxer · 1.6",
+  "aspiration": "Carburador",
+  "position": "Trasero",
+  "gearbox": "4 marchas"
+ },
+ "scene": "res://assets/car/gen/rourke_dingo.glb",
+ "sound_bank": "h4_clasico",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 640,
+ "weight_front": 0.4,
+ "cg_height": 0.5,
+ "dimensions": [
+  1.68,
+  1.364,
+  3.62
+ ],
+ "wheelbase_front_z": -1.025,
+ "wheelbase_rear_z": 1.025,
+ "track_half": 0.722,
+ "wheel_radius": 0.345,
+ "wheel_y": 0.345,
+ "wheel_inertia": 1.08,
+ "engine": {
+  "idle": 850,
+  "redline": 5600,
+  "limiter": 5900,
+  "inertia": 0.062,
+  "friction_base": 3.9,
+  "friction_rpm": 0.00136,
+  "torque": [
+   [
+    850,
+    83
+   ],
+   [
+    1600,
+    102
+   ],
+   [
+    2400,
+    114
+   ],
+   [
+    3000,
+    118
+   ],
+   [
+    3900,
+    111
+   ],
+   [
+    4800,
+    99
+   ],
+   [
+    5600,
+    78
+   ],
+   [
+    5850,
+    70
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   4.398,
+   2.552,
+   1.638,
+   1.084
+  ],
+  "reverse": 4.22,
+  "final": 4.6,
+  "shift_time": 0.26,
+  "efficiency": 0.93,
+  "clutch_torque": 267
+ },
+ "differential": {
+  "preload": 45,
+  "power_lock": 0.34,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 1.35,
+  "freq_rear": 1.4,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.241,
+  "arb_front": 900.0,
+  "arb_rear": 0.0
+ },
+ "brakes": {
+  "torque": 2380.0,
+  "bias": 0.624,
+  "handbrake": 1410.0
+ },
+ "aero": {
+  "cda": 0.82,
+  "cla_front": -0.08,
+  "cla_rear": -0.05
+ },
+ "tyres": {
+  "compound": "Todoterreno",
+  "mu_long": 1.0,
+  "mu_lat": 0.95,
+  "grip_front": 1.12,
+  "grip_rear": 1.18,
+  "load_sens": 0.13,
+  "slip_ratio_peak": 0.131,
+  "slip_angle_peak_deg": 9.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.475,
+  "temp_opt": 68,
+  "temp_width": 65,
+  "wear_rate": 0.7
+ },
+ "steering": {
+  "lock_deg": 40,
+  "wheel_turns_deg": 440
+ },
+ "cameras": {
+  "cockpit": [
+   0.27,
+   0.985,
+   0.65
+  ],
+  "hood": [
+   0,
+   0.97,
+   -0.6
+  ],
+  "chase_dist": 4.68,
+  "chase_height": 1.8
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.25,
+   0.492,
+   -1.629
+  ],
+  "tail": [
+   0.0,
+   0.62,
+   1.675
+  ],
+  "column": [
+   0.0,
+   0.454,
+   0.891
+  ],
+  "dash": [
+   0.27,
+   0.78,
+   -0.099,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -1.76,
+  "z_rear": 1.86,
+  "belt": 0.82,
+  "glass_front": -0.3,
+  "glass_rear": 1.6005208333333334,
+  "open": true,
+  "engine_z": 0.925,
+  "colors": {
+   "accent": [
+    0.72,
+    0.7,
+    0.64
+   ],
+   "rim": [
+    0.7,
+    0.71,
+    0.72
+   ]
+  }
+ },
+ "tone": 1.06,
+ "paint": 15
+}

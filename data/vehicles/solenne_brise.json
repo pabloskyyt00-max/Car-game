@@ -1,0 +1,207 @@
+{
+ "id": "solenne_brise",
+ "manufacturer": "Solenne",
+ "model": "Brise",
+ "year": 2021,
+ "category": "Deportivo",
+ "price": 64000,
+ "measured": {
+  "brake": 35.4,
+  "index": 665,
+  "lap": 117.15,
+  "lat_g": 1.17,
+  "t_0_100": 4.22,
+  "t_0_200": 13.46,
+  "v_max": 269
+ },
+ "description": "Aluminio, motor central y poco más de 1.100 kilos. No impresiona por la ficha, sino por cómo pasa de una curva a la siguiente sin esfuerzo aparente.",
+ "tech": {
+  "engine": "4 cilindros en línea · 1.8",
+  "aspiration": "Turbo",
+  "position": "Central trasero",
+  "gearbox": "7 marchas"
+ },
+ "scene": "res://assets/car/gen/solenne_brise.glb",
+ "sound_bank": "i4_turbo",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1115,
+ "weight_front": 0.44,
+ "cg_height": 0.442,
+ "dimensions": [
+  1.8,
+  1.238,
+  4.134
+ ],
+ "wheelbase_front_z": -1.28,
+ "wheelbase_rear_z": 1.17,
+ "track_half": 0.785,
+ "wheel_radius": 0.335,
+ "wheel_y": 0.335,
+ "wheel_inertia": 0.99,
+ "engine": {
+  "idle": 850,
+  "redline": 7000,
+  "limiter": 7300,
+  "inertia": 0.112,
+  "friction_base": 11.1,
+  "friction_rpm": 0.00385,
+  "torque": [
+   [
+    850,
+    154
+   ],
+   [
+    1460,
+    284
+   ],
+   [
+    2110,
+    332
+   ],
+   [
+    2600,
+    335
+   ],
+   [
+    4500,
+    333
+   ],
+   [
+    6400,
+    329
+   ],
+   [
+    7000,
+    285
+   ],
+   [
+    7310,
+    230
+   ]
+  ],
+  "turbo_share": 0.45,
+  "turbo_lag": 0.35
+ },
+ "gearbox": {
+  "ratios": [
+   3.709,
+   2.685,
+   2.064,
+   1.616,
+   1.28,
+   1.022,
+   0.821
+  ],
+  "reverse": 3.56,
+  "final": 4.11,
+  "shift_time": 0.08,
+  "efficiency": 0.93,
+  "clutch_torque": 592
+ },
+ "differential": {
+  "preload": 45,
+  "power_lock": 0.34,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 1.75,
+  "freq_rear": 1.85,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.186,
+  "arb_front": 12500.0,
+  "arb_rear": 8400.0
+ },
+ "brakes": {
+  "torque": 4980.0,
+  "bias": 0.646,
+  "handbrake": 2380.0
+ },
+ "aero": {
+  "cda": 0.62,
+  "cla_front": 0.03,
+  "cla_rear": 0.1
+ },
+ "tyres": {
+  "compound": "Altas prestaciones",
+  "mu_long": 1.24,
+  "mu_lat": 1.2,
+  "grip_front": 1,
+  "grip_rear": 1.03,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.105,
+  "slip_angle_peak_deg": 7.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.38,
+  "temp_opt": 82,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 400
+ },
+ "cameras": {
+  "cockpit": [
+   -0.354,
+   0.974,
+   0.44
+  ],
+  "hood": [
+   0,
+   0.904,
+   -1.25
+  ],
+  "chase_dist": 5.15,
+  "chase_height": 1.74
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.665,
+   0.6,
+   -1.773
+  ],
+  "tail": [
+   0.0,
+   0.718,
+   2.1
+  ],
+  "column": [
+   0.0,
+   0.3584,
+   0.9336
+  ],
+  "dash": [
+   -0.354,
+   0.736,
+   -0.367,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.026,
+  "z_rear": 2.108,
+  "belt": 0.8,
+  "glass_front": -0.95,
+  "glass_rear": 1.86,
+  "open": false,
+  "engine_z": 1.07,
+  "colors": {
+   "accent": [
+    0.03,
+    0.1,
+    0.3
+   ],
+   "caliper": [
+    0.02,
+    0.12,
+    0.45
+   ]
+  }
+ },
+ "tone": 1.06,
+ "paint": 1
+}

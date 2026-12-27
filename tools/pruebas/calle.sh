@@ -1,0 +1,2 @@
+# calle.sh "ids…" [nivel=…] : carreras urbanas en paralelo (4 a la vez)
+cd /home/user/vertice; L=$1; shift; for r in $L; do echo "$r"; done | xargs -P 4 -I{} sh -c 'O=/tmp/claude-0/s/934942036064/scratchpad/calle_{}.txt; timeout ${T:-170} godot --headless --audio-driver Dummy --fixed-fps 120 res://tests/street_test.tscn -- carrera={} '"$*"' > $O 2>&1; grep -vE "leaked|^$|Godot Engine|still in use|cleanup|at: clear" $O | cut -c1-${W:-260} | head -${N:-30}'

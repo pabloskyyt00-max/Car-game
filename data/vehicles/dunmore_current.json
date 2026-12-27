@@ -1,0 +1,217 @@
+{
+ "id": "dunmore_current",
+ "manufacturer": "Dunmore",
+ "model": "Current EV",
+ "year": 2023,
+ "category": "Pick-up",
+ "price": 72000,
+ "measured": {
+  "brake": 39.5,
+  "index": 518,
+  "lap": 128.15,
+  "lat_g": 1.06,
+  "t_0_100": 5.49,
+  "t_0_200": 0.0,
+  "v_max": 199
+ },
+ "description": "Tres toneladas que salen como un deportivo sin hacer ruido. Remolca una casa, alimenta la casa y adelanta a la casa; frenarla ya es otro asunto.",
+ "tech": {
+  "engine": "Dos motores eléctricos",
+  "aspiration": "Eléctrico",
+  "position": "Delantero y trasero",
+  "gearbox": "1 marcha directa"
+ },
+ "scene": "res://assets/car/gen/dunmore_current.glb",
+ "sound_bank": "electrico_grave",
+ "drivetrain": "AWD",
+ "awd_front_split": 0.46,
+ "mass": 2980,
+ "weight_front": 0.5,
+ "cg_height": 0.66,
+ "dimensions": [
+  2.02,
+  1.86,
+  5.696
+ ],
+ "wheelbase_front_z": -1.8,
+ "wheelbase_rear_z": 1.8,
+ "track_half": 0.893,
+ "wheel_radius": 0.42,
+ "wheel_y": 0.42,
+ "wheel_inertia": 1.94,
+ "engine": {
+  "idle": 300,
+  "redline": 10500,
+  "limiter": 10700,
+  "inertia": 0.05,
+  "friction_base": 34.6,
+  "friction_rpm": 0.01208,
+  "torque": [
+   [
+    300,
+    1050
+   ],
+   [
+    2800,
+    1050
+   ],
+   [
+    5200,
+    585
+   ],
+   [
+    5860,
+    518
+   ],
+   [
+    6520,
+    463
+   ],
+   [
+    7190,
+    417
+   ],
+   [
+    7850,
+    378
+   ],
+   [
+    8510,
+    343
+   ],
+   [
+    9180,
+    313
+   ],
+   [
+    9840,
+    285
+   ],
+   [
+    10500,
+    261
+   ],
+   [
+    10920,
+    174
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   1.0
+  ],
+  "reverse": 0.96,
+  "final": 8.48,
+  "shift_time": 0.05,
+  "efficiency": 0.9,
+  "clutch_torque": 1665
+ },
+ "differential": {
+  "preload": 60,
+  "power_lock": 0.4,
+  "coast_lock": 0.3
+ },
+ "suspension": {
+  "freq_front": 1.4,
+  "freq_rear": 1.5,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.232,
+  "arb_front": 21900.0,
+  "arb_rear": 16500.0
+ },
+ "brakes": {
+  "torque": 15960.0,
+  "bias": 0.672,
+  "handbrake": 7980.0
+ },
+ "aero": {
+  "cda": 1.1,
+  "cla_front": 0.0,
+  "cla_rear": 0.03
+ },
+ "tyres": {
+  "compound": "Económico",
+  "mu_long": 1.02,
+  "mu_lat": 0.98,
+  "grip_front": 1.16,
+  "grip_rear": 1.14,
+  "load_sens": 0.13,
+  "slip_ratio_peak": 0.12,
+  "slip_angle_peak_deg": 8.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.433,
+  "temp_opt": 70,
+  "temp_width": 65,
+  "wear_rate": 0.8
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 560
+ },
+ "cameras": {
+  "cockpit": [
+   -0.403,
+   1.329,
+   -0.15
+  ],
+  "hood": [
+   0,
+   1.314,
+   -1.92
+  ],
+  "chase_dist": 6.59,
+  "chase_height": 2.05
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.53,
+   1.017,
+   -2.612
+  ],
+  "tail": [
+   0.0,
+   1.177,
+   3.04
+  ],
+  "column": [
+   0.0,
+   0.454,
+   0.891
+  ],
+  "dash": [
+   -0.403,
+   1.139,
+   -0.898,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.648,
+  "z_rear": 3.048,
+  "belt": 1.22,
+  "glass_front": -1.62,
+  "glass_rear": 1.1,
+  "open": false,
+  "engine_z": -1.65,
+  "colors": {
+   "accent": [
+    0.1,
+    0.12,
+    0.14
+   ],
+   "rim": [
+    0.2,
+    0.21,
+    0.22
+   ]
+  }
+ },
+ "tone": 0.94,
+ "paint": 2
+}

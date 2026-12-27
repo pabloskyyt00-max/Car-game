@@ -1,0 +1,205 @@
+{
+ "id": "solenne_rivage",
+ "manufacturer": "Solenne",
+ "model": "Rivage GTS",
+ "year": 1986,
+ "category": "Compacto deportivo",
+ "price": 14200,
+ "measured": {
+  "brake": 40.8,
+  "index": 419,
+  "lap": 135.6,
+  "lat_g": 0.96,
+  "t_0_100": 7.28,
+  "t_0_200": 48.42,
+  "v_max": 201
+ },
+ "description": "Franjas negras, 850 kilos y neumáticos de los de antes. Con 116 caballos dejaba en ridículo a berlinas del triple de precio en cualquier puerto de montaña.",
+ "tech": {
+  "engine": "4 cilindros en línea · 1.6",
+  "aspiration": "Atmosférico",
+  "position": "Delantero transversal",
+  "gearbox": "5 marchas"
+ },
+ "scene": "res://assets/car/gen/solenne_rivage.glb",
+ "sound_bank": "i4_16v",
+ "drivetrain": "FWD",
+ "awd_front_split": 0,
+ "mass": 850,
+ "weight_front": 0.64,
+ "cg_height": 0.47,
+ "dimensions": [
+  1.6,
+  1.329,
+  3.615
+ ],
+ "wheelbase_front_z": -1.18,
+ "wheelbase_rear_z": 1.18,
+ "track_half": 0.719,
+ "wheel_radius": 0.285,
+ "wheel_y": 0.285,
+ "wheel_inertia": 0.61,
+ "engine": {
+  "idle": 900,
+  "redline": 6900,
+  "limiter": 7200,
+  "inertia": 0.067,
+  "friction_base": 4.5,
+  "friction_rpm": 0.00158,
+  "torque": [
+   [
+    900,
+    85
+   ],
+   [
+    2230,
+    114
+   ],
+   [
+    3640,
+    132
+   ],
+   [
+    4700,
+    137
+   ],
+   [
+    5450,
+    135
+   ],
+   [
+    6200,
+    131
+   ],
+   [
+    6900,
+    111
+   ],
+   [
+    7210,
+    92
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.38,
+   2.198,
+   1.548,
+   1.118,
+   0.819
+  ],
+  "reverse": 3.24,
+  "final": 4.57,
+  "shift_time": 0.22,
+  "efficiency": 0.93,
+  "clutch_torque": 296
+ },
+ "differential": {
+  "preload": 40,
+  "power_lock": 0.22,
+  "coast_lock": 0.08
+ },
+ "suspension": {
+  "freq_front": 1.7,
+  "freq_rear": 1.9,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.191,
+  "arb_front": 9300.0,
+  "arb_rear": 8700.0
+ },
+ "brakes": {
+  "torque": 2800.0,
+  "bias": 0.8,
+  "handbrake": 1540.0
+ },
+ "aero": {
+  "cda": 0.6,
+  "cla_front": -0.02,
+  "cla_rear": 0.0
+ },
+ "tyres": {
+  "compound": "Económico",
+  "mu_long": 1.02,
+  "mu_lat": 0.98,
+  "grip_front": 1.06,
+  "grip_rear": 1.04,
+  "load_sens": 0.13,
+  "slip_ratio_peak": 0.12,
+  "slip_angle_peak_deg": 8.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.433,
+  "temp_opt": 70,
+  "temp_width": 65,
+  "wear_rate": 0.8
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 480
+ },
+ "cameras": {
+  "cockpit": [
+   -0.313,
+   0.994,
+   0.457
+  ],
+  "hood": [
+   0,
+   0.952,
+   -1.1
+  ],
+  "chase_dist": 4.68,
+  "chase_height": 1.78
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.56,
+   0.62,
+   -1.76
+  ],
+  "tail": [
+   0.0,
+   0.73,
+   1.73
+  ],
+  "column": [
+   0.0,
+   0.3907,
+   0.9205
+  ],
+  "dash": [
+   -0.313,
+   0.787,
+   -0.244,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -1.878,
+  "z_rear": 1.738,
+  "belt": 0.86,
+  "glass_front": -0.8,
+  "glass_rear": 1.62,
+  "open": false,
+  "engine_z": -1.03,
+  "colors": {
+   "rim": [
+    0.55,
+    0.56,
+    0.57
+   ],
+   "accent": [
+    0.45,
+    0.03,
+    0.02
+   ]
+  }
+ },
+ "tone": 1.06,
+ "paint": 5
+}

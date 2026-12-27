@@ -1,0 +1,222 @@
+{
+ "id": "arrizu_espiral",
+ "manufacturer": "Arrizu",
+ "model": "Espiral",
+ "year": 2024,
+ "category": "Eléctrico",
+ "price": 69500,
+ "measured": {
+  "brake": 35.9,
+  "index": 692,
+  "lap": 115.11,
+  "lat_g": 1.2,
+  "t_0_100": 3.93,
+  "t_0_200": 13.14,
+  "v_max": 237
+ },
+ "description": "Un cupé eléctrico dibujado de un solo trazo, como una caracola. Empuja sin pausa ni ruido, y el centro de gravedad va tan bajo que la carretera parece peraltada.",
+ "tech": {
+  "engine": "Dos motores eléctricos",
+  "aspiration": "Eléctrico",
+  "position": "Delantero y trasero",
+  "gearbox": "1 marcha directa"
+ },
+ "scene": "res://assets/car/gen/arrizu_espiral.glb",
+ "sound_bank": "electrico_agudo",
+ "drivetrain": "AWD",
+ "awd_front_split": 0.4,
+ "mass": 1820,
+ "weight_front": 0.49,
+ "cg_height": 0.42,
+ "dimensions": [
+  1.9,
+  1.284,
+  4.341
+ ],
+ "wheelbase_front_z": -1.36,
+ "wheelbase_rear_z": 1.36,
+ "track_half": 0.832,
+ "wheel_radius": 0.36,
+ "wheel_y": 0.36,
+ "wheel_inertia": 1.22,
+ "engine": {
+  "idle": 300,
+  "redline": 15000,
+  "limiter": 15200,
+  "inertia": 0.05,
+  "friction_base": 22.8,
+  "friction_rpm": 0.00793,
+  "torque": [
+   [
+    300,
+    690
+   ],
+   [
+    3400,
+    690
+   ],
+   [
+    5400,
+    566
+   ],
+   [
+    6600,
+    462
+   ],
+   [
+    7800,
+    389
+   ],
+   [
+    9000,
+    335
+   ],
+   [
+    10200,
+    292
+   ],
+   [
+    11400,
+    258
+   ],
+   [
+    12600,
+    229
+   ],
+   [
+    13800,
+    204
+   ],
+   [
+    15000,
+    183
+   ],
+   [
+    15600,
+    122
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   1.0
+  ],
+  "reverse": 0.96,
+  "final": 8.63,
+  "shift_time": 0.05,
+  "efficiency": 0.9,
+  "clutch_torque": 1125
+ },
+ "differential": {
+  "preload": 60,
+  "power_lock": 0.4,
+  "coast_lock": 0.3
+ },
+ "suspension": {
+  "freq_front": 1.85,
+  "freq_rear": 1.95,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.178,
+  "arb_front": 22900.0,
+  "arb_rear": 17400.0
+ },
+ "brakes": {
+  "torque": 9380.0,
+  "bias": 0.666,
+  "handbrake": 4180.0
+ },
+ "aero": {
+  "cda": 0.56,
+  "cla_front": 0.02,
+  "cla_rear": 0.08
+ },
+ "tyres": {
+  "compound": "Altas prestaciones",
+  "mu_long": 1.24,
+  "mu_lat": 1.2,
+  "grip_front": 1.05,
+  "grip_rear": 1.06,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.105,
+  "slip_angle_peak_deg": 7.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.38,
+  "temp_opt": 82,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 400
+ },
+ "cameras": {
+  "cockpit": [
+   -0.314,
+   0.991,
+   0.35
+  ],
+  "hood": [
+   0,
+   0.95,
+   -1.34
+  ],
+  "chase_dist": 5.34,
+  "chase_height": 1.76
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.668,
+   0.659,
+   -1.925
+  ],
+  "tail": [
+   0.0,
+   0.72,
+   2.2
+  ],
+  "column": [
+   0.0,
+   0.2588,
+   0.9659
+  ],
+  "dash": [
+   -0.314,
+   0.756,
+   -0.457,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.147,
+  "z_rear": 2.194,
+  "belt": 0.87,
+  "glass_front": -1.04,
+  "glass_rear": 1.98,
+  "open": false,
+  "engine_z": -1.21,
+  "colors": {
+   "accent": [
+    0.55,
+    0.16,
+    0.03
+   ],
+   "rim": [
+    0.32,
+    0.33,
+    0.34
+   ],
+   "caliper": [
+    0.55,
+    0.16,
+    0.03
+   ]
+  }
+ },
+ "tone": 1.05,
+ "paint": 0
+}

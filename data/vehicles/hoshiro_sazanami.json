@@ -1,0 +1,206 @@
+{
+ "id": "hoshiro_sazanami",
+ "manufacturer": "Hoshiro",
+ "model": "Sazanami Hybrid",
+ "year": 2023,
+ "category": "Berlina",
+ "price": 33500,
+ "measured": {
+  "brake": 41.8,
+  "index": 449,
+  "lap": 133.29,
+  "lat_g": 0.99,
+  "t_0_100": 6.86,
+  "t_0_200": 27.26,
+  "v_max": 207
+ },
+ "description": "Cuatro litros a los cien si se conduce bien; aquí nadie lo va a conducir bien. El motor eléctrico rellena los huecos y el coche se deja llevar sin una mala reacción.",
+ "tech": {
+  "engine": "4 cilindros en línea · 2.0 híbrido",
+  "aspiration": "Atmosférico e híbrido",
+  "position": "Delantero transversal",
+  "gearbox": "6 marchas"
+ },
+ "scene": "res://assets/car/gen/hoshiro_sazanami.glb",
+ "sound_bank": "i4_24",
+ "drivetrain": "FWD",
+ "awd_front_split": 0,
+ "mass": 1460,
+ "weight_front": 0.6,
+ "cg_height": 0.48,
+ "dimensions": [
+  1.78,
+  1.419,
+  4.591
+ ],
+ "wheelbase_front_z": -1.375,
+ "wheelbase_rear_z": 1.375,
+ "track_half": 0.794,
+ "wheel_radius": 0.33,
+ "wheel_y": 0.33,
+ "wheel_inertia": 0.94,
+ "engine": {
+  "idle": 900,
+  "redline": 6700,
+  "limiter": 7000,
+  "inertia": 0.097,
+  "friction_base": 8.9,
+  "friction_rpm": 0.00311,
+  "torque": [
+   [
+    900,
+    167
+   ],
+   [
+    1460,
+    224
+   ],
+   [
+    2050,
+    261
+   ],
+   [
+    2500,
+    270
+   ],
+   [
+    4250,
+    255
+   ],
+   [
+    6000,
+    229
+   ],
+   [
+    6700,
+    192
+   ],
+   [
+    7000,
+    161
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.02,
+   2.234,
+   1.747,
+   1.39,
+   1.118,
+   0.906
+  ],
+  "reverse": 2.9,
+  "final": 4.6,
+  "shift_time": 0.1,
+  "efficiency": 0.93,
+  "clutch_torque": 495
+ },
+ "differential": {
+  "preload": 40,
+  "power_lock": 0.22,
+  "coast_lock": 0.08
+ },
+ "suspension": {
+  "freq_front": 1.45,
+  "freq_rear": 1.6,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.223,
+  "arb_front": 13100.0,
+  "arb_rear": 9400.0
+ },
+ "brakes": {
+  "torque": 5960.0,
+  "bias": 0.764,
+  "handbrake": 3070.0
+ },
+ "aero": {
+  "cda": 0.56,
+  "cla_front": 0.0,
+  "cla_rear": 0.03
+ },
+ "tyres": {
+  "compound": "Económico",
+  "mu_long": 1.02,
+  "mu_lat": 0.98,
+  "grip_front": 1.08,
+  "grip_rear": 1.06,
+  "load_sens": 0.13,
+  "slip_ratio_peak": 0.12,
+  "slip_angle_peak_deg": 8.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.433,
+  "temp_opt": 70,
+  "temp_width": 65,
+  "wear_rate": 0.8
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 460
+ },
+ "cameras": {
+  "cockpit": [
+   -0.361,
+   1.049,
+   0.375
+  ],
+  "hood": [
+   0,
+   1.004,
+   -1.44
+  ],
+  "chase_dist": 5.57,
+  "chase_height": 1.83
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.657,
+   0.662,
+   -2.176
+  ],
+  "tail": [
+   0.0,
+   0.887,
+   2.285
+  ],
+  "column": [
+   0.0,
+   0.4067,
+   0.9135
+  ],
+  "dash": [
+   -0.361,
+   0.844,
+   -0.47,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.308,
+  "z_rear": 2.283,
+  "belt": 0.92,
+  "glass_front": -1.14,
+  "glass_rear": 2.12,
+  "open": false,
+  "engine_z": -1.225,
+  "colors": {
+   "rim": [
+    0.2,
+    0.21,
+    0.22
+   ],
+   "accent": [
+    0.05,
+    0.1,
+    0.14
+   ]
+  }
+ },
+ "tone": 0.82,
+ "paint": 2
+}

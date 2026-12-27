@@ -1,0 +1,217 @@
+{
+ "id": "moravik_kolos",
+ "manufacturer": "Moravik",
+ "model": "Kolos 4×4",
+ "year": 2019,
+ "category": "Camión de raid",
+ "price": 640000,
+ "measured": {
+  "brake": 57.7,
+  "index": 231,
+  "lap": 149.69,
+  "lat_g": 0.7,
+  "t_0_100": 8.68,
+  "t_0_200": 0.0,
+  "v_max": 158
+ },
+ "description": "Ocho toneladas y media que cruzan el desierto a 140 por hora, saltando. Las dunas se apartan. En un circuito es un error maravilloso: ocupa todo lo que frena.",
+ "tech": {
+  "engine": "6 cilindros en línea · 13.0 diésel",
+  "aspiration": "Turbodiésel",
+  "position": "Delantero central",
+  "gearbox": "12 marchas"
+ },
+ "scene": "res://assets/car/gen/moravik_kolos.glb",
+ "sound_bank": "i6_diesel",
+ "drivetrain": "AWD",
+ "awd_front_split": 0.45,
+ "mass": 8700,
+ "weight_front": 0.52,
+ "cg_height": 1.22,
+ "dimensions": [
+  2.5,
+  3.15,
+  6.72
+ ],
+ "wheelbase_front_z": -1.95,
+ "wheelbase_rear_z": 1.95,
+ "track_half": 1.02,
+ "wheel_radius": 0.62,
+ "wheel_y": 0.62,
+ "wheel_inertia": 6.25,
+ "engine": {
+  "idle": 700,
+  "redline": 2500,
+  "limiter": 2800,
+  "inertia": 0.955,
+  "friction_base": 132.0,
+  "friction_rpm": 0.046,
+  "torque": [
+   [
+    700,
+    2000
+   ],
+   [
+    980,
+    3440
+   ],
+   [
+    1280,
+    3860
+   ],
+   [
+    1500,
+    4000
+   ],
+   [
+    1900,
+    3617
+   ],
+   [
+    2300,
+    2993
+   ],
+   [
+    2500,
+    2619
+   ],
+   [
+    2610,
+    2095
+   ]
+  ],
+  "turbo_share": 0.38,
+  "turbo_lag": 0.35
+ },
+ "gearbox": {
+  "ratios": [
+   7.057,
+   5.427,
+   4.381,
+   3.591,
+   2.97,
+   2.474,
+   2.07,
+   1.74,
+   1.467,
+   1.241,
+   1.052,
+   0.895
+  ],
+  "reverse": 6.77,
+  "final": 4.6,
+  "shift_time": 0.14,
+  "efficiency": 0.9,
+  "clutch_torque": 6090
+ },
+ "differential": {
+  "preload": 60,
+  "power_lock": 0.32,
+  "coast_lock": 0.18
+ },
+ "suspension": {
+  "freq_front": 1.35,
+  "freq_rear": 1.4,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.241,
+  "arb_front": 65100.0,
+  "arb_rear": 48500.0
+ },
+ "brakes": {
+  "torque": 53970.0,
+  "bias": 0.8,
+  "handbrake": 34390.0
+ },
+ "aero": {
+  "cda": 4.6,
+  "cla_front": 0.0,
+  "cla_rear": 0.0
+ },
+ "tyres": {
+  "compound": "Todoterreno",
+  "mu_long": 1.0,
+  "mu_lat": 0.95,
+  "grip_front": 1.0,
+  "grip_rear": 1.0,
+  "load_sens": 0.13,
+  "slip_ratio_peak": 0.131,
+  "slip_angle_peak_deg": 9.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.475,
+  "temp_opt": 68,
+  "temp_width": 65,
+  "wear_rate": 0.7
+ },
+ "steering": {
+  "lock_deg": 34,
+  "wheel_turns_deg": 720
+ },
+ "cameras": {
+  "cockpit": [
+   -0.62,
+   2.285,
+   -2.23
+  ],
+  "hood": [
+   0,
+   1.7,
+   -3.58
+  ],
+  "chase_dist": 7.53,
+  "chase_height": 2.7
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.91,
+   1.29,
+   -3.322
+  ],
+  "tail": [
+   0.0,
+   1.4,
+   3.23
+  ],
+  "column": [
+   0.0,
+   0.6157,
+   0.788
+  ],
+  "dash": [
+   -0.62,
+   2.0,
+   -2.878,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -3.46,
+  "z_rear": 3.26,
+  "belt": 1.98,
+  "glass_front": -3.28,
+  "glass_rear": 3.22,
+  "open": false,
+  "engine_z": -1.8,
+  "colors": {
+   "livery": [
+    0.02,
+    0.12,
+    0.34
+   ],
+   "accent": [
+    0.45,
+    0.03,
+    0.02
+   ],
+   "rim2": [
+    0.1,
+    0.1,
+    0.105
+   ]
+  }
+ },
+ "tone": 0.66,
+ "paint": 1
+}

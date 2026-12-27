@@ -1,0 +1,208 @@
+{
+ "id": "norrland_fjell",
+ "manufacturer": "Norrland",
+ "model": "Fjell 35",
+ "year": 2021,
+ "category": "SUV",
+ "price": 54000,
+ "measured": {
+  "brake": 46.5,
+  "index": 412,
+  "lap": 136.07,
+  "lat_g": 0.89,
+  "t_0_100": 6.58,
+  "t_0_200": 26.64,
+  "v_max": 240
+ },
+ "description": "Más de dos toneladas y el centro de gravedad muy alto: balancea, cabecea y exige suavidad. A cambio, la tracción total no se inmuta cuando llueve o cuando se pisa la hierba.",
+ "tech": {
+  "engine": "V6 · 3.5",
+  "aspiration": "Atmosférico",
+  "position": "Delantero longitudinal",
+  "gearbox": "8 marchas"
+ },
+ "scene": "res://assets/car/gen/norrland_fjell.glb",
+ "sound_bank": "v6_35",
+ "drivetrain": "AWD",
+ "awd_front_split": 0.42,
+ "mass": 2180,
+ "weight_front": 0.53,
+ "cg_height": 0.7,
+ "dimensions": [
+  1.956,
+  1.779,
+  4.69
+ ],
+ "wheelbase_front_z": -1.44,
+ "wheelbase_rear_z": 1.42,
+ "track_half": 0.83,
+ "wheel_radius": 0.385,
+ "wheel_y": 0.385,
+ "wheel_inertia": 1.5,
+ "engine": {
+  "idle": 700,
+  "redline": 6700,
+  "limiter": 6900,
+  "inertia": 0.18,
+  "friction_base": 13.8,
+  "friction_rpm": 0.00481,
+  "torque": [
+   [
+    700,
+    250
+   ],
+   [
+    1500,
+    325
+   ],
+   [
+    2500,
+    380
+   ],
+   [
+    3600,
+    418
+   ],
+   [
+    4700,
+    414
+   ],
+   [
+    5600,
+    394
+   ],
+   [
+    6300,
+    360
+   ],
+   [
+    6900,
+    300
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   4.7,
+   3.0,
+   2.1,
+   1.65,
+   1.29,
+   1.0,
+   0.84,
+   0.67
+  ],
+  "reverse": 4.51,
+  "final": 3.7,
+  "shift_time": 0.2,
+  "efficiency": 0.9,
+  "clutch_torque": 780
+ },
+ "differential": {
+  "preload": 40,
+  "power_lock": 0.22,
+  "coast_lock": 0.12
+ },
+ "suspension": {
+  "freq_front": 1.4,
+  "freq_rear": 1.5,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.232,
+  "arb_front": 24600.0,
+  "arb_rear": 15500.0
+ },
+ "brakes": {
+  "torque": 10290.0,
+  "bias": 0.755,
+  "handbrake": 5350.0
+ },
+ "aero": {
+  "cda": 1.05,
+  "cla_front": 0.0,
+  "cla_rear": 0.0
+ },
+ "tyres": {
+  "compound": "Todoterreno",
+  "mu_long": 1.0,
+  "mu_lat": 0.95,
+  "grip_front": 1.03,
+  "grip_rear": 1.03,
+  "load_sens": 0.13,
+  "slip_ratio_peak": 0.131,
+  "slip_angle_peak_deg": 9.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.475,
+  "temp_opt": 68,
+  "temp_width": 65,
+  "wear_rate": 0.7
+ },
+ "steering": {
+  "lock_deg": 37,
+  "wheel_turns_deg": 540
+ },
+ "cameras": {
+  "cockpit": [
+   -0.39,
+   1.285,
+   0.43
+  ],
+  "hood": [
+   0,
+   1.268,
+   -1.3
+  ],
+  "chase_dist": 5.67,
+  "chase_height": 2.01
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.743,
+   0.914,
+   -2.159
+  ],
+  "tail": [
+   0.0,
+   1.009,
+   2.38
+  ],
+  "column": [
+   0.0,
+   0.454,
+   0.891
+  ],
+  "dash": [
+   -0.39,
+   1.077,
+   -0.357,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.308,
+  "z_rear": 2.383,
+  "belt": 1.155,
+  "glass_front": -1.0,
+  "glass_rear": 2.27,
+  "open": false,
+  "engine_z": -1.29,
+  "colors": {
+   "accent": [
+    0.13,
+    0.115,
+    0.1
+   ],
+   "caliper": [
+    0.1,
+    0.1,
+    0.11
+   ]
+  }
+ },
+ "tone": 1.0,
+ "paint": 2
+}

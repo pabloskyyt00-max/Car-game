@@ -1,0 +1,211 @@
+{
+ "id": "dunmore_cottonmouth",
+ "manufacturer": "Dunmore",
+ "model": "Cottonmouth V10",
+ "year": 1996,
+ "category": "Superdeportivo",
+ "price": 96000,
+ "measured": {
+  "brake": 36.4,
+  "index": 695,
+  "lap": 114.85,
+  "lat_g": 1.17,
+  "t_0_100": 3.97,
+  "t_0_200": 12.53,
+  "v_max": 289
+ },
+ "description": "Ocho litros, escape lateral que quema las pantorrillas y ni una sola ayuda electrónica. No perdona una siesta: a media vuelta de gas ya te está midiendo.",
+ "tech": {
+  "engine": "V10 · 8.0",
+  "aspiration": "Atmosférico",
+  "position": "Delantero central",
+  "gearbox": "6 marchas"
+ },
+ "scene": "res://assets/car/gen/dunmore_cottonmouth.glb",
+ "sound_bank": "v10_84",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1530,
+ "weight_front": 0.49,
+ "cg_height": 0.45,
+ "dimensions": [
+  1.92,
+  1.145,
+  4.429
+ ],
+ "wheelbase_front_z": -1.22,
+ "wheelbase_rear_z": 1.22,
+ "track_half": 0.819,
+ "wheel_radius": 0.345,
+ "wheel_y": 0.345,
+ "wheel_inertia": 1.08,
+ "engine": {
+  "idle": 650,
+  "redline": 6000,
+  "limiter": 6300,
+  "inertia": 0.188,
+  "friction_base": 21.9,
+  "friction_rpm": 0.00764,
+  "torque": [
+   [
+    650,
+    412
+   ],
+   [
+    1720,
+    550
+   ],
+   [
+    2850,
+    641
+   ],
+   [
+    3700,
+    664
+   ],
+   [
+    4450,
+    643
+   ],
+   [
+    5200,
+    608
+   ],
+   [
+    6000,
+    483
+   ],
+   [
+    6270,
+    425
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.136,
+   2.242,
+   1.705,
+   1.322,
+   1.037,
+   0.821
+  ],
+  "reverse": 3.01,
+  "final": 3.19,
+  "shift_time": 0.18,
+  "efficiency": 0.93,
+  "clutch_torque": 1086
+ },
+ "differential": {
+  "preload": 60,
+  "power_lock": 0.42,
+  "coast_lock": 0.28
+ },
+ "suspension": {
+  "freq_front": 1.65,
+  "freq_rear": 1.65,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.196,
+  "arb_front": 16900.0,
+  "arb_rear": 8400.0
+ },
+ "brakes": {
+  "torque": 7250.0,
+  "bias": 0.7,
+  "handbrake": 3370.0
+ },
+ "aero": {
+  "cda": 0.86,
+  "cla_front": -0.02,
+  "cla_rear": 0.06
+ },
+ "tyres": {
+  "compound": "Altas prestaciones",
+  "mu_long": 1.24,
+  "mu_lat": 1.2,
+  "grip_front": 1.03,
+  "grip_rear": 1.06,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.105,
+  "slip_angle_peak_deg": 7.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.38,
+  "temp_opt": 82,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 440
+ },
+ "cameras": {
+  "cockpit": [
+   -0.357,
+   0.945,
+   0.71
+  ],
+  "hood": [
+   0,
+   0.983,
+   -0.42
+  ],
+  "chase_dist": 5.42,
+  "chase_height": 1.69
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.724,
+   0.642,
+   -1.562
+  ],
+  "tail": [
+   0.0,
+   0.66,
+   2.37
+  ],
+  "column": [
+   0.0,
+   0.342,
+   0.9397
+  ],
+  "dash": [
+   -0.357,
+   0.775,
+   0.316,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.075,
+  "z_rear": 2.354,
+  "belt": 0.85,
+  "glass_front": -0.12,
+  "glass_rear": 1.52,
+  "open": false,
+  "engine_z": -1.07,
+  "colors": {
+   "livery": [
+    0.76,
+    0.75,
+    0.72
+   ],
+   "accent": [
+    0.04,
+    0.04,
+    0.045
+   ],
+   "rim": [
+    0.5,
+    0.51,
+    0.52
+   ]
+  }
+ },
+ "tone": 0.98,
+ "paint": 0
+}

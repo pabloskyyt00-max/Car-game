@@ -1,0 +1,199 @@
+{
+ "id": "kessin_630l",
+ "manufacturer": "Kessin",
+ "model": "630 L",
+ "year": 1969,
+ "category": "Clásico de lujo",
+ "price": 98000,
+ "measured": {
+  "brake": 42.2,
+  "index": 443,
+  "lap": 133.8,
+  "lat_g": 0.94,
+  "t_0_100": 6.54,
+  "t_0_200": 27.91,
+  "v_max": 232
+ },
+ "description": "Una limusina de embajada con el motor de la limusina aún más grande. En 1969 adelantaba a los deportivos con cuatro ministros a bordo y sin derramar el café.",
+ "tech": {
+  "engine": "V8 · 6.3",
+  "aspiration": "Inyección mecánica",
+  "position": "Delantero longitudinal",
+  "gearbox": "4 marchas"
+ },
+ "scene": "res://assets/car/gen/kessin_630l.glb",
+ "sound_bank": "v8_clasico",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1780,
+ "weight_front": 0.54,
+ "cg_height": 0.52,
+ "dimensions": [
+  1.83,
+  1.43,
+  5.292
+ ],
+ "wheelbase_front_z": -1.49,
+ "wheelbase_rear_z": 1.49,
+ "track_half": 0.837,
+ "wheel_radius": 0.345,
+ "wheel_y": 0.345,
+ "wheel_inertia": 1.08,
+ "engine": {
+  "idle": 650,
+  "redline": 5200,
+  "limiter": 5500,
+  "inertia": 0.15,
+  "friction_base": 16.5,
+  "friction_rpm": 0.00575,
+  "torque": [
+   [
+    650,
+    350
+   ],
+   [
+    1400,
+    432
+   ],
+   [
+    2200,
+    482
+   ],
+   [
+    2800,
+    500
+   ],
+   [
+    3400,
+    477
+   ],
+   [
+    4000,
+    439
+   ],
+   [
+    5200,
+    288
+   ],
+   [
+    5430,
+    307
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   2.595,
+   1.658,
+   1.15,
+   0.819
+  ],
+  "reverse": 2.49,
+  "final": 3.62,
+  "shift_time": 0.28,
+  "efficiency": 0.93,
+  "clutch_torque": 840
+ },
+ "differential": {
+  "preload": 45,
+  "power_lock": 0.34,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 1.3,
+  "freq_rear": 1.3,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.252,
+  "arb_front": 12800.0,
+  "arb_rear": 1400.0
+ },
+ "brakes": {
+  "torque": 7110.0,
+  "bias": 0.693,
+  "handbrake": 3920.0
+ },
+ "aero": {
+  "cda": 0.82,
+  "cla_front": -0.05,
+  "cla_rear": -0.05
+ },
+ "tyres": {
+  "compound": "Clásico",
+  "mu_long": 0.95,
+  "mu_lat": 0.91,
+  "grip_front": 1.12,
+  "grip_rear": 1.14,
+  "load_sens": 0.14,
+  "slip_ratio_peak": 0.146,
+  "slip_angle_peak_deg": 10.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.528,
+  "temp_opt": 65,
+  "temp_width": 65,
+  "wear_rate": 0.9
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 500
+ },
+ "cameras": {
+  "cockpit": [
+   -0.371,
+   1.065,
+   0.635
+  ],
+  "hood": [
+   0,
+   1.08,
+   -1.02
+  ],
+  "chase_dist": 6.22,
+  "chase_height": 1.83
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.68,
+   0.66,
+   -2.259
+  ],
+  "tail": [
+   0.0,
+   0.67,
+   2.83
+  ],
+  "column": [
+   0.0,
+   0.4067,
+   0.9135
+  ],
+  "dash": [
+   -0.371,
+   0.86,
+   -0.13,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -2.403,
+  "z_rear": 2.889,
+  "belt": 0.95,
+  "glass_front": -0.72,
+  "glass_rear": 1.66,
+  "open": false,
+  "engine_z": -1.34,
+  "colors": {
+   "accent": [
+    0.36,
+    0.2,
+    0.08
+   ]
+  }
+ },
+ "tone": 0.9,
+ "paint": 7
+}

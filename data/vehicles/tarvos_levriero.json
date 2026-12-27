@@ -1,0 +1,205 @@
+{
+ "id": "tarvos_levriero",
+ "manufacturer": "Tarvos",
+ "model": "Levriero TT",
+ "year": 1987,
+ "category": "Superdeportivo",
+ "price": 1680000,
+ "measured": {
+  "brake": 35.1,
+  "index": 727,
+  "lap": 112.47,
+  "lat_g": 1.18,
+  "t_0_100": 4.33,
+  "t_0_200": 10.3,
+  "v_max": 322
+ },
+ "description": "Kevlar sin pulir, cordones en vez de tiradores y dos turbos que duermen hasta las 4.000. Cuando despiertan, el mundo se estrecha de golpe.",
+ "tech": {
+  "engine": "V8 · 2.9",
+  "aspiration": "Biturbo",
+  "position": "Central trasero",
+  "gearbox": "5 marchas"
+ },
+ "scene": "res://assets/car/gen/tarvos_levriero.glb",
+ "sound_bank": "v8_plano",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1100,
+ "weight_front": 0.42,
+ "cg_height": 0.4,
+ "dimensions": [
+  1.97,
+  1.123,
+  4.424
+ ],
+ "wheelbase_front_z": -1.225,
+ "wheelbase_rear_z": 1.225,
+ "track_half": 0.801,
+ "wheel_radius": 0.335,
+ "wheel_y": 0.335,
+ "wheel_inertia": 0.99,
+ "engine": {
+  "idle": 950,
+  "redline": 7750,
+  "limiter": 7950,
+  "inertia": 0.168,
+  "friction_base": 19.0,
+  "friction_rpm": 0.00664,
+  "torque": [
+   [
+    950,
+    265
+   ],
+   [
+    2020,
+    490
+   ],
+   [
+    3150,
+    571
+   ],
+   [
+    4000,
+    577
+   ],
+   [
+    5500,
+    550
+   ],
+   [
+    7000,
+    480
+   ],
+   [
+    7750,
+    408
+   ],
+   [
+    8100,
+    336
+   ]
+  ],
+  "turbo_share": 0.72,
+  "turbo_lag": 0.8
+ },
+ "gearbox": {
+  "ratios": [
+   3.41,
+   2.213,
+   1.556,
+   1.122,
+   0.821
+  ],
+  "reverse": 3.27,
+  "final": 3.68,
+  "shift_time": 0.17,
+  "efficiency": 0.93,
+  "clutch_torque": 956
+ },
+ "differential": {
+  "preload": 70,
+  "power_lock": 0.42,
+  "coast_lock": 0.32
+ },
+ "suspension": {
+  "freq_front": 1.85,
+  "freq_rear": 1.95,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.178,
+  "arb_front": 13100.0,
+  "arb_rear": 9600.0
+ },
+ "brakes": {
+  "torque": 5130.0,
+  "bias": 0.606,
+  "handbrake": 2350.0
+ },
+ "aero": {
+  "cda": 0.66,
+  "cla_front": 0.05,
+  "cla_rear": 0.2
+ },
+ "tyres": {
+  "compound": "Altas prestaciones",
+  "mu_long": 1.24,
+  "mu_lat": 1.2,
+  "grip_front": 1.0,
+  "grip_rear": 1.02,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.105,
+  "slip_angle_peak_deg": 7.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.38,
+  "temp_opt": 82,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 440
+ },
+ "cameras": {
+  "cockpit": [
+   -0.325,
+   0.853,
+   0.32
+  ],
+  "hood": [
+   0,
+   0.828,
+   -1.22
+  ],
+  "chase_dist": 5.42,
+  "chase_height": 1.68
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.64,
+   0.405,
+   -1.923
+  ],
+  "tail": [
+   0.0,
+   0.7,
+   2.225
+  ],
+  "column": [
+   0.0,
+   0.2588,
+   0.9659
+  ],
+  "dash": [
+   -0.325,
+   0.7,
+   -0.338,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -2.204,
+  "z_rear": 2.221,
+  "belt": 0.82,
+  "glass_front": -0.92,
+  "glass_rear": 1.62,
+  "open": false,
+  "engine_z": 1.125,
+  "colors": {
+   "accent": [
+    0.05,
+    0.05,
+    0.055
+   ],
+   "rim": [
+    0.5,
+    0.51,
+    0.52
+   ]
+  }
+ },
+ "tone": 1.0,
+ "paint": 15
+}

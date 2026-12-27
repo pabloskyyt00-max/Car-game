@@ -1,0 +1,207 @@
+{
+ "id": "tarvos_seren_gt",
+ "manufacturer": "Tarvos",
+ "model": "Seren GT",
+ "year": 2024,
+ "category": "Superdeportivo",
+ "price": 214000,
+ "measured": {
+  "brake": 34.5,
+  "index": 759,
+  "lap": 110.07,
+  "lat_g": 1.17,
+  "t_0_100": 3.78,
+  "t_0_200": 9.64,
+  "v_max": 335
+ },
+ "description": "Superdeportivo de motor central y puesto de conducción centrado. V8 atmosférico que respira hasta 8600 rpm y un eje trasero que lo aguanta casi todo.",
+ "scene": "res://assets/car/seren_gt.glb",
+ "sound_bank": "v8_flatplane",
+ "drivetrain": "RWD",
+ "awd_front_split": 0.0,
+ "mass": 1435,
+ "weight_front": 0.425,
+ "cg_height": 0.44,
+ "dimensions": [
+  2.08,
+  1.15,
+  4.34
+ ],
+ "wheelbase_front_z": -1.485,
+ "wheelbase_rear_z": 1.314,
+ "track_half": 0.895,
+ "wheel_radius": 0.372,
+ "wheel_y": 0.384,
+ "wheel_inertia": 1.35,
+ "engine": {
+  "idle": 900,
+  "redline": 8400,
+  "limiter": 8650,
+  "inertia": 0.115,
+  "friction_base": 18.0,
+  "friction_rpm": 0.0062,
+  "torque": [
+   [
+    800,
+    310
+   ],
+   [
+    1500,
+    385
+   ],
+   [
+    2500,
+    440
+   ],
+   [
+    3500,
+    485
+   ],
+   [
+    4500,
+    520
+   ],
+   [
+    5500,
+    540
+   ],
+   [
+    6250,
+    545
+   ],
+   [
+    7000,
+    528
+   ],
+   [
+    7800,
+    492
+   ],
+   [
+    8300,
+    458
+   ],
+   [
+    8700,
+    405
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.14,
+   2.19,
+   1.66,
+   1.31,
+   1.07,
+   0.89,
+   0.74
+  ],
+  "reverse": 3.0,
+  "final": 4.05,
+  "shift_time": 0.09,
+  "efficiency": 0.93,
+  "clutch_torque": 900
+ },
+ "differential": {
+  "preload": 60,
+  "power_lock": 0.42,
+  "coast_lock": 0.28
+ },
+ "suspension": {
+  "freq_front": 2.15,
+  "freq_rear": 2.3,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.16,
+  "arb_front": 26000,
+  "arb_rear": 17000
+ },
+ "brakes": {
+  "torque": 7600,
+  "bias": 0.62,
+  "handbrake": 3600
+ },
+ "aero": {
+  "cda": 0.7,
+  "cla_front": 0.28,
+  "cla_rear": 0.62
+ },
+ "tyres": {
+  "compound": "Altas prestaciones",
+  "mu_long": 1.24,
+  "mu_lat": 1.2,
+  "grip_front": 1.0,
+  "grip_rear": 1.09,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.105,
+  "slip_angle_peak_deg": 7.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.38,
+  "temp_opt": 82,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 34,
+  "wheel_turns_deg": 400
+ },
+ "cameras": {
+  "cockpit": [
+   0,
+   1.02,
+   -0.44
+  ],
+  "hood": [
+   0.0,
+   1.03,
+   -1.62
+  ],
+  "chase_dist": 5.4,
+  "chase_height": 1.75
+ },
+ "tech": {
+  "engine": "V8 de cigüeñal plano · 4.5",
+  "aspiration": "Atmosférico",
+  "position": "Central trasero",
+  "gearbox": "7 marchas"
+ },
+ "visual": {
+  "gen": false,
+  "hub_scale": 0.384,
+  "lamp": [
+   0.66,
+   0.66,
+   -2.12
+  ],
+  "tail": [
+   0,
+   0.85,
+   2.15
+  ],
+  "column": [
+   0,
+   0.3694,
+   0.9293
+  ],
+  "dash": [
+   0,
+   0.808,
+   -1.175,
+   -16,
+   0.3
+  ],
+  "dash_type": "modern",
+  "z_front": -2.38,
+  "z_rear": 1.92,
+  "belt": 0.8,
+  "glass_front": -1.2,
+  "glass_rear": 1.0,
+  "open": false,
+  "engine_z": 0.9,
+  "colors": {}
+ },
+ "paint": 0
+}

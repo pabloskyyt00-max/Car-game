@@ -1,0 +1,212 @@
+{
+ "id": "rourke_touring",
+ "manufacturer": "Rourke",
+ "model": "Monsoon Supercar",
+ "year": 2018,
+ "category": "Turismo de carreras",
+ "price": 375000,
+ "measured": {
+  "brake": 33.7,
+  "index": 895,
+  "lap": 99.91,
+  "lat_g": 1.49,
+  "t_0_100": 3.61,
+  "t_0_200": 8.88,
+  "v_max": 304
+ },
+ "description": "Mil kilómetros alrededor de una montaña, con un muro a cada lado y canguros en el arcén. Diferencial bloqueado, slicks duros y 640 caballos que no se sirven a medias.",
+ "tech": {
+  "engine": "V8 · 5.0",
+  "aspiration": "Atmosférico",
+  "position": "Delantero longitudinal",
+  "gearbox": "6 marchas"
+ },
+ "scene": "res://assets/car/gen/rourke_touring.glb",
+ "sound_bank": "v8_carreras",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1410,
+ "weight_front": 0.53,
+ "cg_height": 0.4,
+ "dimensions": [
+  1.92,
+  1.523,
+  5.19
+ ],
+ "wheelbase_front_z": -1.41,
+ "wheelbase_rear_z": 1.41,
+ "track_half": 0.825,
+ "wheel_radius": 0.345,
+ "wheel_y": 0.345,
+ "wheel_inertia": 0.86,
+ "engine": {
+  "idle": 1300,
+  "redline": 7500,
+  "limiter": 7700,
+  "inertia": 0.187,
+  "friction_base": 21.8,
+  "friction_rpm": 0.00759,
+  "torque": [
+   [
+    1300,
+    409
+   ],
+   [
+    2840,
+    547
+   ],
+   [
+    4470,
+    637
+   ],
+   [
+    5700,
+    660
+   ],
+   [
+    6550,
+    640
+   ],
+   [
+    7400,
+    607
+   ],
+   [
+    7840,
+    425
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   2.671,
+   1.986,
+   1.56,
+   1.247,
+   1.007,
+   0.819
+  ],
+  "reverse": 2.56,
+  "final": 3.97,
+  "shift_time": 0.06,
+  "efficiency": 0.93,
+  "clutch_torque": 1080
+ },
+ "differential": {
+  "preload": 170,
+  "power_lock": 0.66,
+  "coast_lock": 0.6
+ },
+ "suspension": {
+  "freq_front": 2.6,
+  "freq_rear": 2.5,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.145,
+  "arb_front": 43900.0,
+  "arb_rear": 8200.0
+ },
+ "brakes": {
+  "torque": 8830.0,
+  "bias": 0.734,
+  "handbrake": 3100.0
+ },
+ "aero": {
+  "cda": 0.98,
+  "cla_front": 0.6,
+  "cla_rear": 0.85
+ },
+ "tyres": {
+  "compound": "Slick",
+  "mu_long": 1.56,
+  "mu_lat": 1.52,
+  "grip_front": 1.03,
+  "grip_rear": 1.0,
+  "load_sens": 0.09,
+  "slip_ratio_peak": 0.087,
+  "slip_angle_peak_deg": 6.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.317,
+  "temp_opt": 90,
+  "temp_width": 65,
+  "wear_rate": 1.7
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 360
+ },
+ "cameras": {
+  "cockpit": [
+   0.378,
+   1.02,
+   0.533
+  ],
+  "hood": [
+   0,
+   1.014,
+   -1.1
+  ],
+  "chase_dist": 6.12,
+  "chase_height": 1.88
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.718,
+   0.666,
+   -2.116
+  ],
+  "tail": [
+   0.0,
+   0.855,
+   2.51
+  ],
+  "column": [
+   0.0,
+   0.342,
+   0.9397
+  ],
+  "dash": [
+   0.378,
+   0.845,
+   -0.357,
+   0,
+   0.235
+  ],
+  "dash_type": "race",
+  "z_front": -2.5,
+  "z_rear": 2.69,
+  "belt": 0.92,
+  "glass_front": -0.8,
+  "glass_rear": 1.88,
+  "open": false,
+  "engine_z": -1.26,
+  "colors": {
+   "livery": [
+    0.03,
+    0.16,
+    0.1
+   ],
+   "accent": [
+    0.6,
+    0.46,
+    0.02
+   ],
+   "rim": [
+    0.62,
+    0.5,
+    0.16
+   ],
+   "rim2": [
+    0.82,
+    0.82,
+    0.8
+   ]
+  }
+ },
+ "tone": 0.98,
+ "paint": 5
+}

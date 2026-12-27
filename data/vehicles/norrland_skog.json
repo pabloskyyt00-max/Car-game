@@ -1,0 +1,205 @@
+{
+ "id": "norrland_skog",
+ "manufacturer": "Norrland",
+ "model": "Skog Turbo",
+ "year": 1991,
+ "category": "Familiar",
+ "price": 8900,
+ "measured": {
+  "brake": 45.0,
+  "index": 373,
+  "lap": 139.06,
+  "lat_g": 0.95,
+  "t_0_100": 8.05,
+  "t_0_200": 55.43,
+  "v_max": 203
+ },
+ "description": "Un ladrillo sueco indestructible. Tracción trasera, turbo y radio de giro de taxi: el sueño de cualquiera que quiera aprender a cruzar un coche sin gastar mucho.",
+ "tech": {
+  "engine": "4 cilindros en línea · 2.3",
+  "aspiration": "Turbo",
+  "position": "Delantero longitudinal",
+  "gearbox": "5 marchas"
+ },
+ "scene": "res://assets/car/gen/norrland_skog.glb",
+ "sound_bank": "i4_turbo",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1430,
+ "weight_front": 0.53,
+ "cg_height": 0.52,
+ "dimensions": [
+  1.75,
+  1.514,
+  4.814
+ ],
+ "wheelbase_front_z": -1.38,
+ "wheelbase_rear_z": 1.31,
+ "track_half": 0.769,
+ "wheel_radius": 0.306,
+ "wheel_y": 0.306,
+ "wheel_inertia": 0.75,
+ "engine": {
+  "idle": 800,
+  "redline": 5900,
+  "limiter": 6200,
+  "inertia": 0.096,
+  "friction_base": 8.7,
+  "friction_rpm": 0.00304,
+  "torque": [
+   [
+    800,
+    121
+   ],
+   [
+    1710,
+    224
+   ],
+   [
+    2670,
+    261
+   ],
+   [
+    3400,
+    264
+   ],
+   [
+    4150,
+    256
+   ],
+   [
+    4900,
+    237
+   ],
+   [
+    5900,
+    176
+   ],
+   [
+    6170,
+    166
+   ]
+  ],
+  "turbo_share": 0.35,
+  "turbo_lag": 0.55
+ },
+ "gearbox": {
+  "ratios": [
+   3.384,
+   2.201,
+   1.55,
+   1.119,
+   0.82
+  ],
+  "reverse": 3.25,
+  "final": 4.19,
+  "shift_time": 0.26,
+  "efficiency": 0.93,
+  "clutch_torque": 486
+ },
+ "differential": {
+  "preload": 45,
+  "power_lock": 0.34,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 1.35,
+  "freq_rear": 1.45,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.241,
+  "arb_front": 11500.0,
+  "arb_rear": 5600.0
+ },
+ "brakes": {
+  "torque": 4980.0,
+  "bias": 0.711,
+  "handbrake": 2790.0
+ },
+ "aero": {
+  "cda": 0.82,
+  "cla_front": 0.0,
+  "cla_rear": 0.03
+ },
+ "tyres": {
+  "compound": "Económico",
+  "mu_long": 1.02,
+  "mu_lat": 0.98,
+  "grip_front": 1,
+  "grip_rear": 1.03,
+  "load_sens": 0.13,
+  "slip_ratio_peak": 0.12,
+  "slip_angle_peak_deg": 8.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.433,
+  "temp_opt": 70,
+  "temp_width": 65,
+  "wear_rate": 0.8
+ },
+ "steering": {
+  "lock_deg": 40,
+  "wheel_turns_deg": 560
+ },
+ "cameras": {
+  "cockpit": [
+   0.348,
+   1.009,
+   0.422
+  ],
+  "hood": [
+   0,
+   1.029,
+   -1.22
+  ],
+  "chase_dist": 5.78,
+  "chase_height": 1.88
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.61,
+   0.68,
+   -2.345
+  ],
+  "tail": [
+   0.0,
+   0.78,
+   2.42
+  ],
+  "column": [
+   0.0,
+   0.3746,
+   0.9272
+  ],
+  "dash": [
+   0.348,
+   0.846,
+   -0.386,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.388,
+  "z_rear": 2.426,
+  "belt": 0.925,
+  "glass_front": -0.92,
+  "glass_rear": 2.38,
+  "open": false,
+  "engine_z": -1.23,
+  "colors": {
+   "accent": [
+    0.12,
+    0.09,
+    0.06
+   ],
+   "rim": [
+    0.5,
+    0.51,
+    0.52
+   ]
+  }
+ },
+ "tone": 0.9,
+ "paint": 13
+}

@@ -1,0 +1,204 @@
+{
+ "id": "haneul_sanmaek",
+ "manufacturer": "Haneul",
+ "model": "Sanmaek 7",
+ "year": 2021,
+ "category": "SUV",
+ "price": 44900,
+ "measured": {
+  "brake": 43.9,
+  "index": 445,
+  "lap": 133.63,
+  "lat_g": 0.95,
+  "t_0_100": 6.51,
+  "t_0_200": 27.19,
+  "v_max": 218
+ },
+ "description": "Siete plazas, siete posavasos y un V6 de los de antes. Es el coche con el que se llega al circuito cargado de neumáticos, y alguna vez alguien lo mete en pista.",
+ "tech": {
+  "engine": "V6 · 3.8",
+  "aspiration": "Atmosférico",
+  "position": "Delantero transversal",
+  "gearbox": "8 marchas"
+ },
+ "scene": "res://assets/car/gen/haneul_sanmaek.glb",
+ "sound_bank": "v6_35",
+ "drivetrain": "AWD",
+ "awd_front_split": 0.6,
+ "mass": 1990,
+ "weight_front": 0.56,
+ "cg_height": 0.66,
+ "dimensions": [
+  1.98,
+  1.775,
+  4.996
+ ],
+ "wheelbase_front_z": -1.45,
+ "wheelbase_rear_z": 1.45,
+ "track_half": 0.879,
+ "wheel_radius": 0.388,
+ "wheel_y": 0.388,
+ "wheel_inertia": 1.53,
+ "engine": {
+  "idle": 700,
+  "redline": 6700,
+  "limiter": 7000,
+  "inertia": 0.117,
+  "friction_base": 11.7,
+  "friction_rpm": 0.00408,
+  "torque": [
+   [
+    700,
+    220
+   ],
+   [
+    2280,
+    294
+   ],
+   [
+    3940,
+    343
+   ],
+   [
+    5200,
+    355
+   ],
+   [
+    6000,
+    345
+   ],
+   [
+    6700,
+    289
+   ],
+   [
+    7000,
+    242
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   5.073,
+   3.751,
+   2.933,
+   2.333,
+   1.876,
+   1.52,
+   1.239,
+   1.015
+  ],
+  "reverse": 4.87,
+  "final": 4.6,
+  "shift_time": 0.18,
+  "efficiency": 0.9,
+  "clutch_torque": 622
+ },
+ "differential": {
+  "preload": 60,
+  "power_lock": 0.32,
+  "coast_lock": 0.18
+ },
+ "suspension": {
+  "freq_front": 1.35,
+  "freq_rear": 1.45,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.241,
+  "arb_front": 15200.0,
+  "arb_rear": 9100.0
+ },
+ "brakes": {
+  "torque": 9540.0,
+  "bias": 0.769,
+  "handbrake": 4920.0
+ },
+ "aero": {
+  "cda": 0.98,
+  "cla_front": 0.0,
+  "cla_rear": 0.0
+ },
+ "tyres": {
+  "compound": "Todoterreno",
+  "mu_long": 1.0,
+  "mu_lat": 0.95,
+  "grip_front": 1.08,
+  "grip_rear": 1.08,
+  "load_sens": 0.13,
+  "slip_ratio_peak": 0.131,
+  "slip_angle_peak_deg": 9.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.475,
+  "temp_opt": 68,
+  "temp_width": 65,
+  "wear_rate": 0.7
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 520
+ },
+ "cameras": {
+  "cockpit": [
+   -0.395,
+   1.27,
+   0.436
+  ],
+  "hood": [
+   0,
+   1.238,
+   -1.32
+  ],
+  "chase_dist": 5.95,
+  "chase_height": 2.01
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.488,
+   1.01,
+   -2.341
+  ],
+  "tail": [
+   0.0,
+   0.86,
+   2.59
+  ],
+  "column": [
+   0.0,
+   0.454,
+   0.891
+  ],
+  "dash": [
+   -0.395,
+   1.027,
+   -0.365,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.398,
+  "z_rear": 2.598,
+  "belt": 1.1,
+  "glass_front": -1.02,
+  "glass_rear": 2.36,
+  "open": false,
+  "engine_z": -1.3,
+  "colors": {
+   "accent": [
+    0.34,
+    0.2,
+    0.1
+   ],
+   "rim": [
+    0.5,
+    0.51,
+    0.52
+   ]
+  }
+ },
+ "tone": 1.02,
+ "paint": 6
+}

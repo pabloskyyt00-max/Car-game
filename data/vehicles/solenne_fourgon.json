@@ -1,0 +1,204 @@
+{
+ "id": "solenne_fourgon",
+ "manufacturer": "Solenne",
+ "model": "Fourgon 1500",
+ "year": 1964,
+ "category": "Furgoneta",
+ "price": 14600,
+ "measured": {
+  "brake": 44.5,
+  "index": 50,
+  "lap": 163.27,
+  "lat_g": 0.79,
+  "t_0_100": 20.07,
+  "t_0_200": 0.0,
+  "v_max": 129
+ },
+ "description": "Chapa ondulada, puerta corredera y reparto de pan a las cinco de la mañana. Ponerla en un circuito es una broma estupenda que, además, funciona.",
+ "tech": {
+  "engine": "4 cilindros en línea · 1.9",
+  "aspiration": "Carburadores",
+  "position": "Delantero central",
+  "gearbox": "4 marchas"
+ },
+ "scene": "res://assets/car/gen/solenne_fourgon.glb",
+ "sound_bank": "i4_clasico",
+ "drivetrain": "FWD",
+ "awd_front_split": 0,
+ "mass": 1480,
+ "weight_front": 0.58,
+ "cg_height": 0.8,
+ "dimensions": [
+  1.94,
+  2.1,
+  4.539
+ ],
+ "wheelbase_front_z": -1.265,
+ "wheelbase_rear_z": 1.265,
+ "track_half": 0.886,
+ "wheel_radius": 0.33,
+ "wheel_y": 0.33,
+ "wheel_inertia": 0.94,
+ "engine": {
+  "idle": 700,
+  "redline": 4900,
+  "limiter": 5200,
+  "inertia": 0.068,
+  "friction_base": 4.7,
+  "friction_rpm": 0.00163,
+  "torque": [
+   [
+    700,
+    99
+   ],
+   [
+    1220,
+    123
+   ],
+   [
+    1780,
+    137
+   ],
+   [
+    2200,
+    142
+   ],
+   [
+    3200,
+    134
+   ],
+   [
+    4200,
+    120
+   ],
+   [
+    4900,
+    94
+   ],
+   [
+    5120,
+    84
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   4.417,
+   2.513,
+   1.587,
+   1.035
+  ],
+  "reverse": 4.24,
+  "final": 4.6,
+  "shift_time": 0.38,
+  "efficiency": 0.93,
+  "clutch_torque": 303
+ },
+ "differential": {
+  "preload": 40,
+  "power_lock": 0.22,
+  "coast_lock": 0.08
+ },
+ "suspension": {
+  "freq_front": 1.25,
+  "freq_rear": 1.5,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.264,
+  "arb_front": 9500.0,
+  "arb_rear": 8800.0
+ },
+ "brakes": {
+  "torque": 4790.0,
+  "bias": 0.8,
+  "handbrake": 3110.0
+ },
+ "aero": {
+  "cda": 1.35,
+  "cla_front": -0.04,
+  "cla_rear": -0.05
+ },
+ "tyres": {
+  "compound": "Clásico",
+  "mu_long": 0.95,
+  "mu_lat": 0.91,
+  "grip_front": 1.06,
+  "grip_rear": 1.08,
+  "load_sens": 0.14,
+  "slip_ratio_peak": 0.146,
+  "slip_angle_peak_deg": 10.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.528,
+  "temp_opt": 65,
+  "temp_width": 65,
+  "wear_rate": 0.9
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 640
+ },
+ "cameras": {
+  "cockpit": [
+   -0.387,
+   1.248,
+   -0.23
+  ],
+  "hood": [
+   0,
+   1.198,
+   -1.7
+  ],
+  "chase_dist": 5.53,
+  "chase_height": 2.17
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.72,
+   0.76,
+   -1.776
+  ],
+  "tail": [
+   0.0,
+   0.65,
+   2.665
+  ],
+  "column": [
+   0.0,
+   0.5878,
+   0.809
+  ],
+  "dash": [
+   -0.387,
+   1.065,
+   -0.899,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -1.874,
+  "z_rear": 2.665,
+  "belt": 1.16,
+  "glass_front": -1.4,
+  "glass_rear": 2.6,
+  "open": false,
+  "engine_z": -1.115,
+  "colors": {
+   "rim2": [
+    0.6,
+    0.58,
+    0.5
+   ],
+   "accent": [
+    0.12,
+    0.12,
+    0.13
+   ]
+  }
+ },
+ "tone": 0.78,
+ "paint": 17
+}

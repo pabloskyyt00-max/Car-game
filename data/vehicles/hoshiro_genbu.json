@@ -1,0 +1,206 @@
+{
+ "id": "hoshiro_genbu",
+ "manufacturer": "Hoshiro",
+ "model": "Genbu 30T",
+ "year": 1996,
+ "category": "Deportivo japonés",
+ "price": 84000,
+ "measured": {
+  "brake": 39.3,
+  "index": 630,
+  "lap": 119.78,
+  "lat_g": 1.14,
+  "t_0_100": 5.14,
+  "t_0_200": 16.52,
+  "v_max": 277
+ },
+ "description": "La tortuga negra: redondo, pesado e indestructible. El segundo turbo llega a 4.000 vueltas como una ola, y las ruedas traseras hacen lo que pueden.",
+ "tech": {
+  "engine": "6 cilindros en línea · 3.0",
+  "aspiration": "Biturbo secuencial",
+  "position": "Delantero longitudinal",
+  "gearbox": "6 marchas"
+ },
+ "scene": "res://assets/car/gen/hoshiro_genbu.glb",
+ "sound_bank": "i6_biturbo",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1510,
+ "weight_front": 0.53,
+ "cg_height": 0.465,
+ "dimensions": [
+  1.81,
+  1.299,
+  4.523
+ ],
+ "wheelbase_front_z": -1.275,
+ "wheelbase_rear_z": 1.275,
+ "track_half": 0.791,
+ "wheel_radius": 0.335,
+ "wheel_y": 0.335,
+ "wheel_inertia": 0.99,
+ "engine": {
+  "idle": 800,
+  "redline": 7000,
+  "limiter": 7300,
+  "inertia": 0.136,
+  "friction_base": 14.6,
+  "friction_rpm": 0.00507,
+  "torque": [
+   [
+    800,
+    203
+   ],
+   [
+    1920,
+    374
+   ],
+   [
+    3100,
+    437
+   ],
+   [
+    4000,
+    441
+   ],
+   [
+    4800,
+    433
+   ],
+   [
+    5600,
+    414
+   ],
+   [
+    7000,
+    290
+   ],
+   [
+    7310,
+    290
+   ]
+  ],
+  "turbo_share": 0.48,
+  "turbo_lag": 0.5
+ },
+ "gearbox": {
+  "ratios": [
+   3.616,
+   2.494,
+   1.842,
+   1.39,
+   1.063,
+   0.821
+  ],
+  "reverse": 3.47,
+  "final": 3.82,
+  "shift_time": 0.17,
+  "efficiency": 0.93,
+  "clutch_torque": 752
+ },
+ "differential": {
+  "preload": 60,
+  "power_lock": 0.4,
+  "coast_lock": 0.26
+ },
+ "suspension": {
+  "freq_front": 1.75,
+  "freq_rear": 1.8,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.186,
+  "arb_front": 20300.0,
+  "arb_rear": 9100.0
+ },
+ "brakes": {
+  "torque": 7250.0,
+  "bias": 0.738,
+  "handbrake": 3230.0
+ },
+ "aero": {
+  "cda": 0.66,
+  "cla_front": 0.0,
+  "cla_rear": 0.14
+ },
+ "tyres": {
+  "compound": "Altas prestaciones",
+  "mu_long": 1.24,
+  "mu_lat": 1.2,
+  "grip_front": 1,
+  "grip_rear": 1.03,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.105,
+  "slip_angle_peak_deg": 7.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.38,
+  "temp_opt": 82,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 420
+ },
+ "cameras": {
+  "cockpit": [
+   -0.337,
+   0.966,
+   0.804
+  ],
+  "hood": [
+   0,
+   0.962,
+   -0.92
+  ],
+  "chase_dist": 5.51,
+  "chase_height": 1.77
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.6,
+   0.63,
+   -1.675
+  ],
+  "tail": [
+   0.0,
+   0.8,
+   2.305
+  ],
+  "column": [
+   0.0,
+   0.342,
+   0.9397
+  ],
+  "dash": [
+   -0.337,
+   0.791,
+   -0.013,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.211,
+  "z_rear": 2.312,
+  "belt": 0.87,
+  "glass_front": -0.62,
+  "glass_rear": 1.82,
+  "open": false,
+  "engine_z": -1.125,
+  "colors": {
+   "rim2": [
+    0.58,
+    0.59,
+    0.6
+   ],
+   "accent": [
+    0.04,
+    0.04,
+    0.045
+   ]
+  }
+ },
+ "tone": 0.9,
+ "paint": 14
+}

@@ -1,0 +1,222 @@
+{
+ "id": "baiyan_xing",
+ "manufacturer": "Baiyan",
+ "model": "Xing Max",
+ "year": 2024,
+ "category": "Eléctrico",
+ "price": 58500,
+ "measured": {
+  "brake": 33.3,
+  "index": 760,
+  "lap": 110.01,
+  "lat_g": 1.28,
+  "t_0_100": 3.52,
+  "t_0_200": 10.2,
+  "v_max": 269
+ },
+ "description": "Una empresa de teléfonos tardó tres años en hacer una berlina de 673 caballos. Llega a cien en 2,8 segundos, y también presume de altavoces. Vigila la temperatura de los frenos.",
+ "tech": {
+  "engine": "Dos motores eléctricos",
+  "aspiration": "Eléctrico",
+  "position": "Delantero y trasero",
+  "gearbox": "1 marcha directa"
+ },
+ "scene": "res://assets/car/gen/baiyan_xing.glb",
+ "sound_bank": "electrico",
+ "drivetrain": "AWD",
+ "awd_front_split": 0.42,
+ "mass": 2205,
+ "weight_front": 0.49,
+ "cg_height": 0.46,
+ "dimensions": [
+  1.96,
+  1.438,
+  4.99
+ ],
+ "wheelbase_front_z": -1.5,
+ "wheelbase_rear_z": 1.5,
+ "track_half": 0.855,
+ "wheel_radius": 0.362,
+ "wheel_y": 0.362,
+ "wheel_inertia": 1.24,
+ "engine": {
+  "idle": 300,
+  "redline": 19000,
+  "limiter": 19200,
+  "inertia": 0.05,
+  "friction_base": 27.7,
+  "friction_rpm": 0.00964,
+  "torque": [
+   [
+    300,
+    838
+   ],
+   [
+    3800,
+    838
+   ],
+   [
+    6800,
+    695
+   ],
+   [
+    8320,
+    567
+   ],
+   [
+    9850,
+    477
+   ],
+   [
+    11380,
+    410
+   ],
+   [
+    12900,
+    357
+   ],
+   [
+    14420,
+    315
+   ],
+   [
+    15950,
+    280
+   ],
+   [
+    17480,
+    250
+   ],
+   [
+    19000,
+    224
+   ],
+   [
+    19760,
+    149
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   1.0
+  ],
+  "reverse": 0.96,
+  "final": 9.68,
+  "shift_time": 0.05,
+  "efficiency": 0.9,
+  "clutch_torque": 1347
+ },
+ "differential": {
+  "preload": 60,
+  "power_lock": 0.4,
+  "coast_lock": 0.3
+ },
+ "suspension": {
+  "freq_front": 1.75,
+  "freq_rear": 1.85,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.186,
+  "arb_front": 24800.0,
+  "arb_rear": 19000.0
+ },
+ "brakes": {
+  "torque": 11120.0,
+  "bias": 0.665,
+  "handbrake": 5090.0
+ },
+ "aero": {
+  "cda": 0.52,
+  "cla_front": 0.0,
+  "cla_rear": 0.06
+ },
+ "tyres": {
+  "compound": "Altas prestaciones",
+  "mu_long": 1.24,
+  "mu_lat": 1.2,
+  "grip_front": 1.12,
+  "grip_rear": 1.12,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.105,
+  "slip_angle_peak_deg": 7.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.38,
+  "temp_opt": 82,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 420
+ },
+ "cameras": {
+  "cockpit": [
+   -0.397,
+   1.081,
+   0.52
+  ],
+  "hood": [
+   0,
+   1.044,
+   -1.4
+  ],
+  "chase_dist": 5.94,
+  "chase_height": 1.84
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.717,
+   0.698,
+   -2.05
+  ],
+  "tail": [
+   0.0,
+   0.81,
+   2.61
+  ],
+  "column": [
+   0.0,
+   0.4067,
+   0.9135
+  ],
+  "dash": [
+   -0.397,
+   0.874,
+   -0.314,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.386,
+  "z_rear": 2.604,
+  "belt": 0.95,
+  "glass_front": -1.1,
+  "glass_rear": 2.24,
+  "open": false,
+  "engine_z": -1.35,
+  "colors": {
+   "accent": [
+    0.5,
+    0.22,
+    0.06
+   ],
+   "rim": [
+    0.1,
+    0.1,
+    0.105
+   ],
+   "caliper": [
+    0.6,
+    0.42,
+    0.01
+   ]
+  }
+ },
+ "tone": 1.06,
+ "paint": 14
+}

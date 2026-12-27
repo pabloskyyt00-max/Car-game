@@ -1,0 +1,205 @@
+{
+ "id": "kessin_k64",
+ "manufacturer": "Kessin",
+ "model": "K64",
+ "year": 1964,
+ "category": "Clásico",
+ "price": 148000,
+ "measured": {
+  "brake": 43.4,
+  "index": 376,
+  "lap": 138.77,
+  "lat_g": 0.92,
+  "t_0_100": 7.58,
+  "t_0_200": 38.51,
+  "v_max": 212
+ },
+ "description": "El abuelo de toda la familia K. Motor colgado por detrás del eje, ruedas de bicicleta y una regla de oro: si levantas el pie a mitad de curva, ya no conduces tú.",
+ "tech": {
+  "engine": "H6 · 2.0",
+  "aspiration": "Carburadores",
+  "position": "Trasero",
+  "gearbox": "5 marchas"
+ },
+ "scene": "res://assets/car/gen/kessin_k64.glb",
+ "sound_bank": "h6_clasico",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1080,
+ "weight_front": 0.41,
+ "cg_height": 0.45,
+ "dimensions": [
+  1.61,
+  1.313,
+  4.207
+ ],
+ "wheelbase_front_z": -1.105,
+ "wheelbase_rear_z": 1.105,
+ "track_half": 0.736,
+ "wheel_radius": 0.318,
+ "wheel_y": 0.318,
+ "wheel_inertia": 0.84,
+ "engine": {
+  "idle": 850,
+  "redline": 6900,
+  "limiter": 7200,
+  "inertia": 0.075,
+  "friction_base": 5.7,
+  "friction_rpm": 0.002,
+  "torque": [
+   [
+    850,
+    122
+   ],
+   [
+    2060,
+    151
+   ],
+   [
+    3330,
+    168
+   ],
+   [
+    4300,
+    174
+   ],
+   [
+    5250,
+    164
+   ],
+   [
+    6200,
+    147
+   ],
+   [
+    6900,
+    124
+   ],
+   [
+    7210,
+    103
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.33,
+   2.199,
+   1.568,
+   1.145,
+   0.848
+  ],
+  "reverse": 3.2,
+  "final": 4.6,
+  "shift_time": 0.24,
+  "efficiency": 0.93,
+  "clutch_torque": 351
+ },
+ "differential": {
+  "preload": 45,
+  "power_lock": 0.34,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 1.45,
+  "freq_rear": 1.75,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.223,
+  "arb_front": 6400.0,
+  "arb_rear": 800.0
+ },
+ "brakes": {
+  "torque": 3910.0,
+  "bias": 0.588,
+  "handbrake": 2190.0
+ },
+ "aero": {
+  "cda": 0.58,
+  "cla_front": -0.1,
+  "cla_rear": -0.08
+ },
+ "tyres": {
+  "compound": "Clásico",
+  "mu_long": 0.95,
+  "mu_lat": 0.91,
+  "grip_front": 1.02,
+  "grip_rear": 1.1,
+  "load_sens": 0.14,
+  "slip_ratio_peak": 0.146,
+  "slip_angle_peak_deg": 10.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.528,
+  "temp_opt": 65,
+  "temp_width": 65,
+  "wear_rate": 0.9
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 470
+ },
+ "cameras": {
+  "cockpit": [
+   -0.266,
+   0.94,
+   0.592
+  ],
+  "hood": [
+   0,
+   0.922,
+   -0.9
+  ],
+  "chase_dist": 5.22,
+  "chase_height": 1.78
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.575,
+   0.66,
+   -1.477
+  ],
+  "tail": [
+   0.0,
+   0.5,
+   2.155
+  ],
+  "column": [
+   0.0,
+   0.2588,
+   0.9659
+  ],
+  "dash": [
+   -0.266,
+   0.712,
+   -0.11,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -2.043,
+  "z_rear": 2.164,
+  "belt": 0.84,
+  "glass_front": -0.6,
+  "glass_rear": 1.62,
+  "open": false,
+  "engine_z": 1.005,
+  "colors": {
+   "rim": [
+    0.58,
+    0.58,
+    0.58
+   ],
+   "accent": [
+    0.2,
+    0.05,
+    0.03
+   ]
+  }
+ },
+ "tone": 1.06,
+ "paint": 11
+}

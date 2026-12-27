@@ -1,0 +1,222 @@
+{
+ "id": "baiyan_ling",
+ "manufacturer": "Baiyan",
+ "model": "Ling 9",
+ "year": 2024,
+ "category": "Hiperdeportivo",
+ "price": 236000,
+ "measured": {
+  "brake": 38.1,
+  "index": 863,
+  "lap": 102.3,
+  "lat_g": 1.34,
+  "t_0_100": 3.13,
+  "t_0_200": 6.86,
+  "v_max": 308
+ },
+ "description": "Un motor en cada rueda y una suspensión capaz de saltar en el sitio. Mil trescientos caballos hacen olvidar las dos toneladas y media, exactamente hasta la primera frenada.",
+ "tech": {
+  "engine": "Cuatro motores eléctricos",
+  "aspiration": "Eléctrico",
+  "position": "Un motor por rueda",
+  "gearbox": "1 marcha directa"
+ },
+ "scene": "res://assets/car/gen/baiyan_ling.glb",
+ "sound_bank": "electrico_agudo",
+ "drivetrain": "AWD",
+ "awd_front_split": 0.42,
+ "mass": 2475,
+ "weight_front": 0.49,
+ "cg_height": 0.43,
+ "dimensions": [
+  2.03,
+  1.262,
+  4.989
+ ],
+ "wheelbase_front_z": -1.45,
+ "wheelbase_rear_z": 1.45,
+ "track_half": 0.88,
+ "wheel_radius": 0.36,
+ "wheel_y": 0.36,
+ "wheel_inertia": 0.98,
+ "engine": {
+  "idle": 300,
+  "redline": 21000,
+  "limiter": 21200,
+  "inertia": 0.05,
+  "friction_base": 55.4,
+  "friction_rpm": 0.01932,
+  "torque": [
+   [
+    300,
+    1680
+   ],
+   [
+    3000,
+    1680
+   ],
+   [
+    5600,
+    1638
+   ],
+   [
+    7520,
+    1217
+   ],
+   [
+    9450,
+    965
+   ],
+   [
+    11380,
+    795
+   ],
+   [
+    13300,
+    672
+   ],
+   [
+    15220,
+    579
+   ],
+   [
+    17150,
+    505
+   ],
+   [
+    19080,
+    444
+   ],
+   [
+    21000,
+    393
+   ],
+   [
+    21840,
+    262
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   1.0
+  ],
+  "reverse": 0.96,
+  "final": 9.22,
+  "shift_time": 0.05,
+  "efficiency": 0.9,
+  "clutch_torque": 2610
+ },
+ "differential": {
+  "preload": 80,
+  "power_lock": 0.46,
+  "coast_lock": 0.4
+ },
+ "suspension": {
+  "freq_front": 2.0,
+  "freq_rear": 2.1,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.167,
+  "arb_front": 36400.0,
+  "arb_rear": 27500.0
+ },
+ "brakes": {
+  "torque": 14160.0,
+  "bias": 0.678,
+  "handbrake": 5680.0
+ },
+ "aero": {
+  "cda": 0.66,
+  "cla_front": 0.12,
+  "cla_rear": 0.3
+ },
+ "tyres": {
+  "compound": "Semislick",
+  "mu_long": 1.38,
+  "mu_lat": 1.34,
+  "grip_front": 1.06,
+  "grip_rear": 1.06,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.096,
+  "slip_angle_peak_deg": 6.6,
+  "relax_long": 0.16,
+  "relax_lat": 0.348,
+  "temp_opt": 86,
+  "temp_width": 65,
+  "wear_rate": 1.5
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 380
+ },
+ "cameras": {
+  "cockpit": [
+   -0.335,
+   0.951,
+   0.25
+  ],
+  "hood": [
+   0,
+   0.888,
+   -1.44
+  ],
+  "chase_dist": 5.94,
+  "chase_height": 1.75
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.771,
+   0.641,
+   -2.039
+  ],
+  "tail": [
+   0.0,
+   0.76,
+   2.45
+  ],
+  "column": [
+   0.0,
+   0.2588,
+   0.9659
+  ],
+  "dash": [
+   -0.335,
+   0.764,
+   -0.557,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.53,
+  "z_rear": 2.459,
+  "belt": 0.88,
+  "glass_front": -1.14,
+  "glass_rear": 1.9,
+  "open": false,
+  "engine_z": 1.35,
+  "colors": {
+   "accent": [
+    0.55,
+    0.38,
+    0.1
+   ],
+   "rim": [
+    0.44,
+    0.34,
+    0.16
+   ],
+   "caliper": [
+    0.55,
+    0.38,
+    0.1
+   ]
+  }
+ },
+ "tone": 1.0,
+ "paint": 6
+}

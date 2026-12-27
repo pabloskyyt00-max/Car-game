@@ -1,0 +1,211 @@
+{
+ "id": "kessin_340tw",
+ "manufacturer": "Kessin",
+ "model": "340 Tourenwagen",
+ "year": 1994,
+ "category": "Turismo de carreras",
+ "price": 310000,
+ "measured": {
+  "brake": 31.4,
+  "index": 900,
+  "lap": 99.49,
+  "lat_g": 1.52,
+  "t_0_100": 3.42,
+  "t_0_200": 9.15,
+  "v_max": 291
+ },
+ "description": "Aparenta ser un coche de serie y comparte con él las bisagras. Seis cilindros a 12.000 vueltas, ayudas prohibidas hoy y contacto como forma de saludo.",
+ "tech": {
+  "engine": "V6 · 2.5",
+  "aspiration": "Atmosférico",
+  "position": "Delantero longitudinal",
+  "gearbox": "6 marchas"
+ },
+ "scene": "res://assets/car/gen/kessin_340tw.glb",
+ "sound_bank": "v6_35",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1020,
+ "weight_front": 0.52,
+ "cg_height": 0.36,
+ "dimensions": [
+  1.86,
+  1.269,
+  4.79
+ ],
+ "wheelbase_front_z": -1.31,
+ "wheelbase_rear_z": 1.31,
+ "track_half": 0.811,
+ "wheel_radius": 0.325,
+ "wheel_y": 0.325,
+ "wheel_inertia": 0.72,
+ "engine": {
+  "idle": 1600,
+  "redline": 12000,
+  "limiter": 12200,
+  "inertia": 0.104,
+  "friction_base": 9.9,
+  "friction_rpm": 0.00345,
+  "torque": [
+   [
+    1600,
+    186
+   ],
+   [
+    4120,
+    249
+   ],
+   [
+    6780,
+    290
+   ],
+   [
+    8800,
+    300
+   ],
+   [
+    10100,
+    291
+   ],
+   [
+    11400,
+    277
+   ],
+   [
+    12000,
+    255
+   ],
+   [
+    12540,
+    194
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.717,
+   2.727,
+   2.119,
+   1.676,
+   1.34,
+   1.08
+  ],
+  "reverse": 3.57,
+  "final": 4.6,
+  "shift_time": 0.06,
+  "efficiency": 0.93,
+  "clutch_torque": 540
+ },
+ "differential": {
+  "preload": 110,
+  "power_lock": 0.55,
+  "coast_lock": 0.42
+ },
+ "suspension": {
+  "freq_front": 2.7,
+  "freq_rear": 2.8,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.139,
+  "arb_front": 32100.0,
+  "arb_rear": 15200.0
+ },
+ "brakes": {
+  "torque": 6020.0,
+  "bias": 0.717,
+  "handbrake": 2110.0
+ },
+ "aero": {
+  "cda": 0.9,
+  "cla_front": 0.62,
+  "cla_rear": 0.9
+ },
+ "tyres": {
+  "compound": "Slick",
+  "mu_long": 1.56,
+  "mu_lat": 1.52,
+  "grip_front": 1,
+  "grip_rear": 1.03,
+  "load_sens": 0.09,
+  "slip_ratio_peak": 0.087,
+  "slip_angle_peak_deg": 6.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.317,
+  "temp_opt": 90,
+  "temp_width": 65,
+  "wear_rate": 1.7
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 350
+ },
+ "cameras": {
+  "cockpit": [
+   -0.377,
+   1.022,
+   0.511
+  ],
+  "hood": [
+   0,
+   0.983,
+   -1.08
+  ],
+  "chase_dist": 5.76,
+  "chase_height": 1.75
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.6,
+   0.635,
+   -2.027
+  ],
+  "tail": [
+   0.0,
+   0.772,
+   2.36
+  ],
+  "column": [
+   0.0,
+   0.4067,
+   0.9135
+  ],
+  "dash": [
+   -0.377,
+   0.808,
+   -0.22,
+   0,
+   0.235
+  ],
+  "dash_type": "race",
+  "z_front": -2.27,
+  "z_rear": 2.52,
+  "belt": 0.88,
+  "glass_front": -0.78,
+  "glass_rear": 1.55,
+  "open": false,
+  "engine_z": -1.16,
+  "colors": {
+   "livery": [
+    0.02,
+    0.1,
+    0.42
+   ],
+   "accent": [
+    0.62,
+    0.02,
+    0.02
+   ],
+   "rim": [
+    0.62,
+    0.52,
+    0.2
+   ]
+  }
+ },
+ "tone": 1.12,
+ "paint": 5
+}

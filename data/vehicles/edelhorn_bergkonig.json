@@ -1,0 +1,204 @@
+{
+ "id": "edelhorn_bergkonig",
+ "manufacturer": "Edelhorn",
+ "model": "Bergkönig 540",
+ "year": 1936,
+ "category": "Clásico de preguerra",
+ "price": 6400000,
+ "measured": {
+  "brake": 41.1,
+  "index": 369,
+  "lap": 139.31,
+  "lat_g": 1.0,
+  "t_0_100": 11.19,
+  "t_0_200": 0.0,
+  "v_max": 184
+ },
+ "description": "Cinco metros de aletas que caen como una cascada y tubos cromados del grueso de un brazo. Al hundir el pie entra el compresor y aúlla: el resto del tráfico se aparta por educación.",
+ "tech": {
+  "engine": "8 cilindros en línea · 5.4",
+  "aspiration": "Compresor",
+  "position": "Delantero longitudinal",
+  "gearbox": "4 marchas"
+ },
+ "scene": "res://assets/car/gen/edelhorn_bergkonig.glb",
+ "sound_bank": "i6_clasico",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 2280,
+ "weight_front": 0.49,
+ "cg_height": 0.58,
+ "dimensions": [
+  1.86,
+  1.396,
+  5.256
+ ],
+ "wheelbase_front_z": -1.645,
+ "wheelbase_rear_z": 1.645,
+ "track_half": 0.755,
+ "wheel_radius": 0.415,
+ "wheel_y": 0.415,
+ "wheel_inertia": 1.87,
+ "engine": {
+  "idle": 500,
+  "redline": 4000,
+  "limiter": 4300,
+  "inertia": 0.136,
+  "friction_base": 14.6,
+  "friction_rpm": 0.00507,
+  "torque": [
+   [
+    500,
+    309
+   ],
+   [
+    1100,
+    381
+   ],
+   [
+    1720,
+    426
+   ],
+   [
+    2200,
+    441
+   ],
+   [
+    2900,
+    408
+   ],
+   [
+    3600,
+    355
+   ],
+   [
+    4000,
+    300
+   ],
+   [
+    4180,
+    249
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   2.515,
+   1.626,
+   1.14,
+   0.82
+  ],
+  "reverse": 2.41,
+  "final": 4.29,
+  "shift_time": 0.34,
+  "efficiency": 0.93,
+  "clutch_torque": 752
+ },
+ "differential": {
+  "preload": 45,
+  "power_lock": 0.34,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 1.25,
+  "freq_rear": 1.25,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.264,
+  "arb_front": 0.0,
+  "arb_rear": 0.0
+ },
+ "brakes": {
+  "torque": 8730.0,
+  "bias": 0.644,
+  "handbrake": 6030.0
+ },
+ "aero": {
+  "cda": 1.1,
+  "cla_front": -0.05,
+  "cla_rear": -0.05
+ },
+ "tyres": {
+  "compound": "Clásico",
+  "mu_long": 0.95,
+  "mu_lat": 0.91,
+  "grip_front": 1.2,
+  "grip_rear": 1.28,
+  "load_sens": 0.14,
+  "slip_ratio_peak": 0.146,
+  "slip_angle_peak_deg": 10.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.528,
+  "temp_opt": 65,
+  "temp_width": 65,
+  "wear_rate": 0.9
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 560
+ },
+ "cameras": {
+  "cockpit": [
+   -0.25,
+   1.285,
+   0.97
+  ],
+  "hood": [
+   0,
+   1.205,
+   -0.3
+  ],
+  "chase_dist": 6.19,
+  "chase_height": 1.82
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.25,
+   0.636,
+   -2.314
+  ],
+  "tail": [
+   0.0,
+   0.62,
+   2.875
+  ],
+  "column": [
+   0.0,
+   0.4695,
+   0.8829
+  ],
+  "dash": [
+   -0.25,
+   0.98,
+   0.201,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -2.575,
+  "z_rear": 2.681,
+  "belt": 1.06,
+  "glass_front": 0.0,
+  "glass_rear": 2.4194444444444443,
+  "open": true,
+  "engine_z": -1.495,
+  "colors": {
+   "accent": [
+    0.52,
+    0.44,
+    0.32
+   ],
+   "rim": [
+    0.6,
+    0.6,
+    0.6
+   ]
+  }
+ },
+ "tone": 0.9,
+ "paint": 0
+}

@@ -1,0 +1,205 @@
+{
+ "id": "brennard_dunlin",
+ "manufacturer": "Brennard",
+ "model": "Dunlin 111",
+ "year": 1998,
+ "category": "Ligero de circuito",
+ "price": 33500,
+ "measured": {
+  "brake": 33.7,
+  "index": 581,
+  "lap": 123.45,
+  "lat_g": 1.17,
+  "t_0_100": 5.68,
+  "t_0_200": 32.78,
+  "v_max": 208
+ },
+ "description": "Chasis de aluminio pegado, 725 kilos y moqueta opcional. Con 120 caballos pone en apuros a coches de 400 en cuanto la carretera empieza a doblarse.",
+ "tech": {
+  "engine": "4 cilindros en línea · 1.8",
+  "aspiration": "Atmosférico",
+  "position": "Central trasero",
+  "gearbox": "5 marchas"
+ },
+ "scene": "res://assets/car/gen/brennard_dunlin.glb",
+ "sound_bank": "i4_16v",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 725,
+ "weight_front": 0.39,
+ "cg_height": 0.4,
+ "dimensions": [
+  1.72,
+  1.037,
+  3.828
+ ],
+ "wheelbase_front_z": -1.15,
+ "wheelbase_rear_z": 1.15,
+ "track_half": 0.76,
+ "wheel_radius": 0.295,
+ "wheel_y": 0.295,
+ "wheel_inertia": 0.67,
+ "engine": {
+  "idle": 850,
+  "redline": 7000,
+  "limiter": 7300,
+  "inertia": 0.073,
+  "friction_base": 5.4,
+  "friction_rpm": 0.0019,
+  "torque": [
+   [
+    850,
+    102
+   ],
+   [
+    1600,
+    137
+   ],
+   [
+    2400,
+    159
+   ],
+   [
+    3000,
+    165
+   ],
+   [
+    4250,
+    161
+   ],
+   [
+    5500,
+    153
+   ],
+   [
+    7000,
+    104
+   ],
+   [
+    7310,
+    107
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.022,
+   2.047,
+   1.491,
+   1.11,
+   0.838
+  ],
+  "reverse": 2.9,
+  "final": 4.6,
+  "shift_time": 0.17,
+  "efficiency": 0.93,
+  "clutch_torque": 338
+ },
+ "differential": {
+  "preload": 45,
+  "power_lock": 0.34,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 1.9,
+  "freq_rear": 2.0,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.174,
+  "arb_front": 6000.0,
+  "arb_rear": 0.0
+ },
+ "brakes": {
+  "torque": 2730.0,
+  "bias": 0.588,
+  "handbrake": 1360.0
+ },
+ "aero": {
+  "cda": 0.56,
+  "cla_front": 0.0,
+  "cla_rear": 0.03
+ },
+ "tyres": {
+  "compound": "Altas prestaciones",
+  "mu_long": 1.24,
+  "mu_lat": 1.2,
+  "grip_front": 1.03,
+  "grip_rear": 1.05,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.105,
+  "slip_angle_peak_deg": 7.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.38,
+  "temp_opt": 82,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 380
+ },
+ "cameras": {
+  "cockpit": [
+   -0.3,
+   0.937,
+   0.47
+  ],
+  "hood": [
+   0,
+   0.796,
+   -1.2
+  ],
+  "chase_dist": 4.87,
+  "chase_height": 1.64
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.54,
+   0.54,
+   -1.58
+  ],
+  "tail": [
+   0.0,
+   0.62,
+   1.86
+  ],
+  "column": [
+   0.0,
+   0.3584,
+   0.9336
+  ],
+  "dash": [
+   -0.3,
+   0.678,
+   -0.337,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -1.868,
+  "z_rear": 1.959,
+  "belt": 0.74,
+  "glass_front": -0.9,
+  "glass_rear": 1.676774193548387,
+  "open": true,
+  "engine_z": 1.05,
+  "colors": {
+   "accent": [
+    0.05,
+    0.05,
+    0.055
+   ],
+   "rim": [
+    0.5,
+    0.51,
+    0.52
+   ]
+  }
+ },
+ "tone": 1.12,
+ "paint": 3
+}

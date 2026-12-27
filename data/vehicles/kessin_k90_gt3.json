@@ -1,0 +1,215 @@
+{
+ "id": "kessin_k90_gt3",
+ "manufacturer": "Kessin",
+ "model": "K90 GT3",
+ "year": 2023,
+ "category": "GT3",
+ "price": 420000,
+ "measured": {
+  "brake": 28.2,
+  "index": 925,
+  "lap": 97.64,
+  "lat_g": 1.58,
+  "t_0_100": 3.38,
+  "t_0_200": 9.27,
+  "v_max": 281
+ },
+ "description": "Coche de carreras de verdad: slicks, alerón de cuello de cisne y más de 600 kg de carga aerodinámica a fondo. Cuanto más rápido va, más agarra. Con lluvia y slicks, casi inconducible.",
+ "tech": {
+  "engine": "6 cilindros bóxer · 4.0",
+  "aspiration": "Atmosférico",
+  "position": "Trasero",
+  "gearbox": "6 marchas"
+ },
+ "scene": "res://assets/car/gen/kessin_k90_gt3.glb",
+ "sound_bank": "h6_carreras",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1290,
+ "weight_front": 0.42,
+ "cg_height": 0.4,
+ "dimensions": [
+  2.0,
+  1.362,
+  4.574
+ ],
+ "wheelbase_front_z": -1.25,
+ "wheelbase_rear_z": 1.23,
+ "track_half": 0.828,
+ "wheel_radius": 0.345,
+ "wheel_y": 0.345,
+ "wheel_inertia": 0.86,
+ "engine": {
+  "idle": 1200,
+  "redline": 8900,
+  "limiter": 9200,
+  "inertia": 0.095,
+  "friction_base": 15.6,
+  "friction_rpm": 0.00543,
+  "torque": [
+   [
+    1000,
+    260
+   ],
+   [
+    2500,
+    350
+   ],
+   [
+    4000,
+    420
+   ],
+   [
+    5500,
+    462
+   ],
+   [
+    6400,
+    472
+   ],
+   [
+    7400,
+    462
+   ],
+   [
+    8300,
+    432
+   ],
+   [
+    8900,
+    395
+   ],
+   [
+    9300,
+    330
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   2.72,
+   2.0,
+   1.58,
+   1.3,
+   1.11,
+   0.97
+  ],
+  "reverse": 2.61,
+  "final": 4.35,
+  "shift_time": 0.05,
+  "efficiency": 0.93,
+  "clutch_torque": 900
+ },
+ "differential": {
+  "preload": 90,
+  "power_lock": 0.48,
+  "coast_lock": 0.34
+ },
+ "suspension": {
+  "freq_front": 2.75,
+  "freq_rear": 2.9,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.138,
+  "arb_front": 32400.0,
+  "arb_rear": 19900.0
+ },
+ "brakes": {
+  "torque": 8510.0,
+  "bias": 0.651,
+  "handbrake": 2840.0
+ },
+ "aero": {
+  "cda": 1.02,
+  "cla_front": 1.05,
+  "cla_rear": 1.55
+ },
+ "tyres": {
+  "compound": "Slick",
+  "mu_long": 1.56,
+  "mu_lat": 1.52,
+  "grip_front": 1,
+  "grip_rear": 1.07,
+  "load_sens": 0.09,
+  "slip_ratio_peak": 0.087,
+  "slip_angle_peak_deg": 6.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.317,
+  "temp_opt": 90,
+  "temp_width": 65,
+  "wear_rate": 1.7
+ },
+ "steering": {
+  "lock_deg": 32,
+  "wheel_turns_deg": 360
+ },
+ "cameras": {
+  "cockpit": [
+   -0.33,
+   0.96,
+   0.55
+  ],
+  "hood": [
+   0,
+   0.919,
+   -1.18
+  ],
+  "chase_dist": 5.56,
+  "chase_height": 1.8
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.7,
+   0.604,
+   -1.823
+  ],
+  "tail": [
+   0.0,
+   0.723,
+   2.26
+  ],
+  "column": [
+   0.0,
+   0.2588,
+   0.9659
+  ],
+  "dash": [
+   -0.33,
+   0.777,
+   -0.277,
+   0,
+   0.235
+  ],
+  "dash_type": "race",
+  "z_front": -2.3,
+  "z_rear": 2.274,
+  "belt": 0.9,
+  "glass_front": -0.88,
+  "glass_rear": 2.02,
+  "open": false,
+  "engine_z": 1.13,
+  "colors": {
+   "livery": [
+    0.72,
+    0.72,
+    0.7
+   ],
+   "accent": [
+    0.02,
+    0.02,
+    0.022
+   ],
+   "rim": [
+    0.03,
+    0.03,
+    0.032
+   ]
+  }
+ },
+ "tone": 1.0,
+ "paint": 5
+}

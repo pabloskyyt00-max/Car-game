@@ -1,0 +1,206 @@
+{
+ "id": "kessin_130h",
+ "manufacturer": "Kessin",
+ "model": "130 H",
+ "year": 2007,
+ "category": "Compacto deportivo",
+ "price": 19800,
+ "measured": {
+  "brake": 38.4,
+  "index": 589,
+  "lap": 122.86,
+  "lat_g": 1.12,
+  "t_0_100": 5.41,
+  "t_0_200": 20.27,
+  "v_max": 255
+ },
+ "description": "Un compacto con seis cilindros en línea y propulsión: una idea tan poco razonable que no se ha vuelto a repetir. Corto de batalla y con muchas ganas de bailar.",
+ "tech": {
+  "engine": "6 cilindros en línea · 3.0",
+  "aspiration": "Atmosférico",
+  "position": "Delantero longitudinal",
+  "gearbox": "6 marchas"
+ },
+ "scene": "res://assets/car/gen/kessin_130h.glb",
+ "sound_bank": "i6_30",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1450,
+ "weight_front": 0.51,
+ "cg_height": 0.48,
+ "dimensions": [
+  1.78,
+  1.429,
+  4.336
+ ],
+ "wheelbase_front_z": -1.335,
+ "wheelbase_rear_z": 1.335,
+ "track_half": 0.781,
+ "wheel_radius": 0.325,
+ "wheel_y": 0.325,
+ "wheel_inertia": 0.9,
+ "engine": {
+  "idle": 750,
+  "redline": 7000,
+  "limiter": 7300,
+  "inertia": 0.107,
+  "friction_base": 10.4,
+  "friction_rpm": 0.00362,
+  "torque": [
+   [
+    750,
+    195
+   ],
+   [
+    1450,
+    261
+   ],
+   [
+    2190,
+    304
+   ],
+   [
+    2750,
+    315
+   ],
+   [
+    4700,
+    302
+   ],
+   [
+    6650,
+    280
+   ],
+   [
+    7000,
+    258
+   ],
+   [
+    7310,
+    196
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.664,
+   2.519,
+   1.856,
+   1.397,
+   1.066,
+   0.821
+  ],
+  "reverse": 3.52,
+  "final": 4.18,
+  "shift_time": 0.16,
+  "efficiency": 0.93,
+  "clutch_torque": 562
+ },
+ "differential": {
+  "preload": 45,
+  "power_lock": 0.34,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 1.6,
+  "freq_rear": 1.65,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.202,
+  "arb_front": 15700.0,
+  "arb_rear": 6100.0
+ },
+ "brakes": {
+  "torque": 6290.0,
+  "bias": 0.708,
+  "handbrake": 3000.0
+ },
+ "aero": {
+  "cda": 0.64,
+  "cla_front": -0.01,
+  "cla_rear": 0.02
+ },
+ "tyres": {
+  "compound": "Deportivo",
+  "mu_long": 1.2,
+  "mu_lat": 1.16,
+  "grip_front": 1.02,
+  "grip_rear": 1.03,
+  "load_sens": 0.11,
+  "slip_ratio_peak": 0.111,
+  "slip_angle_peak_deg": 7.6,
+  "relax_long": 0.16,
+  "relax_lat": 0.401,
+  "temp_opt": 80,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 420
+ },
+ "cameras": {
+  "cockpit": [
+   -0.356,
+   1.128,
+   0.666
+  ],
+  "hood": [
+   0,
+   1.034,
+   -0.96
+  ],
+  "chase_dist": 5.34,
+  "chase_height": 1.83
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.615,
+   0.683,
+   -1.986
+  ],
+  "tail": [
+   0.0,
+   0.774,
+   2.185
+  ],
+  "column": [
+   0.0,
+   0.454,
+   0.891
+  ],
+  "dash": [
+   -0.356,
+   0.885,
+   -0.074,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.143,
+  "z_rear": 2.193,
+  "belt": 0.93,
+  "glass_front": -0.66,
+  "glass_rear": 1.86,
+  "open": false,
+  "engine_z": -1.185,
+  "colors": {
+   "rim": [
+    0.48,
+    0.49,
+    0.5
+   ],
+   "accent": [
+    0.05,
+    0.05,
+    0.055
+   ]
+  }
+ },
+ "tone": 1.02,
+ "paint": 1
+}

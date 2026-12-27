@@ -1,0 +1,213 @@
+{
+ "id": "tarvos_montagna",
+ "manufacturer": "Tarvos",
+ "model": "Montagna S",
+ "year": 2020,
+ "category": "SUV deportivo",
+ "price": 236000,
+ "measured": {
+  "brake": 37.7,
+  "index": 714,
+  "lap": 113.47,
+  "lat_g": 1.19,
+  "t_0_100": 3.67,
+  "t_0_200": 11.58,
+  "v_max": 311
+ },
+ "description": "Un superdeportivo que se ha comido a otro superdeportivo. Aristas por todas partes, 650 caballos y la capacidad de ofender a los puristas a 300 por hora.",
+ "tech": {
+  "engine": "V8 · 4.0",
+  "aspiration": "Biturbo",
+  "position": "Delantero longitudinal",
+  "gearbox": "8 marchas"
+ },
+ "scene": "res://assets/car/gen/tarvos_montagna.glb",
+ "sound_bank": "v8_biturbo",
+ "drivetrain": "AWD",
+ "awd_front_split": 0.42,
+ "mass": 2200,
+ "weight_front": 0.56,
+ "cg_height": 0.6,
+ "dimensions": [
+  2.02,
+  1.629,
+  5.058
+ ],
+ "wheelbase_front_z": -1.5,
+ "wheelbase_rear_z": 1.5,
+ "track_half": 0.888,
+ "wheel_radius": 0.405,
+ "wheel_y": 0.405,
+ "wheel_inertia": 1.74,
+ "engine": {
+  "idle": 650,
+  "redline": 6800,
+  "limiter": 7100,
+  "inertia": 0.231,
+  "friction_base": 28.1,
+  "friction_rpm": 0.00978,
+  "torque": [
+   [
+    650,
+    391
+   ],
+   [
+    1210,
+    721
+   ],
+   [
+    1800,
+    842
+   ],
+   [
+    2250,
+    850
+   ],
+   [
+    4120,
+    825
+   ],
+   [
+    6000,
+    761
+   ],
+   [
+    6800,
+    623
+   ],
+   [
+    7110,
+    533
+   ]
+  ],
+  "turbo_share": 0.24,
+  "turbo_lag": 0.12
+ },
+ "gearbox": {
+  "ratios": [
+   5.212,
+   3.684,
+   2.777,
+   2.135,
+   1.662,
+   1.305,
+   1.032,
+   0.82
+  ],
+  "reverse": 5.0,
+  "final": 4.15,
+  "shift_time": 0.09,
+  "efficiency": 0.9,
+  "clutch_torque": 1365
+ },
+ "differential": {
+  "preload": 70,
+  "power_lock": 0.45,
+  "coast_lock": 0.28
+ },
+ "suspension": {
+  "freq_front": 1.75,
+  "freq_rear": 1.8,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.186,
+  "arb_front": 28300.0,
+  "arb_rear": 15500.0
+ },
+ "brakes": {
+  "torque": 14160.0,
+  "bias": 0.788,
+  "handbrake": 5680.0
+ },
+ "aero": {
+  "cda": 0.9,
+  "cla_front": 0.0,
+  "cla_rear": 0.06
+ },
+ "tyres": {
+  "compound": "Altas prestaciones",
+  "mu_long": 1.24,
+  "mu_lat": 1.2,
+  "grip_front": 1.08,
+  "grip_rear": 1.1,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.105,
+  "slip_angle_peak_deg": 7.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.38,
+  "temp_opt": 82,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 420
+ },
+ "cameras": {
+  "cockpit": [
+   -0.403,
+   1.282,
+   0.461
+  ],
+  "hood": [
+   0,
+   1.191,
+   -1.32
+  ],
+  "chase_dist": 6.0,
+  "chase_height": 1.93
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.762,
+   0.812,
+   -2.313
+  ],
+  "tail": [
+   0.0,
+   1.059,
+   2.55
+  ],
+  "column": [
+   0.0,
+   0.454,
+   0.891
+  ],
+  "dash": [
+   -0.403,
+   1.029,
+   -0.352,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.5,
+  "z_rear": 2.558,
+  "belt": 1.1,
+  "glass_front": -1.02,
+  "glass_rear": 2.36,
+  "open": false,
+  "engine_z": -1.35,
+  "colors": {
+   "accent": [
+    0.6,
+    0.45,
+    0.01
+   ],
+   "rim": [
+    0.06,
+    0.06,
+    0.065
+   ],
+   "caliper": [
+    0.05,
+    0.05,
+    0.05
+   ]
+  }
+ },
+ "tone": 0.98,
+ "paint": 3
+}

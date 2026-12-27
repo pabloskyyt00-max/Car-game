@@ -1,0 +1,210 @@
+{
+ "id": "brennard_moorland",
+ "manufacturer": "Brennard",
+ "model": "Moorland 90",
+ "year": 1983,
+ "category": "Todoterreno",
+ "price": 31000,
+ "measured": {
+  "brake": 46.0,
+  "index": 117,
+  "lap": 158.21,
+  "lat_g": 0.74,
+  "t_0_100": 16.27,
+  "t_0_200": 0.0,
+  "v_max": 136
+ },
+ "description": "Aluminio remachado, goteras de serie y capacidad para llegar a sitios que no vienen en el mapa. A 100 por hora dentro se grita, no se habla.",
+ "tech": {
+  "engine": "4 cilindros en línea · 2.5 diésel",
+  "aspiration": "Turbodiésel",
+  "position": "Delantero longitudinal",
+  "gearbox": "5 marchas"
+ },
+ "scene": "res://assets/car/gen/brennard_moorland.glb",
+ "sound_bank": "i4_diesel",
+ "drivetrain": "AWD",
+ "awd_front_split": 0.5,
+ "mass": 1700,
+ "weight_front": 0.52,
+ "cg_height": 0.86,
+ "dimensions": [
+  1.75,
+  2.135,
+  4.26
+ ],
+ "wheelbase_front_z": -1.18,
+ "wheelbase_rear_z": 1.18,
+ "track_half": 0.781,
+ "wheel_radius": 0.395,
+ "wheel_y": 0.395,
+ "wheel_inertia": 1.62,
+ "engine": {
+  "idle": 700,
+  "redline": 4500,
+  "limiter": 4800,
+  "inertia": 0.08,
+  "friction_base": 6.4,
+  "friction_rpm": 0.00224,
+  "torque": [
+   [
+    700,
+    98
+   ],
+   [
+    1080,
+    168
+   ],
+   [
+    1490,
+    188
+   ],
+   [
+    1800,
+    195
+   ],
+   [
+    2900,
+    192
+   ],
+   [
+    4000,
+    188
+   ],
+   [
+    4500,
+    156
+   ],
+   [
+    4700,
+    132
+   ]
+  ],
+  "turbo_share": 0.4,
+  "turbo_lag": 0.3
+ },
+ "gearbox": {
+  "ratios": [
+   5.203,
+   3.265,
+   2.233,
+   1.569,
+   1.121
+  ],
+  "reverse": 4.99,
+  "final": 4.6,
+  "shift_time": 0.36,
+  "efficiency": 0.9,
+  "clutch_torque": 382
+ },
+ "differential": {
+  "preload": 60,
+  "power_lock": 0.32,
+  "coast_lock": 0.18
+ },
+ "suspension": {
+  "freq_front": 1.4,
+  "freq_rear": 1.5,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.232,
+  "arb_front": 13000.0,
+  "arb_rear": 9100.0
+ },
+ "brakes": {
+  "torque": 6590.0,
+  "bias": 0.8,
+  "handbrake": 4280.0
+ },
+ "aero": {
+  "cda": 1.45,
+  "cla_front": -0.02,
+  "cla_rear": -0.02
+ },
+ "tyres": {
+  "compound": "Todoterreno",
+  "mu_long": 1.0,
+  "mu_lat": 0.95,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.13,
+  "slip_ratio_peak": 0.131,
+  "slip_angle_peak_deg": 9.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.475,
+  "temp_opt": 68,
+  "temp_width": 65,
+  "wear_rate": 0.7
+ },
+ "steering": {
+  "lock_deg": 34,
+  "wheel_turns_deg": 680
+ },
+ "cameras": {
+  "cockpit": [
+   -0.349,
+   1.525,
+   0.33
+  ],
+  "hood": [
+   0,
+   1.29,
+   -0.92
+  ],
+  "chase_dist": 5.27,
+  "chase_height": 2.19
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.7,
+   0.86,
+   -1.798
+  ],
+  "tail": [
+   0.0,
+   0.85,
+   2.15
+  ],
+  "column": [
+   0.0,
+   0.454,
+   0.891
+  ],
+  "dash": [
+   -0.349,
+   1.12,
+   -0.418,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -1.91,
+  "z_rear": 2.35,
+  "belt": 1.22,
+  "glass_front": -0.62,
+  "glass_rear": 2.06,
+  "open": false,
+  "engine_z": -1.03,
+  "colors": {
+   "livery": [
+    0.76,
+    0.74,
+    0.64
+   ],
+   "accent": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "rim2": [
+    0.76,
+    0.74,
+    0.64
+   ]
+  }
+ },
+ "tone": 0.94,
+ "paint": 4
+}

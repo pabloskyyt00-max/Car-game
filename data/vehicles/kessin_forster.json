@@ -1,0 +1,205 @@
+{
+ "id": "kessin_forster",
+ "manufacturer": "Kessin",
+ "model": "Förster 55",
+ "year": 2009,
+ "category": "Todoterreno",
+ "price": 86000,
+ "measured": {
+  "brake": 43.4,
+  "index": 488,
+  "lap": 130.38,
+  "lat_g": 0.8,
+  "t_0_100": 5.23,
+  "t_0_200": 19.62,
+  "v_max": 218
+ },
+ "description": "Un armario militar con 500 caballos y escape lateral. La aerodinámica es la de un garaje, y precisamente por eso nadie olvida haberlo oído pasar.",
+ "tech": {
+  "engine": "V8 · 5.4",
+  "aspiration": "Compresor",
+  "position": "Delantero longitudinal",
+  "gearbox": "5 marchas"
+ },
+ "scene": "res://assets/car/gen/kessin_forster.glb",
+ "sound_bank": "v8_compresor",
+ "drivetrain": "AWD",
+ "awd_front_split": 0.45,
+ "mass": 2550,
+ "weight_front": 0.53,
+ "cg_height": 0.82,
+ "dimensions": [
+  1.76,
+  1.94,
+  4.7
+ ],
+ "wheelbase_front_z": -1.425,
+ "wheelbase_rear_z": 1.425,
+ "track_half": 0.785,
+ "wheel_radius": 0.39,
+ "wheel_y": 0.39,
+ "wheel_inertia": 1.56,
+ "engine": {
+  "idle": 600,
+  "redline": 6500,
+  "limiter": 6800,
+  "inertia": 0.196,
+  "friction_base": 23.1,
+  "friction_rpm": 0.00805,
+  "torque": [
+   [
+    600,
+    322
+   ],
+   [
+    1350,
+    594
+   ],
+   [
+    2150,
+    693
+   ],
+   [
+    2750,
+    700
+   ],
+   [
+    4420,
+    665
+   ],
+   [
+    6100,
+    576
+   ],
+   [
+    6500,
+    520
+   ],
+   [
+    6790,
+    403
+   ]
+  ],
+  "turbo_share": 0.3,
+  "turbo_lag": 0.05
+ },
+ "gearbox": {
+  "ratios": [
+   3.351,
+   2.314,
+   1.711,
+   1.293,
+   0.989
+  ],
+  "reverse": 3.22,
+  "final": 4.6,
+  "shift_time": 0.18,
+  "efficiency": 0.9,
+  "clutch_torque": 1140
+ },
+ "differential": {
+  "preload": 60,
+  "power_lock": 0.32,
+  "coast_lock": 0.18
+ },
+ "suspension": {
+  "freq_front": 1.55,
+  "freq_rear": 1.6,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.208,
+  "arb_front": 24400.0,
+  "arb_rear": 15100.0
+ },
+ "brakes": {
+  "torque": 12680.0,
+  "bias": 0.795,
+  "handbrake": 6340.0
+ },
+ "aero": {
+  "cda": 1.45,
+  "cla_front": -0.02,
+  "cla_rear": -0.03
+ },
+ "tyres": {
+  "compound": "Todoterreno",
+  "mu_long": 1.0,
+  "mu_lat": 0.95,
+  "grip_front": 1.12,
+  "grip_rear": 1.12,
+  "load_sens": 0.13,
+  "slip_ratio_peak": 0.131,
+  "slip_angle_peak_deg": 9.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.475,
+  "temp_opt": 68,
+  "temp_width": 65,
+  "wear_rate": 0.7
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 580
+ },
+ "cameras": {
+  "cockpit": [
+   -0.351,
+   1.302,
+   0.433
+  ],
+  "hood": [
+   0,
+   1.305,
+   -1.3
+  ],
+  "chase_dist": 5.67,
+  "chase_height": 2.09
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.66,
+   0.9,
+   -2.153
+  ],
+  "tail": [
+   0.0,
+   0.72,
+   2.255
+  ],
+  "column": [
+   0.0,
+   0.454,
+   0.891
+  ],
+  "dash": [
+   -0.351,
+   1.118,
+   -0.356,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.25,
+  "z_rear": 2.45,
+  "belt": 1.2,
+  "glass_front": -1.0,
+  "glass_rear": 2.22,
+  "open": false,
+  "engine_z": -1.275,
+  "colors": {
+   "rim": [
+    0.34,
+    0.35,
+    0.36
+   ],
+   "accent": [
+    0.28,
+    0.16,
+    0.07
+   ]
+  }
+ },
+ "tone": 0.86,
+ "paint": 11
+}

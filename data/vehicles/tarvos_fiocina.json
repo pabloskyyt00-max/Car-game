@@ -1,0 +1,205 @@
+{
+ "id": "tarvos_fiocina",
+ "manufacturer": "Tarvos",
+ "model": "Fiocina HF",
+ "year": 1974,
+ "category": "Rally",
+ "price": 545000,
+ "measured": {
+  "brake": 36.3,
+  "index": 555,
+  "lap": 125.38,
+  "lat_g": 1.02,
+  "t_0_100": 4.96,
+  "t_0_200": 19.82,
+  "v_max": 234
+ },
+ "description": "Diseñado para una sola cosa: ganar rallies. Tan corto que gira pensando, con el parabrisas curvado como la visera de un casco y tres mundiales seguidos en la vitrina.",
+ "tech": {
+  "engine": "V6 · 2.4",
+  "aspiration": "Carburadores",
+  "position": "Central trasero",
+  "gearbox": "5 marchas"
+ },
+ "scene": "res://assets/car/gen/tarvos_fiocina.glb",
+ "sound_bank": "v6_clasico",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 960,
+ "weight_front": 0.38,
+ "cg_height": 0.42,
+ "dimensions": [
+  1.75,
+  1.101,
+  3.806
+ ],
+ "wheelbase_front_z": -1.09,
+ "wheelbase_rear_z": 1.09,
+ "track_half": 0.752,
+ "wheel_radius": 0.325,
+ "wheel_y": 0.325,
+ "wheel_inertia": 0.9,
+ "engine": {
+  "idle": 950,
+  "redline": 7900,
+  "limiter": 8100,
+  "inertia": 0.087,
+  "friction_base": 7.5,
+  "friction_rpm": 0.0026,
+  "torque": [
+   [
+    950,
+    158
+   ],
+   [
+    2020,
+    195
+   ],
+   [
+    3150,
+    218
+   ],
+   [
+    4000,
+    226
+   ],
+   [
+    5700,
+    209
+   ],
+   [
+    7400,
+    182
+   ],
+   [
+    7900,
+    164
+   ],
+   [
+    8260,
+    128
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.628,
+   2.382,
+   1.69,
+   1.229,
+   0.907
+  ],
+  "reverse": 3.48,
+  "final": 4.6,
+  "shift_time": 0.17,
+  "efficiency": 0.93,
+  "clutch_torque": 429
+ },
+ "differential": {
+  "preload": 60,
+  "power_lock": 0.45,
+  "coast_lock": 0.35
+ },
+ "suspension": {
+  "freq_front": 1.8,
+  "freq_rear": 1.85,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.182,
+  "arb_front": 10500.0,
+  "arb_rear": 8000.0
+ },
+ "brakes": {
+  "torque": 3830.0,
+  "bias": 0.548,
+  "handbrake": 1990.0
+ },
+ "aero": {
+  "cda": 0.62,
+  "cla_front": 0.0,
+  "cla_rear": 0.06
+ },
+ "tyres": {
+  "compound": "Clásico",
+  "mu_long": 0.95,
+  "mu_lat": 0.91,
+  "grip_front": 1.16,
+  "grip_rear": 1.26,
+  "load_sens": 0.14,
+  "slip_ratio_peak": 0.146,
+  "slip_angle_peak_deg": 10.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.528,
+  "temp_opt": 65,
+  "temp_width": 65,
+  "wear_rate": 0.9
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 380
+ },
+ "cameras": {
+  "cockpit": [
+   -0.344,
+   0.929,
+   0.47
+  ],
+  "hood": [
+   0,
+   0.82,
+   -1.22
+  ],
+  "chase_dist": 4.85,
+  "chase_height": 1.67
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.62,
+   0.38,
+   -1.695
+  ],
+  "tail": [
+   0.0,
+   0.66,
+   1.79
+  ],
+  "column": [
+   0.0,
+   0.3584,
+   0.9336
+  ],
+  "dash": [
+   -0.344,
+   0.723,
+   -0.338,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -1.916,
+  "z_rear": 1.89,
+  "belt": 0.8,
+  "glass_front": -0.92,
+  "glass_rear": 1.34,
+  "open": false,
+  "engine_z": 0.99,
+  "colors": {
+   "accent": [
+    0.05,
+    0.05,
+    0.055
+   ],
+   "rim": [
+    0.4,
+    0.41,
+    0.42
+   ]
+  }
+ },
+ "tone": 1.06,
+ "paint": 6
+}

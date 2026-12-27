@@ -1,0 +1,219 @@
+class_name RoamHud
+extends Hud
+## Información del modo libre: minimapa con navegador, calle y límite, reto en marcha y dinero ganado.
+var roam: Roam
+var map: RoadMap
+var _pops: Array = []        ## [texto, créditos, tiempo]
+var _icon_t := 0.0
+var _icons: Array = []
+var _gate_t := 0.0
+
+
+func setup(g: Game) -> void:
+	game = g
+	roam = g as Roam
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	mouse_filter = MOUSE_FILTER_IGNORE
+	_fb = Kit.font("Bold")
+	_fm = Kit.font("Medium")
+	_fk = Kit.font("Black")
+	map = RoadMap.new()
+	map.mouse_filter = MOUSE_FILTER_IGNORE
+	map.setup(roam.net, false)
+	add_child(map)
+	roam.goals.message.connect(show_message)
+	roam.goals.paid.connect(func(t: String, n: int) -> void: _pops.append([t, n, 4.5]))
+	_icons = Goals.list(roam.net)
+
+
+func race_on(s: StreetSession) -> void:
+	_lights = -1
+	_msg_t = 0.0
+	s.message.connect(func(t: String, k: String) -> void:
+		if k == "gate": _gate_t = 1.2
+		else: show_message(t, k))
+	s.lights.connect(func(n: int) -> void:
+		_lights = n
+		_lights_t = 1.6)
+
+
+func race_off() -> void:
+	_lights = -1
+	_msg_t = 0.0
+
+
+func map_rect() -> Rect2:
+	var safe := game.safe_margin()
+	var t := game.touch != null and game.touch.visible
+	var s := Vector2(250, 190) if t else Vector2(300, 236)
+	return Rect2(Vector2(size.x - 36.0 - safe - s.x, 118.0 if t else 34.0), s)
+
+
+func _input(ev: InputEvent) -> void:
+	if not is_visible_in_tree() or game.stopped(): return
+	var hit := false
+	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT and not DisplayServer.is_touchscreen_available(): hit = true
+	if ev is InputEventScreenTouch and ev.pressed: hit = true
+	if hit and map_rect().has_point(get_global_transform_with_canvas().affine_inverse() * ev.position):
+		get_viewport().set_input_as_handled()
+		roam.map_requested.emit()
+
+
+func _process(dt: float) -> void:
+	_msg_t = maxf(0.0, _msg_t - dt)
+	_gate_t = maxf(0.0, _gate_t - dt)
+	if _lights == 0: _lights_t = maxf(0.0, _lights_t - dt)
+	for i in range(_pops.size() - 1, -1, -1):
+		_pops[i][2] -= dt
+		if _pops[i][2] <= 0.0: _pops.remove_at(i)
+	_acc += dt
+	if _acc <= (0.033 if Settings.is_mobile() else 0.0) or roam.player == null: return
+	_acc = 0.0
+	_update_map(dt)
+	queue_redraw()
+
+
+func _update_map(dt: float) -> void:
+	var r := map_rect()
+	map.position = r.position
+	map.size = r.size
+	var p := roam.player.global_position
+	var f := -roam.player.global_basis.z
+	map.at = Vector2(p.x, p.z)
+	map.me = map.at
+	map.heading = -atan2(f.x, -f.z)
+	map.rot = lerp_angle(map.rot, map.heading, 0.2)
+	map.zoom = lerpf(map.zoom, lerpf(0.42, 0.20, clampf(absf(roam.player.speed) / 50.0, 0.0, 1.0)), 0.04)
+	map.offset = Vector2(0.5, 0.66)
+	map.dest = Vector2(roam.dest.x, roam.dest.z) if roam.dest != null else Vector2.INF
+	map.others = roam.mate_dots()
+	if roam.session and not roam.session.finish_order.has(roam.player):
+		var lt: StreetTimer = roam.session.timers[roam.player]
+		var g := roam.track.data.center(lt.gate_s(lt.next))
+		map.dest = Vector2(g.x, g.z)
+	_icon_t -= dt
+	if _icon_t < 0.0:
+		_icon_t = 0.5
+		map.icons = [] if roam.session else _icons.map(func(q: Dictionary) -> Array: return [Vector2(q.pos.x, q.pos.z), q.kind, Goals.medal(q.kind, q.name), false])
+		map.set_route(roam.gps_ahead())
+	map.refresh()
+
+
+func _draw() -> void:
+	if roam == null or roam.player == null: return
+	var c := roam.player
+	var W := size.x
+	var H := size.y
+	var touch := game.touch != null and game.touch.visible
+	var safe := game.safe_margin()
+	var L := 36.0 + safe
+	var R := W - 36.0 - safe
+	var mr := map_rect()
+	_plate(mr.grow(5), 0.62)
+	# calle, límite y navegador, debajo del minimapa
+	var y := mr.end.y + 34.0
+	if roam.place != "": _t(Vector2(mr.position.x - 120, y), roam.place, 21, Color.WHITE, _fb, HORIZONTAL_ALIGNMENT_RIGHT, mr.size.x + 120 - (50 if roam.limit > 0 else 0))
+	if roam.limit > 0:
+		var q := Vector2(mr.end.x - 20, y - 8)
+		draw_circle(q, 20.0, Color(0.80, 0.05, 0.04), true, -1.0, true)
+		draw_circle(q, 15.5, Color.WHITE, true, -1.0, true)
+		draw_string(_fb, q + Vector2(-20, 6), str(roam.limit), HORIZONTAL_ALIGNMENT_CENTER, 40, 16, Color.BLACK)
+	if roam.gps.size() > 0 and roam.goals.route.is_empty() and roam.session == null:
+		_t(Vector2(mr.position.x - 60, y + 32), ("%.1f km" % (roam.gps_left / 1000.0)) if roam.gps_left > 950.0 else "%d m" % (roundi(roam.gps_left / 10.0) * 10), 21, Color(0.55, 0.82, 1.0), _fb, HORIZONTAL_ALIGNMENT_RIGHT, mr.size.x + 60)
+	_draw_turn(Vector2(W * 0.5, 66.0))
+	if roam.session: _draw_race(W, H, L)
+	else: _draw_free(W, L)
+	var inside := game.rig.is_inside()
+	if not inside or touch: _draw_cluster(Vector2(W * 0.5 if touch else R - 170.0, H - (124.0 if touch else 150.0)), c)
+	_draw_car_state(Vector2(L, H - 190.0) if not touch else Vector2(W * 0.5 + 176, H - 178), c, touch)
+	if _msg_t > 0.0:
+		var a := clampf(_msg_t * 2.0, 0.0, 1.0)
+		var mc := {"go": Kit.OK, "warn": Color(1.0, 0.72, 0.2), "record": Kit.BEST}.get(_msg_kind, Color.WHITE) as Color
+		var fs := 40 if _msg.length() > 34 else 46
+		var tw := _fk.get_string_size(_msg, 0, -1, fs).x + 70.0
+		_plate(Rect2(W * 0.5 - tw * 0.5, H * 0.235, tw, 78), 0.58 * a)
+		_t(Vector2(W * 0.5 - tw * 0.5, H * 0.235 + 54), _msg, fs, Color(mc, a), _fk, HORIZONTAL_ALIGNMENT_CENTER, tw)
+
+
+## Carrera urbana: posición, vuelta o distancia, controles, tiempo y clasificación
+func _draw_race(W: float, H: float, L: float) -> void:
+	var ses: StreetSession = roam.session
+	var c := roam.player
+	var lt: StreetTimer = ses.timers[c]
+	var y := 40.0
+	var pos := str(ses.position_of(c))
+	_plate(Rect2(L - 14, y - 8, 330, 100), 0.42)
+	_t(Vector2(L, y + 74), pos, 96, Color.WHITE, _fk)
+	var w := _fk.get_string_size(pos, 0, -1, 96).x
+	_t(Vector2(L + w + 10, y + 74), "/ %d" % ses.cars.size(), 38, SUB, _fb)
+	var x := L + w + 100.0
+	var len_ := ses.road.lap_len()
+	if ses.laps > 1:
+		_t(Vector2(x, y + 42), "VUELTA", 20, SUB, _fb)
+		_t(Vector2(x, y + 76), "%d / %d" % [clampi(lt.lap, 1, ses.laps), ses.laps], 34, Color.WHITE, _fb)
+	else:
+		_t(Vector2(x, y + 42), "FALTAN", 20, SUB, _fb)
+		var left := maxf(0.0, len_ * ses.laps - maxf(lt.progress, 0.0))
+		_t(Vector2(x, y + 76), "%.1f km" % (left / 1000.0) if left >= 950.0 else "%d m" % (roundi(left / 10.0) * 10), 34, Color.WHITE, _fb)
+	_draw_standings(Vector2(L, y + 108))
+	# tiempo y avance por controles
+	var ty := 110.0 if not roam.turn.is_empty() else 34.0
+	_plate(Rect2(W * 0.5 - 150, ty, 300, 66), 0.62)
+	_t(Vector2(W * 0.5 - 150, ty + 38), LapTimer.fmt(ses.clock if not ses._fin.has(c) else ses._fin[c][1]) if ses.state != RaceSession.State.GRID else "0:00.000", 36, Color.WHITE, _fk, HORIZONTAL_ALIGNMENT_CENTER, 300)
+	var r := Rect2(W * 0.5 - 130, ty + 50, 260, 6)
+	draw_rect(r, Color(1, 1, 1, 0.16))
+	draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(lt.progress / (len_ * ses.laps), 0.0, 1.0), 6)), Kit.OK if _gate_t > 0.0 else Kit.ACC)
+	if ses.state == RaceSession.State.RUNNING and not ses.finish_order.has(c):
+		if lt.missed:
+			_plate(Rect2(W * 0.5 - 330, H * 0.36, 660, 96), 0.66)
+			_t(Vector2(W * 0.5 - 330, H * 0.36 + 44), "TE HAS SALTADO UN CONTROL", 38, Kit.BAD, _fk, HORIZONTAL_ALIGNMENT_CENTER, 660)
+			_t(Vector2(W * 0.5 - 330, H * 0.36 + 78), "Vuelve atrás o recoloca el coche", 24, Color.WHITE, _fb, HORIZONTAL_ALIGNMENT_CENTER, 660)
+		elif lt.wrong_way > 1.2: _t(Vector2(0, H * 0.42), "SENTIDO CONTRARIO", 64, Kit.BAD, _fk, HORIZONTAL_ALIGNMENT_CENTER, W)
+	if _lights >= 0 and _lights_t > 0.0: _draw_lights(W)
+
+
+## Conducción libre: dinero, hora y reto en marcha
+func _draw_free(W: float, L: float) -> void:
+	_t(Vector2(L, 62), Career.fmt(Career.money()), 34, Color.WHITE, _fk)
+	_t(Vector2(L, 92), "%s   ·   Carreteras %d%%   ·   Carteles %d/%d" % [Kit.hhmm(roam.atmo.hour), roundi(roam.goals.road_share() * 100.0), roam.net.meta.boards.size() - roam.goals.boards_left(), roam.net.meta.boards.size()], 20, SUB, _fm)
+	var py := 126.0
+	for q in _pops:
+		var a := clampf(float(q[2]) * 2.0, 0.0, 1.0)
+		_t(Vector2(L, py), "+%s" % Career.fmt(int(q[1])), 26, Color(Kit.OK, a), _fk)
+		_t(Vector2(L + 150, py), q[0], 20, Color(1, 1, 1, a), _fm)
+		py += 34.0
+	_draw_goal(Vector2(W * 0.5, 34.0 if roam.turn.is_empty() else 110.0))
+
+
+func _draw_turn(o: Vector2) -> void:
+	if roam.turn.is_empty(): return
+	var d := float(roam.turn.dist)
+	_plate(Rect2(o + Vector2(-105, -40), Vector2(210, 66)), 0.62)
+	var p := o + Vector2(-66, -7)
+	var s := int(roam.turn.side)
+	var col := Color(0.55, 0.82, 1.0)
+	if s == 0:
+		draw_arc(p, 14.0, 0.6, TAU, 24, col, 5.0, true)
+		draw_colored_polygon(PackedVector2Array([p + Vector2(20, -4), p + Vector2(4, 0), p + Vector2(15, 13)]), col)
+	else:
+		draw_polyline(PackedVector2Array([p + Vector2(-9 * s, 20), p + Vector2(-9 * s, -4), p + Vector2(8 * s, -4)]), col, 6.0, true)
+		draw_colored_polygon(PackedVector2Array([p + Vector2(22 * s, -4), p + Vector2(6 * s, -16), p + Vector2(6 * s, 8)]), col)
+	_t(o + Vector2(-34, 6), "%d m" % (maxi(1, roundi(d / 10.0)) * 10), 32, Color.WHITE, _fk)
+
+
+func _draw_goal(o: Vector2) -> void:
+	var a: Dictionary = roam.goals.active
+	if a.is_empty(): return
+	var w := 460.0
+	_plate(Rect2(o.x - w * 0.5, o.y, w, 104), 0.62)
+	_t(Vector2(o.x - w * 0.5, o.y + 28), "%s · %s" % [String(Goals.KIND[a.kind]).to_upper(), a.name], 19, SUB, _fb, HORIZONTAL_ALIGNMENT_CENTER, w)
+	_t(Vector2(o.x - w * 0.5, o.y + 64), a.text, 34 if String(a.text).length() < 20 else 25, Color.WHITE, _fk, HORIZONTAL_ALIGNMENT_CENTER, w)
+	var r := Rect2(o.x - w * 0.5 + 20, o.y + 76, w - 40, 6)
+	draw_rect(r, Color(1, 1, 1, 0.16))
+	draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(float(a.get("frac", 0.0)), 0.0, 1.0), 6)), Kit.ACC)
+	if a.has("goal"):
+		var m := Goals.medal_for(a.kind, float(a.value), a.goal)
+		var t: String = "Oro %s" % Goals.show_value(a.kind, float(a.goal[2]))
+		if a.kind == "route": t = "%s para el oro (%s)" % [LapTimer.fmt_delta(float(a.pace)), LapTimer.fmt(float(a.goal[2]))]
+		elif m < 3: t = "%s: %s" % [Goals.MEDAL[m + 1], Goals.show_value(a.kind, float(a.goal[m]))]
+		_t(Vector2(o.x - w * 0.5, o.y + 100), t, 17, SUB, _fm, HORIZONTAL_ALIGNMENT_CENTER, w)

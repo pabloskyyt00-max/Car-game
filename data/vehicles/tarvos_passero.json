@@ -1,0 +1,204 @@
+{
+ "id": "tarvos_passero",
+ "manufacturer": "Tarvos",
+ "model": "Passero",
+ "year": 1965,
+ "category": "Clásico",
+ "price": 9800,
+ "measured": {
+  "brake": 42.2,
+  "index": 50,
+  "lap": 179.66,
+  "lat_g": 0.76,
+  "t_0_100": 29.16,
+  "t_0_200": 0.0,
+  "v_max": 103
+ },
+ "description": "Veinte caballos, techo de lona y toda una nación aprendiendo a moverse. No corre: se desliza entre el tráfico como un gorrión entre mesas de terraza.",
+ "tech": {
+  "engine": "2 cilindros en línea · 0,5",
+  "aspiration": "Carburadores",
+  "position": "Trasero",
+  "gearbox": "4 marchas"
+ },
+ "scene": "res://assets/car/gen/tarvos_passero.glb",
+ "sound_bank": "i2_clasico",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 510,
+ "weight_front": 0.41,
+ "cg_height": 0.52,
+ "dimensions": [
+  1.32,
+  1.319,
+  3.027
+ ],
+ "wheelbase_front_z": -0.92,
+ "wheelbase_rear_z": 0.92,
+ "track_half": 0.609,
+ "wheel_radius": 0.245,
+ "wheel_y": 0.245,
+ "wheel_inertia": 0.39,
+ "engine": {
+  "idle": 700,
+  "redline": 5400,
+  "limiter": 5700,
+  "inertia": 0.042,
+  "friction_base": 1.1,
+  "friction_rpm": 0.00037,
+  "torque": [
+   [
+    700,
+    22
+   ],
+   [
+    1500,
+    28
+   ],
+   [
+    2360,
+    31
+   ],
+   [
+    3000,
+    32
+   ],
+   [
+    3800,
+    31
+   ],
+   [
+    4600,
+    31
+   ],
+   [
+    5400,
+    24
+   ],
+   [
+    5640,
+    21
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   4.17,
+   2.49,
+   1.635,
+   1.106
+  ],
+  "reverse": 4.0,
+  "final": 4.6,
+  "shift_time": 0.34,
+  "efficiency": 0.93,
+  "clutch_torque": 138
+ },
+ "differential": {
+  "preload": 45,
+  "power_lock": 0.34,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 1.5,
+  "freq_rear": 1.65,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.215,
+  "arb_front": 3900.0,
+  "arb_rear": 3200.0
+ },
+ "brakes": {
+  "torque": 1160.0,
+  "bias": 0.657,
+  "handbrake": 800.0
+ },
+ "aero": {
+  "cda": 0.54,
+  "cla_front": -0.03,
+  "cla_rear": -0.03
+ },
+ "tyres": {
+  "compound": "Clásico",
+  "mu_long": 0.95,
+  "mu_lat": 0.91,
+  "grip_front": 1.1,
+  "grip_rear": 1.12,
+  "load_sens": 0.14,
+  "slip_ratio_peak": 0.146,
+  "slip_angle_peak_deg": 10.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.528,
+  "temp_opt": 65,
+  "temp_width": 65,
+  "wear_rate": 0.9
+ },
+ "steering": {
+  "lock_deg": 42,
+  "wheel_turns_deg": 480
+ },
+ "cameras": {
+  "cockpit": [
+   0.262,
+   0.944,
+   0.397
+  ],
+  "hood": [
+   0,
+   0.886,
+   -0.92
+  ],
+  "chase_dist": 4.13,
+  "chase_height": 1.78
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.44,
+   0.6,
+   -1.179
+  ],
+  "tail": [
+   0.0,
+   0.55,
+   1.51
+  ],
+  "column": [
+   0.0,
+   0.3746,
+   0.9272
+  ],
+  "dash": [
+   0.262,
+   0.716,
+   -0.196,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -1.499,
+  "z_rear": 1.527,
+  "belt": 0.8,
+  "glass_front": -0.62,
+  "glass_rear": 1.16,
+  "open": false,
+  "engine_z": 0.82,
+  "colors": {
+   "rim2": [
+    0.7,
+    0.66,
+    0.54
+   ],
+   "accent": [
+    0.42,
+    0.08,
+    0.05
+   ]
+  }
+ },
+ "tone": 1.0,
+ "paint": 10
+}

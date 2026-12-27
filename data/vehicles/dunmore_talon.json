@@ -1,0 +1,213 @@
+{
+ "id": "dunmore_talon",
+ "manufacturer": "Dunmore",
+ "model": "Talon C8",
+ "year": 2021,
+ "category": "Deportivo",
+ "price": 82000,
+ "measured": {
+  "brake": 35.3,
+  "index": 714,
+  "lap": 113.42,
+  "lat_g": 1.18,
+  "t_0_100": 3.68,
+  "t_0_200": 10.65,
+  "v_max": 310
+ },
+ "description": "América descubrió el motor central y no lo ha dudado: prestaciones de exótico, V8 de toda la vida y un precio que deja en evidencia a los europeos.",
+ "tech": {
+  "engine": "V8 · 6.2",
+  "aspiration": "Atmosférico",
+  "position": "Central trasero",
+  "gearbox": "8 marchas"
+ },
+ "scene": "res://assets/car/gen/dunmore_talon.glb",
+ "sound_bank": "v8_americano",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1560,
+ "weight_front": 0.4,
+ "cg_height": 0.44,
+ "dimensions": [
+  1.93,
+  1.219,
+  4.641
+ ],
+ "wheelbase_front_z": -1.3,
+ "wheelbase_rear_z": 1.42,
+ "track_half": 0.793,
+ "wheel_radius": 0.352,
+ "wheel_y": 0.352,
+ "wheel_inertia": 1.14,
+ "engine": {
+  "idle": 650,
+  "redline": 6600,
+  "limiter": 6900,
+  "inertia": 0.182,
+  "friction_base": 21.0,
+  "friction_rpm": 0.00733,
+  "torque": [
+   [
+    650,
+    395
+   ],
+   [
+    2210,
+    528
+   ],
+   [
+    3850,
+    615
+   ],
+   [
+    5100,
+    637
+   ],
+   [
+    5780,
+    600
+   ],
+   [
+    6450,
+    539
+   ],
+   [
+    6600,
+    520
+   ],
+   [
+    6900,
+    377
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   4.481,
+   3.259,
+   2.514,
+   1.975,
+   1.569,
+   1.257,
+   1.013,
+   0.82
+  ],
+  "reverse": 4.3,
+  "final": 3.49,
+  "shift_time": 0.07,
+  "efficiency": 0.93,
+  "clutch_torque": 1046
+ },
+ "differential": {
+  "preload": 45,
+  "power_lock": 0.34,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 1.9,
+  "freq_rear": 2.0,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.174,
+  "arb_front": 18700.0,
+  "arb_rear": 14800.0
+ },
+ "brakes": {
+  "torque": 8350.0,
+  "bias": 0.585,
+  "handbrake": 3500.0
+ },
+ "aero": {
+  "cda": 0.72,
+  "cla_front": 0.08,
+  "cla_rear": 0.2
+ },
+ "tyres": {
+  "compound": "Altas prestaciones",
+  "mu_long": 1.24,
+  "mu_lat": 1.2,
+  "grip_front": 1,
+  "grip_rear": 1.06,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.105,
+  "slip_angle_peak_deg": 7.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.38,
+  "temp_opt": 82,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 400
+ },
+ "cameras": {
+  "cockpit": [
+   -0.318,
+   0.925,
+   0.29
+  ],
+  "hood": [
+   0,
+   0.886,
+   -1.4
+  ],
+  "chase_dist": 5.62,
+  "chase_height": 1.73
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.74,
+   0.642,
+   -1.854
+  ],
+  "tail": [
+   0.0,
+   0.778,
+   2.44
+  ],
+  "column": [
+   0.0,
+   0.2588,
+   0.9659
+  ],
+  "dash": [
+   -0.318,
+   0.755,
+   -0.518,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.182,
+  "z_rear": 2.459,
+  "belt": 0.87,
+  "glass_front": -1.1,
+  "glass_rear": 2.06,
+  "open": false,
+  "engine_z": 1.32,
+  "colors": {
+   "accent": [
+    0.3,
+    0.02,
+    0.02
+   ],
+   "rim": [
+    0.1,
+    0.1,
+    0.11
+   ],
+   "caliper": [
+    0.55,
+    0.3,
+    0.01
+   ]
+  }
+ },
+ "tone": 1.0,
+ "paint": 3
+}

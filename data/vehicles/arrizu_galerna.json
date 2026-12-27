@@ -1,0 +1,217 @@
+{
+ "id": "arrizu_galerna",
+ "manufacturer": "Arrizu",
+ "model": "Galerna ST",
+ "year": 2021,
+ "category": "Familiar deportivo",
+ "price": 47500,
+ "measured": {
+  "brake": 39.2,
+  "index": 610,
+  "lap": 121.24,
+  "lat_g": 1.13,
+  "t_0_100": 4.77,
+  "t_0_200": 17.86,
+  "v_max": 261
+ },
+ "description": "Perro, tabla de surf y un tiempo decente en el circuito el mismo sábado. Detalles en cobre, tracción total y un maletero que desarma cualquier discusión en casa.",
+ "tech": {
+  "engine": "4 cilindros en línea · 2.0",
+  "aspiration": "Turbo",
+  "position": "Delantero transversal",
+  "gearbox": "7 marchas"
+ },
+ "scene": "res://assets/car/gen/arrizu_galerna.glb",
+ "sound_bank": "i4_turbo",
+ "drivetrain": "AWD",
+ "awd_front_split": 0.55,
+ "mass": 1560,
+ "weight_front": 0.58,
+ "cg_height": 0.49,
+ "dimensions": [
+  1.8,
+  1.441,
+  4.672
+ ],
+ "wheelbase_front_z": -1.345,
+ "wheelbase_rear_z": 1.345,
+ "track_half": 0.789,
+ "wheel_radius": 0.34,
+ "wheel_y": 0.34,
+ "wheel_inertia": 1.03,
+ "engine": {
+  "idle": 800,
+  "redline": 6700,
+  "limiter": 7000,
+  "inertia": 0.127,
+  "friction_base": 13.2,
+  "friction_rpm": 0.0046,
+  "torque": [
+   [
+    800,
+    184
+   ],
+   [
+    1220,
+    340
+   ],
+   [
+    1660,
+    396
+   ],
+   [
+    2000,
+    400
+   ],
+   [
+    3850,
+    395
+   ],
+   [
+    5700,
+    382
+   ],
+   [
+    6700,
+    295
+   ],
+   [
+    7000,
+    267
+   ]
+  ],
+  "turbo_share": 0.36,
+  "turbo_lag": 0.24
+ },
+ "gearbox": {
+  "ratios": [
+   4.301,
+   3.015,
+   2.257,
+   1.725,
+   1.335,
+   1.042,
+   0.819
+  ],
+  "reverse": 4.13,
+  "final": 4.16,
+  "shift_time": 0.08,
+  "efficiency": 0.9,
+  "clutch_torque": 690
+ },
+ "differential": {
+  "preload": 70,
+  "power_lock": 0.36,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 1.75,
+  "freq_rear": 1.9,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.186,
+  "arb_front": 20800.0,
+  "arb_rear": 11700.0
+ },
+ "brakes": {
+  "torque": 7390.0,
+  "bias": 0.788,
+  "handbrake": 3380.0
+ },
+ "aero": {
+  "cda": 0.7,
+  "cla_front": 0.0,
+  "cla_rear": 0.04
+ },
+ "tyres": {
+  "compound": "Altas prestaciones",
+  "mu_long": 1.24,
+  "mu_lat": 1.2,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.105,
+  "slip_angle_peak_deg": 7.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.38,
+  "temp_opt": 82,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 430
+ },
+ "cameras": {
+  "cockpit": [
+   -0.365,
+   1.06,
+   0.464
+  ],
+  "hood": [
+   0,
+   1.038,
+   -1.22
+  ],
+  "chase_dist": 5.65,
+  "chase_height": 1.84
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.662,
+   0.692,
+   -2.004
+  ],
+  "tail": [
+   0.0,
+   0.834,
+   2.415
+  ],
+  "column": [
+   0.0,
+   0.4067,
+   0.9135
+  ],
+  "dash": [
+   -0.365,
+   0.871,
+   -0.315,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.25,
+  "z_rear": 2.422,
+  "belt": 0.95,
+  "glass_front": -0.92,
+  "glass_rear": 2.2,
+  "open": false,
+  "engine_z": -1.195,
+  "colors": {
+   "rim2": [
+    0.4,
+    0.22,
+    0.1
+   ],
+   "rim": [
+    0.12,
+    0.115,
+    0.11
+   ],
+   "accent": [
+    0.36,
+    0.18,
+    0.07
+   ],
+   "caliper": [
+    0.4,
+    0.22,
+    0.1
+   ]
+  }
+ },
+ "tone": 1.0,
+ "paint": 20
+}

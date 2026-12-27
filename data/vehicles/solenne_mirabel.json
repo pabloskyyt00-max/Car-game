@@ -1,0 +1,204 @@
+{
+ "id": "solenne_mirabel",
+ "manufacturer": "Solenne",
+ "model": "Mirabel",
+ "year": 1958,
+ "category": "Clásico",
+ "price": 11800,
+ "measured": {
+  "brake": 42.0,
+  "index": 146,
+  "lap": 156.07,
+  "lat_g": 0.81,
+  "t_0_100": 15.47,
+  "t_0_200": 0.0,
+  "v_max": 135
+ },
+ "description": "La berlina con la que media Francia estrenó carné. El motor va detrás y pesa tan poco que, bien llevada, se mantiene en el pelotón a base de no frenar nunca.",
+ "tech": {
+  "engine": "4 cilindros en línea · 0,85",
+  "aspiration": "Carburadores",
+  "position": "Trasero",
+  "gearbox": "4 marchas"
+ },
+ "scene": "res://assets/car/gen/solenne_mirabel.glb",
+ "sound_bank": "i4_clasico",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 650,
+ "weight_front": 0.39,
+ "cg_height": 0.5,
+ "dimensions": [
+  1.52,
+  1.439,
+  3.976
+ ],
+ "wheelbase_front_z": -1.135,
+ "wheelbase_rear_z": 1.135,
+ "track_half": 0.7,
+ "wheel_radius": 0.292,
+ "wheel_y": 0.292,
+ "wheel_inertia": 0.65,
+ "engine": {
+  "idle": 800,
+  "redline": 5500,
+  "limiter": 5800,
+  "inertia": 0.049,
+  "friction_base": 2.1,
+  "friction_rpm": 0.00074,
+  "torque": [
+   [
+    800,
+    43
+   ],
+   [
+    1430,
+    54
+   ],
+   [
+    2100,
+    60
+   ],
+   [
+    2600,
+    62
+   ],
+   [
+    3700,
+    63
+   ],
+   [
+    4800,
+    64
+   ],
+   [
+    5500,
+    52
+   ],
+   [
+    5750,
+    45
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.656,
+   2.219,
+   1.478,
+   1.012
+  ],
+  "reverse": 3.51,
+  "final": 4.6,
+  "shift_time": 0.34,
+  "efficiency": 0.93,
+  "clutch_torque": 183
+ },
+ "differential": {
+  "preload": 45,
+  "power_lock": 0.34,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 1.45,
+  "freq_rear": 1.55,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.223,
+  "arb_front": 1900.0,
+  "arb_rear": 0.0
+ },
+ "brakes": {
+  "torque": 1860.0,
+  "bias": 0.583,
+  "handbrake": 1210.0
+ },
+ "aero": {
+  "cda": 0.66,
+  "cla_front": -0.05,
+  "cla_rear": -0.04
+ },
+ "tyres": {
+  "compound": "Clásico",
+  "mu_long": 0.95,
+  "mu_lat": 0.91,
+  "grip_front": 1,
+  "grip_rear": 1.03,
+  "load_sens": 0.14,
+  "slip_ratio_peak": 0.146,
+  "slip_angle_peak_deg": 10.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.528,
+  "temp_opt": 65,
+  "temp_width": 65,
+  "wear_rate": 0.9
+ },
+ "steering": {
+  "lock_deg": 40,
+  "wheel_turns_deg": 520
+ },
+ "cameras": {
+  "cockpit": [
+   0.302,
+   0.992,
+   0.429
+  ],
+  "hood": [
+   0,
+   0.928,
+   -1.1
+  ],
+  "chase_dist": 5.01,
+  "chase_height": 1.84
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.545,
+   0.655,
+   -1.444
+  ],
+  "tail": [
+   0.0,
+   0.62,
+   2.025
+  ],
+  "column": [
+   0.0,
+   0.3746,
+   0.9272
+  ],
+  "dash": [
+   0.302,
+   0.774,
+   -0.273,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -1.938,
+  "z_rear": 2.038,
+  "belt": 0.86,
+  "glass_front": -0.8,
+  "glass_rear": 1.42,
+  "open": false,
+  "engine_z": 1.035,
+  "colors": {
+   "rim2": [
+    0.72,
+    0.7,
+    0.62
+   ],
+   "accent": [
+    0.3,
+    0.22,
+    0.12
+   ]
+  }
+ },
+ "tone": 1.12,
+ "paint": 16
+}

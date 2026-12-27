@@ -1,0 +1,208 @@
+{
+ "id": "brennard_lark",
+ "manufacturer": "Brennard",
+ "model": "Lark 1600",
+ "year": 1966,
+ "category": "Clásico",
+ "price": 21000,
+ "measured": {
+  "brake": 45.9,
+  "index": 333,
+  "lap": 142.01,
+  "lat_g": 0.83,
+  "t_0_100": 8.56,
+  "t_0_200": 0.0,
+  "v_max": 188
+ },
+ "description": "Descapotable británico de los sesenta con volante de madera y neumáticos estrechos. Se conduce deslizando un poco las cuatro ruedas: lento en el crono, enorme en sensaciones.",
+ "tech": {
+  "engine": "4 cilindros en línea · 1.6",
+  "aspiration": "Carburadores",
+  "position": "Delantero longitudinal",
+  "gearbox": "4 marchas"
+ },
+ "scene": "res://assets/car/gen/brennard_lark.glb",
+ "sound_bank": "i4_clasico",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 865,
+ "weight_front": 0.52,
+ "cg_height": 0.46,
+ "dimensions": [
+  1.536,
+  1.108,
+  3.868
+ ],
+ "wheelbase_front_z": -1.17,
+ "wheelbase_rear_z": 1.14,
+ "track_half": 0.628,
+ "wheel_radius": 0.3,
+ "wheel_y": 0.3,
+ "wheel_inertia": 0.71,
+ "engine": {
+  "idle": 900,
+  "redline": 6300,
+  "limiter": 6600,
+  "inertia": 0.1,
+  "friction_base": 4.7,
+  "friction_rpm": 0.00164,
+  "torque": [
+   [
+    800,
+    88
+   ],
+   [
+    1500,
+    112
+   ],
+   [
+    2500,
+    132
+   ],
+   [
+    3500,
+    142
+   ],
+   [
+    4200,
+    143
+   ],
+   [
+    5000,
+    137
+   ],
+   [
+    5800,
+    127
+   ],
+   [
+    6300,
+    112
+   ],
+   [
+    6700,
+    88
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.2,
+   1.98,
+   1.36,
+   1.0
+  ],
+  "reverse": 3.07,
+  "final": 3.9,
+  "shift_time": 0.32,
+  "efficiency": 0.93,
+  "clutch_torque": 260
+ },
+ "differential": {
+  "preload": 6,
+  "power_lock": 0.05,
+  "coast_lock": 0.04
+ },
+ "suspension": {
+  "freq_front": 1.5,
+  "freq_rear": 1.45,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.223,
+  "arb_front": 6800.0,
+  "arb_rear": 300.0
+ },
+ "brakes": {
+  "torque": 2670.0,
+  "bias": 0.694,
+  "handbrake": 1650.0
+ },
+ "aero": {
+  "cda": 0.62,
+  "cla_front": -0.05,
+  "cla_rear": -0.08
+ },
+ "tyres": {
+  "compound": "Clásico",
+  "mu_long": 0.95,
+  "mu_lat": 0.91,
+  "grip_front": 1,
+  "grip_rear": 1.03,
+  "load_sens": 0.14,
+  "slip_ratio_peak": 0.146,
+  "slip_angle_peak_deg": 10.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.528,
+  "temp_opt": 65,
+  "temp_width": 65,
+  "wear_rate": 0.9
+ },
+ "steering": {
+  "lock_deg": 34,
+  "wheel_turns_deg": 560
+ },
+ "cameras": {
+  "cockpit": [
+   -0.29,
+   0.985,
+   0.43
+  ],
+  "hood": [
+   0,
+   0.905,
+   -0.9
+  ],
+  "chase_dist": 4.91,
+  "chase_height": 1.67
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.515,
+   0.605,
+   -1.703
+  ],
+  "tail": [
+   0.0,
+   0.557,
+   1.88
+  ],
+  "column": [
+   0.0,
+   0.2924,
+   0.9563
+  ],
+  "dash": [
+   -0.29,
+   0.715,
+   -0.319,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -1.957,
+  "z_rear": 1.911,
+  "belt": 0.79,
+  "glass_front": -0.6,
+  "glass_rear": 1.5,
+  "open": true,
+  "engine_z": -1.02,
+  "colors": {
+   "accent": [
+    0.2,
+    0.075,
+    0.028
+   ],
+   "caliper": [
+    0.12,
+    0.12,
+    0.12
+   ]
+  }
+ },
+ "tone": 1.0,
+ "paint": 11
+}

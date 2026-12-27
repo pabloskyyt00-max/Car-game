@@ -1,0 +1,199 @@
+{
+ "id": "norrland_vinter",
+ "manufacturer": "Norrland",
+ "model": "Vinter 1800",
+ "year": 1966,
+ "category": "Clásico",
+ "price": 33500,
+ "measured": {
+  "brake": 43.1,
+  "index": 348,
+  "lap": 140.87,
+  "lat_g": 0.91,
+  "t_0_100": 8.96,
+  "t_0_200": 0.0,
+  "v_max": 184
+ },
+ "description": "Un cupé con portón de cristal para que se vean los esquís. Robusto como un tractor y bastante más guapo, presume de haber dado la vuelta al cuentakilómetros tres veces.",
+ "tech": {
+  "engine": "4 cilindros en línea · 1.8",
+  "aspiration": "Carburadores",
+  "position": "Delantero longitudinal",
+  "gearbox": "4 marchas"
+ },
+ "scene": "res://assets/car/gen/norrland_vinter.glb",
+ "sound_bank": "i4_clasico",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1130,
+ "weight_front": 0.52,
+ "cg_height": 0.48,
+ "dimensions": [
+  1.7,
+  1.28,
+  4.391
+ ],
+ "wheelbase_front_z": -1.225,
+ "wheelbase_rear_z": 1.225,
+ "track_half": 0.768,
+ "wheel_radius": 0.322,
+ "wheel_y": 0.322,
+ "wheel_inertia": 0.88,
+ "engine": {
+  "idle": 850,
+  "redline": 6500,
+  "limiter": 6800,
+  "inertia": 0.071,
+  "friction_base": 5.2,
+  "friction_rpm": 0.00181,
+  "torque": [
+   [
+    850,
+    110
+   ],
+   [
+    1950,
+    136
+   ],
+   [
+    3120,
+    152
+   ],
+   [
+    4000,
+    157
+   ],
+   [
+    4900,
+    152
+   ],
+   [
+    5800,
+    143
+   ],
+   [
+    6500,
+    119
+   ],
+   [
+    6790,
+    100
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.431,
+   2.094,
+   1.4,
+   0.964
+  ],
+  "reverse": 3.29,
+  "final": 4.6,
+  "shift_time": 0.26,
+  "efficiency": 0.93,
+  "clutch_torque": 326
+ },
+ "differential": {
+  "preload": 45,
+  "power_lock": 0.34,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 1.4,
+  "freq_rear": 1.4,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.232,
+  "arb_front": 8200.0,
+  "arb_rear": 800.0
+ },
+ "brakes": {
+  "torque": 3930.0,
+  "bias": 0.691,
+  "handbrake": 2320.0
+ },
+ "aero": {
+  "cda": 0.62,
+  "cla_front": -0.06,
+  "cla_rear": -0.04
+ },
+ "tyres": {
+  "compound": "Clásico",
+  "mu_long": 0.95,
+  "mu_lat": 0.91,
+  "grip_front": 1.07,
+  "grip_rear": 1.08,
+  "load_sens": 0.14,
+  "slip_ratio_peak": 0.146,
+  "slip_angle_peak_deg": 10.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.528,
+  "temp_opt": 65,
+  "temp_width": 65,
+  "wear_rate": 0.9
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 500
+ },
+ "cameras": {
+  "cockpit": [
+   -0.321,
+   1.009,
+   0.554
+  ],
+  "hood": [
+   0,
+   0.971,
+   -0.74
+  ],
+  "chase_dist": 5.39,
+  "chase_height": 1.76
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.62,
+   0.65,
+   -1.896
+  ],
+  "tail": [
+   0.0,
+   0.66,
+   2.275
+  ],
+  "column": [
+   0.0,
+   0.2924,
+   0.9563
+  ],
+  "dash": [
+   -0.321,
+   0.771,
+   -0.17,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -2.124,
+  "z_rear": 2.267,
+  "belt": 0.85,
+  "glass_front": -0.44,
+  "glass_rear": 1.92,
+  "open": false,
+  "engine_z": -1.075,
+  "colors": {
+   "accent": [
+    0.3,
+    0.06,
+    0.03
+   ]
+  }
+ },
+ "tone": 0.98,
+ "paint": 12
+}

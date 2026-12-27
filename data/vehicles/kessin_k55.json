@@ -1,0 +1,200 @@
+{
+ "id": "kessin_k55",
+ "manufacturer": "Kessin",
+ "model": "K55 Spyder",
+ "year": 1955,
+ "category": "Clásico de carreras",
+ "price": 690000,
+ "measured": {
+  "brake": 38.5,
+  "index": 494,
+  "lap": 129.97,
+  "lat_g": 0.98,
+  "t_0_100": 5.62,
+  "t_0_200": 22.87,
+  "v_max": 223
+ },
+ "description": "Quinientos cincuenta kilos de aluminio y cuatro cilindros bóxer con cuatro árboles de levas. Ganaba a coches con el triple de motor porque nunca tenía que frenar tanto.",
+ "tech": {
+  "engine": "H4 · 1.5",
+  "aspiration": "Carburadores",
+  "position": "Central trasero",
+  "gearbox": "4 marchas"
+ },
+ "scene": "res://assets/car/gen/kessin_k55.glb",
+ "sound_bank": "h4_clasico",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 550,
+ "weight_front": 0.46,
+ "cg_height": 0.38,
+ "dimensions": [
+  1.55,
+  1.002,
+  3.69
+ ],
+ "wheelbase_front_z": -1.05,
+ "wheelbase_rear_z": 1.05,
+ "track_half": 0.717,
+ "wheel_radius": 0.3,
+ "wheel_y": 0.3,
+ "wheel_inertia": 0.71,
+ "engine": {
+  "idle": 900,
+  "redline": 7200,
+  "limiter": 7500,
+  "inertia": 0.063,
+  "friction_base": 4.1,
+  "friction_rpm": 0.00144,
+  "torque": [
+   [
+    900,
+    85
+   ],
+   [
+    2340,
+    105
+   ],
+   [
+    3850,
+    117
+   ],
+   [
+    5000,
+    121
+   ],
+   [
+    6200,
+    125
+   ],
+   [
+    7200,
+    98
+   ],
+   [
+    7520,
+    87
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   2.736,
+   1.713,
+   1.17,
+   0.821
+  ],
+  "reverse": 2.63,
+  "final": 4.51,
+  "shift_time": 0.22,
+  "efficiency": 0.93,
+  "clutch_torque": 272
+ },
+ "differential": {
+  "preload": 45,
+  "power_lock": 0.34,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 1.7,
+  "freq_rear": 1.75,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.191,
+  "arb_front": 2900.0,
+  "arb_rear": 900.0
+ },
+ "brakes": {
+  "torque": 1810.0,
+  "bias": 0.618,
+  "handbrake": 1050.0
+ },
+ "aero": {
+  "cda": 0.42,
+  "cla_front": -0.05,
+  "cla_rear": -0.04
+ },
+ "tyres": {
+  "compound": "Clásico",
+  "mu_long": 0.95,
+  "mu_lat": 0.91,
+  "grip_front": 1.12,
+  "grip_rear": 1.14,
+  "load_sens": 0.14,
+  "slip_ratio_peak": 0.146,
+  "slip_angle_peak_deg": 10.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.528,
+  "temp_opt": 65,
+  "temp_width": 65,
+  "wear_rate": 0.9
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 420
+ },
+ "cameras": {
+  "cockpit": [
+   0.26,
+   0.94,
+   0.512
+  ],
+  "hood": [
+   0,
+   0.82,
+   -0.8
+  ],
+  "chase_dist": 4.74,
+  "chase_height": 1.62
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.55,
+   0.515,
+   -1.454
+  ],
+  "tail": [
+   0.0,
+   0.46,
+   1.91
+  ],
+  "column": [
+   0.0,
+   0.2419,
+   0.9703
+  ],
+  "dash": [
+   0.26,
+   0.581,
+   -0.217,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -1.783,
+  "z_rear": 1.907,
+  "belt": 0.68,
+  "glass_front": -0.5,
+  "glass_rear": 1.5914814814814817,
+  "open": true,
+  "engine_z": 0.95,
+  "colors": {
+   "rim": [
+    0.58,
+    0.58,
+    0.58
+   ],
+   "accent": [
+    0.3,
+    0.04,
+    0.03
+   ]
+  }
+ },
+ "tone": 1.1,
+ "paint": 2
+}

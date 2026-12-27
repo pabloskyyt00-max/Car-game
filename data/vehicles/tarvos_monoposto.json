@@ -1,0 +1,210 @@
+{
+ "id": "tarvos_monoposto",
+ "manufacturer": "Tarvos",
+ "model": "Monoposto 57",
+ "year": 1957,
+ "category": "Monoplaza clásico",
+ "price": 5400000,
+ "measured": {
+  "brake": 36.5,
+  "index": 611,
+  "lap": 121.19,
+  "lat_g": 0.99,
+  "t_0_100": 4.77,
+  "t_0_200": 12.16,
+  "v_max": 276
+ },
+ "description": "El baile a cuatro ruedas en su forma más pura: se entra derrapando, se sale derrapando y entre medias se corrige con los dedos. Sin cinturones, por aquello de poder saltar.",
+ "tech": {
+  "engine": "6 cilindros en línea · 2.5",
+  "aspiration": "Carburadores",
+  "position": "Delantero longitudinal",
+  "gearbox": "5 marchas"
+ },
+ "scene": "res://assets/car/gen/tarvos_monoposto.glb",
+ "sound_bank": "i6_clasico",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 630,
+ "weight_front": 0.46,
+ "cg_height": 0.42,
+ "dimensions": [
+  1.52,
+  0.957,
+  3.987
+ ],
+ "wheelbase_front_z": -1.14,
+ "wheelbase_rear_z": 1.14,
+ "track_half": 0.665,
+ "wheel_radius": 0.345,
+ "wheel_y": 0.345,
+ "wheel_inertia": 1.08,
+ "engine": {
+  "idle": 1000,
+  "redline": 8200,
+  "limiter": 8400,
+  "inertia": 0.096,
+  "friction_base": 8.7,
+  "friction_rpm": 0.00305,
+  "torque": [
+   [
+    1000,
+    186
+   ],
+   [
+    2580,
+    229
+   ],
+   [
+    4240,
+    256
+   ],
+   [
+    5500,
+    265
+   ],
+   [
+    6500,
+    260
+   ],
+   [
+    7500,
+    253
+   ],
+   [
+    8200,
+    219
+   ],
+   [
+    8570,
+    177
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   2.52,
+   1.802,
+   1.37,
+   1.063,
+   0.834
+  ],
+  "reverse": 2.42,
+  "final": 4.6,
+  "shift_time": 0.2,
+  "efficiency": 0.93,
+  "clutch_torque": 488
+ },
+ "differential": {
+  "preload": 45,
+  "power_lock": 0.34,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 1.55,
+  "freq_rear": 1.55,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.208,
+  "arb_front": 2100.0,
+  "arb_rear": 0.0
+ },
+ "brakes": {
+  "torque": 2390.0,
+  "bias": 0.621,
+  "handbrake": 1390.0
+ },
+ "aero": {
+  "cda": 0.52,
+  "cla_front": -0.06,
+  "cla_rear": -0.05
+ },
+ "tyres": {
+  "compound": "Clásico",
+  "mu_long": 0.95,
+  "mu_lat": 0.91,
+  "grip_front": 1.14,
+  "grip_rear": 1.2,
+  "load_sens": 0.14,
+  "slip_ratio_peak": 0.146,
+  "slip_angle_peak_deg": 10.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.528,
+  "temp_opt": 65,
+  "temp_width": 65,
+  "wear_rate": 0.9
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 380
+ },
+ "cameras": {
+  "cockpit": [
+   0.0,
+   1.005,
+   0.67
+  ],
+  "hood": [
+   0,
+   0.928,
+   -0.4
+  ],
+  "chase_dist": 5.02,
+  "chase_height": 1.6
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.25,
+   0.456,
+   -1.67
+  ],
+  "tail": [
+   0.0,
+   0.46,
+   2.05
+  ],
+  "column": [
+   0.0,
+   0.2756,
+   0.9613
+  ],
+  "dash": [
+   0.0,
+   0.772,
+   0.003,
+   0,
+   0.235
+  ],
+  "dash_type": "race",
+  "z_front": -1.974,
+  "z_rear": 2.013,
+  "belt": 0.76,
+  "glass_front": -0.1,
+  "glass_rear": 1.7129629629629628,
+  "open": true,
+  "engine_z": -0.99,
+  "colors": {
+   "livery": [
+    0.8,
+    0.62,
+    0.02
+   ],
+   "accent": [
+    0.22,
+    0.08,
+    0.04
+   ],
+   "rim": [
+    0.55,
+    0.55,
+    0.55
+   ]
+  }
+ },
+ "tone": 1.14,
+ "paint": 0
+}

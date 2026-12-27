@@ -1,0 +1,199 @@
+{
+ "id": "hoshiro_sori",
+ "manufacturer": "Hoshiro",
+ "model": "Sori 24",
+ "year": 2022,
+ "category": "Coupé deportivo",
+ "price": 27500,
+ "measured": {
+  "brake": 39.1,
+  "index": 584,
+  "lap": 123.23,
+  "lat_g": 1.11,
+  "t_0_100": 5.88,
+  "t_0_200": 20.47,
+  "v_max": 262
+ },
+ "description": "Cupé pequeño de tracción trasera y reparto casi perfecto. No corre mucho en recta, pero avisa antes de deslizar y se deja llevar con el acelerador.",
+ "tech": {
+  "engine": "4 cilindros en línea · 2.4",
+  "aspiration": "Atmosférico",
+  "position": "Delantero longitudinal",
+  "gearbox": "6 marchas"
+ },
+ "scene": "res://assets/car/gen/hoshiro_sori.glb",
+ "sound_bank": "i4_24",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1270,
+ "weight_front": 0.53,
+ "cg_height": 0.455,
+ "dimensions": [
+  1.78,
+  1.287,
+  4.275
+ ],
+ "wheelbase_front_z": -1.29,
+ "wheelbase_rear_z": 1.285,
+ "track_half": 0.775,
+ "wheel_radius": 0.325,
+ "wheel_y": 0.325,
+ "wheel_inertia": 0.9,
+ "engine": {
+  "idle": 800,
+  "redline": 7300,
+  "limiter": 7500,
+  "inertia": 0.105,
+  "friction_base": 8.1,
+  "friction_rpm": 0.00283,
+  "torque": [
+   [
+    800,
+    150
+   ],
+   [
+    1500,
+    190
+   ],
+   [
+    2500,
+    222
+   ],
+   [
+    3700,
+    246
+   ],
+   [
+    4800,
+    240
+   ],
+   [
+    5600,
+    246
+   ],
+   [
+    6400,
+    243
+   ],
+   [
+    7000,
+    236
+   ],
+   [
+    7500,
+    210
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.63,
+   2.19,
+   1.54,
+   1.21,
+   1.0,
+   0.77
+  ],
+  "reverse": 3.48,
+  "final": 4.1,
+  "shift_time": 0.15,
+  "efficiency": 0.93,
+  "clutch_torque": 430
+ },
+ "differential": {
+  "preload": 45,
+  "power_lock": 0.34,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 1.85,
+  "freq_rear": 1.95,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.178,
+  "arb_front": 19100.0,
+  "arb_rear": 9000.0
+ },
+ "brakes": {
+  "torque": 5510.0,
+  "bias": 0.725,
+  "handbrake": 2630.0
+ },
+ "aero": {
+  "cda": 0.6,
+  "cla_front": 0.02,
+  "cla_rear": 0.05
+ },
+ "tyres": {
+  "compound": "Deportivo",
+  "mu_long": 1.2,
+  "mu_lat": 1.16,
+  "grip_front": 1,
+  "grip_rear": 1.02,
+  "load_sens": 0.11,
+  "slip_ratio_peak": 0.111,
+  "slip_angle_peak_deg": 7.6,
+  "relax_long": 0.16,
+  "relax_lat": 0.401,
+  "temp_opt": 80,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 440
+ },
+ "cameras": {
+  "cockpit": [
+   -0.35,
+   0.965,
+   0.49
+  ],
+  "hood": [
+   0,
+   0.973,
+   -1.16
+  ],
+  "chase_dist": 5.28,
+  "chase_height": 1.76
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.674,
+   0.649,
+   -1.849
+  ],
+  "tail": [
+   0.0,
+   0.813,
+   2.13
+  ],
+  "column": [
+   0.0,
+   0.3584,
+   0.9336
+  ],
+  "dash": [
+   -0.35,
+   0.792,
+   -0.277,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.137,
+  "z_rear": 2.138,
+  "belt": 0.865,
+  "glass_front": -0.86,
+  "glass_rear": 1.7,
+  "open": false,
+  "engine_z": -1.14,
+  "colors": {}
+ },
+ "tone": 1.0,
+ "paint": 15
+}

@@ -1,0 +1,212 @@
+{
+ "id": "kessin_falke",
+ "manufacturer": "Kessin",
+ "model": "Falke GT",
+ "year": 2016,
+ "category": "Gran turismo",
+ "price": 158000,
+ "measured": {
+  "brake": 36.4,
+  "index": 723,
+  "lap": 112.75,
+  "lat_g": 1.18,
+  "t_0_100": 3.81,
+  "t_0_200": 10.86,
+  "v_max": 316
+ },
+ "description": "Vas sentado sobre el eje trasero, con dos metros de capó por delante y los turbos escondidos entre las bancadas. Suena a tormenta de verano y corre como si llegara tarde.",
+ "tech": {
+  "engine": "V8 · 4.0",
+  "aspiration": "Biturbo",
+  "position": "Delantero central",
+  "gearbox": "7 marchas"
+ },
+ "scene": "res://assets/car/gen/kessin_falke.glb",
+ "sound_bank": "v8_biturbo",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1570,
+ "weight_front": 0.47,
+ "cg_height": 0.45,
+ "dimensions": [
+  1.94,
+  1.279,
+  4.554
+ ],
+ "wheelbase_front_z": -1.315,
+ "wheelbase_rear_z": 1.315,
+ "track_half": 0.84,
+ "wheel_radius": 0.345,
+ "wheel_y": 0.345,
+ "wheel_inertia": 1.08,
+ "engine": {
+  "idle": 700,
+  "redline": 7000,
+  "limiter": 7300,
+  "inertia": 0.184,
+  "friction_base": 21.4,
+  "friction_rpm": 0.00747,
+  "torque": [
+   [
+    700,
+    299
+   ],
+   [
+    1120,
+    552
+   ],
+   [
+    1560,
+    644
+   ],
+   [
+    1900,
+    650
+   ],
+   [
+    4080,
+    628
+   ],
+   [
+    6250,
+    573
+   ],
+   [
+    7000,
+    478
+   ],
+   [
+    7310,
+    401
+   ]
+  ],
+  "turbo_share": 0.24,
+  "turbo_lag": 0.12
+ },
+ "gearbox": {
+  "ratios": [
+   4.102,
+   2.906,
+   2.194,
+   1.69,
+   1.318,
+   1.036,
+   0.82
+  ],
+  "reverse": 3.94,
+  "final": 3.58,
+  "shift_time": 0.08,
+  "efficiency": 0.93,
+  "clutch_torque": 1065
+ },
+ "differential": {
+  "preload": 75,
+  "power_lock": 0.45,
+  "coast_lock": 0.28
+ },
+ "suspension": {
+  "freq_front": 1.85,
+  "freq_rear": 1.95,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.178,
+  "arb_front": 20900.0,
+  "arb_rear": 12500.0
+ },
+ "brakes": {
+  "torque": 8290.0,
+  "bias": 0.665,
+  "handbrake": 3450.0
+ },
+ "aero": {
+  "cda": 0.68,
+  "cla_front": 0.05,
+  "cla_rear": 0.16
+ },
+ "tyres": {
+  "compound": "Altas prestaciones",
+  "mu_long": 1.24,
+  "mu_lat": 1.2,
+  "grip_front": 1.02,
+  "grip_rear": 1.1,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.105,
+  "slip_angle_peak_deg": 7.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.38,
+  "temp_opt": 82,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 380
+ },
+ "cameras": {
+  "cockpit": [
+   -0.361,
+   0.994,
+   0.928
+  ],
+  "hood": [
+   0,
+   1.022,
+   -0.64
+  ],
+  "chase_dist": 5.54,
+  "chase_height": 1.76
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.69,
+   0.677,
+   -1.987
+  ],
+  "tail": [
+   0.0,
+   0.731,
+   2.395
+  ],
+  "column": [
+   0.0,
+   0.342,
+   0.9397
+  ],
+  "dash": [
+   -0.361,
+   0.801,
+   0.193,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.152,
+  "z_rear": 2.402,
+  "belt": 0.88,
+  "glass_front": -0.34,
+  "glass_rear": 1.82,
+  "open": false,
+  "engine_z": -1.165,
+  "colors": {
+   "rim": [
+    0.12,
+    0.12,
+    0.125
+   ],
+   "accent": [
+    0.26,
+    0.03,
+    0.03
+   ],
+   "caliper": [
+    0.62,
+    0.48,
+    0.01
+   ]
+  }
+ },
+ "tone": 0.9,
+ "paint": 8
+}

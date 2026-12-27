@@ -1,0 +1,205 @@
+{
+ "id": "hoshiro_ryoma",
+ "manufacturer": "Hoshiro",
+ "model": "Ryoma 240",
+ "year": 1971,
+ "category": "Clásico",
+ "price": 46500,
+ "measured": {
+  "brake": 43.5,
+  "index": 416,
+  "lap": 135.78,
+  "lat_g": 0.9,
+  "t_0_100": 6.78,
+  "t_0_200": 31.71,
+  "v_max": 211
+ },
+ "description": "Capó eterno, seis cilindros en línea y una caída de techo que enamoró a medio mundo. Rugoso, honesto y siempre con ganas de cruzarse un poquito.",
+ "tech": {
+  "engine": "6 cilindros en línea · 2.4",
+  "aspiration": "Carburadores",
+  "position": "Delantero longitudinal",
+  "gearbox": "5 marchas"
+ },
+ "scene": "res://assets/car/gen/hoshiro_ryoma.glb",
+ "sound_bank": "i6_clasico",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1060,
+ "weight_front": 0.51,
+ "cg_height": 0.46,
+ "dimensions": [
+  1.63,
+  1.266,
+  4.135
+ ],
+ "wheelbase_front_z": -1.155,
+ "wheelbase_rear_z": 1.155,
+ "track_half": 0.722,
+ "wheel_radius": 0.31,
+ "wheel_y": 0.31,
+ "wheel_inertia": 0.78,
+ "engine": {
+  "idle": 800,
+  "redline": 6800,
+  "limiter": 7100,
+  "inertia": 0.081,
+  "friction_base": 6.6,
+  "friction_rpm": 0.00229,
+  "torque": [
+   [
+    800,
+    139
+   ],
+   [
+    2060,
+    172
+   ],
+   [
+    3390,
+    192
+   ],
+   [
+    4400,
+    199
+   ],
+   [
+    5050,
+    195
+   ],
+   [
+    5700,
+    187
+   ],
+   [
+    6800,
+    141
+   ],
+   [
+    7110,
+    131
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.085,
+   2.078,
+   1.505,
+   1.116,
+   0.839
+  ],
+  "reverse": 2.96,
+  "final": 4.6,
+  "shift_time": 0.24,
+  "efficiency": 0.93,
+  "clutch_torque": 388
+ },
+ "differential": {
+  "preload": 45,
+  "power_lock": 0.34,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 1.55,
+  "freq_rear": 1.6,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.208,
+  "arb_front": 10300.0,
+  "arb_rear": 500.0
+ },
+ "brakes": {
+  "torque": 3610.0,
+  "bias": 0.684,
+  "handbrake": 2100.0
+ },
+ "aero": {
+  "cda": 0.62,
+  "cla_front": -0.08,
+  "cla_rear": -0.05
+ },
+ "tyres": {
+  "compound": "Clásico",
+  "mu_long": 0.95,
+  "mu_lat": 0.91,
+  "grip_front": 1.06,
+  "grip_rear": 1.1,
+  "load_sens": 0.14,
+  "slip_ratio_peak": 0.146,
+  "slip_angle_peak_deg": 10.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.528,
+  "temp_opt": 65,
+  "temp_width": 65,
+  "wear_rate": 0.9
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 500
+ },
+ "cameras": {
+  "cockpit": [
+   -0.321,
+   0.951,
+   0.622
+  ],
+  "hood": [
+   0,
+   0.95,
+   -0.72
+  ],
+  "chase_dist": 5.15,
+  "chase_height": 1.75
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.62,
+   0.6,
+   -1.901
+  ],
+  "tail": [
+   0.0,
+   0.59,
+   2.065
+  ],
+  "column": [
+   0.0,
+   0.3584,
+   0.9336
+  ],
+  "dash": [
+   -0.321,
+   0.756,
+   0.013,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -2.071,
+  "z_rear": 2.063,
+  "belt": 0.84,
+  "glass_front": -0.42,
+  "glass_rear": 1.78,
+  "open": false,
+  "engine_z": -1.005,
+  "colors": {
+   "rim": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "accent": [
+    0.03,
+    0.03,
+    0.035
+   ]
+  }
+ },
+ "tone": 1.04,
+ "paint": 6
+}

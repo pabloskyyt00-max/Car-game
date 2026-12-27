@@ -1,0 +1,211 @@
+{
+ "id": "hoshiro_ronin",
+ "manufacturer": "Hoshiro",
+ "model": "Ronin R-S",
+ "year": 1999,
+ "category": "Deportivo japonés",
+ "price": 89000,
+ "measured": {
+  "brake": 39.9,
+  "index": 626,
+  "lap": 120.02,
+  "lat_g": 1.14,
+  "t_0_100": 4.85,
+  "t_0_200": 16.97,
+  "v_max": 267
+ },
+ "description": "Seis en línea, dos turbos y un cerebro que reparte el par entre los cuatro neumáticos antes de que se note. Un samurái sin amo que ha humillado a medio Nürburgring.",
+ "tech": {
+  "engine": "6 cilindros en línea · 2.6",
+  "aspiration": "Biturbo",
+  "position": "Delantero longitudinal",
+  "gearbox": "6 marchas"
+ },
+ "scene": "res://assets/car/gen/hoshiro_ronin.glb",
+ "sound_bank": "i6_biturbo",
+ "drivetrain": "AWD",
+ "awd_front_split": 0.3,
+ "mass": 1540,
+ "weight_front": 0.55,
+ "cg_height": 0.475,
+ "dimensions": [
+  1.785,
+  1.359,
+  4.614
+ ],
+ "wheelbase_front_z": -1.3325,
+ "wheelbase_rear_z": 1.3325,
+ "track_half": 0.777,
+ "wheel_radius": 0.335,
+ "wheel_y": 0.335,
+ "wheel_inertia": 0.99,
+ "engine": {
+  "idle": 950,
+  "redline": 8000,
+  "limiter": 8200,
+  "inertia": 0.125,
+  "friction_base": 12.9,
+  "friction_rpm": 0.00451,
+  "torque": [
+   [
+    950,
+    180
+   ],
+   [
+    2160,
+    333
+   ],
+   [
+    3430,
+    388
+   ],
+   [
+    4400,
+    392
+   ],
+   [
+    5600,
+    378
+   ],
+   [
+    6800,
+    343
+   ],
+   [
+    8000,
+    264
+   ],
+   [
+    8360,
+    240
+   ]
+  ],
+  "turbo_share": 0.45,
+  "turbo_lag": 0.45
+ },
+ "gearbox": {
+  "ratios": [
+   3.787,
+   2.581,
+   1.888,
+   1.412,
+   1.071,
+   0.82
+  ],
+  "reverse": 3.64,
+  "final": 4.6,
+  "shift_time": 0.16,
+  "efficiency": 0.9,
+  "clutch_torque": 678
+ },
+ "differential": {
+  "preload": 70,
+  "power_lock": 0.42,
+  "coast_lock": 0.28
+ },
+ "suspension": {
+  "freq_front": 1.9,
+  "freq_rear": 2.0,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.174,
+  "arb_front": 22900.0,
+  "arb_rear": 13700.0
+ },
+ "brakes": {
+  "torque": 7340.0,
+  "bias": 0.753,
+  "handbrake": 3290.0
+ },
+ "aero": {
+  "cda": 0.74,
+  "cla_front": 0.03,
+  "cla_rear": 0.16
+ },
+ "tyres": {
+  "compound": "Altas prestaciones",
+  "mu_long": 1.24,
+  "mu_lat": 1.2,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.105,
+  "slip_angle_peak_deg": 7.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.38,
+  "temp_opt": 82,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 400
+ },
+ "cameras": {
+  "cockpit": [
+   -0.351,
+   1.014,
+   0.543
+  ],
+  "hood": [
+   0,
+   1.005,
+   -1.1
+  ],
+  "chase_dist": 5.6,
+  "chase_height": 1.8
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.67,
+   0.68,
+   -2.099
+  ],
+  "tail": [
+   0.0,
+   0.8,
+   2.407
+  ],
+  "column": [
+   0.0,
+   0.3584,
+   0.9336
+  ],
+  "dash": [
+   -0.351,
+   0.824,
+   -0.221,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.199,
+  "z_rear": 2.415,
+  "belt": 0.9,
+  "glass_front": -0.8,
+  "glass_rear": 1.74,
+  "open": false,
+  "engine_z": -1.183,
+  "colors": {
+   "rim": [
+    0.42,
+    0.43,
+    0.44
+   ],
+   "accent": [
+    0.04,
+    0.04,
+    0.045
+   ],
+   "caliper": [
+    0.55,
+    0.42,
+    0.02
+   ]
+  }
+ },
+ "tone": 1.02,
+ "paint": 1
+}

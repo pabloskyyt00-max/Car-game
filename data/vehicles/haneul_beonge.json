@@ -1,0 +1,211 @@
+{
+ "id": "haneul_beonge",
+ "manufacturer": "Haneul",
+ "model": "Beonge TCR",
+ "year": 2021,
+ "category": "Turismo de carreras",
+ "price": 138000,
+ "measured": {
+  "brake": 27.4,
+  "index": 811,
+  "lap": 106.15,
+  "lat_g": 1.74,
+  "t_0_100": 4.02,
+  "t_0_200": 13.12,
+  "v_max": 254
+ },
+ "description": "Trescientos cincuenta caballos y todos empujan desde delante. Se conduce al revés: frenas dentro de la curva para que la trasera se coloque, y luego a fondo y sin miedo.",
+ "tech": {
+  "engine": "4 cilindros en línea · 2.0",
+  "aspiration": "Turbo",
+  "position": "Delantero transversal",
+  "gearbox": "6 marchas"
+ },
+ "scene": "res://assets/car/gen/haneul_beonge.glb",
+ "sound_bank": "i4_rally",
+ "drivetrain": "FWD",
+ "awd_front_split": 0,
+ "mass": 1265,
+ "weight_front": 0.62,
+ "cg_height": 0.4,
+ "dimensions": [
+  1.95,
+  1.4,
+  4.78
+ ],
+ "wheelbase_front_z": -1.35,
+ "wheelbase_rear_z": 1.35,
+ "track_half": 0.863,
+ "wheel_radius": 0.33,
+ "wheel_y": 0.33,
+ "wheel_inertia": 0.75,
+ "engine": {
+  "idle": 1200,
+  "redline": 7300,
+  "limiter": 7600,
+  "inertia": 0.139,
+  "friction_base": 14.9,
+  "friction_rpm": 0.00517,
+  "torque": [
+   [
+    1200,
+    207
+   ],
+   [
+    2000,
+    382
+   ],
+   [
+    2860,
+    446
+   ],
+   [
+    3500,
+    450
+   ],
+   [
+    5150,
+    425
+   ],
+   [
+    6800,
+    362
+   ],
+   [
+    7300,
+    323
+   ],
+   [
+    7630,
+    253
+   ]
+  ],
+  "turbo_share": 0.32,
+  "turbo_lag": 0.16
+ },
+ "gearbox": {
+  "ratios": [
+   2.5,
+   1.891,
+   1.506,
+   1.219,
+   0.996,
+   0.82
+  ],
+  "reverse": 2.4,
+  "final": 4.43,
+  "shift_time": 0.05,
+  "efficiency": 0.93,
+  "clutch_torque": 765
+ },
+ "differential": {
+  "preload": 150,
+  "power_lock": 0.62,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 2.6,
+  "freq_rear": 3.0,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.142,
+  "arb_front": 23000.0,
+  "arb_rear": 51200.0
+ },
+ "brakes": {
+  "torque": 7370.0,
+  "bias": 0.8,
+  "handbrake": 2660.0
+ },
+ "aero": {
+  "cda": 0.92,
+  "cla_front": 0.45,
+  "cla_rear": 0.7
+ },
+ "tyres": {
+  "compound": "Slick",
+  "mu_long": 1.56,
+  "mu_lat": 1.52,
+  "grip_front": 1.04,
+  "grip_rear": 1.02,
+  "load_sens": 0.09,
+  "slip_ratio_peak": 0.087,
+  "slip_angle_peak_deg": 6.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.317,
+  "temp_opt": 90,
+  "temp_width": 65,
+  "wear_rate": 1.7
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 350
+ },
+ "cameras": {
+  "cockpit": [
+   0.388,
+   1.03,
+   0.507
+  ],
+  "hood": [
+   0,
+   0.973,
+   -1.18
+  ],
+  "chase_dist": 5.75,
+  "chase_height": 1.82
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.696,
+   0.652,
+   -2.024
+  ],
+  "tail": [
+   0.0,
+   0.843,
+   2.25
+  ],
+  "column": [
+   0.0,
+   0.3746,
+   0.9272
+  ],
+  "dash": [
+   0.388,
+   0.826,
+   -0.274,
+   0,
+   0.235
+  ],
+  "dash_type": "race",
+  "z_front": -2.37,
+  "z_rear": 2.41,
+  "belt": 0.9,
+  "glass_front": -0.88,
+  "glass_rear": 1.72,
+  "open": false,
+  "engine_z": -1.2,
+  "colors": {
+   "livery": [
+    0.02,
+    0.06,
+    0.2
+   ],
+   "accent": [
+    0.02,
+    0.3,
+    0.55
+   ],
+   "rim": [
+    0.05,
+    0.05,
+    0.055
+   ]
+  }
+ },
+ "tone": 0.9,
+ "paint": 10
+}

@@ -1,0 +1,209 @@
+{
+ "id": "rourke_monsoon",
+ "manufacturer": "Rourke",
+ "model": "Monsoon 351",
+ "year": 1972,
+ "category": "Muscle car",
+ "price": 96000,
+ "measured": {
+  "brake": 43.2,
+  "index": 501,
+  "lap": 129.44,
+  "lat_g": 0.9,
+  "t_0_100": 5.7,
+  "t_0_200": 17.01,
+  "v_max": 233
+ },
+ "description": "Cuatro puertas, un V8 y una recta de asfalto rojo hasta el horizonte. Fue la berlina más rápida del mundo; nadie avisó a los frenos.",
+ "tech": {
+  "engine": "V8 · 5.8",
+  "aspiration": "Carburador",
+  "position": "Delantero longitudinal",
+  "gearbox": "4 marchas"
+ },
+ "scene": "res://assets/car/gen/rourke_monsoon.glb",
+ "sound_bank": "v8_cruzado",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1520,
+ "weight_front": 0.56,
+ "cg_height": 0.5,
+ "dimensions": [
+  1.88,
+  1.379,
+  4.798
+ ],
+ "wheelbase_front_z": -1.41,
+ "wheelbase_rear_z": 1.41,
+ "track_half": 0.832,
+ "wheel_radius": 0.345,
+ "wheel_y": 0.345,
+ "wheel_inertia": 1.08,
+ "engine": {
+  "idle": 750,
+  "redline": 6300,
+  "limiter": 6600,
+  "inertia": 0.153,
+  "friction_base": 17.0,
+  "friction_rpm": 0.00592,
+  "torque": [
+   [
+    750,
+    360
+   ],
+   [
+    1680,
+    445
+   ],
+   [
+    2660,
+    497
+   ],
+   [
+    3400,
+    515
+   ],
+   [
+    4500,
+    488
+   ],
+   [
+    5600,
+    445
+   ],
+   [
+    6300,
+    369
+   ],
+   [
+    6580,
+    312
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   2.033,
+   1.429,
+   1.072,
+   0.821
+  ],
+  "reverse": 1.95,
+  "final": 4.38,
+  "shift_time": 0.26,
+  "efficiency": 0.93,
+  "clutch_torque": 862
+ },
+ "differential": {
+  "preload": 55,
+  "power_lock": 0.38,
+  "coast_lock": 0.22
+ },
+ "suspension": {
+  "freq_front": 1.5,
+  "freq_rear": 1.45,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.223,
+  "arb_front": 15900.0,
+  "arb_rear": 1100.0
+ },
+ "brakes": {
+  "torque": 5450.0,
+  "bias": 0.715,
+  "handbrake": 3340.0
+ },
+ "aero": {
+  "cda": 0.8,
+  "cla_front": -0.07,
+  "cla_rear": -0.06
+ },
+ "tyres": {
+  "compound": "Clásico",
+  "mu_long": 0.95,
+  "mu_lat": 0.91,
+  "grip_front": 1.06,
+  "grip_rear": 1.14,
+  "load_sens": 0.14,
+  "slip_ratio_peak": 0.146,
+  "slip_angle_peak_deg": 10.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.528,
+  "temp_opt": 65,
+  "temp_width": 65,
+  "wear_rate": 0.9
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 560
+ },
+ "cameras": {
+  "cockpit": [
+   0.37,
+   1.04,
+   0.571
+  ],
+  "hood": [
+   0,
+   1.042,
+   -1.02
+  ],
+  "chase_dist": 5.76,
+  "chase_height": 1.81
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.76,
+   0.64,
+   -2.232
+  ],
+  "tail": [
+   0.0,
+   0.71,
+   2.51
+  ],
+  "column": [
+   0.0,
+   0.342,
+   0.9397
+  ],
+  "dash": [
+   0.37,
+   0.842,
+   -0.293,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -2.298,
+  "z_rear": 2.5,
+  "belt": 0.93,
+  "glass_front": -0.72,
+  "glass_rear": 1.72,
+  "open": false,
+  "engine_z": -1.26,
+  "colors": {
+   "livery": [
+    0.02,
+    0.02,
+    0.022
+   ],
+   "rim": [
+    0.6,
+    0.61,
+    0.62
+   ],
+   "accent": [
+    0.05,
+    0.05,
+    0.055
+   ]
+  }
+ },
+ "tone": 1.02,
+ "paint": 9
+}

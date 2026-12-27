@@ -1,0 +1,207 @@
+{
+ "id": "brennard_regis",
+ "manufacturer": "Brennard",
+ "model": "Regis Super Touring",
+ "year": 1996,
+ "category": "Turismo de carreras",
+ "price": 145000,
+ "measured": {
+  "brake": 28.0,
+  "index": 820,
+  "lap": 105.53,
+  "lat_g": 1.49,
+  "t_0_100": 4.4,
+  "t_0_200": 13.17,
+  "v_max": 263
+ },
+ "description": "La berlina de tu jefe, a 8.500 vueltas y rozando a otras veinte. El campeonato británico en su mejor época: puerta con puerta y sin pedir perdón.",
+ "tech": {
+  "engine": "4 cilindros en línea · 2.0",
+  "aspiration": "Atmosférico",
+  "position": "Delantero transversal",
+  "gearbox": "6 marchas"
+ },
+ "scene": "res://assets/car/gen/brennard_regis.glb",
+ "sound_bank": "i4_carreras",
+ "drivetrain": "FWD",
+ "awd_front_split": 0,
+ "mass": 975,
+ "weight_front": 0.62,
+ "cg_height": 0.36,
+ "dimensions": [
+  1.76,
+  1.299,
+  4.519
+ ],
+ "wheelbase_front_z": -1.32,
+ "wheelbase_rear_z": 1.32,
+ "track_half": 0.757,
+ "wheel_radius": 0.318,
+ "wheel_y": 0.318,
+ "wheel_inertia": 0.67,
+ "engine": {
+  "idle": 1500,
+  "redline": 8600,
+  "limiter": 8800,
+  "inertia": 0.094,
+  "friction_base": 8.4,
+  "friction_rpm": 0.00293,
+  "torque": [
+   [
+    1500,
+    158
+   ],
+   [
+    3420,
+    211
+   ],
+   [
+    5460,
+    246
+   ],
+   [
+    7000,
+    255
+   ],
+   [
+    8400,
+    255
+   ],
+   [
+    8600,
+    246
+   ],
+   [
+    8990,
+    179
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   2.668,
+   2.007,
+   1.591,
+   1.282,
+   1.043,
+   0.855
+  ],
+  "reverse": 2.56,
+  "final": 4.6,
+  "shift_time": 0.07,
+  "efficiency": 0.93,
+  "clutch_torque": 472
+ },
+ "differential": {
+  "preload": 140,
+  "power_lock": 0.6,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 2.8,
+  "freq_rear": 3.0,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.137,
+  "arb_front": 28100.0,
+  "arb_rear": 36200.0
+ },
+ "brakes": {
+  "torque": 5470.0,
+  "bias": 0.8,
+  "handbrake": 1980.0
+ },
+ "aero": {
+  "cda": 0.78,
+  "cla_front": 0.28,
+  "cla_rear": 0.36
+ },
+ "tyres": {
+  "compound": "Slick",
+  "mu_long": 1.56,
+  "mu_lat": 1.52,
+  "grip_front": 1.02,
+  "grip_rear": 1.04,
+  "load_sens": 0.09,
+  "slip_ratio_peak": 0.087,
+  "slip_angle_peak_deg": 6.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.317,
+  "temp_opt": 90,
+  "temp_width": 65,
+  "wear_rate": 1.7
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 350
+ },
+ "cameras": {
+  "cockpit": [
+   0.35,
+   1.017,
+   0.454
+  ],
+  "hood": [
+   0,
+   0.946,
+   -1.26
+  ],
+  "chase_dist": 5.51,
+  "chase_height": 1.77
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.62,
+   0.603,
+   -2.061
+  ],
+  "tail": [
+   0.0,
+   0.75,
+   2.22
+  ],
+  "column": [
+   0.0,
+   0.3746,
+   0.9272
+  ],
+  "dash": [
+   0.35,
+   0.798,
+   -0.341,
+   0,
+   0.235
+  ],
+  "dash_type": "race",
+  "z_front": -2.239,
+  "z_rear": 2.28,
+  "belt": 0.87,
+  "glass_front": -0.96,
+  "glass_rear": 1.58,
+  "open": false,
+  "engine_z": -1.17,
+  "colors": {
+   "livery": [
+    0.8,
+    0.79,
+    0.76
+   ],
+   "accent": [
+    0.02,
+    0.08,
+    0.36
+   ],
+   "rim": [
+    0.78,
+    0.77,
+    0.74
+   ]
+  }
+ },
+ "tone": 0.92,
+ "paint": 1
+}

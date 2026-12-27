@@ -1,0 +1,212 @@
+{
+ "id": "tarvos_lmh",
+ "manufacturer": "Tarvos",
+ "model": "LMH-24",
+ "year": 2024,
+ "category": "Prototipo",
+ "price": 1150000,
+ "measured": {
+  "brake": 28.2,
+  "index": 999,
+  "lap": 88.64,
+  "lat_g": 1.75,
+  "t_0_100": 2.85,
+  "t_0_200": 6.47,
+  "v_max": 319
+ },
+ "description": "Prototipo de resistencia pensado para rodar veinticuatro horas a fondo. Genera más carga que su propio peso: hay que atreverse a no levantar para descubrir cuánto agarra.",
+ "tech": {
+  "engine": "V6 híbrido · 3.0",
+  "aspiration": "Biturbo e híbrido",
+  "position": "Central trasero",
+  "gearbox": "7 marchas"
+ },
+ "scene": "res://assets/car/gen/tarvos_lmh.glb",
+ "sound_bank": "v6_carreras",
+ "drivetrain": "AWD",
+ "awd_front_split": 0.16,
+ "mass": 1040,
+ "weight_front": 0.47,
+ "cg_height": 0.33,
+ "dimensions": [
+  2.0,
+  1.137,
+  4.862
+ ],
+ "wheelbase_front_z": -1.48,
+ "wheelbase_rear_z": 1.52,
+ "track_half": 0.828,
+ "wheel_radius": 0.35,
+ "wheel_y": 0.35,
+ "wheel_inertia": 0.9,
+ "engine": {
+  "idle": 1200,
+  "redline": 8600,
+  "limiter": 8800,
+  "inertia": 0.201,
+  "friction_base": 23.8,
+  "friction_rpm": 0.00828,
+  "torque": [
+   [
+    1200,
+    331
+   ],
+   [
+    2530,
+    611
+   ],
+   [
+    3940,
+    713
+   ],
+   [
+    5000,
+    720
+   ],
+   [
+    6300,
+    700
+   ],
+   [
+    7600,
+    647
+   ],
+   [
+    8600,
+    531
+   ],
+   [
+    8990,
+    453
+   ]
+  ],
+  "turbo_share": 0.28,
+  "turbo_lag": 0.14
+ },
+ "gearbox": {
+  "ratios": [
+   3.045,
+   2.299,
+   1.828,
+   1.477,
+   1.206,
+   0.991,
+   0.819
+  ],
+  "reverse": 2.92,
+  "final": 4.05,
+  "shift_time": 0.035,
+  "efficiency": 0.9,
+  "clutch_torque": 1170
+ },
+ "differential": {
+  "preload": 100,
+  "power_lock": 0.5,
+  "coast_lock": 0.36
+ },
+ "suspension": {
+  "freq_front": 3.0,
+  "freq_rear": 3.1,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.133,
+  "arb_front": 33000.0,
+  "arb_rear": 26100.0
+ },
+ "brakes": {
+  "torque": 7500.0,
+  "bias": 0.628,
+  "handbrake": 2320.0
+ },
+ "aero": {
+  "cda": 1.02,
+  "cla_front": 1.65,
+  "cla_rear": 2.35
+ },
+ "tyres": {
+  "compound": "Slick",
+  "mu_long": 1.56,
+  "mu_lat": 1.52,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.09,
+  "slip_ratio_peak": 0.087,
+  "slip_angle_peak_deg": 6.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.317,
+  "temp_opt": 90,
+  "temp_width": 65,
+  "wear_rate": 1.7
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 320
+ },
+ "cameras": {
+  "cockpit": [
+   -0.24,
+   0.835,
+   0.41
+  ],
+  "hood": [
+   0,
+   0.701,
+   -1.28
+  ],
+  "chase_dist": 5.82,
+  "chase_height": 1.69
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.805,
+   0.515,
+   -1.956
+  ],
+  "tail": [
+   0.0,
+   0.58,
+   2.4
+  ],
+  "column": [
+   0.0,
+   0.2588,
+   0.9659
+  ],
+  "dash": [
+   -0.24,
+   0.592,
+   -0.397,
+   0,
+   0.235
+  ],
+  "dash_type": "race",
+  "z_front": -2.412,
+  "z_rear": 2.45,
+  "belt": 0.68,
+  "glass_front": -0.98,
+  "glass_rear": 2.1,
+  "open": false,
+  "engine_z": 1.42,
+  "colors": {
+   "livery": [
+    0.72,
+    0.52,
+    0.01
+   ],
+   "accent": [
+    0.45,
+    0.02,
+    0.02
+   ],
+   "rim": [
+    0.04,
+    0.04,
+    0.045
+   ]
+  }
+ },
+ "tone": 1.05,
+ "paint": 0
+}

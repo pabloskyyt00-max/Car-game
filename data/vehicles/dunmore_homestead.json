@@ -1,0 +1,208 @@
+{
+ "id": "dunmore_homestead",
+ "manufacturer": "Dunmore",
+ "model": "Homestead Wagon",
+ "year": 1956,
+ "category": "Clásico familiar",
+ "price": 39500,
+ "measured": {
+  "brake": 40.0,
+  "index": 359,
+  "lap": 140.07,
+  "lat_g": 0.92,
+  "t_0_100": 8.12,
+  "t_0_200": 0.0,
+  "v_max": 165
+ },
+ "description": "Dos colores, tres velocidades y sitio para la barbacoa entera. Flota sobre los baches y sobre las curvas; lo segundo conviene tenerlo presente.",
+ "tech": {
+  "engine": "V8 · 4.3",
+  "aspiration": "Carburadores",
+  "position": "Delantero longitudinal",
+  "gearbox": "3 marchas"
+ },
+ "scene": "res://assets/car/gen/dunmore_homestead.glb",
+ "sound_bank": "v8_clasico",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1610,
+ "weight_front": 0.55,
+ "cg_height": 0.56,
+ "dimensions": [
+  1.92,
+  1.565,
+  5.129
+ ],
+ "wheelbase_front_z": -1.475,
+ "wheelbase_rear_z": 1.475,
+ "track_half": 0.873,
+ "wheel_radius": 0.355,
+ "wheel_y": 0.355,
+ "wheel_inertia": 1.17,
+ "engine": {
+  "idle": 600,
+  "redline": 5200,
+  "limiter": 5500,
+  "inertia": 0.113,
+  "friction_base": 11.2,
+  "friction_rpm": 0.0039,
+  "torque": [
+   [
+    600,
+    237
+   ],
+   [
+    1230,
+    293
+   ],
+   [
+    1900,
+    327
+   ],
+   [
+    2400,
+    339
+   ],
+   [
+    3500,
+    313
+   ],
+   [
+    4600,
+    272
+   ],
+   [
+    5200,
+    223
+   ],
+   [
+    5430,
+    190
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   2.44,
+   1.457,
+   0.958
+  ],
+  "reverse": 2.34,
+  "final": 4.6,
+  "shift_time": 0.34,
+  "efficiency": 0.93,
+  "clutch_torque": 598
+ },
+ "differential": {
+  "preload": 45,
+  "power_lock": 0.34,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 1.1,
+  "freq_rear": 1.12,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.31,
+  "arb_front": 4200.0,
+  "arb_rear": 0.0
+ },
+ "brakes": {
+  "torque": 5490.0,
+  "bias": 0.716,
+  "handbrake": 3640.0
+ },
+ "aero": {
+  "cda": 0.98,
+  "cla_front": -0.06,
+  "cla_rear": -0.07
+ },
+ "tyres": {
+  "compound": "Clásico",
+  "mu_long": 0.95,
+  "mu_lat": 0.91,
+  "grip_front": 1.1,
+  "grip_rear": 1.1,
+  "load_sens": 0.14,
+  "slip_ratio_peak": 0.146,
+  "slip_angle_peak_deg": 10.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.528,
+  "temp_opt": 65,
+  "temp_width": 65,
+  "wear_rate": 0.9
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 620
+ },
+ "cameras": {
+  "cockpit": [
+   -0.378,
+   1.111,
+   0.508
+  ],
+  "hood": [
+   0,
+   1.111,
+   -1.22
+  ],
+  "chase_dist": 6.07,
+  "chase_height": 1.9
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.74,
+   0.795,
+   -2.206
+  ],
+  "tail": [
+   0.0,
+   0.767,
+   2.735
+  ],
+  "column": [
+   0.0,
+   0.342,
+   0.9397
+  ],
+  "dash": [
+   -0.378,
+   0.905,
+   -0.443,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -2.353,
+  "z_rear": 2.775,
+  "belt": 1.0,
+  "glass_front": -0.92,
+  "glass_rear": 2.36,
+  "open": false,
+  "engine_z": -1.325,
+  "colors": {
+   "livery": [
+    0.76,
+    0.74,
+    0.66
+   ],
+   "accent": [
+    0.1,
+    0.32,
+    0.32
+   ],
+   "rim2": [
+    0.76,
+    0.74,
+    0.66
+   ]
+  }
+ },
+ "tone": 0.88,
+ "paint": 14
+}

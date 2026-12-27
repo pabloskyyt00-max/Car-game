@@ -1,0 +1,211 @@
+{
+ "id": "norrland_storm",
+ "manufacturer": "Norrland",
+ "model": "Storm RX",
+ "year": 2022,
+ "category": "Rallycross",
+ "price": 268000,
+ "measured": {
+  "brake": 36.6,
+  "index": 799,
+  "lap": 107.1,
+  "lat_g": 1.25,
+  "t_0_100": 3.17,
+  "t_0_200": 8.23,
+  "v_max": 209
+ },
+ "description": "De cero a cien en dos segundos sobre barro, seis minutos de carrera y a repintar. No sirve para viajar ni para charlar; para todo lo demás, sí.",
+ "tech": {
+  "engine": "4 cilindros en línea · 2.0",
+  "aspiration": "Turbo",
+  "position": "Delantero transversal",
+  "gearbox": "6 marchas"
+ },
+ "scene": "res://assets/car/gen/norrland_storm.glb",
+ "sound_bank": "i4_rally",
+ "drivetrain": "AWD",
+ "awd_front_split": 0.48,
+ "mass": 1210,
+ "weight_front": 0.55,
+ "cg_height": 0.42,
+ "dimensions": [
+  1.9,
+  1.591,
+  4.11
+ ],
+ "wheelbase_front_z": -1.27,
+ "wheelbase_rear_z": 1.27,
+ "track_half": 0.861,
+ "wheel_radius": 0.328,
+ "wheel_y": 0.328,
+ "wheel_inertia": 0.74,
+ "engine": {
+  "idle": 1500,
+  "redline": 8000,
+  "limiter": 8200,
+  "inertia": 0.231,
+  "friction_base": 28.1,
+  "friction_rpm": 0.00978,
+  "torque": [
+   [
+    1500,
+    391
+   ],
+   [
+    2480,
+    721
+   ],
+   [
+    3520,
+    842
+   ],
+   [
+    4300,
+    850
+   ],
+   [
+    5600,
+    782
+   ],
+   [
+    6900,
+    606
+   ],
+   [
+    8000,
+    478
+   ],
+   [
+    8360,
+    424
+   ]
+  ],
+  "turbo_share": 0.42,
+  "turbo_lag": 0.18
+ },
+ "gearbox": {
+  "ratios": [
+   2.987,
+   2.295,
+   1.852,
+   1.517,
+   1.254,
+   1.044
+  ],
+  "reverse": 2.87,
+  "final": 4.6,
+  "shift_time": 0.05,
+  "efficiency": 0.9,
+  "clutch_torque": 1365
+ },
+ "differential": {
+  "preload": 120,
+  "power_lock": 0.55,
+  "coast_lock": 0.45
+ },
+ "suspension": {
+  "freq_front": 1.9,
+  "freq_rear": 2.0,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.174,
+  "arb_front": 11400.0,
+  "arb_rear": 9500.0
+ },
+ "brakes": {
+  "torque": 5840.0,
+  "bias": 0.76,
+  "handbrake": 2530.0
+ },
+ "aero": {
+  "cda": 1.02,
+  "cla_front": 0.18,
+  "cla_rear": 0.46
+ },
+ "tyres": {
+  "compound": "Semislick",
+  "mu_long": 1.38,
+  "mu_lat": 1.34,
+  "grip_front": 1.0,
+  "grip_rear": 1.0,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.096,
+  "slip_angle_peak_deg": 6.6,
+  "relax_long": 0.16,
+  "relax_lat": 0.348,
+  "temp_opt": 86,
+  "temp_width": 65,
+  "wear_rate": 1.5
+ },
+ "steering": {
+  "lock_deg": 42,
+  "wheel_turns_deg": 360
+ },
+ "cameras": {
+  "cockpit": [
+   -0.371,
+   1.038,
+   0.451
+  ],
+  "hood": [
+   0,
+   0.995,
+   -1.22
+  ],
+  "chase_dist": 5.13,
+  "chase_height": 1.92
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.25,
+   0.552,
+   -2.043
+  ],
+  "tail": [
+   0.0,
+   0.8,
+   2.01
+  ],
+  "column": [
+   0.0,
+   0.3907,
+   0.9205
+  ],
+  "dash": [
+   -0.371,
+   0.845,
+   -0.307,
+   0,
+   0.235
+  ],
+  "dash_type": "race",
+  "z_front": -2.09,
+  "z_rear": 2.02,
+  "belt": 0.92,
+  "glass_front": -0.92,
+  "glass_rear": 1.7,
+  "open": false,
+  "engine_z": -1.12,
+  "colors": {
+   "livery": [
+    0.62,
+    0.56,
+    0.02
+   ],
+   "accent": [
+    0.62,
+    0.56,
+    0.02
+   ],
+   "rim": [
+    0.7,
+    0.7,
+    0.68
+   ]
+  }
+ },
+ "tone": 1.02,
+ "paint": 12
+}

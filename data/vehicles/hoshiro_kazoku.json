@@ -1,0 +1,208 @@
+{
+ "id": "hoshiro_kazoku",
+ "manufacturer": "Hoshiro",
+ "model": "Kazoku Grand",
+ "year": 2019,
+ "category": "Monovolumen",
+ "price": 52000,
+ "measured": {
+  "brake": 44.2,
+  "index": 426,
+  "lap": 135.08,
+  "lat_g": 0.92,
+  "t_0_100": 7.53,
+  "t_0_200": 28.21,
+  "v_max": 217
+ },
+ "description": "Butacas de primera clase, cortinas y mesa plegable. Suele llevar a un directivo dormido detrás; hoy, por una vez, conduce él.",
+ "tech": {
+  "engine": "V6 · 3.5",
+  "aspiration": "Atmosférico",
+  "position": "Delantero transversal",
+  "gearbox": "8 marchas"
+ },
+ "scene": "res://assets/car/gen/hoshiro_kazoku.glb",
+ "sound_bank": "v6_35",
+ "drivetrain": "FWD",
+ "awd_front_split": 0,
+ "mass": 2080,
+ "weight_front": 0.57,
+ "cg_height": 0.66,
+ "dimensions": [
+  1.85,
+  1.9,
+  4.945
+ ],
+ "wheelbase_front_z": -1.5,
+ "wheelbase_rear_z": 1.5,
+ "track_half": 0.825,
+ "wheel_radius": 0.345,
+ "wheel_y": 0.345,
+ "wheel_inertia": 1.08,
+ "engine": {
+  "idle": 700,
+  "redline": 7000,
+  "limiter": 7300,
+  "inertia": 0.118,
+  "friction_base": 11.9,
+  "friction_rpm": 0.00415,
+  "torque": [
+   [
+    700,
+    224
+   ],
+   [
+    2100,
+    299
+   ],
+   [
+    3580,
+    348
+   ],
+   [
+    4700,
+    361
+   ],
+   [
+    5650,
+    346
+   ],
+   [
+    6600,
+    320
+   ],
+   [
+    7000,
+    292
+   ],
+   [
+    7310,
+    224
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   4.303,
+   3.236,
+   2.566,
+   2.068,
+   1.683,
+   1.38,
+   1.138,
+   0.942
+  ],
+  "reverse": 4.13,
+  "final": 4.6,
+  "shift_time": 0.18,
+  "efficiency": 0.93,
+  "clutch_torque": 632
+ },
+ "differential": {
+  "preload": 40,
+  "power_lock": 0.22,
+  "coast_lock": 0.08
+ },
+ "suspension": {
+  "freq_front": 1.15,
+  "freq_rear": 1.25,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.293,
+  "arb_front": 11100.0,
+  "arb_rear": 8800.0
+ },
+ "brakes": {
+  "torque": 8450.0,
+  "bias": 0.776,
+  "handbrake": 4580.0
+ },
+ "aero": {
+  "cda": 1.05,
+  "cla_front": 0.0,
+  "cla_rear": 0.03
+ },
+ "tyres": {
+  "compound": "Económico",
+  "mu_long": 1.02,
+  "mu_lat": 0.98,
+  "grip_front": 1.08,
+  "grip_rear": 1.05,
+  "load_sens": 0.13,
+  "slip_ratio_peak": 0.12,
+  "slip_angle_peak_deg": 8.2,
+  "relax_long": 0.16,
+  "relax_lat": 0.433,
+  "temp_opt": 70,
+  "temp_width": 65,
+  "wear_rate": 0.8
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 560
+ },
+ "cameras": {
+  "cockpit": [
+   -0.369,
+   1.24,
+   -0.15
+  ],
+  "hood": [
+   0,
+   1.204,
+   -1.82
+  ],
+  "chase_dist": 5.9,
+  "chase_height": 2.07
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.68,
+   0.827,
+   -2.297
+  ],
+  "tail": [
+   0.0,
+   1.22,
+   2.55
+  ],
+  "column": [
+   0.0,
+   0.5,
+   0.866
+  ],
+  "dash": [
+   -0.369,
+   1.023,
+   -0.898,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.387,
+  "z_rear": 2.558,
+  "belt": 1.1,
+  "glass_front": -1.52,
+  "glass_rear": 2.46,
+  "open": false,
+  "engine_z": -1.35,
+  "colors": {
+   "accent": [
+    0.4,
+    0.32,
+    0.22
+   ],
+   "rim2": [
+    0.62,
+    0.63,
+    0.64
+   ]
+  }
+ },
+ "tone": 0.94,
+ "paint": 7
+}

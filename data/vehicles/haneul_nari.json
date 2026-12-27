@@ -1,0 +1,216 @@
+{
+ "id": "haneul_nari",
+ "manufacturer": "Haneul",
+ "model": "Nari S",
+ "year": 2022,
+ "category": "Compacto deportivo",
+ "price": 25800,
+ "measured": {
+  "brake": 36.8,
+  "index": 557,
+  "lap": 125.21,
+  "lat_g": 1.12,
+  "t_0_100": 5.98,
+  "t_0_200": 23.03,
+  "v_max": 236
+ },
+ "description": "Pequeño, barato y con más ganas que muchos el doble de caros. Levanta la rueda trasera interior en las curvas, y a su piloto se le escapa la risa.",
+ "tech": {
+  "engine": "4 cilindros en línea · 1.6",
+  "aspiration": "Turbo",
+  "position": "Delantero transversal",
+  "gearbox": "6 marchas"
+ },
+ "scene": "res://assets/car/gen/haneul_nari.glb",
+ "sound_bank": "i4_turbo",
+ "drivetrain": "FWD",
+ "awd_front_split": 0,
+ "mass": 1190,
+ "weight_front": 0.62,
+ "cg_height": 0.48,
+ "dimensions": [
+  1.78,
+  1.439,
+  4.093
+ ],
+ "wheelbase_front_z": -1.29,
+ "wheelbase_rear_z": 1.29,
+ "track_half": 0.789,
+ "wheel_radius": 0.332,
+ "wheel_y": 0.332,
+ "wheel_inertia": 0.96,
+ "engine": {
+  "idle": 850,
+  "redline": 6900,
+  "limiter": 7200,
+  "inertia": 0.098,
+  "friction_base": 9.1,
+  "friction_rpm": 0.00316,
+  "torque": [
+   [
+    850,
+    126
+   ],
+   [
+    1160,
+    233
+   ],
+   [
+    1500,
+    272
+   ],
+   [
+    1750,
+    275
+   ],
+   [
+    3780,
+    267
+   ],
+   [
+    5800,
+    247
+   ],
+   [
+    6900,
+    187
+   ],
+   [
+    7210,
+    173
+   ]
+  ],
+  "turbo_share": 0.34,
+  "turbo_lag": 0.22
+ },
+ "gearbox": {
+  "ratios": [
+   3.367,
+   2.363,
+   1.771,
+   1.355,
+   1.049,
+   0.82
+  ],
+  "reverse": 3.23,
+  "final": 4.58,
+  "shift_time": 0.16,
+  "efficiency": 0.93,
+  "clutch_torque": 502
+ },
+ "differential": {
+  "preload": 75,
+  "power_lock": 0.4,
+  "coast_lock": 0.1
+ },
+ "suspension": {
+  "freq_front": 1.9,
+  "freq_rear": 2.2,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.174,
+  "arb_front": 15800.0,
+  "arb_rear": 19900.0
+ },
+ "brakes": {
+  "torque": 5350.0,
+  "bias": 0.8,
+  "handbrake": 2520.0
+ },
+ "aero": {
+  "cda": 0.66,
+  "cla_front": 0.02,
+  "cla_rear": 0.1
+ },
+ "tyres": {
+  "compound": "Deportivo",
+  "mu_long": 1.2,
+  "mu_lat": 1.16,
+  "grip_front": 1.03,
+  "grip_rear": 1.02,
+  "load_sens": 0.11,
+  "slip_ratio_peak": 0.111,
+  "slip_angle_peak_deg": 7.6,
+  "relax_long": 0.16,
+  "relax_lat": 0.401,
+  "temp_opt": 80,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 420
+ },
+ "cameras": {
+  "cockpit": [
+   -0.348,
+   1.043,
+   0.461
+  ],
+  "hood": [
+   0,
+   1.019,
+   -1.22
+  ],
+  "chase_dist": 5.12,
+  "chase_height": 1.84
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.678,
+   0.712,
+   -1.871
+  ],
+  "tail": [
+   0.0,
+   0.797,
+   1.97
+  ],
+  "column": [
+   0.0,
+   0.3907,
+   0.9205
+  ],
+  "dash": [
+   -0.348,
+   0.863,
+   -0.302,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.117,
+  "z_rear": 1.977,
+  "belt": 0.94,
+  "glass_front": -0.92,
+  "glass_rear": 1.72,
+  "open": false,
+  "engine_z": -1.14,
+  "colors": {
+   "livery": [
+    0.6,
+    0.6,
+    0.58
+   ],
+   "accent": [
+    0.1,
+    0.3,
+    0.55
+   ],
+   "rim": [
+    0.1,
+    0.1,
+    0.105
+   ],
+   "caliper": [
+    0.55,
+    0.03,
+    0.02
+   ]
+  }
+ },
+ "tone": 1.06,
+ "paint": 18
+}

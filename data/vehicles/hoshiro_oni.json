@@ -1,0 +1,210 @@
+{
+ "id": "hoshiro_oni",
+ "manufacturer": "Hoshiro",
+ "model": "Oni D-Spec",
+ "year": 1996,
+ "category": "Drift",
+ "price": 78000,
+ "measured": {
+  "brake": 36.9,
+  "index": 710,
+  "lap": 113.74,
+  "lat_g": 1.16,
+  "t_0_100": 5.09,
+  "t_0_200": 12.31,
+  "v_max": 250
+ },
+ "description": "Una berlina de ejecutivo convertida en máquina de humo. Las ruedas delanteras giran 58 grados y las traseras duran un suspiro: aquí ir recto es un desperdicio.",
+ "tech": {
+  "engine": "6 cilindros en línea · 3.1",
+  "aspiration": "Turbo",
+  "position": "Delantero longitudinal",
+  "gearbox": "5 marchas"
+ },
+ "scene": "res://assets/car/gen/hoshiro_oni.glb",
+ "sound_bank": "i6_biturbo",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1290,
+ "weight_front": 0.54,
+ "cg_height": 0.46,
+ "dimensions": [
+  1.95,
+  1.43,
+  4.752
+ ],
+ "wheelbase_front_z": -1.365,
+ "wheelbase_rear_z": 1.365,
+ "track_half": 0.861,
+ "wheel_radius": 0.335,
+ "wheel_y": 0.335,
+ "wheel_inertia": 0.99,
+ "engine": {
+  "idle": 1100,
+  "redline": 8000,
+  "limiter": 8200,
+  "inertia": 0.21,
+  "friction_base": 25.1,
+  "friction_rpm": 0.00874,
+  "torque": [
+   [
+    1100,
+    350
+   ],
+   [
+    2180,
+    645
+   ],
+   [
+    3330,
+    752
+   ],
+   [
+    4200,
+    760
+   ],
+   [
+    5300,
+    744
+   ],
+   [
+    6400,
+    702
+   ],
+   [
+    8000,
+    491
+   ],
+   [
+    8360,
+    492
+   ]
+  ],
+  "turbo_share": 0.42,
+  "turbo_lag": 0.3
+ },
+ "gearbox": {
+  "ratios": [
+   2.816,
+   1.972,
+   1.476,
+   1.127,
+   0.872
+  ],
+  "reverse": 2.7,
+  "final": 4.6,
+  "shift_time": 0.1,
+  "efficiency": 0.93,
+  "clutch_torque": 1230
+ },
+ "differential": {
+  "preload": 260,
+  "power_lock": 0.92,
+  "coast_lock": 0.85
+ },
+ "suspension": {
+  "freq_front": 2.2,
+  "freq_rear": 1.95,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.17,
+  "arb_front": 34600.0,
+  "arb_rear": 4500.0
+ },
+ "brakes": {
+  "torque": 6150.0,
+  "bias": 0.726,
+  "handbrake": 2760.0
+ },
+ "aero": {
+  "cda": 0.88,
+  "cla_front": 0.06,
+  "cla_rear": 0.24
+ },
+ "tyres": {
+  "compound": "Deportivo",
+  "mu_long": 1.2,
+  "mu_lat": 1.16,
+  "grip_front": 1.1,
+  "grip_rear": 0.98,
+  "load_sens": 0.11,
+  "slip_ratio_peak": 0.111,
+  "slip_angle_peak_deg": 7.6,
+  "relax_long": 0.16,
+  "relax_lat": 0.401,
+  "temp_opt": 80,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 58,
+  "wheel_turns_deg": 480
+ },
+ "cameras": {
+  "cockpit": [
+   0.388,
+   1.034,
+   0.496
+  ],
+  "hood": [
+   0,
+   0.971,
+   -1.22
+  ],
+  "chase_dist": 5.72,
+  "chase_height": 1.83
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.656,
+   0.644,
+   -2.111
+  ],
+  "tail": [
+   0.0,
+   0.8,
+   2.435
+  ],
+  "column": [
+   0.0,
+   0.3746,
+   0.9272
+  ],
+  "dash": [
+   0.388,
+   0.827,
+   -0.3,
+   0,
+   0.235
+  ],
+  "dash_type": "race",
+  "z_front": -2.32,
+  "z_rear": 2.432,
+  "belt": 0.9,
+  "glass_front": -0.92,
+  "glass_rear": 1.7,
+  "open": false,
+  "engine_z": -1.215,
+  "colors": {
+   "livery": [
+    0.012,
+    0.012,
+    0.014
+   ],
+   "accent": [
+    0.55,
+    0.02,
+    0.4
+   ],
+   "rim2": [
+    0.7,
+    0.56,
+    0.12
+   ]
+  }
+ },
+ "tone": 0.98,
+ "paint": 9
+}

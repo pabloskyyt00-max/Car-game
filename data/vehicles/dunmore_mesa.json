@@ -1,0 +1,210 @@
+{
+ "id": "dunmore_mesa",
+ "manufacturer": "Dunmore",
+ "model": "Mesa R",
+ "year": 2021,
+ "category": "Pick-up",
+ "price": 88000,
+ "measured": {
+  "brake": 44.4,
+  "index": 444,
+  "lap": 133.71,
+  "lat_g": 0.91,
+  "t_0_100": 5.82,
+  "t_0_200": 0.0,
+  "v_max": 187
+ },
+ "description": "Ruedas de noventa centímetros y medio metro de recorrido de suspensión. Se compra para saltar dunas a 160; en un circuito, los bordillos ni los nota.",
+ "tech": {
+  "engine": "V6 · 3.5",
+  "aspiration": "Biturbo",
+  "position": "Delantero longitudinal",
+  "gearbox": "10 marchas"
+ },
+ "scene": "res://assets/car/gen/dunmore_mesa.glb",
+ "sound_bank": "v6_biturbo",
+ "drivetrain": "AWD",
+ "awd_front_split": 0.4,
+ "mass": 2660,
+ "weight_front": 0.57,
+ "cg_height": 0.88,
+ "dimensions": [
+  2.14,
+  2.017,
+  5.658
+ ],
+ "wheelbase_front_z": -1.7,
+ "wheelbase_rear_z": 1.7,
+ "track_half": 0.976,
+ "wheel_radius": 0.455,
+ "wheel_y": 0.455,
+ "wheel_inertia": 2.47,
+ "engine": {
+  "idle": 650,
+  "redline": 6000,
+  "limiter": 6300,
+  "inertia": 0.194,
+  "friction_base": 22.8,
+  "friction_rpm": 0.00795,
+  "torque": [
+   [
+    650,
+    318
+   ],
+   [
+    1650,
+    587
+   ],
+   [
+    2700,
+    684
+   ],
+   [
+    3500,
+    691
+   ],
+   [
+    4250,
+    677
+   ],
+   [
+    5000,
+    641
+   ],
+   [
+    6000,
+    478
+   ],
+   [
+    6270,
+    448
+   ]
+  ],
+  "turbo_share": 0.32,
+  "turbo_lag": 0.15
+ },
+ "gearbox": {
+  "ratios": [
+   6.58,
+   5.115,
+   4.166,
+   3.443,
+   2.87,
+   2.408,
+   2.03,
+   1.718,
+   1.459,
+   1.243
+  ],
+  "reverse": 6.32,
+  "final": 4.6,
+  "shift_time": 0.12,
+  "efficiency": 0.9,
+  "clutch_torque": 1126
+ },
+ "differential": {
+  "preload": 60,
+  "power_lock": 0.32,
+  "coast_lock": 0.18
+ },
+ "suspension": {
+  "freq_front": 1.35,
+  "freq_rear": 1.4,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.241,
+  "arb_front": 20700.0,
+  "arb_rear": 11100.0
+ },
+ "brakes": {
+  "torque": 14720.0,
+  "bias": 0.8,
+  "handbrake": 7720.0
+ },
+ "aero": {
+  "cda": 1.45,
+  "cla_front": -0.02,
+  "cla_rear": -0.02
+ },
+ "tyres": {
+  "compound": "Todoterreno",
+  "mu_long": 1.0,
+  "mu_lat": 0.95,
+  "grip_front": 1.1,
+  "grip_rear": 1.1,
+  "load_sens": 0.13,
+  "slip_ratio_peak": 0.131,
+  "slip_angle_peak_deg": 9.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.475,
+  "temp_opt": 68,
+  "temp_width": 65,
+  "wear_rate": 0.7
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 600
+ },
+ "cameras": {
+  "cockpit": [
+   -0.427,
+   1.418,
+   0.35
+  ],
+  "hood": [
+   0,
+   1.438,
+   -1.32
+  ],
+  "chase_dist": 6.56,
+  "chase_height": 2.13
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.795,
+   0.985,
+   -2.566
+  ],
+  "tail": [
+   0.0,
+   1.12,
+   2.98
+  ],
+  "column": [
+   0.0,
+   0.454,
+   0.891
+  ],
+  "dash": [
+   -0.427,
+   1.215,
+   -0.378,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.67,
+  "z_rear": 2.988,
+  "belt": 1.3,
+  "glass_front": -1.02,
+  "glass_rear": 1.27,
+  "open": false,
+  "engine_z": -1.55,
+  "colors": {
+   "accent": [
+    0.6,
+    0.2,
+    0.01
+   ],
+   "rim": [
+    0.06,
+    0.06,
+    0.065
+   ]
+  }
+ },
+ "tone": 0.92,
+ "paint": 6
+}

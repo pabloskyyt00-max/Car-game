@@ -1,0 +1,210 @@
+{
+ "id": "solenne_midi_turbo2",
+ "manufacturer": "Solenne",
+ "model": "Midi Turbo 2",
+ "year": 1985,
+ "category": "Rally",
+ "price": 98000,
+ "measured": {
+  "brake": 36.7,
+  "index": 689,
+  "lap": 115.32,
+  "lat_g": 1.13,
+  "t_0_100": 4.38,
+  "t_0_200": 11.42,
+  "v_max": 240
+ },
+ "description": "Homologación para rally de los ochenta: el motor donde iban los asientos de atrás y un turbo con un retraso enorme. Nada, nada, nada… y de golpe todo a la vez, con la distancia entre ejes de un utilitario.",
+ "tech": {
+  "engine": "4 cilindros en línea · 1.5",
+  "aspiration": "Turbo",
+  "position": "Central trasero",
+  "gearbox": "5 marchas"
+ },
+ "scene": "res://assets/car/gen/solenne_midi_turbo2.glb",
+ "sound_bank": "i4_turbo",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 970,
+ "weight_front": 0.4,
+ "cg_height": 0.474,
+ "dimensions": [
+  1.81,
+  1.403,
+  3.655
+ ],
+ "wheelbase_front_z": -1.2,
+ "wheelbase_rear_z": 1.22,
+ "track_half": 0.779,
+ "wheel_radius": 0.305,
+ "wheel_y": 0.305,
+ "wheel_inertia": 0.74,
+ "engine": {
+  "idle": 1100,
+  "redline": 7600,
+  "limiter": 7800,
+  "inertia": 0.13,
+  "friction_base": 13.7,
+  "friction_rpm": 0.00477,
+  "torque": [
+   [
+    1100,
+    191
+   ],
+   [
+    2320,
+    352
+   ],
+   [
+    3620,
+    411
+   ],
+   [
+    4600,
+    415
+   ],
+   [
+    5700,
+    403
+   ],
+   [
+    6800,
+    372
+   ],
+   [
+    7600,
+    311
+   ],
+   [
+    7940,
+    260
+   ]
+  ],
+  "turbo_share": 0.62,
+  "turbo_lag": 0.95
+ },
+ "gearbox": {
+  "ratios": [
+   2.955,
+   2.002,
+   1.458,
+   1.086,
+   0.82
+  ],
+  "reverse": 2.84,
+  "final": 4.48,
+  "shift_time": 0.16,
+  "efficiency": 0.93,
+  "clutch_torque": 712
+ },
+ "differential": {
+  "preload": 90,
+  "power_lock": 0.52,
+  "coast_lock": 0.3
+ },
+ "suspension": {
+  "freq_front": 2.0,
+  "freq_rear": 2.1,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.167,
+  "arb_front": 12900.0,
+  "arb_rear": 10100.0
+ },
+ "brakes": {
+  "torque": 4210.0,
+  "bias": 0.616,
+  "handbrake": 1890.0
+ },
+ "aero": {
+  "cda": 0.65,
+  "cla_front": 0.05,
+  "cla_rear": 0.28
+ },
+ "tyres": {
+  "compound": "Deportivo",
+  "mu_long": 1.2,
+  "mu_lat": 1.16,
+  "grip_front": 1,
+  "grip_rear": 1.03,
+  "load_sens": 0.11,
+  "slip_ratio_peak": 0.111,
+  "slip_angle_peak_deg": 7.6,
+  "relax_long": 0.16,
+  "relax_lat": 0.401,
+  "temp_opt": 80,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 400
+ },
+ "cameras": {
+  "cockpit": [
+   -0.354,
+   1.014,
+   0.435
+  ],
+  "hood": [
+   0,
+   0.997,
+   -1.196
+  ],
+  "chase_dist": 4.71,
+  "chase_height": 1.82
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.595,
+   0.615,
+   -1.703
+  ],
+  "tail": [
+   0.0,
+   0.821,
+   1.8
+  ],
+  "column": [
+   0.0,
+   0.3907,
+   0.9205
+  ],
+  "dash": [
+   -0.354,
+   0.811,
+   -0.303,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -1.847,
+  "z_rear": 1.808,
+  "belt": 0.885,
+  "glass_front": -0.8963498098859315,
+  "glass_rear": 1.7007894736842104,
+  "open": false,
+  "engine_z": 1.12,
+  "colors": {
+   "livery": [
+    0.8,
+    0.6,
+    0.02
+   ],
+   "rim": [
+    0.55,
+    0.42,
+    0.1
+   ],
+   "accent": [
+    0.02,
+    0.08,
+    0.3
+   ]
+  }
+ },
+ "tone": 0.97,
+ "paint": 12
+}

@@ -1,0 +1,13 @@
+// Anfitrión de PC (ratón, botones reales) y móvil emulado que escribe nombre y código con el cuadro del navegador
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
+(async()=>{const dir='/home/user/vertice/dist/web/pagina',pre=process.argv[2];const T={'.html':'text/html','.js':'text/javascript','.wasm':'application/wasm'};
+ const srv=http.createServer((r,s)=>{const f=path.join(dir,decodeURIComponent(r.url.split('?')[0]));fs.stat(f,(e,st)=>{if(e||!st.isFile()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':T[path.extname(f)]||'application/octet-stream','content-length':st.size});fs.createReadStream(f).pipe(s)})}).listen(0);
+ const base='http://127.0.0.1:'+srv.address().port+'/index.html?args='+encodeURIComponent('senal=ws://127.0.0.1:9000/peerjs?key=peerjs'),t0=Date.now(),el=()=>((Date.now()-t0)/1000).toFixed(1),w=ms=>new Promise(r=>setTimeout(r,ms));
+ const abre=async(n,o)=>{const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required']});const c=await b.newContext(o);if(!o.isMobile)await c.grantPermissions(['clipboard-read','clipboard-write']);const p=await c.newPage();
+  p.on('console',m=>{const t=m.text();if(/SCRIPT|ERROR/.test(t)&&!/GL Driver|leaked/.test(t))console.log(el(),n,t.slice(0,250))});await p.goto(base);await p.waitForSelector('#jugar:not([hidden])',{timeout:40000});await p.click('#jugar');await p.waitForFunction(()=>document.body.classList.contains('jugando'),null,{timeout:40000});await w(2500);return [b,p]};
+ const [a,b]=await Promise.all([abre('PC',{viewport:{width:1280,height:720}}),abre('movil',{viewport:{width:800,height:370},isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36'})]);
+ const A=a[1],B=b[1],foto=(p,n)=>p.screenshot({path:pre+n+'.png',timeout:15000}).catch(e=>console.log('sin captura',n));
+ let resp=['Nora'];B.on('dialog',d=>{const r=resp.shift();console.log(el(),'cuadro del móvil:',d.message(),'→',r);d.accept(r)});
+ const P=JSON.parse(process.argv[3]);
+ for(const q of P){const p=q[0]==='A'?A:B;if(q[1]==='tap')await p.touchscreen.tap(q[2],q[3]);else if(q[1]==='click')await p.mouse.click(q[2],q[3],{delay:120});else if(q[1]==='foto')await foto(p,q[2]);else if(q[1]==='codigo'){const u=await A.evaluate(()=>navigator.clipboard.readText()).catch(e=>'error '+e);console.log(el(),'portapapeles:',u);resp.push((u.split('sala=')[1]||'').toLowerCase())}else if(q[1]==='espera')await w(q[2]);await w(900)}
+ await a[0].close();await b[0].close();srv.close();console.log(el(),'fin')})();

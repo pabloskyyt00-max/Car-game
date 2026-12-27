@@ -1,0 +1,205 @@
+{
+ "id": "solenne_midi",
+ "manufacturer": "Solenne",
+ "model": "Midi 16S",
+ "year": 1991,
+ "category": "Compacto deportivo",
+ "price": 16900,
+ "measured": {
+  "brake": 36.6,
+  "index": 526,
+  "lap": 127.56,
+  "lat_g": 1.06,
+  "t_0_100": 6.58,
+  "t_0_200": 28.14,
+  "v_max": 217
+ },
+ "description": "Tres puertas, 945 kilos y un dieciséis válvulas que pide vueltas. Si levantas el pie a mitad de curva, la zaga ayuda a girar: el compacto de los noventa que enseñó a conducir a media Europa.",
+ "tech": {
+  "engine": "4 cilindros en línea · 1.9",
+  "aspiration": "Atmosférico",
+  "position": "Delantero transversal",
+  "gearbox": "5 marchas"
+ },
+ "scene": "res://assets/car/gen/solenne_midi.glb",
+ "sound_bank": "i4_16v",
+ "drivetrain": "FWD",
+ "awd_front_split": 0,
+ "mass": 945,
+ "weight_front": 0.62,
+ "cg_height": 0.485,
+ "dimensions": [
+  1.6,
+  1.365,
+  3.675
+ ],
+ "wheelbase_front_z": -1.2,
+ "wheelbase_rear_z": 1.2,
+ "track_half": 0.674,
+ "wheel_radius": 0.29,
+ "wheel_y": 0.29,
+ "wheel_inertia": 0.64,
+ "engine": {
+  "idle": 900,
+  "redline": 7000,
+  "limiter": 7300,
+  "inertia": 0.074,
+  "friction_base": 5.5,
+  "friction_rpm": 0.00193,
+  "torque": [
+   [
+    900,
+    104
+   ],
+   [
+    2340,
+    139
+   ],
+   [
+    3850,
+    162
+   ],
+   [
+    5000,
+    168
+   ],
+   [
+    5750,
+    166
+   ],
+   [
+    6500,
+    162
+   ],
+   [
+    7000,
+    144
+   ],
+   [
+    7310,
+    113
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.345,
+   2.183,
+   1.542,
+   1.116,
+   0.82
+  ],
+  "reverse": 3.21,
+  "final": 4.4,
+  "shift_time": 0.2,
+  "efficiency": 0.93,
+  "clutch_torque": 342
+ },
+ "differential": {
+  "preload": 40,
+  "power_lock": 0.22,
+  "coast_lock": 0.08
+ },
+ "suspension": {
+  "freq_front": 1.65,
+  "freq_rear": 1.85,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.196,
+  "arb_front": 10700.0,
+  "arb_rear": 10200.0
+ },
+ "brakes": {
+  "torque": 3360.0,
+  "bias": 0.8,
+  "handbrake": 1750.0
+ },
+ "aero": {
+  "cda": 0.59,
+  "cla_front": -0.01,
+  "cla_rear": 0.02
+ },
+ "tyres": {
+  "compound": "Deportivo",
+  "mu_long": 1.2,
+  "mu_lat": 1.16,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.11,
+  "slip_ratio_peak": 0.111,
+  "slip_angle_peak_deg": 7.6,
+  "relax_long": 0.16,
+  "relax_lat": 0.401,
+  "temp_opt": 80,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 470
+ },
+ "cameras": {
+  "cockpit": [
+   -0.313,
+   1.0,
+   0.423
+  ],
+  "hood": [
+   0,
+   0.995,
+   -1.199
+  ],
+  "chase_dist": 4.73,
+  "chase_height": 1.8
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.595,
+   0.615,
+   -1.683
+  ],
+  "tail": [
+   0.0,
+   0.82,
+   1.8
+  ],
+  "column": [
+   0.0,
+   0.3907,
+   0.9205
+  ],
+  "dash": [
+   -0.313,
+   0.809,
+   -0.311,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -1.867,
+  "z_rear": 1.808,
+  "belt": 0.885,
+  "glass_front": -0.8988593155893535,
+  "glass_rear": 1.6973684210526314,
+  "open": false,
+  "engine_z": -1.05,
+  "colors": {
+   "accent": [
+    0.35,
+    0.02,
+    0.02
+   ],
+   "rim": [
+    0.3,
+    0.31,
+    0.32
+   ]
+  }
+ },
+ "tone": 1.03,
+ "paint": 15
+}

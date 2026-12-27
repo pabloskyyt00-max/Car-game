@@ -1,0 +1,204 @@
+{
+ "id": "kessin_1800k",
+ "manufacturer": "Kessin",
+ "model": "1800 K",
+ "year": 1968,
+ "category": "Clásico",
+ "price": 27800,
+ "measured": {
+  "brake": 43.8,
+  "index": 346,
+  "lap": 141.04,
+  "lat_g": 0.89,
+  "t_0_100": 8.22,
+  "t_0_200": 0.0,
+  "v_max": 177
+ },
+ "description": "Cuatro cilindros, dos puertas y ventanas enormes. La berlina compacta que inventó una manera de conducir: apoyarla delante, abrir gas y dejar que el eje trasero termine la frase.",
+ "tech": {
+  "engine": "4 cilindros en línea · 1.8",
+  "aspiration": "Carburadores",
+  "position": "Delantero longitudinal",
+  "gearbox": "4 marchas"
+ },
+ "scene": "res://assets/car/gen/kessin_1800k.glb",
+ "sound_bank": "i4_clasico",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 960,
+ "weight_front": 0.54,
+ "cg_height": 0.5,
+ "dimensions": [
+  1.59,
+  1.41,
+  4.284
+ ],
+ "wheelbase_front_z": -1.25,
+ "wheelbase_rear_z": 1.25,
+ "track_half": 0.72,
+ "wheel_radius": 0.305,
+ "wheel_y": 0.305,
+ "wheel_inertia": 0.74,
+ "engine": {
+  "idle": 850,
+  "redline": 6500,
+  "limiter": 6800,
+  "inertia": 0.07,
+  "friction_base": 5.0,
+  "friction_rpm": 0.00176,
+  "torque": [
+   [
+    850,
+    107
+   ],
+   [
+    1780,
+    132
+   ],
+   [
+    2760,
+    148
+   ],
+   [
+    3500,
+    153
+   ],
+   [
+    4600,
+    145
+   ],
+   [
+    5700,
+    133
+   ],
+   [
+    6500,
+    108
+   ],
+   [
+    6790,
+    93
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.385,
+   2.061,
+   1.375,
+   0.945
+  ],
+  "reverse": 3.25,
+  "final": 4.6,
+  "shift_time": 0.24,
+  "efficiency": 0.93,
+  "clutch_torque": 320
+ },
+ "differential": {
+  "preload": 45,
+  "power_lock": 0.34,
+  "coast_lock": 0.2
+ },
+ "suspension": {
+  "freq_front": 1.5,
+  "freq_rear": 1.5,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.215,
+  "arb_front": 8100.0,
+  "arb_rear": 800.0
+ },
+ "brakes": {
+  "torque": 3160.0,
+  "bias": 0.715,
+  "handbrake": 1870.0
+ },
+ "aero": {
+  "cda": 0.66,
+  "cla_front": -0.06,
+  "cla_rear": -0.05
+ },
+ "tyres": {
+  "compound": "Clásico",
+  "mu_long": 0.95,
+  "mu_lat": 0.91,
+  "grip_front": 1.06,
+  "grip_rear": 1.08,
+  "load_sens": 0.14,
+  "slip_ratio_peak": 0.146,
+  "slip_angle_peak_deg": 10.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.528,
+  "temp_opt": 65,
+  "temp_width": 65,
+  "wear_rate": 0.9
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 480
+ },
+ "cameras": {
+  "cockpit": [
+   -0.322,
+   1.004,
+   0.518
+  ],
+  "hood": [
+   0,
+   1.005,
+   -1.0
+  ],
+  "chase_dist": 5.29,
+  "chase_height": 1.82
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.62,
+   0.665,
+   -1.867
+  ],
+  "tail": [
+   0.0,
+   0.66,
+   2.2
+  ],
+  "column": [
+   0.0,
+   0.4067,
+   0.9135
+  ],
+  "dash": [
+   -0.322,
+   0.811,
+   -0.177,
+   0,
+   0.138
+  ],
+  "dash_type": "classic",
+  "z_front": -2.028,
+  "z_rear": 2.257,
+  "belt": 0.9,
+  "glass_front": -0.7,
+  "glass_rear": 1.3,
+  "open": false,
+  "engine_z": -1.1,
+  "colors": {
+   "rim": [
+    0.52,
+    0.53,
+    0.54
+   ],
+   "accent": [
+    0.05,
+    0.05,
+    0.055
+   ]
+  }
+ },
+ "tone": 1.04,
+ "paint": 10
+}

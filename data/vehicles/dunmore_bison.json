@@ -1,0 +1,203 @@
+{
+ "id": "dunmore_bison",
+ "manufacturer": "Dunmore",
+ "model": "Bison 3500",
+ "year": 2022,
+ "category": "Pick-up",
+ "price": 57000,
+ "measured": {
+  "brake": 49.4,
+  "index": 409,
+  "lap": 136.29,
+  "lat_g": 0.88,
+  "t_0_100": 5.62,
+  "t_0_200": 0.0,
+  "v_max": 197
+ },
+ "description": "Casi seis metros y dos toneladas y media de camioneta americana. En línea recta sorprende a más de uno. En la primera horquilla, lo sorprendente es que entre.",
+ "tech": {
+  "engine": "V8 · 6.2",
+  "aspiration": "Atmosférico",
+  "position": "Delantero longitudinal",
+  "gearbox": "8 marchas"
+ },
+ "scene": "res://assets/car/gen/dunmore_bison.glb",
+ "sound_bank": "v8_americano",
+ "drivetrain": "AWD",
+ "awd_front_split": 0.4,
+ "mass": 2480,
+ "weight_front": 0.57,
+ "cg_height": 0.78,
+ "dimensions": [
+  2.05,
+  1.962,
+  5.971
+ ],
+ "wheelbase_front_z": -1.78,
+ "wheelbase_rear_z": 1.98,
+ "track_half": 0.877,
+ "wheel_radius": 0.425,
+ "wheel_y": 0.425,
+ "wheel_inertia": 2.01,
+ "engine": {
+  "idle": 600,
+  "redline": 6100,
+  "limiter": 6400,
+  "inertia": 0.179,
+  "friction_base": 20.6,
+  "friction_rpm": 0.00719,
+  "torque": [
+   [
+    600,
+    388
+   ],
+   [
+    1820,
+    518
+   ],
+   [
+    3120,
+    603
+   ],
+   [
+    4100,
+    625
+   ],
+   [
+    4850,
+    590
+   ],
+   [
+    5600,
+    533
+   ],
+   [
+    6100,
+    465
+   ],
+   [
+    6370,
+    373
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   4.829,
+   3.67,
+   2.934,
+   2.384,
+   1.955,
+   1.615,
+   1.341,
+   1.118
+  ],
+  "reverse": 4.64,
+  "final": 4.6,
+  "shift_time": 0.18,
+  "efficiency": 0.9,
+  "clutch_torque": 1028
+ },
+ "differential": {
+  "preload": 60,
+  "power_lock": 0.32,
+  "coast_lock": 0.18
+ },
+ "suspension": {
+  "freq_front": 1.4,
+  "freq_rear": 1.6,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.232,
+  "arb_front": 30100.0,
+  "arb_rear": 16200.0
+ },
+ "brakes": {
+  "torque": 12920.0,
+  "bias": 0.761,
+  "handbrake": 6720.0
+ },
+ "aero": {
+  "cda": 1.28,
+  "cla_front": 0.0,
+  "cla_rear": 0.03
+ },
+ "tyres": {
+  "compound": "Todoterreno",
+  "mu_long": 1.0,
+  "mu_lat": 0.95,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.13,
+  "slip_ratio_peak": 0.131,
+  "slip_angle_peak_deg": 9.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.475,
+  "temp_opt": 68,
+  "temp_width": 65,
+  "wear_rate": 0.7
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 600
+ },
+ "cameras": {
+  "cockpit": [
+   -0.409,
+   1.394,
+   0.21
+  ],
+  "hood": [
+   0,
+   1.413,
+   -1.54
+  ],
+  "chase_dist": 6.84,
+  "chase_height": 2.1
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.795,
+   1.0,
+   -2.654
+  ],
+  "tail": [
+   0.0,
+   1.085,
+   3.14
+  ],
+  "column": [
+   0.0,
+   0.454,
+   0.891
+  ],
+  "dash": [
+   -0.409,
+   1.203,
+   -0.578,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.824,
+  "z_rear": 3.147,
+  "belt": 1.29,
+  "glass_front": -1.24,
+  "glass_rear": 1.28,
+  "open": false,
+  "engine_z": -1.63,
+  "colors": {
+   "accent": [
+    0.12,
+    0.06,
+    0.03
+   ]
+  }
+ },
+ "tone": 0.92,
+ "paint": 15
+}

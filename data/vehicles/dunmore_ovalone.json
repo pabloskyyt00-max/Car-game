@@ -1,0 +1,211 @@
+{
+ "id": "dunmore_ovalone",
+ "manufacturer": "Dunmore",
+ "model": "Oval One",
+ "year": 2022,
+ "category": "Monoplaza",
+ "price": 1250000,
+ "measured": {
+  "brake": 26.4,
+  "index": 999,
+  "lap": 82.67,
+  "lat_g": 1.99,
+  "t_0_100": 2.9,
+  "t_0_200": 6.0,
+  "v_max": 325
+ },
+ "description": "Hecho para girar a la izquierda a 370 por hora con treinta más rozándole las ruedas. En un circuito con curvas a la derecha también sabe, y muy deprisa.",
+ "tech": {
+  "engine": "V6 · 2.2",
+  "aspiration": "Biturbo",
+  "position": "Central trasero",
+  "gearbox": "6 marchas"
+ },
+ "scene": "res://assets/car/gen/dunmore_ovalone.glb",
+ "sound_bank": "v6_35",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 780,
+ "weight_front": 0.44,
+ "cg_height": 0.3,
+ "dimensions": [
+  1.96,
+  0.96,
+  4.824
+ ],
+ "wheelbase_front_z": -1.5,
+ "wheelbase_rear_z": 1.5,
+ "track_half": 0.8,
+ "wheel_radius": 0.33,
+ "wheel_y": 0.33,
+ "wheel_inertia": 0.75,
+ "engine": {
+  "idle": 1800,
+  "redline": 12200,
+  "limiter": 12400,
+  "inertia": 0.164,
+  "friction_base": 18.5,
+  "friction_rpm": 0.00644,
+  "torque": [
+   [
+    1800,
+    258
+   ],
+   [
+    3970,
+    475
+   ],
+   [
+    6260,
+    554
+   ],
+   [
+    8000,
+    560
+   ],
+   [
+    9750,
+    523
+   ],
+   [
+    11500,
+    428
+   ],
+   [
+    12200,
+    389
+   ],
+   [
+    12750,
+    299
+   ]
+  ],
+  "turbo_share": 0.2,
+  "turbo_lag": 0.06
+ },
+ "gearbox": {
+  "ratios": [
+   2.661,
+   2.021,
+   1.615,
+   1.311,
+   1.075,
+   0.887
+  ],
+  "reverse": 2.55,
+  "final": 4.6,
+  "shift_time": 0.04,
+  "efficiency": 0.93,
+  "clutch_torque": 930
+ },
+ "differential": {
+  "preload": 110,
+  "power_lock": 0.55,
+  "coast_lock": 0.45
+ },
+ "suspension": {
+  "freq_front": 3.2,
+  "freq_rear": 3.3,
+  "damp_bump": 0.55,
+  "damp_rebound": 0.8,
+  "travel": 0.129,
+  "arb_front": 29100.0,
+  "arb_rear": 18800.0
+ },
+ "brakes": {
+  "torque": 5300.0,
+  "bias": 0.584,
+  "handbrake": 1640.0
+ },
+ "aero": {
+  "cda": 1.05,
+  "cla_front": 1.75,
+  "cla_rear": 2.45
+ },
+ "tyres": {
+  "compound": "Slick",
+  "mu_long": 1.56,
+  "mu_lat": 1.52,
+  "grip_front": 0.98,
+  "grip_rear": 1.02,
+  "load_sens": 0.09,
+  "slip_ratio_peak": 0.087,
+  "slip_angle_peak_deg": 6.0,
+  "relax_long": 0.16,
+  "relax_lat": 0.317,
+  "temp_opt": 90,
+  "temp_width": 65,
+  "wear_rate": 1.7
+ },
+ "steering": {
+  "lock_deg": 22,
+  "wheel_turns_deg": 300
+ },
+ "cameras": {
+  "cockpit": [
+   0.0,
+   0.93,
+   0.29
+  ],
+  "hood": [
+   0,
+   0.73,
+   -0.8
+  ],
+  "chase_dist": 5.79,
+  "chase_height": 1.6
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.25,
+   0.372,
+   -1.239
+  ],
+  "tail": [
+   0.0,
+   0.3,
+   2.37
+  ],
+  "column": [
+   0.0,
+   0.1392,
+   0.9903
+  ],
+  "dash": [
+   0.0,
+   0.512,
+   -0.417,
+   0,
+   0.235
+  ],
+  "dash_type": "race",
+  "z_front": -2.454,
+  "z_rear": 2.37,
+  "belt": 0.62,
+  "glass_front": -0.5,
+  "glass_rear": 2.047777777777778,
+  "open": true,
+  "engine_z": 1.4,
+  "colors": {
+   "livery": [
+    0.8,
+    0.79,
+    0.76
+   ],
+   "accent": [
+    0.03,
+    0.03,
+    0.035
+   ],
+   "rim": [
+    0.5,
+    0.51,
+    0.52
+   ]
+  }
+ },
+ "tone": 1.06,
+ "paint": 0
+}

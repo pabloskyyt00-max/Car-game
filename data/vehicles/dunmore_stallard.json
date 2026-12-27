@@ -1,0 +1,212 @@
+{
+ "id": "dunmore_stallard",
+ "manufacturer": "Dunmore",
+ "model": "Stallard 5.0",
+ "year": 2021,
+ "category": "Muscle car",
+ "price": 47500,
+ "measured": {
+  "brake": 39.6,
+  "index": 645,
+  "lap": 118.59,
+  "lat_g": 1.1,
+  "t_0_100": 5.11,
+  "t_0_200": 13.43,
+  "v_max": 265
+ },
+ "description": "El heredero del Rampart ha aprendido a girar. V8 atmosférico que sube hasta 7.500 rpm, cambio de seis y un eje trasero que se cruza con solo mirarlo.",
+ "tech": {
+  "engine": "V8 · 5.0",
+  "aspiration": "Atmosférico",
+  "position": "Delantero longitudinal",
+  "gearbox": "6 marchas"
+ },
+ "scene": "res://assets/car/gen/dunmore_stallard.glb",
+ "sound_bank": "v8_americano",
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 1720,
+ "weight_front": 0.54,
+ "cg_height": 0.493,
+ "dimensions": [
+  1.914,
+  1.389,
+  4.797
+ ],
+ "wheelbase_front_z": -1.42,
+ "wheelbase_rear_z": 1.35,
+ "track_half": 0.772,
+ "wheel_radius": 0.356,
+ "wheel_y": 0.356,
+ "wheel_inertia": 1.18,
+ "engine": {
+  "idle": 700,
+  "redline": 7500,
+  "limiter": 7700,
+  "inertia": 0.166,
+  "friction_base": 18.8,
+  "friction_rpm": 0.00656,
+  "torque": [
+   [
+    700,
+    353
+   ],
+   [
+    2060,
+    473
+   ],
+   [
+    3510,
+    550
+   ],
+   [
+    4600,
+    570
+   ],
+   [
+    5800,
+    536
+   ],
+   [
+    7000,
+    482
+   ],
+   [
+    7500,
+    431
+   ],
+   [
+    7840,
+    337
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.315,
+   2.347,
+   1.771,
+   1.363,
+   1.063,
+   0.835
+  ],
+  "reverse": 3.18,
+  "final": 4.6,
+  "shift_time": 0.16,
+  "efficiency": 0.93,
+  "clutch_torque": 945
+ },
+ "differential": {
+  "preload": 70,
+  "power_lock": 0.42,
+  "coast_lock": 0.22
+ },
+ "suspension": {
+  "freq_front": 1.7,
+  "freq_rear": 1.75,
+  "damp_bump": 0.42,
+  "damp_rebound": 0.62,
+  "travel": 0.191,
+  "arb_front": 22300.0,
+  "arb_rear": 9600.0
+ },
+ "brakes": {
+  "torque": 8530.0,
+  "bias": 0.736,
+  "handbrake": 3900.0
+ },
+ "aero": {
+  "cda": 0.72,
+  "cla_front": 0.0,
+  "cla_rear": 0.06
+ },
+ "tyres": {
+  "compound": "Deportivo",
+  "mu_long": 1.2,
+  "mu_lat": 1.16,
+  "grip_front": 1,
+  "grip_rear": 1.03,
+  "load_sens": 0.11,
+  "slip_ratio_peak": 0.111,
+  "slip_angle_peak_deg": 7.6,
+  "relax_long": 0.16,
+  "relax_lat": 0.401,
+  "temp_opt": 80,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 36,
+  "wheel_turns_deg": 440
+ },
+ "cameras": {
+  "cockpit": [
+   -0.377,
+   1.091,
+   0.55
+  ],
+  "hood": [
+   0,
+   1.126,
+   -1.0
+  ],
+  "chase_dist": 5.76,
+  "chase_height": 1.81
+ },
+ "visual": {
+  "gen": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.72,
+   0.768,
+   -2.275
+  ],
+  "tail": [
+   0.0,
+   0.86,
+   2.43
+  ],
+  "column": [
+   0.0,
+   0.342,
+   0.9397
+  ],
+  "dash": [
+   -0.377,
+   0.904,
+   -0.287,
+   0,
+   0.235
+  ],
+  "dash_type": "modern",
+  "z_front": -2.368,
+  "z_rear": 2.43,
+  "belt": 0.985,
+  "glass_front": -0.7,
+  "glass_rear": 1.8849532710280377,
+  "open": false,
+  "engine_z": -1.27,
+  "colors": {
+   "accent": [
+    0.05,
+    0.05,
+    0.055
+   ],
+   "rim": [
+    0.05,
+    0.05,
+    0.055
+   ],
+   "glossrim": true,
+   "caliper": [
+    0.55,
+    0.01,
+    0.01
+   ]
+  }
+ },
+ "tone": 0.96,
+ "paint": 6
+}
