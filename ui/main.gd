@@ -114,6 +114,12 @@ func _self_test() -> void:
 	if "mundo" in OS.get_cmdline_user_args():
 		await _self_test_world()
 		return
+	if "subasta" in OS.get_cmdline_user_args():
+		go(auction.page_hall)
+		while not stage is AuctionScene: await get_tree().process_frame
+		print("AUTOPRUEBA SUBASTA CORRECTA · %s · sala montada, %d lotes" % [OS.get_name(), Auction.lots().size()])
+		if not Settings.is_web(): get_tree().quit(0)
+		return
 	var cfg := Game.default_config()
 	cfg.merge({"mode": RaceSession.Mode.RACE, "laps": 1, "rivals": 3, "difficulty": 2, "weather": 0, "hour": 12.0, "trial": true, "uid": 0}, true)
 	for arg in OS.get_cmdline_user_args():      # parrilla y duración para medir: rivales=5 segundos=60
@@ -195,6 +201,7 @@ func _self_test_world() -> void:
 		if arg.begins_with("segundos="): secs = float(arg.get_slice("=", 1))
 		if arg.begins_with("inicio="): cfg.start = int(arg.get_slice("=", 1))
 		if arg.begins_with("semilla="): cfg.seed = int(arg.get_slice("=", 1))
+		if arg == "policia": cfg.police = 2
 	await start(cfg)
 	if game == null:
 		print("AUTOPRUEBA sin partida: ha vuelto al menú")
@@ -204,7 +211,24 @@ func _self_test_world() -> void:
 		if arg.begins_with("carrera="):
 			await _self_test_street(g, arg.get_slice("=", 1), secs)
 			return
+	if "quedada" in OS.get_cmdline_user_args():
+		var o: Dictionary = g.meets.open[0]
+		await g.travel(g.meets.gate(o))
+		var w := 0.0
+		while not (g.meets.live.has(o.key) and g.meets.live[o.key].built) and w < 60.0:
+			await get_tree().process_frame
+			w += get_process_delta_time()
+		var there: bool = g.meets.live.has(o.key) and g.meets.live[o.key].built
+		print("AUTOPRUEBA QUEDADA %s · %s · %s · %d coches y %d personas" % ["CORRECTA" if there else "FALLIDA", OS.get_name(), Meets.title(o), g.meets.live[o.key].cars.size() if there else 0, g.people.folk.filter(func(x: People.Person) -> bool: return x.tag == 2).size()])
+		if not Settings.is_web(): get_tree().quit(0 if there else 1)
+		return
 	g.pilot = true
+	if "policia" in OS.get_cmdline_user_args():
+		g.police.hunt(2.2, "Autoprueba")
+		while g._secs < secs and g.police.units.size() < 2: await get_tree().process_frame
+		print("AUTOPRUEBA POLICÍA %s · %s · %d patrullas detrás" % ["CORRECTA" if g.police.units.size() > 0 else "FALLIDA", OS.get_name(), g.police.units.size()])
+		if not Settings.is_web(): get_tree().quit(0 if g.police.units.size() > 0 else 1)
+		return
 	var km := g._km
 	var n := 0
 	var sum := 0.0
@@ -1088,7 +1112,7 @@ func page_credits() -> void:
 		["Marcas", "Todos los fabricantes, los modelos, los circuitos y los patrocinadores son ficticios. Los demás coches son diseños originales de este juego."],
 		["Motor", "Hecho con Godot Engine (licencia MIT) y Jolt Physics (licencia MIT). https://godotengine.org/license"],
 		["Multijugador", "Las salas usan PeerJS (peerjs.com), un servicio gratuito ajeno a este juego, para presentar a los jugadores; después se conectan entre sí. En PC y móvil la conexión la pone webrtc-native (MIT), con libdatachannel y libjuice (MPL 2.0, código en github.com/paullouisageneau), usrsctp y libsrtp (BSD), Mbed TLS (Apache 2.0) y plog (MIT)."],
-		["Copiloto y emisora de la policía", "Voz sintetizada con SVOX Pico, de SVOX AG (licencia Apache 2.0) y retocada para este juego."],
+		["Copiloto, emisora de la policía y subastador", "Voz sintetizada con SVOX Pico, de SVOX AG (licencia Apache 2.0) y retocada para este juego."],
 		["Tipografía", "Inter, de Rasmus Andersson, con licencia SIL Open Font License 1.1."],
 		["Circuito, sonido y texturas", "Generados por código expresamente para este juego."],
 	]:
@@ -1123,6 +1147,7 @@ func start(cfg: Dictionary) -> void:
 	add_child(game)
 	move_child(game, 0)
 	game.loading.connect(func(t: String, f: float) -> void:
+		if not is_instance_valid(_load_lbl): return      # un viaje sin la pantalla de carga delante
 		if t != "": _load_lbl.text = t
 		_load_bar.value = f * 100.0)
 	if not PlayerInput.photo_pressed.is_connected(photo.key): PlayerInput.photo_pressed.connect(photo.key)

@@ -2,7 +2,7 @@
 
 Juego nativo hecho con **Godot 4.8** (GDScript, Vulkan/Metal, Jolt Physics). El mismo proyecto genera las tres versiones.
 
-## Estado: versión 0.16.0
+## Estado: versión 0.17.0
 
 | Fase | Contenido | Estado |
 |---|---|---|
@@ -21,6 +21,11 @@ Juego nativo hecho con **Godot 4.8** (GDScript, Vulkan/Metal, Jolt Physics). El 
 | 9 | Entrenamiento libre con cualquier coche, solo o contra rivales, sin gastar ni ganar nada | Hecha |
 | 9 | Modo fotografía: cámara libre, filtros y guardado en la galería, en cualquier partida | Hecha |
 | — | Rally: 15 tramos (30 con los inversos) de tierra, asfalto y nieve, copiloto con voz, preparación de coches propios, modo carrera, patrocinios y equipo de hasta 4 amigos | Hecha |
+| 5 | Quedadas de coches en cinco sitios del mundo abierto, con temas que cambian: ficha de cada coche, capós que se abren, tratos con los dueños, concurso, piques de aceleración y voto entre amigos | Hecha |
+| 5 | Policía en el mundo abierto: patrullas, multas, persecuciones de cinco niveles, controles y pinchos | Hecha |
+| 5 | Encargos por la ciudad: repartos, viajeros, traslados de coches y capturas | Hecha |
+| 6 | Subastas de coches con sala, público, subastador y rivales con su tope; también se vende en ellas | Hecha |
+| 9 | Pruebas de derrape: nueve trazados con cadena, multiplicador, zonas pintadas y juez | Hecha |
 | — | Mandos: todo el juego, menús incluidos, con botones reasignables, zona muerta y vibración | Hecha |
 | — | Desguace y taller de restauración: coches rotos que se compran, se traen en grúa y se arreglan pieza a pieza | Hecha |
 | 10 | Pasar la partida de un dispositivo a otro con un código (Ajustes, Partida), de PC a móvil o navegador y al revés | Hecha |
@@ -327,7 +332,7 @@ Una compilación exportada se comprueba sola con `Vertice.exe -- --autoprueba`.
 
 - Geometría del Tarvos Seren GT, y neumáticos, discos y pinzas de los demás coches, derivados de **«Car Concept»**, de Eric Chadwick y Darmstadt Graphics Group GmbH para Khronos (glTF Sample Assets), licencia **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/), basado en un modelo CC0 de Unity Fan. Cambios: proporciones, logotipos eliminados, piezas reagrupadas, luces traseras, matrícula, escapes y materiales nuevos. Esta atribución es obligatoria si distribuyes el juego.
 - Multijugador en PC y móvil: webrtc-native 1.1.0 (MIT) con libdatachannel, libjuice (MPL 2.0), usrsctp, libsrtp (BSD), Mbed TLS (Apache 2.0) y plog (MIT). Los textos están en `addons/webrtc/`.
-- Voz del copiloto sintetizada con SVOX Pico, de SVOX AG (Apache 2.0).
+- Voces del copiloto, de la emisora de la policía y del subastador sintetizadas con SVOX Pico, de SVOX AG (Apache 2.0).
 - Tipografía Inter (SIL OFL 1.1). Godot Engine y Jolt Physics (MIT).
 - Los demás coches son diseños originales, generados con `tools/cars/`.
 - Marcas, modelos, circuitos y patrocinadores son ficticios. Antes de publicar comercialmente hay que comprobar que ninguno de los nombres esté registrado. Circuito, texturas y sonidos se generaron por código para este juego.

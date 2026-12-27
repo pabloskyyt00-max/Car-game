@@ -91,14 +91,19 @@ func _reachable(title: String, open: Callable) -> void:
 	PlayerInput.last_device = "mando"
 	open.call()
 	for i in 3: await get_tree().process_frame
+	if get_viewport().gui_get_focus_owner() == null:
+		fails += 1
+		print("  NADA ELEGIDO AL ABRIR: ", title)
+	_spread(title)
+
+
+## Desde lo primero de la página que está abierta, ¿adónde se llega con la cruceta?
+func _spread(title: String) -> void:
 	var all: Array[Control] = m.focusables(m.layer)
 	if all.is_empty():
 		fails += 1
 		print("  SIN NADA QUE ELEGIR: ", title)
 		return
-	if get_viewport().gui_get_focus_owner() == null:
-		fails += 1
-		print("  NADA ELEGIDO AL ABRIR: ", title)
 	var seen := {all[0]: true}
 	var l := [all[0]]
 	for t in m.layer.find_children("*", "Container", true, false):      # las pestañas se alcanzan con LB y RB
@@ -378,6 +383,7 @@ func _is_current(c: Button, title: String) -> bool:
 
 ## Los paneles y la barra de saldo caben en la pantalla y no se pisan
 func _layout(title: String) -> void:
+	if m.stack.size(): _spread(title)      # todo lo que se ve se alcanza también con el mando
 	var l: Array[Control] = []
 	for c in m.layer.get_children():
 		if c is PanelContainer or c is HBoxContainer: l.append(c)
@@ -2007,13 +2013,13 @@ func _auction_flow() -> void:
 	await _click(Career.fmt(A.live.after(A.live.ask, 4)))
 	_ok("queda encargada", _top() == "page_live" and A.live.limit > 0)
 	A.live.auto(200000)
-	had = Career.money()
+	had = int(SaveGame.data.stats.spent)      # el dinero puede subir en el mismo momento: el primer coche de subasta da un logro
 	var n := Career.garage().size()
 	await _ticks(func() -> bool: return _top() == "page_result", 9000)
 	_ok("acaba y sale el recibo", _top() == "page_result" and A.end.kind in ["tuyo", "reserva"])
 	_layout("recibo de la subasta")
 	if A.end.kind == "reserva": await _click("Pagarle la reserva")
-	_ok("pagado y en el garaje", Career.garage().size() == n + 1 and Career.money() < had)
+	_ok("pagado y en el garaje", Career.garage().size() == n + 1 and int(SaveGame.data.stats.spent) - had == int(Career.garage()[-1].paid))
 	await _click("Volver a la sala")
 	_ok("vuelta a la sala, con el lote marcado", _top() == "page_hall" and Auction.gone(2)[0] == "" and _reads("Tuyo"))
 	# irse a media puja
