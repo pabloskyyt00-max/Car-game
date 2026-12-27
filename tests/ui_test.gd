@@ -44,6 +44,7 @@ func _ready() -> void:
 	elif "quedada" in a: await _meet_flow(a[a.find("quedada") + 1])
 	elif "policia" in a: await _police_flow()
 	elif "encargos" in a: await _jobs_flow()
+	elif "subasta" in a: await _auction_flow()
 	elif "rally" in a: await _rally_flow()
 	elif "tramo" in a: await _stage_flow()
 	elif "entreno" in a: await _drill_flow()
@@ -1884,6 +1885,98 @@ func _meet_photos(x: Meet) -> void:
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png("%s_%s.png" % [pre, k])
 			RenderingServer.render_loop_enabled = false
+
+
+## La subasta por los menús: sesión, folleto, revisión, pujar, puja máxima, ganar, irse a media puja, vender y volver
+func _auction_flow() -> void:
+	SaveGame.new_game()
+	SaveGame.data.money = 900000
+	SaveGame.data.slots = 6
+	Career.buy("hoshiro_kanna", 5)
+	Career.buy("kessin_340c", 3)
+	SaveGame.data.money = 300000
+	Settings.data.quality = 0
+	m.stack = [m.page_home]
+	m._rebuild()
+	await get_tree().process_frame
+	_layout("inicio con subastas")
+	await _click("Subastas")
+	var A: AuctionPages = m.auction
+	_ok("se entra en la sala", _top() == "page_hall" and m.stage is AuctionScene)
+	_layout("sesión de subastas")
+	var l := Auction.lots()
+	_ok("ocho lotes en la lista", l.all(func(o: Dictionary) -> bool: return _reads(VehicleSpec.peek(o.car.id).display_name())))
+	await _row(VehicleSpec.peek(l[2].car.id).display_name())
+	_ok("al elegir uno sale a la tarima", m.stage.car.spec.id == l[2].car.id)
+	await _click("Folleto")
+	_layout("folleto de un lote")
+	var had := Career.money()
+	await _click("Que lo mire un mecánico")
+	_ok("el mecánico cobra e informa", Career.money() < had and Auction.checked(l[2]))
+	_layout("folleto revisado")
+	await _click("Entrar a pujar")
+	_ok("empieza la puja", _top() == "page_live" and A.live != null)
+	await _ticks(func() -> bool: return A.live.price > 0 and A.live.leader >= 0, 900)
+	_layout("puja en vivo")
+	await _click("Pujar")
+	_ok("tu puja manda", A.live.leader == Bidding.ME and _reads("Tu puja manda"))
+	_layout("vas ganando")
+	await _ticks(func() -> bool: return A.live.leader >= 0, 1200)
+	await _click("Fuerte:")
+	_ok("la puja fuerte salta escalones", A.live.leader == Bidding.ME)
+	await _click("Puja máxima")
+	_ok("se elige una puja máxima", _top() == "page_max")
+	_layout("puja máxima")
+	await _click(Career.fmt(A.live.after(A.live.ask, 4)))
+	_ok("queda encargada", _top() == "page_live" and A.live.limit > 0)
+	A.live.auto(200000)
+	had = Career.money()
+	var n := Career.garage().size()
+	await _ticks(func() -> bool: return _top() == "page_result", 9000)
+	_ok("acaba y sale el recibo", _top() == "page_result" and A.end.kind in ["tuyo", "reserva"])
+	_layout("recibo de la subasta")
+	if A.end.kind == "reserva": await _click("Pagarle la reserva")
+	_ok("pagado y en el garaje", Career.garage().size() == n + 1 and Career.money() < had)
+	await _click("Volver a la sala")
+	_ok("vuelta a la sala, con el lote marcado", _top() == "page_hall" and Auction.gone(2)[0] == "" and _reads("Tuyo"))
+	# irse a media puja
+	await _row(VehicleSpec.peek(l[1].car.id).display_name())
+	await _click("Entrar a pujar")
+	await _ticks(func() -> bool: return A.live.price > 0, 900)
+	await _click("Irme")
+	_ok("si te vas, el lote acaba sin ti", A.live == null and Auction.gone(1).size() == 2 and Auction.gone(1)[0] != "")
+	_ok("un lote vendido ya no se puja", _controls(m.layer).any(func(c: Control) -> bool: return c is Button and c.disabled and c.text == "Ya se ha vendido"))
+	# vender
+	m.stack = [m.page_home, A.page_hall]
+	m._rebuild()
+	await _click("Vender un coche mío")
+	_layout("vender en la sala")
+	await _row("Kessin 340 C")
+	await _click("Sin reserva")
+	_layout("vender sin reserva")
+	had = Career.money()
+	n = Career.garage().size()
+	await _click("Sacarlo a la tarima")
+	_ok("sale tu coche", _top() == "page_live" and m.stage.car.spec.id == "kessin_340c")
+	_layout("la puja por tu coche")
+	await _ticks(func() -> bool: return _top() == "page_result", 9000)
+	_ok("vendido y cobrado", A.end.kind == "cobro" and Career.garage().size() == n - 1 and Career.money() > had)
+	_layout("recibo de la venta")
+	await _click("Volver a la sala")
+	_ok("solo uno por sesión", _controls(m.layer).any(func(c: Control) -> bool: return c is Button and c.disabled and c.text.begins_with("Ya has vendido uno")))
+	await _click("Volver")
+	_ok("de vuelta al inicio, con su expositor", _top() == "page_home" and m.stage == null and m.show3d != null)
+	print("RESULTADO SUBASTA: ", "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
+
+
+func _reads(t: String) -> bool:
+	return m.layer.find_children("*", "", true, false).any(func(c: Node) -> bool: return (c is Button or c is Label) and t in c.text)
+
+
+func _ticks(until: Callable, n: int) -> void:
+	for i in n:
+		if until.call(): return
+		await get_tree().process_frame
 
 
 ## Encargos por los menús: tablón, ficha, aceptar, dejar, el mapa, y un traslado con el coche del cliente y vuelta al propio

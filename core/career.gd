@@ -542,6 +542,7 @@ static func achievements() -> Array:
 	var me := Meets.st()
 	var po := Police.st()
 	var jo := Jobs.state()
+	var au := Auction.state()
 	var brands := {}
 	var top := 0
 	for c in garage():
@@ -605,6 +606,9 @@ static func achievements() -> Array:
 		["incansable", "Incansable", "Completa 50 encargos", 50, 40000, jo.done],
 		["cinco", "Cinco estrellas", "Deja 10 encargos perfectos", 10, 15000, jo.five],
 		["sabueso", "Sabueso", "Detén a 5 fugitivos", 5, 15000, jo.kinds.get("captura", 0)],
+		["martillo", "A la de tres", "Llévate un coche de la subasta", 1, 2500, au.bought],
+		["postor", "El mejor postor", "Llévate 10 coches de la subasta", 10, 20000, au.bought],
+		["vendedor", "Vendedor nato", "Vende 5 coches en la subasta", 5, 12000, au.sold],
 		["millon", "Primer millón", "Gana 1.000.000 Cr en total", 1000000, 50000, st.earned],
 	]
 

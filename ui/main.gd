@@ -25,6 +25,7 @@ var net := NetPages.new(self)
 var saves := SavePages.new(self)
 var cups := CupPages.new(self)
 var yard := YardPages.new(self)
+var auction := AuctionPages.new(self)
 var shop := ShopPages.new(self)
 var controls := ControlPages.new(self)
 var rally := RallyPages.new(self)
@@ -256,8 +257,9 @@ func _on_settings() -> void:
 
 ## Cambia el expositor por el desguace o el taller. Devuelve false mientras se descarga (solo en el navegador).
 func open_stage(kind: String) -> bool:
-	if not Packs.has("taller"):
-		Packs.ask("taller")
+	var pk := "subasta" if kind == "auction" else "taller"
+	if not Packs.has(pk):
+		Packs.ask(pk)
 		if not Packs.arrived.is_connected(_stage_ready): Packs.arrived.connect(_stage_ready)
 		return false
 	if stage and stage.get_meta("kind") == kind: return true
@@ -265,7 +267,7 @@ func open_stage(kind: String) -> bool:
 	if show3d:
 		show3d.queue_free()
 		show3d = null
-	stage = YardScene.new() if kind == "yard" else ShopScene.new()
+	stage = YardScene.new() if kind == "yard" else (AuctionScene.new() if kind == "auction" else ShopScene.new())
 	stage.set_meta("kind", kind)
 	add_child(stage)
 	move_child(stage, 0)
@@ -274,7 +276,7 @@ func open_stage(kind: String) -> bool:
 
 
 func _stage_ready(k: String) -> void:
-	if k == "taller" and stack.size(): _rebuild()
+	if k in ["taller", "subasta"] and stack.size(): _rebuild()
 
 
 func _close_stage() -> void:
@@ -709,7 +711,7 @@ func page_home() -> void:
 		l.append(["Ya tengo una partida", go.bind(saves.page_saves), false])
 	else:
 		l += [["Carrera", go.bind(page_setup.bind(RaceSession.Mode.RACE)), true], ["Competiciones", go.bind(cups.page_cups), false], ["Mundo abierto", go.bind(roam.page_setup), false], [_net_name(), _open_net, false], ["Contrarreloj", go.bind(page_setup.bind(RaceSession.Mode.TIME_TRIAL)), false], ["Entrenamiento", go.bind(practice.page_practice), false], ["Rally", go.bind(rally.page_rally), false],
-			["Garaje", go.bind(garage.page_garage), false], ["Concesionario", go.bind(dealer.page_dealer), false], ["Desguace", go.bind(yard.page_yard), false], ["Mi taller", go.bind(shop.page_shop), false], ["Patrocinios", go.bind(sponsors.page_sponsors), false], ["Progreso", go.bind(career.page_progress), false]]
+			["Garaje", go.bind(garage.page_garage), false], ["Concesionario", go.bind(dealer.page_dealer), false], ["Desguace", go.bind(yard.page_yard), false], ["Mi taller", go.bind(shop.page_shop), false], ["Subastas", go.bind(auction.page_hall), false], ["Patrocinios", go.bind(sponsors.page_sponsors), false], ["Progreso", go.bind(career.page_progress), false]]
 		l.append([saves.home_name(), go.bind(saves.page_saves), false])
 	l += [["Edición " + Settings.Q_NAMES[int(Settings.data.quality)], go.bind(page_editions), false], ["Ajustes", go.bind(page_settings), false], ["Créditos", go.bind(page_credits), false]]
 	if not (OS.has_feature("ios") or Settings.is_web()): l.append(["Salir", func() -> void:
