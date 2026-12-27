@@ -59,7 +59,7 @@ func build(c: Dictionary) -> void:
 	CarAudio.ensure_buses()
 	var stage := String(cfg.get("stage", ""))      # tramo de rally: vienen dentro del juego, solo hay que bajar el coche
 	var bar := func(what: String) -> Callable: return func(a: float, b: float) -> void: loading.emit("%s  ·  %.1f de %.1f MB" % [what, a / 1048576.0, b / 1048576.0], 0.8 * a / b)
-	if not await Packs.fetch(([Packs.circuit(cfg.track)] if stage == "" else []) + Packs.need([cfg.vehicle], true), 0.0, bar.call("Descargando circuito y coche" if stage == "" else "Descargando el coche")) and stage == "":
+	if not await Packs.fetch(([Packs.circuit(cfg.track)] if stage == "" else []) + Packs.need([cfg.vehicle], true, Look.of(cfg.look).eng), 0.0, bar.call("Descargando circuito y coche" if stage == "" else "Descargando el coche")) and stage == "":
 		if not Packs.has(Packs.circuit(cfg.track)):
 			failed.emit("No se ha podido descargar el circuito. Comprueba la conexión y vuelve a intentarlo.")
 			return
@@ -193,7 +193,7 @@ func build(c: Dictionary) -> void:
 ## Los coches de la carrera, en el orden de la parrilla
 func _net_cars(tune: Dictionary) -> void:
 	var sum := 0.0
-	var mine := VehicleSpec.peek(cfg.vehicle).index
+	var mine := Engines.base(cfg.vehicle, String(tune.get("eng", ""))).index
 	for id: int in cfg.order if int(cfg.play) != Net.Play.FREE else [Net.me]:      # a un entrenamiento se llega cuando se quiere
 		var c: Car
 		if id == Net.me:
@@ -203,7 +203,7 @@ func _net_cars(tune: Dictionary) -> void:
 			var q: Dictionary = Net.ride(id)
 			c = RemoteCar.make(q, bool(cfg.contact) and not cfg.has("stage"))
 			mates[id] = c
-			sum += VehicleSpec.peek(q.car).index
+			sum += c.spec.index
 		else: continue
 		loading.emit("Colocando los coches", 0.90)
 		cars.append(c)
@@ -241,7 +241,7 @@ func _net_sync() -> void:
 func _net_enter(id: int) -> void:
 	if int(cfg.play) != Net.Play.FREE: return      # en carrera ya está en la parrilla
 	hud.show_message("%s sale a pista" % Net.players[id].name, "go")
-	await Packs.fetch(Packs.need([Net.ride(id).car], not Lite.on()), 20.0, func(_a: float, _b: float) -> void: pass)
+	await Packs.fetch(Packs.need([Net.ride(id).car], not Lite.on(), Look.of(Net.ride(id).look).eng), 20.0, func(_a: float, _b: float) -> void: pass)
 	if mates.has(id) or not Net.in_game(id) or not is_inside_tree(): return
 	var c := RemoteCar.make(Net.ride(id), bool(cfg.contact))
 	mates[id] = c

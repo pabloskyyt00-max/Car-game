@@ -141,7 +141,7 @@ static func fits(d: Dictionary, sp: VehicleSpec) -> bool:
 static func why_not(d: Dictionary, car: Dictionary, ix: int) -> String:
 	if loan(d) != "": return ""
 	if car.is_empty(): return "Necesitas un coche"
-	var sp := VehicleSpec.load_id(car.id)
+	var sp := VehicleSpec.peek(car.id) if d.get("filter", {}).has("model") else Engines.base_of(car)      # en una monomarca la organización pone el motor
 	if not fits(d, sp):
 		if d.kind != "group": return "No cumple: %s" % terms(d).to_lower()
 		var g: Dictionary = d.filter
@@ -263,11 +263,11 @@ static func _pool(d: Dictionary, rng: RandomNumberGenerator) -> Array:
 		var me := VehicleSpec.peek(loan(d)).index
 		l = Array(VehicleSpec.list_ids()).filter(func(id: String) -> bool: return absi(VehicleSpec.peek(id).index - me) < 130 and not VehicleSpec.peek(id).odd())
 	elif rule(d) == CHASE and not Career.current().is_empty():      # coches que de verdad puedan ir algo más despacio que el tuyo
-		var me := VehicleSpec.peek(Career.current().id).index
+		var me := Engines.base_of(Career.current()).index
 		l.sort_custom(func(a: String, b: String) -> bool: return absi(VehicleSpec.peek(a).index - me) < absi(VehicleSpec.peek(b).index - me))
 		l = l.slice(0, int(d.rivals) + 3)
 	elif d.has("match") and not Career.current().is_empty():      # los más parecidos al tuyo, dentro del grupo
-		var me := VehicleSpec.peek(Career.current().id).index
+		var me := Engines.base_of(Career.current()).index
 		l.sort_custom(func(a: String, b: String) -> bool: return absi(VehicleSpec.peek(a).index - me) < absi(VehicleSpec.peek(b).index - me))
 		l = l.slice(0, int(d.rivals) + 2)
 	elif not d.has("filter"): l = l.slice(0, maxi(int(d.rivals) + 3, 8))

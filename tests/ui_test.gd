@@ -49,6 +49,7 @@ func _ready() -> void:
 	elif "rally" in a: await _rally_flow()
 	elif "tramo" in a: await _stage_flow()
 	elif "entreno" in a: await _drill_flow()
+	elif "motores" in a: await _swap_flow()
 	elif "prueba" in a: await _skill_flow()
 	elif "desguace" in a: await _yard_flow()
 	elif "paginas" in a: await _yard_pages()
@@ -57,7 +58,13 @@ func _ready() -> void:
 
 
 func _state() -> int:
-	return hash([var_to_str([SaveGame.data.rally, SaveGame.data.sponsors, SaveGame.data.team]), [m.rally.tab, m.rally.diff, m.rally.weather, m.rally.hour, m.rally.back_way, m.sponsors.slot, m.practice.o, m.roam._meet, m.practice.place, m.practice.track, m.practice.back_way, m.practice.now, m.team._c1, m.team._c2, m.team._gift, Team.busy, Team.seen, Net.phase, m.show3d.shown if m.show3d else "", Net.pick], PlayerInput.capture.is_valid(), Cloud.state, Cloud.note, var_to_str(Settings.data), var_to_str([SaveGame.data.money, SaveGame.data.garage, SaveGame.data.current, SaveGame.data.slots, SaveGame.data.challenges, SaveGame.data.licences, SaveGame.data.id, SaveGame.data.cups]), m.cups.tab, m.cups.level, m.garage.sel, m.garage.tab, m.custom.tab, var_to_str(m.custom.draft), m.career.tab, m.dealer.sel, m.dealer.paint, m.dealer.sort, var_to_str([m.dealer.flt, m.dealer.cmp]), m.show3d.visual.paint_mat.get_shader_parameter("color") if m.show3d else null, m.stack.map(func(c: Callable) -> String: return str(c.get_method(), c.get_bound_arguments())), m._tab, var_to_str(m._last_cfg), m.game != null, get_tree().paused, Net.phase, var_to_str([Net.room, Net.running, Net.players.keys()]), m._toast.get_instance_id() if is_instance_valid(m._toast) else 0, _work_state()])
+	return hash([var_to_str([SaveGame.data.rally, SaveGame.data.sponsors, SaveGame.data.team, SaveGame.data.engines]), m.engines.fam, m.engines.in_car, _demo(), [m.rally.tab, m.rally.diff, m.rally.weather, m.rally.hour, m.rally.back_way, m.sponsors.slot, m.practice.o, m.roam._meet, m.practice.place, m.practice.track, m.practice.back_way, m.practice.now, m.team._c1, m.team._c2, m.team._gift, Team.busy, Team.seen, Net.phase, m.show3d.shown if m.show3d else "", Net.pick], PlayerInput.capture.is_valid(), Cloud.state, Cloud.note, var_to_str(Settings.data), var_to_str([SaveGame.data.money, SaveGame.data.garage, SaveGame.data.current, SaveGame.data.slots, SaveGame.data.challenges, SaveGame.data.licences, SaveGame.data.id, SaveGame.data.cups]), m.cups.tab, m.cups.level, m.garage.sel, m.garage.tab, m.custom.tab, var_to_str(m.custom.draft), m.career.tab, m.dealer.sel, m.dealer.paint, m.dealer.sort, var_to_str([m.dealer.flt, m.dealer.cmp]), m.show3d.visual.paint_mat.get_shader_parameter("color") if m.show3d else null, m.stack.map(func(c: Callable) -> String: return str(c.get_method(), c.get_bound_arguments())), m._tab, var_to_str(m._last_cfg), m.game != null, get_tree().paused, Net.phase, var_to_str([Net.room, Net.running, Net.players.keys()]), m._toast.get_instance_id() if is_instance_valid(m._toast) else 0, _work_state()])
+
+
+## El acelerón de muestra que esté sonando
+func _demo() -> int:
+	for q in m.get_children(): if q is EngineDemo and not q.is_queued_for_deletion(): return q.get_instance_id()
+	return 0
 
 
 func _work_state() -> int:
@@ -311,7 +318,7 @@ var _k := 0
 
 func _page(title: String, open: Callable) -> void:
 	_k += 1
-	if _only != "" and title != _only or _only == "" and _k % _parts != _part: return
+	if _only != "" and not title.begins_with(_only) or _only == "" and _k % _parts != _part: return
 	if _reach:
 		await _reachable(title, open)
 		return
@@ -374,8 +381,8 @@ func _is_current(c: Button, title: String) -> bool:
 		if c.text == CustomPages.TABS[m.custom.tab]: return true
 		if sb and sb.border_color == Color.WHITE: return true
 	if title.begins_with("puesto") and c.text == ShopPages.STATIONS.filter(func(x: Array) -> bool: return x[0] == m.shop.st)[0][1]: return true
-	if title.begins_with("taller"):
-		if c.text == ["Reparar", "Mejoras", "Ruedas", "Rally", "Reglajes"][m.garage.tab]: return true
+	if title.begins_with("taller") or title.begins_with("motor"):
+		if c.text == GaragePages.TABS[m.garage.tab]: return true
 		var st := int(Career.car(m.garage.sel).setup)
 		if c.text == ("De serie" if st < 0 else "Reglaje %d" % (st + 1)): return true
 	return c.text == "" and not c is CheckButton and not c is OptionButton and sb and sb.border_width_left > 0
@@ -415,6 +422,8 @@ func _seed() -> void:
 	Career.set_setup(1, seed_setup)
 	Career.select(seed_cur)
 	m.garage.sel = 1
+	m.engines.fam = 0
+	m.engines.in_car = false
 	m.dealer.flt = DealerPages.NO_FILTER.duplicate()
 	m.dealer.flt.price = 100000
 	m.dealer.sort = 0
@@ -427,6 +436,46 @@ func _open(p: Callable, tab := -1) -> Callable:
 		if tab >= 0: m._tab = tab
 		m.stack = [m.page_home, p]
 		m._rebuild()
+
+
+## Cambio de motor en todos sus estados
+const SWAPS := ["motor puesto", "motor almacén", "motor familia", "motor eléctrico", "motor cabe", "motor en el coche", "motor con obra", "motor no cabe", "motor sin dinero", "motor usado", "motor vender"]
+func _swap(k: String) -> Callable:
+	return func() -> void:
+		SaveGame.data.money = 400000
+		m.engines.fam = 0
+		m.engines.in_car = k == "motor en el coche"
+		m.garage.tab = 5
+		Engines.fit(2, "i5_23", -1)
+		if k != "motor almacén": Engines.fit(2, "v8_62", -1)
+		SaveGame.data.engines.append({"id": "v12_60tt", "up": {"engine": 1}, "dmg": 0.2})
+		if k == "motor almacén": Engines.fit(2, "", -1)
+		if k == "motor familia": m.engines.fam = 5
+		if k == "motor sin dinero": SaveGame.data.money = 100
+		var uid := 2
+		var at: Callable = m.garage.page_workshop
+		match k:
+			"motor eléctrico":
+				uid = Career.car(2).uid + 40
+				SaveGame.data.garage.append(Career.car(2).duplicate(true))
+				SaveGame.data.garage[-1].uid = uid
+				SaveGame.data.garage[-1].id = "arrizu_espiral"
+				SaveGame.data.garage[-1].erase("eng")
+				at = at.bind(uid)
+			"motor cabe", "motor en el coche", "motor sin dinero": at = m.engines.page_engine.bind(2, "v4_20t", -1)
+			"motor con obra": at = m.engines.page_engine.bind(2, _tight("hoshiro_sori"), -1)
+			"motor no cabe": at = m.engines.page_engine.bind(1, "v12_60tt", -1)
+			"motor usado": at = m.engines.page_engine.bind(2, SaveGame.data.engines[0].id, 0)
+			"motor vender": at = m.engines.page_sell.bind(0)
+			_: at = at.bind(uid)
+		m.stack = [m.page_home, m.garage.page_garage, at]
+		m._rebuild()
+
+
+## Un motor que en ese coche solo entra cortando chapa
+func _tight(id: String) -> String:
+	for e: String in Engines.ids(): if Engines.fits(id, e) and Engines.work(id, e) > 0: return e
+	return "v8_62"
 
 
 ## Páginas de rally y de patrocinios en todos sus estados
@@ -653,10 +702,11 @@ func _press_all() -> void:
 	await _page("compra", _open(m.dealer.page_buy.bind("hoshiro_kanna")))
 	await _page("compra imposible", _open(m.dealer.page_buy.bind("kessin_k90_gt3")))
 	await _page("garaje", _open(m.garage.page_garage))
-	for t in 5:
+	for t in GaragePages.TABS.size():
 		await _page("taller %d" % t, func() -> void:
 			m.garage.tab = t
 			_open(m.garage.page_workshop.bind(1)).call())
+	for k in SWAPS: await _page(k, _swap(k))
 	seed_setup = -1
 	await _page("taller de serie", func() -> void:
 		m.garage.tab = 4
@@ -1907,6 +1957,121 @@ func _meet_photos(x: Meet) -> void:
 
 
 ## Derrape por los menús: lista, ficha, coche prestado y propio, bajada, juez, repetir y salir
+## Cambio de motor de principio a fin: elegir, escuchar, montar, correr, guardar, devolver y vender; al final, con el mando
+func _swap_flow() -> void:
+	SaveGame.new_game()
+	SaveGame.data.money = 900000
+	SaveGame.data.slots = 6
+	Career.buy("hoshiro_sori", 5)
+	Career.buy("solenne_pico", 3)
+	Career.buy("arrizu_espiral", 3)
+	SaveGame.data.money = 60000
+	Settings.data.quality = 0
+	m.stack = [m.page_home, m.garage.page_garage, m.garage.page_workshop.bind(1)]
+	m.garage.tab = 0
+	m._rebuild()
+	await _click("Motor")
+	_ok("la pestaña dice el motor de serie y su hueco", _reads("Motor de serie") and _reads("Hueco: 74 cm de largo"))
+	for i in 20: await get_tree().process_frame
+	_ok("el coche está con el capó levantado", HoodKit.on(m.show3d.visual) != null and HoodKit.on(m.show3d.visual).open > 0.0)
+	for c in _controls(m.layer):
+		if c is OptionButton:
+			c.item_selected.emit(9)
+			break
+	for i in 2: await get_tree().process_frame
+	_ok("el filtro deja solo los V8", _reads("Dunmore 6.2 de aluminio") and not _reads("Hoshiro K2-S 360"))
+	await _row("Dunmore 6.2 de aluminio")
+	_ok("se abre su ficha con el motor en el soporte", _top() == "page_engine" and m.show3d.stand != null)
+	await _click("Escucharlo")
+	var peak := 0.0
+	var loud := -80.0
+	for i in 60 * 5:
+		await get_tree().process_frame
+		for q in m.get_children():
+			if q is EngineDemo and not q.is_queued_for_deletion():
+				peak = maxf(peak, q._rpm)
+				for p in q._l: loud = maxf(loud, p[0].volume_db)
+	_ok("suena su banco y sube hasta el corte (%d rpm, %.0f dB)" % [peak, loud], peak > 6300.0 and loud > -12.0)
+	await _click("Verlo en el coche")
+	for i in 20: await get_tree().process_frame
+	_ok("se ve dentro del coche", m.show3d.stand == null and HoodKit.on(m.show3d.visual) != null)
+	var idx := Career.spec_of(Career.car(1)).index
+	var cost := Engines.cost(Career.car(1), "v8_62", -1)
+	await _click("Comprar y montar")
+	var c1 := Career.car(1)
+	_ok("montado y cobrado (%s, y un logro de %s)" % [Career.fmt(cost), Career.fmt(Career.money() - 60000 + cost)], c1.get("eng", "") == "v8_62" and Career.money() - 60000 + cost in [0, 2500] and _top() == "page_workshop")
+	_ok("sube de índice (%d → %d) y de caballos (%d)" % [idx, Career.spec_of(c1).index, Career.spec_of(c1).peak_power().x], Career.spec_of(c1).index > idx and roundi(Career.spec_of(c1).peak_power().x) == 460)
+	_ok("se calla al salir de la ficha", _demo() == 0)
+	await _click("Mejoras")
+	_ok("las mejoras cuentan con el motor nuevo", _reads("460 CV"))
+	await _click("Motor")
+	SaveGame.load_game()
+	_ok("sigue puesto al volver a cargar la partida", Career.car(1).get("eng", "") == "v8_62")
+	# a correr con él
+	m.stack = [m.page_home]
+	Career.select(1)
+	m._rebuild()
+	await _click("Contrarreloj")
+	await _click("Salir a pista")
+	while m.game == null or not m.game.ready_to_run: await get_tree().process_frame
+	var g: Game = m.game
+	_ok("en pista lleva el V8 y su sonido", g.player.spec.id == "hoshiro_sori" and g.player.spec.swapped and roundi(g.player.spec.peak_power().x) == 460 and g.player.spec.sound_bank == "v8_americano")
+	g.session._give_ai(g.player, 0.9, 0.5, 1.0, 3)
+	var top := 0.0
+	for i in 60 * 14:
+		await get_tree().process_frame
+		top = maxf(top, g.player.speed * 3.6)
+	_ok("anda de verdad (%d km/h)" % top, top > 110.0)
+	m.quit_to_menu()
+	for i in 3: await get_tree().process_frame
+	# no cabe, eléctrico, y vuelta al de serie
+	m.stack = [m.page_home, m.garage.page_garage, m.garage.page_workshop.bind(2)]
+	m.garage.tab = 5
+	m._rebuild()
+	await _row("Dunmore 6.2 de aluminio")
+	_ok("en el Pico no cabe y dice cuánto falta", _top() == "page_engine" and _reads("No cabe: le faltan") and _controls(m.layer).any(func(c: Control) -> bool: return c is Button and c.disabled and "Faltan" in (c.text + str(c.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)))))
+	m.stack = [m.page_home, m.garage.page_garage, m.garage.page_workshop.bind(3)]
+	m._rebuild()
+	_ok("el eléctrico explica por qué no", _reads("Es eléctrico"))
+	m.stack = [m.page_home, m.garage.page_garage, m.garage.page_workshop.bind(1)]
+	m._rebuild()
+	await _click("Volver a poner el de serie")
+	_ok("vuelve el de serie y el V8 queda en el almacén", String(Career.car(1).get("eng", "")) == "" and Engines.store().size() == 1 and _reads("EN TU ALMACÉN"))
+	var before := Career.money()
+	await _click("Vender")
+	_ok("pregunta antes de vender", _top() == "page_sell")
+	await _click("Venderlo")
+	_ok("vendido por %s" % Career.fmt(Career.money() - before), Engines.store().is_empty() and Career.money() > before and _top() == "page_workshop")
+	# lo mismo sin tocar la pantalla
+	m.garage.tab = 1
+	m._rebuild()
+	await _joy(12)
+	await _joy(10)
+	_ok("RB pasa de Mejoras a Motor", m.garage.tab == 5)
+	await _joy(10)
+	_ok("y de Motor a Ruedas", m.garage.tab == 2)
+	await _joy(9)
+	_ok("LB vuelve a Motor", m.garage.tab == 5)
+	var seen := false
+	for i in 40:
+		var o := get_viewport().gui_get_focus_owner()
+		if o and o.has_meta("engine"):
+			seen = true
+			break
+		await _joy(11 if _at() == "Volver" else 12)      # la lista queda encima de «Volver»
+	_ok("con la cruceta se llega a un motor", seen)
+	await _joy(0)
+	for i in 3: await get_tree().process_frame
+	_ok("A abre su ficha", _top() == "page_engine")
+	await _joy_to("Escucharlo")
+	await _joy(0)
+	_ok("A lo hace sonar", _demo() != 0)
+	await _joy(1)
+	for i in 3: await get_tree().process_frame
+	_ok("B vuelve al taller con el mismo motor elegido", _top() == "page_workshop" and get_viewport().gui_get_focus_owner() != null and get_viewport().gui_get_focus_owner().has_meta("engine"))
+	print("RESULTADO MOTORES: ", "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
+
+
 func _drift_flow() -> void:
 	SaveGame.new_game()
 	SaveGame.data.money = 900000

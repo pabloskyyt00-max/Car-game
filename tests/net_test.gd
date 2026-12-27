@@ -27,6 +27,7 @@ func _ready() -> void:
 	if arg.has("coche"):
 		SaveGame.data.money = 9000000
 		Career.buy(arg.coche, 1)
+		if arg.has("motor"): Engines.fit(1, arg.motor, -1)
 	m = load("res://ui/main.tscn").instantiate()
 	get_tree().root.add_child.call_deferred(m)
 	if DisplayServer.get_name() == "headless": get_window().size = Vector2i(1600, 900)
@@ -256,6 +257,15 @@ func _tramo() -> void:
 	await get_tree().create_timer(2.0).timeout
 
 
+## Cada coche ajeno lleva el motor que dice su dueño: potencia, sonido y número de cilindros
+func _hearts(g: Game) -> void:
+	for id in g.mates:
+		var c: RemoteCar = g.mates[id]
+		var e := String(Net.players[id].look.get("eng", ""))
+		var d := Engines.base(c.spec.id, e)
+		ok(c.spec.sound_bank == d.sound_bank and roundi(c.spec.peak_power().x) >= roundi(d.peak_power().x) and c.spec.swapped == e, "%s lleva %s: %d CV, suena a %s" % [c.driver_name, Engines.name_of(e) if e != "" else "el de serie", c.spec.peak_power().x, c.spec.sound_bank])
+
+
 func _paseo() -> void:
 	var g: Roam
 	if Net.is_host():
@@ -267,6 +277,7 @@ func _paseo() -> void:
 	g = m.game
 	if g == null: return
 	ok(await until(func() -> bool: return g.mates.size() == int(arg.gente) - 1, 30.0), "veo a %d jugadores" % g.mates.size())
+	_hearts(g)
 	await get_tree().create_timer(2.0 + 2.5 * int(Net.players[Net.me].slot)).timeout
 	g.pilot = true
 	await get_tree().create_timer(float(arg.get("segundos", "20"))).timeout

@@ -24,12 +24,13 @@ func _ready() -> void:
 	var n := int(a[0]); var diff := int(a[1]); var laps := int(a[2]); limit = float(a[3])
 	tr = Track.new(); add_child(tr); await tr.load_track(pista)
 	for i in n:
-		var c := Car.create(ids[i % ids.size()], i, false, RaceSession.NAMES[i])
+		var c := Car.create(ids[i % ids.size()].get_slice("+", 0), i, false, RaceSession.NAMES[i], {"eng": ids[i % ids.size()].get_slice("+", 1)} if "+" in ids[i % ids.size()] else {})
 		cars.append(c); add_child(c); off[c] = 0.0
 		c.collided.connect(func(dv: float, _p: Vector3) -> void: if dv > 1.0: hits += 1)
 	ses = RaceSession.new(); add_child(ses)
 	ses.start(RaceSession.Mode.RACE, tr, null, cars, null, laps, diff, 11)
 	if a.size() > 4: for c in cars: c.wetness = float(a[4])
+	if 'ayudas' in a: for c in cars: c.esc_on = true
 	if 'sin_errores' in a: for c in cars: ses.ai[c]._next_mistake = 1e9
 	for c in cars:
 		ses.timers[c].lap_completed.connect(func(tm: float, v: bool, sc: Array) -> void: print("  %-14s %-16s vuelta %s %s  sectores %s" % [c.driver_name, c.spec.id, LapTimer.fmt(tm), "" if v else "(anulada)", sc.map(func(q: float) -> String: return "%.1f" % q)]))

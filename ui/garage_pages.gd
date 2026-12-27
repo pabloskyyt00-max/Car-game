@@ -4,6 +4,9 @@ extends RefCounted
 var m: Control
 var sel := 0
 var tab := 0
+## pestañas del taller y el orden en que se ven
+const TABS := ["Reparar", "Mejoras", "Ruedas", "Rally", "Reglajes", "Motor"]
+const ORDER := [0, 1, 5, 2, 3, 4]
 
 
 func _init(main: Control) -> void:
@@ -26,7 +29,7 @@ func page_garage() -> void:
 			_strip_fill(strip))
 		rows[u] = lb[0]
 		var d := Career.damage_level(q)
-		DealerPages._row(lb[1], DealerPages.spec(q.id), "En uso" if u == int(SaveGame.data.current) else "", Kit.ACC, "%.0f km%s" % [float(q.km), "  ·  daños %d %%" % roundi(d * 100.0) if d > 0.005 else ""])
+		DealerPages._row(lb[1], Engines.base_of(q), "En uso" if u == int(SaveGame.data.current) else "", Kit.ACC, "%.0f km%s" % [float(q.km), "  ·  daños %d %%" % roundi(d * 100.0) if d > 0.005 else ""])
 		c.add_child(lb[0])
 	v.add_child(Kit.button("Ir al concesionario", m.go.bind(m.dealer.page_dealer), 25, l.is_empty()))
 	if int(SaveGame.data.slots) < Career.MAX_SLOTS and l.size(): v.add_child(Kit.guarded("Ampliar una plaza · %s" % Career.fmt(Career.slot_price()), "" if Career.money() >= Career.slot_price() else "Otra plaza cuesta %s" % Career.fmt(Career.slot_price()), func() -> void:
@@ -85,22 +88,27 @@ func page_workshop(uid: int) -> void:
 	m.show3d.show_car(c.id, Look.of_car(c))
 	var v: VBoxContainer = m._panel(740, "Taller", s.display_name(), true)
 	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 6)
 	v.add_child(tabs)
-	tabs.set_meta("tabs", tab)
-	var names := ["Reparar", "Mejoras", "Ruedas", "Rally", "Reglajes"]
-	for i in 5:
-		var b := Kit.button(names[i], func() -> void:
+	tabs.set_meta("tabs", ORDER.find(tab))      # el mando cambia de pestaña por el orden en que se ven
+	for i in ORDER:
+		var b := Kit.button(TABS[i], func() -> void:
 			tab = i
-			m._rebuild(), 22, i == tab)
+			m._rebuild(), 20, i == tab)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		for st in ["normal", "hover", "focus"]:      # seis pestañas en el ancho de cinco
+			var bx: StyleBoxFlat = b.get_theme_stylebox(st).duplicate()
+			bx.content_margin_left = 8
+			bx.content_margin_right = 8
+			b.add_theme_stylebox_override(st, bx)
 		tabs.add_child(b)
-	if Rally.locked(uid) and tab in [0, 1, 3]:
+	if Rally.locked(uid) and tab in [0, 1, 3, 5]:
 		var b: VBoxContainer = m._scroll(v)
 		b.add_child(Kit.label("En parque cerrado", 28, Kit.TXT, "Bold"))
 		b.add_child(Kit.flow(Kit.label("Está corriendo el %s: hasta que acabe solo se toca en la asistencia, entre tramo y tramo." % Rally.event().name, 23, Kit.DIM)))
 		b.add_child(Kit.button("Ir a la asistencia", m.go.bind(m.rally.page_event), 24, true))
-	else: [_repair, _upgrades, _tyres, _rally, _setup][tab].call(v, c, s)
+	else: [_repair, _upgrades, _tyres, _rally, _setup, m.engines.tab][tab].call(v, c, s)
 	v.add_child(Kit.button("Volver", m.back))
 
 

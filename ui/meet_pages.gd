@@ -243,7 +243,7 @@ func _hood(c: Car) -> void:
 	var raise: bool = k == null or k.target < 0.5
 	if raise and k == null:
 		_wait = true
-		var need := HoodKit.packs(c.spec.id)
+		var need := HoodKit.packs(c.spec.id, c.visual.look)
 		if not need.all(func(q: String) -> bool: return Packs.has(q)): m.toast("Trayendo el motor…")
 		var ok := await Packs.fetch(need, 40.0)
 		_wait = false

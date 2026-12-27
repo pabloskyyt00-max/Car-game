@@ -56,7 +56,32 @@ static func data() -> Dictionary:
 		return n
 	var b := defaults()
 	for k in b: if not d.has(k): d[k] = b[k]
+	if not is_same(_fine, d) and Packs.has("taller"):      # en el navegador, el despiece llega con el taller
+		_fine = d
+		heal(d)
 	return d
+
+
+static var _fine := {}
+
+
+## Coches que el desguace armaba antes con el motor de otro tipo: a los proyectos empezados se les ponen las piezas que les tocan
+static func heal(d: Dictionary) -> void:
+	if not d.get("projects") is Array: return
+	for p in d.projects:
+		if not p is Dictionary or not p.get("parts") is Dictionary or not VehicleSpec.list_ids().has(str(p.get("id", ""))) or VehicleSpec.peek(p.id).is_electric(): continue
+		var P: Dictionary = p.parts
+		var want := CarParts.motor(VehicleSpec.peek(p.id))
+		var have := P.keys().filter(func(k: String) -> bool: return CarParts.ENGINE.has(CarParts.split(k)[0]))
+		var c := 0.0
+		for k in have: c += float(P[k][C]) / have.size()
+		for k in have: if not k in want: P.erase(k)
+		for k: String in want:
+			if P.has(k): continue
+			var like: String = CarParts.split(k)[0] + "_1"
+			P[k] = (P[like] as Array).duplicate() if P.has(like) else [snappedf(c, 0.01), ST_ON, CarParts.ORIG, 0]
+	if d.get("inv") is Array: d.inv = (d.inv as Array).filter(func(x: Dictionary) -> bool:
+		return not CarParts.ENGINE.has(CarParts.split(x.k)[0]) or VehicleSpec.peek(x.id).is_electric() or x.k in CarParts.motor(VehicleSpec.peek(x.id)))
 
 
 static func has_tool(t: String) -> bool:

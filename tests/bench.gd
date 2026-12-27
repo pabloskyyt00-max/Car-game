@@ -4,7 +4,9 @@ extends "res://tests/physics_test.gd"
 func _run() -> void:
 	await step(2)
 	var d := TrackData.load_id("valdoria")
+	var only := "aceleracion" in OS.get_cmdline_user_args()      # solo 0-100 y 0-200
 	for id in OS.get_cmdline_user_args():
+		if id == "aceleracion": continue
 		make(id)
 		var sp := car.spec
 		car.place(Transform3D(Basis(), Vector3(0, 0.03, 0)))
@@ -21,19 +23,27 @@ func _run() -> void:
 		var m := {"t_0_100": 0.0, "t_0_200": 0.0}
 		var vp := 0.0
 		var drift := false
+		var off := 0.0
+		var lean := 0.0
 		while t < 75.0:
 			await step()
 			t += 1.0 / 120.0
 			var k := car.speed * 3.6
+			if t < 12.0 and k > 20.0: lean = maxf(lean, absf(rad_to_deg(atan2(car.linear_velocity.dot(car.global_basis.x), car.speed))))
 			# Sin manos en el volante y con las ruedas patinando es normal irse un poco; lo que no vale es irse de lado
 			if t < 12.0 and absf(car.position.x) > maxf(1.5, absf(car.position.z) * (0.06 if sp.category == "Drift" else 0.015)) and not drift:
 				drift = true
-				bad(id, "se desvía acelerando recto a los %.1f s" % t)
+				off = t
 			if m.t_0_100 == 0.0 and k >= 100.0: m.t_0_100 = snappedf(t, 0.01)
 			if m.t_0_200 == 0.0 and k >= 200.0: m.t_0_200 = snappedf(t, 0.01)
+			if only and m.t_0_200 > 0.0: break
 			if int(t * 120) % 600 == 0:
 				if t > 20.0 and k - vp < 0.3: break
 				vp = k
+		if drift and lean > 4.0: bad(id, "se desvía acelerando recto a los %.1f s; llega a cruzarse %.1f° en 12 s" % [off, lean])
+		if only:
+			print("MEDIDA ", JSON.stringify({id: m}))
+			continue
 		m.v_max = roundi(car.speed * 3.6)
 		var gv := car.gear
 		make(id)

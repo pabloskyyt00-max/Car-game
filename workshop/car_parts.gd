@@ -62,7 +62,7 @@ static func kind(sp: VehicleSpec) -> String:
 	if sp.is_electric(): return "ev"
 	if e.begins_with("Birrotor"): return "rot"
 	if "bóxer" in e: return "h6" if e.begins_with("6") else "h4"
-	for k in [["V12", "v12"], ["V10", "v10"], ["V8", "v8"], ["V6", "v6"], ["6 cil", "i6"], ["4 cil", "i4"], ["3 cil", "i3"], ["2 cil", "i2"]]: if e.begins_with(k[0]): return k[1]
+	for k in [["V12", "v12"], ["W12", "v12"], ["V10", "v10"], ["V8", "v8"], ["V6", "v6"], ["V4", "v4"], ["H6", "h6"], ["H4", "h4"], ["8 cil", "i6"], ["6 cil", "i6"], ["5 cil", "i5"], ["4 cil", "i4"], ["3 cil", "i3"], ["2 cil", "i2"]]: if e.begins_with(k[0]): return k[1]
 	return "i4"
 
 
@@ -84,9 +84,11 @@ static func in_car(key: String) -> bool:
 
 ## Piezas del motor que lleva de verdad este coche: con turbo o sin él, de carburador o de inyección
 static func motor(sp: VehicleSpec) -> Array:
-	var tb := turbos(sp)
-	var carb := String(sp.tech.get("aspiration", "")).begins_with("Carburador")
-	return (engines().get(kind(sp), {}) as Dictionary).keys().filter(func(q: String) -> bool: return not _skip(q, tb, carb))
+	return pieces(kind(sp), turbos(sp), String(sp.tech.get("aspiration", "")).begins_with("Carburador"))
+
+
+static func pieces(k: String, tb: int, carb: bool) -> Array:
+	return (engines().get(k, {}) as Dictionary).keys().filter(func(q: String) -> bool: return not _skip(q, tb, carb))
 
 
 static func _skip(q: String, tb: int, carb: bool) -> bool:

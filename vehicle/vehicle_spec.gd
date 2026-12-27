@@ -100,6 +100,7 @@ var wet_factor := 1.0      ## comportamiento del compuesto en mojado
 var stock_compound := ""
 var default_paint := 0     ## color de catálogo
 var tech := {}
+var swapped := ""          ## motor cambiado (core/engines.gd); vacío si lleva el suyo
 var vis := {}              ## datos del modelo 3D: posición de faros, cuadro, volante, colores...
 
 ## Compuestos: agarre longitudinal y lateral, sensibilidad a la carga, ángulo óptimo, temperatura óptima, desgaste y factor en mojado.
@@ -391,8 +392,9 @@ func apply_look(l: Dictionary) -> void:
 	cda += a[2]
 
 
-## Neumáticos, mejoras, reglajes y equilibrado de una vez
+## Motor, neumáticos, mejoras, reglajes y equilibrado de una vez
 func apply_tune(t: Dictionary) -> void:
+	if t.has("eng"): Engines.apply(self, t.eng)
 	if t.has("up"): apply_upgrades(t.up)
 	if t.has("look"): apply_look(t.look)
 	if t.has("rally"): RallyKit.apply(self, t.rally)

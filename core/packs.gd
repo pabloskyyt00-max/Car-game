@@ -24,10 +24,11 @@ static func sound(bank: String) -> String: return "sonidos/" + bank
 
 
 ## Lo que hace falta para ver y oír unos coches: la versión ligera y su motor. Con «full», también el modelo completo.
-static func need(ids: Array, full := false) -> Array:
+## eng: motor cambiado del primero de la lista (suena con otro banco)
+static func need(ids: Array, full := false, eng := "") -> Array:
 	var o := []
 	for id: String in ids:
-		for k in [light(id), sound(VehicleSpec.peek(id).sound_bank)] + ([car(id)] if full else []): if not k in o: o.append(k)
+		for k in [light(id), sound(Engines.base(id, eng if id == ids[0] else "").sound_bank)] + ([car(id)] if full else []): if not k in o: o.append(k)
 	return o
 
 

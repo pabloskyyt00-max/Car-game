@@ -96,7 +96,13 @@ func show_current() -> void:
 var _stance := 0
 
 
+var stand: Node3D            ## motor suelto en su soporte
+var _eng := ""
+var _look_at := Vector3.ZERO      ## centro del motor cuando el capó está levantado
+var _near := 0.0             ## 0: el coche entero; 1: encima del motor
+var _lamp: OmniLight3D
 func show_car(id: String, look: Variant) -> void:
+	_put_away()
 	var stance := int(Look.of(look).rally.get("susp", 0))
 	if car and shown == id and stance == _stance:
 		visual.set_look(Look.of(look))
@@ -120,6 +126,79 @@ func show_car(id: String, look: Variant) -> void:
 	visual.showroom = true
 	visual._brake_glow.visible = false
 	Packs.ask(Packs.car(id))
+
+
+## Guarda el motor y baja el capó antes de enseñar otra cosa
+func _put_away() -> void:
+	if stand:
+		stand.queue_free()
+		stand = null
+		_eng = ""
+	if car == null: return
+	car.visible = true
+	if _lamp: _lamp.visible = false
+	var k := HoodKit.on(visual)
+	if k: k.drop()
+
+
+## Levanta el capó del coche expuesto con el motor de esa ficha dentro
+func show_hood(sp: VehicleSpec) -> void:
+	if car == null or shown != sp.id or HoodKit.raise(visual, sp, true) == null: return
+	var front := HoodKit.zone_of(sp) == 3
+	var pn := ZoneMap.panels(sp.id)
+	_look_at = Vector3(0, float(pn.get("hy", 0.75)) if front else float(pn.b.y), HoodKit.engine_at(sp, pn))
+	if _lamp == null:      # la lámpara del mecánico
+		_lamp = OmniLight3D.new()
+		_lamp.omni_range = 1.9
+		_lamp.light_energy = 1.5
+		_lamp.light_color = Color(1.0, 0.95, 0.88)
+		_lamp.shadow_enabled = false
+		add_child(_lamp)
+	_lamp.visible = true
+	_lamp.position = _look_at + Vector3(0.25, 0.62, -0.35 if front else 0.35)
+	yaw = 0.50 if front else PI - 0.50
+	pitch = 0.60
+	_yaw_v = 0.0
+	_idle = -20.0      # que dé tiempo a mirarlo antes de girar
+
+
+## Un motor de los que se venden sueltos, armado y en su soporte. El tamaño es el de su ficha.
+func show_engine(e: String) -> void:
+	if _eng == e: return
+	_put_away()
+	car.visible = false
+	_eng = e
+	var d := Engines.of(e)
+	var asp := String(d.asp)
+	stand = Node3D.new()
+	add_child(stand)
+	var box := AABB()
+	var g := Node3D.new()
+	stand.add_child(g)
+	for k in CarParts.pieces(d.kind, 2 if asp.begins_with("Biturbo") else (1 if "Turbo" in asp else 0), asp.begins_with("Carburador")):
+		if CarParts.split(k)[0] == "caja": continue
+		var q := ShopProps.piece("motor_" + String(d.kind), k)
+		g.add_child(q)
+		if q.mesh: box = q.transform * q.mesh.get_aabb() if box.size == Vector3.ZERO else box.merge(q.transform * q.mesh.get_aabb())
+	var s := float(d.size[2]) / box.size.y
+	g.scale = Vector3.ONE * s
+	g.position = Vector3(-box.get_center().x * s, 0.34 - box.position.y * s, -box.get_center().z * s)
+	var steel := ShopProps.mat("SBlue")
+	var hold := 0.34 + box.size.y * s * 0.36
+	var wx := box.size.x * s * 0.5 + 0.05
+	var beams := [[Vector3(wx * 2.0 + 0.10, 0.045, 0.06), Vector3(0, 0.06, 0.30)], [Vector3(wx * 2.0 + 0.10, 0.045, 0.06), Vector3(0, 0.06, -0.30)]]
+	for x: float in [-wx, wx]:
+		beams.append([Vector3(0.05, 0.045, 0.74), Vector3(x, 0.105, 0)])
+		beams.append([Vector3(0.045, hold - 0.12, 0.045), Vector3(x, 0.06 + hold * 0.5, 0)])
+		beams.append([Vector3(wx * 0.62, 0.04, 0.04), Vector3(x * 0.69, hold, 0)])
+	for q in beams:
+		var b := BoxMesh.new()
+		b.size = q[0]
+		b.material = steel
+		var i := MeshInstance3D.new()
+		i.mesh = b
+		i.position = q[1]
+		stand.add_child(i)
 
 
 ## Ha llegado el modelo completo del coche expuesto: sustituye a la versión ligera sin mover la cámara
@@ -157,10 +236,13 @@ func _process(dt: float) -> void:
 	if _idle > 0.05: yaw += _yaw_v * dt
 	_shift = lerpf(_shift, shift, 1.0 - exp(-dt * 7.0))
 	_back = lerpf(_back, back, 1.0 - exp(-dt * 7.0))
-	var o := Vector3(sin(yaw) * cos(pitch), sin(pitch), -cos(yaw) * cos(pitch)) * dist * _back
-	var t := Vector3(0, car.spec.dimensions.y * 0.48, (float(car.spec.vis.z_front) + float(car.spec.vis.z_rear)) * 0.5)
+	_near = lerpf(_near, 1.0 if _lamp and _lamp.visible and stand == null else 0.0, 1.0 - exp(-dt * 4.0))
+	var away := dist * (0.30 if stand else lerpf(1.0, 0.56, _near)) * _back
+	var o := Vector3(sin(yaw) * cos(pitch), sin(pitch), -cos(yaw) * cos(pitch)) * away
+	var t := Vector3(0, 0.60, 0) if stand else Vector3(0, car.spec.dimensions.y * 0.48, (float(car.spec.vis.z_front) + float(car.spec.vis.z_rear)) * 0.5)
+	if stand == null: t = t.lerp(_look_at, _near * 0.85)
 	cam.position = t + o
 	cam.look_at(t, Vector3.UP)
-	cam.h_offset = -_shift * dist * _back * 0.62
+	cam.h_offset = -_shift * away * 0.62
 	_lift = lerpf(_lift, lift, 1.0 - exp(-dt * 7.0))
-	cam.v_offset = -_lift * dist * _back * 0.62
+	cam.v_offset = -_lift * away * 0.62

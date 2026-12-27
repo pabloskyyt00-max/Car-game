@@ -152,6 +152,14 @@ func _on_hit(dv: float, at: Vector3) -> void:
 	hit.play()
 
 
+## Cuánto suena el bucle grabado a r cuando el motor gira a rpm
+static func share(all: Array, r: float, rpm: float) -> float:
+	var i := all.find(r)
+	if i < 0: i = all.find(int(r))
+	if rpm <= r: return 1.0 if i == 0 else sqrt(clampf((rpm - all[i - 1]) / (r - all[i - 1]), 0.0, 1.0))
+	return 1.0 if i == all.size() - 1 else sqrt(clampf(1.0 - (rpm - r) / (all[i + 1] - r), 0.0, 1.0))
+
+
 static func _db(v: float) -> float:
 	return linear_to_db(maxf(0.0001, v))
 
@@ -166,16 +174,7 @@ func _process(dt: float) -> void:
 	# mezcla a potencia constante entre los dos bucles vecinos
 	for l in layers:
 		var r: float = l[1]
-		var i := rpms.find(r)
-		if i < 0: i = rpms.find(int(r))
-		var w := 0.0
-		if rpm <= r:
-			if i == 0: w = 1.0
-			else: w = clampf((rpm - rpms[i - 1]) / (r - rpms[i - 1]), 0.0, 1.0)
-		else:
-			if i == rpms.size() - 1: w = 1.0
-			else: w = clampf(1.0 - (rpm - r) / (rpms[i + 1] - r), 0.0, 1.0)
-		w = sqrt(w)
+		var w := share(rpms, r, rpm)
 		var ld := 1.0
 		if _player: ld = sqrt(_load) if l[2] else sqrt(1.0 - _load)
 		else: ld = 0.45 + 0.55 * _load

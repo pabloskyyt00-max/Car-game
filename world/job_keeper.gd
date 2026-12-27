@@ -336,7 +336,7 @@ func _talk(what: String, now := false) -> void:
 # --- Fugitivos ---------------------------------------------------------------------------------------------------------------
 func _spawn_man() -> void:
 	man = Runaway.new()
-	var me := VehicleSpec.peek(roam.player.spec.id).index
+	var me := roam.player.spec.index
 	var best := "tarvos_ponente"
 	var bd := 1e9
 	var g := RandomNumberGenerator.new()

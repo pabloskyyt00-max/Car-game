@@ -52,6 +52,7 @@ static var G := {"w": 1.8, "wl": 0.5, "z": 0.9, "yaw": 0.12, "yi": 0.6, "us": 0.
 
 
 func setup(c: Car, d: TrackData, sk: float, aggr: float, cons: float, seed_: int) -> void:
+	if c.spec.swapped != "" and not c.is_player: c.esc_on = true      # con un motor que no es el suyo, corre con el control de estabilidad
 	car = c
 	data = d
 	skill = sk

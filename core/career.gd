@@ -110,6 +110,7 @@ static func select(uid: int) -> void:
 ## rally: en un tramo se monta siempre lo de rally; fuera, solo si se ha pedido llevarlo puesto
 static func tune_of(c: Dictionary, rally := false) -> Dictionary:
 	var t := {"compound": c.compound, "wear": c.sets.get(c.compound, [0, 0, 0, 0]), "damage": c.dmg}
+	if Engines.mounted(c) != "": t.eng = c.eng
 	if not c.get("up", {}).is_empty(): t.up = c.up
 	if not c.get("look", {}).is_empty(): t.look = c.look
 	if int(c.setup) >= 0: t.setup = c.setups[int(c.setup)]
@@ -150,7 +151,7 @@ static func sell_value(c: Dictionary) -> int:
 	var sp := VehicleSpec.load_id(c.id)
 	var base := sp.price * 0.65
 	if c.has("rest"): base = sp.price * (0.30 + 0.60 * float(c.rest.q)) * (1.12 if c.rest.story == "granero" else 1.0) * 0.85      # restaurado en el taller: algo menos que en la subasta
-	var v := (base + 0.30 * float(c.get("invested", 0))) * (1.0 - 0.25 * clampf(float(c.km) / 3000.0, 0.0, 1.0)) - repair_cost(c)
+	var v := (base + Engines.value(c) + 0.30 * float(c.get("invested", 0))) * (1.0 - 0.25 * clampf(float(c.km) / 3000.0, 0.0, 1.0)) - repair_cost(c)
 	if c.has("gift"): return int(roundf(maxf(v * 0.25, 100.0) / 10.0) * 10.0)      # un coche ganado es un trofeo: se revende por la cuarta parte
 	return int(roundf(maxf(v, sp.price * 0.10) / 10.0) * 10.0)
 
@@ -212,7 +213,7 @@ static func part_cost(c: Dictionary, part: String) -> int:
 		for w in c.dmg.wheels: t += (150.0 + sp.price * 0.008) * float(w)
 		return int(ceilf(t / 5.0) * 5.0)
 	for p in PARTS:
-		if p[0] == part: return int(ceilf((p[2] + sp.price * p[3]) * absf(float(c.dmg[part])) / 5.0) * 5.0)
+		if p[0] == part: return int(ceilf((p[2] + (Engines.worth(c) if part == "engine" else float(sp.price)) * p[3]) * absf(float(c.dmg[part])) / 5.0) * 5.0)
 	return 0
 
 
@@ -256,7 +257,7 @@ static func apply_look(uid: int, l: Dictionary) -> bool:
 	c.paint = int(l.paint)
 	var keep := {}
 	for k in l:
-		if not k in ["paint", "rally", "ads"] and l[k] != Look.DEF[k]: keep[k] = l[k]
+		if not k in ["paint", "rally", "ads", "eng"] and l[k] != Look.DEF[k]: keep[k] = l[k]
 	c.look = keep
 	c.invested = int(c.get("invested", 0)) + n
 	SaveGame.save_game()
@@ -269,11 +270,11 @@ static func upgrade_level(c: Dictionary, k: String) -> int:
 
 ## Precio del siguiente nivel (o de uno concreto, sumando los que faltan)
 static func upgrade_price(c: Dictionary, k: String, to := -1) -> int:
-	var sp := VehicleSpec.load_id(c.id)
+	var worth: float = Engines.worth(c) if k in ["engine", "turbo"] else float(VehicleSpec.peek(c.id).price)
 	var ls: Array = VehicleSpec.upgrade(k)[2]
 	var from := upgrade_level(c, k)
 	var t := 0.0
-	for i in range(from, clampi(to if to >= 0 else from + 1, from, ls.size())): t += ls[i][1] + sp.price * ls[i][2]
+	for i in range(from, clampi(to if to >= 0 else from + 1, from, ls.size())): t += ls[i][1] + worth * ls[i][2]
 	return int(roundf(t / 10.0) * 10.0)
 
 
@@ -546,7 +547,7 @@ static func achievements() -> Array:
 	var brands := {}
 	var top := 0
 	for c in garage():
-		var sp := VehicleSpec.load_id(c.id)
+		var sp := Engines.base_of(c)
 		brands[sp.manufacturer] = true
 		top = maxi(top, CLASSES.find(VehicleSpec.class_of(sp.index)))
 	return [
@@ -586,6 +587,9 @@ static func achievements() -> Array:
 		["calle", "Dueño de la calle", "Gana una carrera urbana", 1, 4000, st.get("street_wins", 0)],
 		["calles", "Rey de Aldamar", "Gana todas las carreras urbanas", StreetData.index().size(), 60000, Goals.races_won(1)],
 		["leyenda", "Leyenda urbana", "Gana todas las carreras urbanas en el nivel Leyendas", StreetData.index().size(), 200000, Goals.races_won(3)],
+		["trasplante", "Trasplante", "Cambia el motor de un coche", 1, 2500, st.get("swaps", 0)],
+		["cirujano", "Cirujano de motores", "Haz 10 cambios de motor", 10, 25000, st.get("swaps", 0)],
+		["corazon", "Corazón demasiado grande", "Monta un motor con 300 CV más que el de serie", 300, 20000, st.get("swap_cv", 0)],
 		["chatarra", "Del desguace a la calle", "Termina tu primera restauración", 1, 3000, sc.done],
 		["manitas", "Manos de oro", "Termina 10 restauraciones", 10, 30000, sc.done],
 		["buenojo", "Buen ojo", "Gana 10.000 Cr con una sola restauración", 10000, 10000, sc.best],
@@ -680,7 +684,7 @@ static func fill_challenges() -> void:
 		var used := l.map(func(c: Dictionary) -> String: return c.type)
 		var pool := CHALLENGES.filter(func(q: Array) -> bool: return not q[0] in used)
 		var q: Array = pool[rng.randi_range(0, pool.size() - 1)]
-		var sp := VehicleSpec.load_id(garage()[rng.randi_range(0, garage().size() - 1)].id)
+		var sp := Engines.base_of(garage()[rng.randi_range(0, garage().size() - 1)])
 		var klass := VehicleSpec.class_of(sp.index)
 		var arg: String = {"win_class": klass, "drive": sp.drivetrain, "brand": sp.manufacturer}.get(q[0], "")
 		l.append({"type": q[0], "goal": q[1], "arg": arg, "have": 0.0, "prize": int(roundf(q[2] * (1.0 + 0.45 * CLASSES.find(klass)) / 100.0) * 100.0)})

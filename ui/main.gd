@@ -17,6 +17,7 @@ var _editor: TouchControls
 var _results: Array = []
 var dealer := DealerPages.new(self)
 var garage := GaragePages.new(self)
+var engines := EnginePages.new(self)
 var custom := CustomPages.new(self)
 var career := CareerPages.new(self)
 var circuits := CircuitPages.new(self)
@@ -818,7 +819,7 @@ func page_setup(mode: int) -> void:
 	var d := Settings.data
 	var car := Career.current()
 	var sp := Career.spec_of(car)
-	var klass := VehicleSpec.class_of(DealerPages.spec(car.id).index)
+	var klass := VehicleSpec.class_of(sp.index)
 	var rw := 660.0 if size.x > 1560.0 else 520.0
 	var v := _panel(760 if size.x > 1560.0 else size.x - rw - 3.0 * margin() - 2.0 * _safe(), "Carrera" if race else "Contrarreloj", "Compite contra pilotos con las mismas físicas que tú." if race else "Tú, la pista y el fantasma de tu mejor vuelta.")
 	var upd := [Callable()]

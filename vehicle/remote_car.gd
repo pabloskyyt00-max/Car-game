@@ -54,7 +54,8 @@ static func make(info: Dictionary, contact_: bool) -> RemoteCar:
 	var c := RemoteCar.new()
 	c.id = int(info.id)
 	c.solid = contact_
-	Car.fill(c, String(info.car), info.look, false, String(info.name), {})
+	var eng: String = Look.of(info.look).eng      # suena con el motor que lleva de verdad
+	Car.fill(c, String(info.car), info.look, false, String(info.name), {} if eng == "" else {"eng": eng})
 	c.custom_integrator = true
 	c.collision_mask = 0
 	c.collision_layer = 0

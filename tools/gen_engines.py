@@ -58,10 +58,10 @@ def snail(o, mat, c, r0, a0, side=1, rt=.024, ax='z'):
 
 NAMES = {}
 def piston_engine(kind):
-    e = Eng(); K = dict(i2=(2, 0, 0), i3=(3, 0, 0), i4=(4, 0, 0), i6=(6, 0, 0), h4=(4, 90, 1), h6=(6, 90, 1), v6=(6, 30, 1), v8=(8, 45, 1), v10=(10, 36, 1), v12=(12, 30, 1))[kind]
+    e = Eng(); K = dict(i2=(2, 0, 0), i3=(3, 0, 0), i4=(4, 0, 0), i5=(5, 0, 0), i6=(6, 0, 0), v4=(4, 45, 1), h4=(4, 90, 1), h6=(6, 90, 1), v6=(6, 30, 1), v8=(8, 45, 1), v10=(10, 36, 1), v12=(12, 30, 1))[kind]
     n, ang, two = K; nb = n // 2 if two else n; sp = .100 if not two else .108; rb = .0435; vd = .22 if ang != 90 else .19; L = nb * sp; z0, z1 = -L / 2 - .022, L / 2 + .022; phi = np.radians(ang); box = ang == 90; rc = .043; rod = vd - rc - .031
     Z = [(i - (nb - 1) / 2) * sp for i in range(nb)]; banks = [1, -1] if two else [1]
-    TH = dict(i2=[0, 180], i3=[0, 120, 240], i4=[0, 180, 180, 0], i6=[0, 120, 240, 240, 120, 0], v6=[0, 120, 240], v8=[0, 90, 270, 180], v10=[0, 144, 288, 72, 216], v12=[0, 120, 240, 240, 120, 0], h4=[0, 180], h6=[0, 120, 240])[kind]
+    TH = dict(i2=[0, 180], i3=[0, 120, 240], i4=[0, 180, 180, 0], i5=[0, 144, 288, 72, 216], i6=[0, 120, 240, 240, 120, 0], v4=[0, 180], v6=[0, 120, 240], v8=[0, 90, 270, 180], v10=[0, 144, 288, 72, 216], v12=[0, 120, 240, 240, 120, 0], h4=[0, 180], h6=[0, 120, 240])[kind]
     def M(s): return (np.array([[s * np.cos(phi), s * np.sin(phi), 0], [-np.sin(phi), np.cos(phi), 0], [0, 0, 1.]]), np.array([0, 0, s * .010 * two]))      # local: u hacia fuera (escape), v a lo largo del cilindro
     def loc(P, s): A, d = M(s); return (P - d) @ A
     # --- bloque ---
@@ -206,7 +206,7 @@ def piston_engine(kind):
         cv = e.cover.setdefault('culata_' + b, []); e.way('culata_' + b, (0, 1, 0), ['arboles_' + b, 'escape_' + b, 'admision', 'inyeccion', 'bujias'], m)
     # --- admisión: inyección o carburadores ---
     def port(s, z, u=-.090): A, d = M(s); return A @ np.array([u, vd + .052, z]) + d, A @ np.array([-1., 0, 0])
-    top = max((M(s)[0] @ [0, vd + .19, 0])[1] for s in banks) if not box else .30; y = {'v6': .47, 'v8': .40, 'v10': .44, 'v12': .47, 'h4': .29, 'h6': .29}.get(kind, vd + .10); xp = 0 if two else -.27
+    top = max((M(s)[0] @ [0, vd + .19, 0])[1] for s in banks) if not box else .30; y = {'v4': .40, 'v6': .47, 'v8': .40, 'v10': .44, 'v12': .47, 'h4': .29, 'h6': .29}.get(kind, vd + .10); xp = 0 if two else -.27
     e.sol('admision', lambda P: smin(capsule(P, (xp, y, z0 + .05), (xp, y, z1 - .05), .052 if not two else .058), np.maximum(np.maximum(np.abs(((P[:, 2] / .03) % 1) - .5) * .03 - .004, np.hypot(P[:, 0] - xp, P[:, 1] - y) - (.056 if not two else .062)), np.abs(P[:, 2]) - L / 2 + .02), .003), [xp - .075, y - .075, z0 - .03], [xp + .075, y + .075, z1 + .03], .0062, AL)
     e.lat('admision', AL, [(z0 - .075, .028), (z0 - .075, .038), (z0 - .060, .038), (z0 - .055, .034), (z0 + .03, .036)], (xp, y, 0), 'z', 24); e.lat('admision', BR, [(z0 - .052, 0), (z0 - .052, .029), (z0 - .050, .029), (z0 - .050, 0)], (xp, y, 0), 'z', 20)
     for s in banks:
@@ -438,7 +438,7 @@ def build(kind):
 
 
 if __name__ == '__main__':
-    os.makedirs(R + '/assets/shop', exist_ok=True); L = sys.argv[1:] or ['i2', 'i3', 'i4', 'i6', 'h4', 'h6', 'v6', 'v8', 'v10', 'v12', 'rot', 'ev']; p = R + '/data/engines.json'; J = json.load(open(p)) if os.path.exists(p) else {}
+    os.makedirs(R + '/assets/shop', exist_ok=True); L = sys.argv[1:] or ['i2', 'i3', 'i4', 'i5', 'i6', 'h4', 'h6', 'v4', 'v6', 'v8', 'v10', 'v12', 'rot', 'ev']; p = R + '/data/engines.json'; J = json.load(open(p)) if os.path.exists(p) else {}
     from multiprocessing import Pool
     with Pool(int(os.environ.get('NP', 4)), maxtasksperchild=1) as q:
         for k, d in q.imap_unordered(build, L, 1): J[k] = d

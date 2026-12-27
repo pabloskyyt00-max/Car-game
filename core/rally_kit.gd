@@ -152,7 +152,7 @@ static var _ix := {}
 static var _ref := {}
 ## Índice de rally: lo que tardaría en un tramo de tierra y en otro de asfalto, con las ruedas de cada piso
 static func index(id: String, tune: Dictionary) -> int:
-	var key := hash([id, tune.get("up", {}), tune.get("rally", {}), tune.get("setup", {}), tune.get("look", {})])
+	var key := hash([id, tune.get("eng", ""), tune.get("up", {}), tune.get("rally", {}), tune.get("setup", {}), tune.get("look", {})])
 	if _ix.has(key): return _ix[key]
 	var t := tune.duplicate()
 	var k := 0.0

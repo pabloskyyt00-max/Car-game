@@ -2,7 +2,7 @@
 
 Juego nativo hecho con **Godot 4.8** (GDScript, Vulkan/Metal, Jolt Physics). El mismo proyecto genera las tres versiones.
 
-## Estado: versión 0.17.0
+## Estado: versión 0.18.0
 
 | Fase | Contenido | Estado |
 |---|---|---|
@@ -27,6 +27,7 @@ Juego nativo hecho con **Godot 4.8** (GDScript, Vulkan/Metal, Jolt Physics). El 
 | 6 | Subastas de coches con sala, público, subastador y rivales con su tope; también se vende en ellas | Hecha |
 | 9 | Pruebas de derrape: nueve trazados con cadena, multiplicador, zonas pintadas y juez | Hecha |
 | — | Mandos: todo el juego, menús incluidos, con botones reasignables, zona muerta y vibración | Hecha |
+| 8 | Cambio de motor: 37 motores (de 2 cilindros a V12, con V4, 5 en línea, bóxer y rotativo) que se montan en los coches donde caben | Hecha |
 | — | Desguace y taller de restauración: coches rotos que se compran, se traen en grúa y se arreglan pieza a pieza | Hecha |
 | 10 | Pasar la partida de un dispositivo a otro con un código (Ajustes, Partida), de PC a móvil o navegador y al revés | Hecha |
 | 10 | Cuenta en la nube (Ajustes, Partida): la misma partida en todos los dispositivos, sin correo ni contraseña. El servidor está en `nube/` (Cloudflare Workers y D1) | Hecha |
@@ -256,7 +257,7 @@ Contratos con marcas inventadas: se elige el hueco de la carrocería, el anuncio
 
 - **Desguace:** la oferta cambia cada 5 minutos. Cada coche sale de un sorteo propio: 13 historias (abandonado, inundado, golpe, vuelco, gripado, quemado, desvalijado…), con sus averías, piezas que faltan, óxido y abolladuras. Se puede regatear, girar la llave, encargar una inspección, reservar una hora y comprar piezas sueltas.
 - **Traerlo:** grúa normal (tarda según la distancia), urgente, o conduciéndolo si arranca y es seguro.
-- **Taller:** elevador, vano motor, bajos, banco de motor, interior y papeles. Cada coche tiene entre 89 y 120 piezas con estado propio, con su orden de desmontaje y sus tornillos. El motor sale con la grúa y se abre hasta el cigüeñal; hay 12 motores modelados (i2, i3, i4, i6, h4, h6, V6, V8, V10, V12, rotativo y eléctrico).
+- **Taller:** elevador, vano motor, bajos, banco de motor, interior y papeles. Cada coche tiene entre 89 y 120 piezas con estado propio, con su orden de desmontaje y sus tornillos. El motor sale con la grúa y se abre hasta el cigüeñal; hay 14 motores modelados (i2, i3, i4, i5, i6, h4, h6, V4, V6, V8, V10, V12, rotativo y eléctrico).
 - **Cada pieza** se diagnostica, se repara o se cambia por una usada, nueva o de competición.
 - **Chapa:** enderezar el chasis, lavar, quitar bollos, soldar, lijar, imprimar y pintar panel a panel, a mano; o pagar al chapista.
 - **Final:** probarlo en pista tal como está, pasar la ITV y quedárselo en el garaje o venderlo en la subasta.
@@ -309,6 +310,15 @@ En el móvil: volante virtual o inclinación, pedales progresivos, freno de mano
 - `core/` partida, cámaras, ajustes, guardado, economía (`career.gd`) y red (`net.gd`, `signaling.gd`). `ui/` menús, HUD y controles táctiles.
 - `tests/` pruebas automáticas. `tools/` generadores de coche, circuito, texturas y sonido (Python).
 
+## Cambio de motor
+
+- **Taller, pestaña Motor:** 37 motores de casas inventadas, cada uno con su curva de par, peso, tamaño, sonido, caja y precio.
+- **Si cabe o no** se decide midiendo: el hueco sale de la carrocería de cada coche (largo, ancho y alto) y se compara con el motor. Hasta 5 cm de más se arreglan con chapa, que se paga; más, no cabe y se dice cuánto falta. Los eléctricos, los monoplazas y los prototipos no admiten otro motor.
+- **Lo que cambia:** potencia, peso, reparto entre ejes, altura del centro de gravedad, dureza de la suspensión, embrague, marchas, desarrollo, sonido, índice del coche y lo que se ve al abrir el capó. La ficha compara antes y después; el 0-100 y la punta son calculados (error típico del 3 %).
+- **Almacén:** el motor que sale se guarda con sus mejoras y sus daños, y se puede montar en otro coche o vender.
+- Vale en carreras, copas (las monomarca exigen el de serie), mundo abierto, quedadas y multijugador.
+- El código está en `core/engines.gd` (reglas), `ui/engine_pages.gd` y `vehicle/engine_demo.gd`; los datos, en `data/motores.json`, salen de `tools/gen_swaps.py`.
+
 ## Pruebas
 
 ```bash
@@ -318,6 +328,8 @@ godot --headless --fixed-fps 60 res://tests/ui_test.tscn -- partida     # tambi�
 godot --headless --fixed-fps 60 res://tests/ui_test.tscn -- mundo
 godot --headless --max-fps 60 res://tests/net_test.tscn -- rol=crea …         # una copia por jugador; ver la cabecera de tests/net_test.gd
 godot --headless res://tests/economy_test.tscn
+godot --headless res://tests/engine_test.tscn                               # motores: reglas; con «-- parte=0..3», todas las parejas
+godot --headless --fixed-fps 60 res://tests/engine_drive.tscn -- fuertes=0/3      # motores: cada coche conducido con el más potente que le cabe
 godot --headless res://tests/world_roads.tscn                               # con «-- flujo» mide la carga de losetas
 godot --headless --fixed-fps 60 res://tests/roam_test.tscn -- prueba=trafico    # también: prueba=retos, prueba=rutas ruta=0,3
 godot --headless --fixed-fps 60 res://tests/session_test.tscn -- crono      # también: boxes, teclado, adelantar, varios, salidas

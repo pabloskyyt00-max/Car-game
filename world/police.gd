@@ -452,7 +452,7 @@ func _leave_step(h: float) -> void:
 # --- Unidades ----------------------------------------------------------------------------------------------------------------
 ## Coche para ese nivel: el de la flota que más se acerque a tu ritmo, con las mejoras que falten
 func pick(k: int) -> Array:
-	var me := VehicleSpec.peek(player.spec.id).index + (0 if roam.cfg.trial else 12 * _ups())
+	var me := player.spec.index + (0 if roam.cfg.trial else 12 * _ups())
 	var want := me * (0.80 + 0.045 * k)
 	var best := "dunmore_marshal"
 	var bd := 1e9
@@ -492,7 +492,7 @@ func _add(id: String, xf: Transform3D, v: float) -> PoliceUnit:
 	else:
 		u = PoliceUnit.new()
 		_nums += 1
-		u.setup(self, id, _nums, kit_for(id, VehicleSpec.peek(player.spec.id).index * (0.80 + 0.045 * level())))
+		u.setup(self, id, _nums, kit_for(id, player.spec.index * (0.80 + 0.045 * level())))
 	var used := units.map(func(q: PoliceUnit) -> int: return q.ix)
 	u.ix = 0
 	while u.ix in used: u.ix += 1

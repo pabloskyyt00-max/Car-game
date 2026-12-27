@@ -81,10 +81,11 @@ static func _mid(lo: int, hi: int, brand: String) -> int:
 
 
 static var _cv := {}
-## Caballos de serie, redondeados como en la ficha
+## Caballos sin preparar (con el motor que lleve), redondeados como en la ficha
 static func cv(sp: VehicleSpec) -> int:
-	if not _cv.has(sp.id): _cv[sp.id] = roundi(sp.peak_power().x)
-	return _cv[sp.id]
+	var k := sp.id + sp.swapped
+	if not _cv.has(k): _cv[k] = roundi(sp.peak_power().x)
+	return _cv[k]
 
 
 ## Calendario: circuitos distintos, con vueltas para unos cuatro o cinco minutos y como mucho una cita con lluvia

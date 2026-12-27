@@ -21,7 +21,7 @@ func _defaults() -> Dictionary:
 		"money": Career.START_MONEY, "xp": 0, "ledger": [],
 		"garage": [], "current": 0, "next_uid": 1, "slots": Career.START_SLOTS,
 		"licences": ["D", "C"], "medals": {}, "achievements": {}, "challenges": [], "challenge_n": 0,
-		"records": {}, "stats": _default_stats(), "world": {}, "cups": {}, "scrap": {}, "rally": {}, "sponsors": {}, "team": {},
+		"records": {}, "stats": _default_stats(), "world": {}, "cups": {}, "scrap": {}, "rally": {}, "sponsors": {}, "team": {}, "engines": [],
 	}
 
 
@@ -140,6 +140,7 @@ func _clean_garage() -> void:
 		if c.uid <= 0: c.uid = _next_free(ok)
 		ok.append(c)
 	data.garage = ok
+	Engines.clean(data)
 	for c in ok: data.next_uid = maxi(int(data.next_uid), int(c.uid) + 1)
 	if ok.filter(func(c: Dictionary) -> bool: return int(c.uid) == int(data.current)).is_empty():
 		data.current = int(ok[0].uid) if ok.size() else 0

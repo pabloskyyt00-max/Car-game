@@ -95,6 +95,13 @@ ebank('electrico_agudo',[1500,3500,6000,8500,11000,13000,15000],[(1,.06),(6,.45)
 ebank('electrico_grave',[1200,2800,4800,7000,9500,12000,14000],[(1,.22),(3,.70),(6,1.),(9,.60),(13,.35),(24,.30),(36,.12)],76)
 # compresor volumétrico: sobre el V8, el silbido de los lóbulos, ligado al régimen
 bank('v8_compresor',8,desig(8,'LRRLRLLR',.30),[(.78,1.),(2.1,1.),(2.9,.6)],[600,1300,2200,3200,4400,5600,6800],.07,.96,77,whine=2.4)
+# cinco en línea: cinco encendidos por ciclo, ni par ni impar, con su gorgorito
+bank('i5_turbo',5,E(5),[(.52,1.),(2.0,1.),(2.9,.6)],[850,1600,2600,3700,4900,6100,7300],.075,.92,78)
+bank('i5_clasico',5,E(5),[(.78,1.),(1.8,.95),(2.6,.6)],[800,1500,2300,3300,4400,5500,6700],.06,1.02,79)
+# uve de cuatro: el clásico enciende a intervalos iguales con una bancada más larga; los de 90 grados, a trompicones (180-270-180-90 y 90-270-90-270)
+bank('v4_clasico',4,desig(4,'LRRL',.46),[(1.00,1.),(1.6,.95),(2.3,.7)],[800,1400,2200,3100,4100,5100,6200],.12,.78,80)
+bank('v4_agudo',4,np.array([0,180,450,630])/720.,[(.38,1.),(.95,.9)],[1500,3000,4800,6900,9000,11200,13500],.05,1.70,81)
+bank('v4_turbo',4,np.array([0,90,360,450])/720.,[(.46,1.),(1.5,.95),(2.1,.6)],[1200,2200,3400,4700,6100,7500,9000],.09,1.05,82)
 if ONLY: print(len(ONLY),'bancos'); sys.exit()
 def loopn(n,seed,f0,f1,order=2):
     r=np.random.default_rng(seed); N=int(n*SR); X=np.fft.rfft(r.normal(size=N)); f=np.fft.rfftfreq(N,1/SR); H=1/(1+(f0/np.maximum(f,1))**(2*order))**.5/(1+(f/f1)**(2*order))**.5; y=np.fft.irfft(X*H,N); return y/np.abs(y).max()

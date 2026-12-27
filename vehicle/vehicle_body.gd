@@ -409,8 +409,10 @@ func _simulate_drivetrain(dt: float, thr: float, brk: float, hb: float) -> void:
 					var an := w.alpha / w.ap
 					if kn > 0.15: worst = maxf(worst, sqrt(kn * kn + 0.65 * an * an))
 		var lim := lerpf(2.6, 1.05, tc_level) + 2.2 / (1.0 + absf(speed) * 0.35)  # en la salida se admite más deslizamiento
+		# Con el control de estabilidad puesto se queda antes del máximo agarre al ganar velocidad: a la trasera le sobra sujeción lateral
+		if esc_on and Surfaces.SOFT[wheels[RL].surface] == 0.0: lim -= 0.42 * tc_level * share_r * smoothstep(10.0, 28.0, speed)
 		if worst > lim:
-			tc = clampf(1.0 - (worst - lim) * 0.9, 0.05, 1.0)
+			tc = clampf(1.0 - (worst - lim) * (1.8 if esc_on and share_r > 0.0 else 0.9), 0.05, 1.0)
 			tc_active = thr > 0.2
 	# Control de estabilidad: si el coche rota más de lo pedido, corta gas.
 	_esc_l = 0.0
@@ -419,9 +421,16 @@ func _simulate_drivetrain(dt: float, thr: float, brk: float, hb: float) -> void:
 		var beta := atan2(linear_velocity.dot(global_basis.x), maxf(speed, 1.0))
 		var b0 := 0.07 + 0.26 * float(Surfaces.SOFT[wheels[RL].surface])      # en tierra ir cruzado es lo normal: solo corta si se pasa mucho
 		if absf(beta) > b0: tc *= clampf(1.0 - (absf(beta) - b0) * 7.0, 0.0, 1.0)
-		var corr := clampf((absf(beta) - b0) * 9.0, 0.0, 1.0) * 1500.0  # frena la rueda delantera exterior
-		if beta < 0.0: _esc_l = corr
+		# frena la rueda delantera exterior. Cuenta también lo deprisa que se va o que vuelve: así ni llega tarde ni se pasa al otro lado
+		_beta_v = lerpf(_beta_v, (beta - _beta) / dt, 0.2)
+		_beta = beta
+		var see := beta + 0.16 * _beta_v
+		var corr := clampf((absf(see) - b0) * 9.0, 0.0, 1.0) * 1500.0
+		if see < 0.0: _esc_l = corr
 		else: _esc_r = corr
+	else:
+		_beta = 0.0
+		_beta_v = 0.0
 
 	var target_thr := 0.0 if shifting else thr * tc
 	throttle_eff = move_toward(throttle_eff, target_thr, dt * 20.0)
@@ -646,11 +655,17 @@ func _update_gears(dt: float, thr: float) -> void:
 	_since_shift += dt
 	if not auto_gears or gear < 1 or shift_cooldown > 0.0 or shift_timer > 0.0: return
 	var road_rpm := speed / spec.wheel_radius * total_ratio(gear) * 60.0 / TAU
+	# El neumático que tira siempre patina un poco y el motor llega al corte antes que la carretera: si se queda ahí con las ruedas
+	# ya agarradas, sube de marcha. Si aún derrapan no, que al soltarlas en la siguiente se iría de lado.
+	var spin := 0.0
+	for w in wheels: if spec.drivetrain == "AWD" or w.front == (spec.drivetrain == "FWD"): spin = maxf(spin, w.kappa / w.kp)
+	_cut_t = 0.0 if fuel_cut else _cut_t + dt
+	_rev_t = _rev_t + dt if thr > 0.6 and spin < 0.6 and (_cut_t < 0.12 or engine_omega * 60.0 / TAU > spec.redline) else 0.0
 	if gear < spec.ratios.size() and clutch > 0.7:
 		var up_at := lerpf(spec.redline * 0.62, spec.redline * 0.99, smoothstep(0.25, 0.85, thr))
 		# En pleno apoyo mantiene la marcha, y no deshace un cambio recién hecho.
 		if absf(g_lat) > 0.55 or (_last_dir < 0 and _since_shift < 1.6): up_at = maxf(up_at, spec.redline * 0.97)
-		if road_rpm > up_at: _shift(gear + 1)
+		if road_rpm > up_at or (_rev_t > (0.25 if absf(g_lat) < 0.55 else 0.7) and road_rpm > spec.redline * 0.86): _shift(gear + 1)
 	if gear > 1 and (_last_dir <= 0 or _since_shift > 1.3 or input.brake > 0.25):
 		var lower := speed / spec.wheel_radius * total_ratio(gear - 1) * 60.0 / TAU
 		var down_at := lerpf(spec.redline * 0.40, spec.redline * 0.80, smoothstep(0.3, 0.9, maxf(thr, input.brake)))
@@ -658,12 +673,17 @@ func _update_gears(dt: float, thr: float) -> void:
 
 
 var _since_shift := 9.0
+var _rev_t := 0.0            ## segundos seguidos en la línea roja o rebotando en el corte
+var _beta := 0.0             ## ángulo de deriva del paso anterior y lo deprisa que cambia
+var _beta_v := 0.0
+var _cut_t := 9.0            ## segundos desde el último corte de gasolina
 var _last_dir := 0
 
 
 func _shift(g: int) -> void:
 	_last_dir = signi(g - gear)
 	_since_shift = 0.0
+	_rev_t = 0.0
 	gear = g
 	shift_timer = spec.shift_time * (1.0 + 2.5 * float(damage.gearbox))
 	shift_cooldown = 0.35

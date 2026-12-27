@@ -221,6 +221,7 @@ func page_car(id: String, uid := 0) -> void:
 	c.add_child(PowerGraph.new(s))
 	var pp := s.peak_power()
 	var pt := s.peak_torque()
+	if s.swapped != "": m._fact(c, "Motor cambiado", Engines.name_of(s.swapped))
 	for q in [["Motor", s.tech.engine], ["Alimentación", s.tech.aspiration], ["Situación", s.tech.position], ["Potencia", "%d CV a %d rpm" % [roundi(pp.x), roundi(pp.y)]], ["Par máximo", "%d Nm a %d rpm" % [roundi(pt.x), roundi(pt.y)]],
 		["Corte de encendido", "%d rpm" % roundi(s.limiter)], ["Peso", "%d kg" % roundi(s.mass)], ["Peso / potencia", "%.2f kg/CV" % (s.mass / pp.x)], ["Reparto de pesos", "%d / %d" % [roundi(s.weight_front * 100), 100 - roundi(s.weight_front * 100)]],
 		["Tracción", drive_name(s.drivetrain)], ["Cambio", s.tech.gearbox], ["Neumáticos", s.compound], ["Longitud", "%.2f m" % s.dimensions.z], ["Carga a 200 km/h", "%d kg" % roundi(0.6125 * 3086.0 * (s.cla_front + s.cla_rear) / 9.81)],

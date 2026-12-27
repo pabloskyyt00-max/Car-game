@@ -50,7 +50,7 @@ func build(c: Dictionary) -> void:
 	online = cfg.get("net", false)
 	Goals.sandbox(online)
 	CarAudio.ensure_buses()
-	if not await Packs.fetch([Packs.world(cfg.world)] + Packs.need([cfg.vehicle], true) + Traffic.models().map(Packs.light) + (Police.packs() if int(cfg.get("police", 0)) > 0 and not online else []), 0.0, _bar("Descargando la comarca y tu coche")):
+	if not await Packs.fetch([Packs.world(cfg.world)] + Packs.need([cfg.vehicle], true, Look.of(cfg.look).eng) + Traffic.models().map(Packs.light) + (Police.packs() if int(cfg.get("police", 0)) > 0 and not online else []), 0.0, _bar("Descargando la comarca y tu coche")):
 		if not Packs.has(Packs.world(cfg.world)):
 			failed.emit("No se ha podido descargar la comarca. Comprueba la conexión y vuelve a intentarlo.")
 			return
@@ -156,7 +156,7 @@ func _queue_pose() -> Transform3D:
 
 func _net_enter(id: int) -> void:
 	hud.show_message("%s ha entrado" % Net.players[id].name, "go")
-	await Packs.fetch(Packs.need([Net.ride(id).car], not Lite.on()), 20.0, func(_a: float, _b: float) -> void: pass)
+	await Packs.fetch(Packs.need([Net.ride(id).car], not Lite.on(), Look.of(Net.ride(id).look).eng), 20.0, func(_a: float, _b: float) -> void: pass)
 	if mates.has(id) or not Net.in_game(id) or not is_inside_tree(): return
 	var c := RemoteCar.make(Net.ride(id), bool(cfg.contact))
 	mates[id] = c

@@ -4,7 +4,7 @@ extends RefCounted
 ## Las claves que faltan valen lo de serie.
 
 const DEF := {"paint": 0, "hsv": [], "finish": -1, "pattern": 0, "c2": 0, "c3": 1, "number": -1, "rim": "", "rimc": -1, "wing": 0, "wingm": 0,
-	"split": 0, "skirt": 0, "diff": 0, "tint": 0, "caliper": -1, "head": 0, "neon": -1, "plate": "", "accent": -1, "rally": {}, "ads": []}
+	"split": 0, "skirt": 0, "diff": 0, "tint": 0, "caliper": -1, "head": 0, "neon": -1, "plate": "", "accent": -1, "rally": {}, "ads": [], "eng": ""}
 ## nombre, metalizado, rugosidad, copos, barniz, precio
 const FINISHES := [["Liso", 0.0, 0.42, 0.0, 1.0, 380], ["Metalizado", 0.62, 0.30, 0.8, 1.0, 950], ["Perlado", 0.70, 0.30, 0.85, 1.0, 1600], ["Satinado", 0.35, 0.50, 0.2, 0.25, 1200], ["Mate", 0.30, 0.72, 0.05, 0.05, 1300], ["Cromado", 1.0, 0.07, 0.0, 1.0, 5200]]
 const COLORS := [
@@ -41,6 +41,7 @@ static func of(v: Variant) -> Dictionary:
 	var ad := []
 	for x in d.ads.slice(0, 4): ad.append(clampi(int(x), -1, 15) if x is int or x is float else -1)
 	while ad.size() < 4 and ad.size() > 0: ad.append(-1)
+	d.eng = d.eng if d.eng is String and Engines.exists(d.eng) else ""      # motor cambiado: para saber cómo suena y qué se ve al abrir el capó
 	d.ads = [] if ad.max() == null or int(ad.max()) < 0 else ad
 	return d
 
@@ -67,6 +68,7 @@ static func of_car(c: Dictionary, rally := false) -> Dictionary:
 	if RallyKit.has_kit(c) and (rally or bool(c.rally.get("on", false))): d.rally = RallyKit.worn(c)
 	else: d.rally = {}
 	d.ads = Sponsors.stickers(int(c.get("uid", 0)))
+	d.eng = Engines.mounted(c)
 	return d
 
 

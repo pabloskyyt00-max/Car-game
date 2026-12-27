@@ -107,7 +107,7 @@ func in_game(id: int) -> bool:
 func card() -> Dictionary:
 	var a := Practice.ride(pick)
 	var b := Practice.ride(pick, String(room.stage))      # con qué correría un tramo
-	return {"name": clean_name(String(Settings.data.net_name)), "car": a.vehicle, "look": a.look, "ix": VehicleSpec.peek(a.vehicle).index, "rcar": b.vehicle, "rlook": b.look, "rloan": b.loan}
+	return {"name": clean_name(String(Settings.data.net_name)), "car": a.vehicle, "look": a.look, "ix": Engines.base(a.vehicle, Look.of(a.look).eng).index, "rcar": b.vehicle, "rlook": b.look, "rloan": b.loan}
 
 
 static func clean_name(t: String) -> String:

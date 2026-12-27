@@ -5,7 +5,6 @@ extends WreckVisual
 const HIDDEN := ["ciguenal", "cojinetes", "piston", "junta", "valvulas", "arboles", "distribucion", "bomba_aceite", "volante", "embrague", "sellos", "rotor", "excentrica"]
 const NONE := {"rourke_dingo": "Lleva el motor al aire", "moravik_aero": "El motor va detrás, sin tapa"}
 const ZONES := {3: 1.05, 4: -1.45}      ## panel y cuánto gira al abrirse
-var car: Car
 var sp: VehicleSpec
 var zone := 3
 var hinge: Node3D
@@ -76,24 +75,30 @@ static func shows() -> bool: return not Lite.on() and not Settings.is_mobile() a
 
 
 ## Lo que tiene que haber llegado antes (en el navegador)
-static func packs(id: String) -> Array:
-	var s := VehicleSpec.peek(id)
+static func packs(id: String, l := {}) -> Array:
+	var s := Engines.base(id, String(l.get("eng", "")))
 	return ["taller"] + ([] if s.is_electric() else [Packs.engine(CarParts.kind(s))])
 
 
-static func of(c: Car) -> HoodKit:
-	for q in c.visual.get_children(): if q is HoodKit: return q
+static func of(c: Car) -> HoodKit: return on(c.visual)
+
+
+static func on(v: CarVisual) -> HoodKit:
+	for q in v.get_children(): if q is HoodKit: return q
 	return null
 
 
 ## Abre (o cierra) el capó de un coche. now: sin animación.
-static func lift(c: Car, up: bool, now := false) -> HoodKit:
-	var k := of(c)
+static func lift(c: Car, up: bool, now := false) -> HoodKit: return raise(c.visual, c.spec, up, now)
+
+
+static func raise(v: CarVisual, s: VehicleSpec, up: bool, now := false) -> HoodKit:
+	var k := on(v)
 	if k == null:
-		if not up or c.visual.solid_far or cannot(c.spec.id, c.visual.look) != "": return null
+		if not up or v.solid_far or cannot(s.id, v.look) != "": return null
 		k = HoodKit.new()
-		c.visual.add_child(k)
-		k.fit(c)
+		v.add_child(k)
+		k.fit(v, s)
 	k.target = 1.0 if up else 0.0
 	if now: k.open = k.target
 	k._pose()
@@ -101,10 +106,9 @@ static func lift(c: Car, up: bool, now := false) -> HoodKit:
 	return k
 
 
-func fit(c: Car) -> void:
-	car = c
-	vis = c.visual
-	sp = c.spec
+func fit(v: CarVisual, s: VehicleSpec) -> void:
+	vis = v
+	sp = s
 	p = {"id": sp.id, "old_paint": int(vis.look.paint), "parts": {}}
 	pan = ZoneMap.panels(sp.id)
 	zm = ZoneMap.new()

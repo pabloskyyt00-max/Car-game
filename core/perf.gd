@@ -26,7 +26,48 @@ static func index(sp: VehicleSpec, td: TrackData) -> int:
 	return VehicleSpec.index_from(lap(sp, td))
 
 
-## Ficha con los neumáticos, reglajes y equilibrado aplicados
+## Arrancada en recta, calculada: [segundos de 0 a 100, segundos de 0 a 200 (0 si no llega), velocidad máxima en km/h]
+static func sprint(sp: VehicleSpec) -> Array:
+	var v := 0.5
+	var t := 0.0
+	var acc := 0.0
+	var out := [0.0, 0.0, 0.0]
+	var wb := sp.rear_z - sp.front_z
+	var gear := 0
+	var cut := 0.0
+	while t < 90.0:
+		var w := v / sp.wheel_radius * sp.final_drive * 60.0 / TAU
+		if gear < sp.ratios.size() - 1 and w * sp.ratios[gear] > sp.redline:
+			gear += 1
+			cut = sp.shift_time
+		var n := maxf(w * sp.ratios[gear], minf(sp.idle_rpm * 2.6, sp.redline * 0.55) if gear == 0 else 0.0)      # al salir, el embrague patina
+		var f := 0.0 if cut > 0.0 or n > sp.limiter else sp.torque_at(n) * sp.ratios[gear] * sp.final_drive * sp.efficiency / sp.wheel_radius
+		var down := 0.6125 * v * v
+		var front := sp.weight_front * sp.mass * 9.81 - sp.mass * acc * sp.cg_height / wb
+		var rear := (1.0 - sp.weight_front) * sp.mass * 9.81 + sp.mass * acc * sp.cg_height / wb
+		# agarre de cada eje con lo que pesa en ese momento, como en pista: el neumático cargado de más rinde menos
+		var half := sp.mass * 9.81 * 0.5
+		var gf := maxf(0.0, front + down * sp.cla_front)
+		var gr := maxf(0.0, rear + down * sp.cla_rear)
+		gf *= sp.grip_front * clampf(1.0 - sp.load_sens * (gf / half - 1.0), 0.55, 1.12)
+		gr *= sp.grip_rear * clampf(1.0 - sp.load_sens * (gr / half - 1.0), 0.55, 1.12)
+		var on := gf if sp.drivetrain == "FWD" else gr
+		if sp.drivetrain == "AWD":      # el reparto es fijo: manda el eje que antes se queda sin agarre
+			var q := clampf(sp.awd_front_split, 0.05, 0.95)
+			on = minf(gf / q, gr / (1.0 - q))
+		f = minf(f, maxf(0.0, on) * sp.mu_long)
+		acc = (f - down * sp.cda - sp.mass * 9.81 * 0.013) / sp.mass
+		if acc < 0.02 and cut <= 0.0 and v > 5.0: break
+		cut -= 0.02
+		v = maxf(0.5, v + acc * 0.02)
+		t += 0.02
+		if out[0] == 0.0 and v >= 27.78: out[0] = t
+		if out[1] == 0.0 and v >= 55.56: out[1] = t
+	out[2] = v * 3.6
+	return out
+
+
+## Ficha con el motor, los neumáticos, reglajes y equilibrado aplicados
 static func tuned(id: String, tune: Dictionary) -> VehicleSpec:
 	var sp := VehicleSpec.load_id(id)
 	sp.apply_tune(tune)

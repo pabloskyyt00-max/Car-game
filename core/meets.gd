@@ -143,6 +143,17 @@ static func _k(g: RandomNumberGenerator, a: Array) -> Variant: return a[g.randi(
 
 
 ## Un aficionado y su coche, que es un coche como los del garaje: con su aspecto, sus mejoras, sus kilómetros y sus golpes
+## Motor cambiado de los que vienen a presumir de potencia: uno de cada dos, y siempre uno que quepa de verdad ("" si lleva el suyo)
+static func _heart(sp: VehicleSpec, sd: int) -> String:
+	var g := RandomNumberGenerator.new()      # sorteo aparte: el resto del coche sale igual que siempre
+	g.seed = sd ^ 0x4d30
+	if sp.odd() or g.randf() < 0.5: return ""
+	var cv := sp.peak_power().x
+	var l := Engines.ids().filter(func(e: String) -> bool:
+		return Engines.power(e) > cv * 1.3 and Engines.power(e) < cv * 3.0 and Engines.of(e).price < sp.price * 1.6 and Engines.fits(sp.id, e))
+	return "" if l.is_empty() else String(l[g.randi() % l.size()])
+
+
 static func owner_of(id: String, style: String, who: String, sd: int) -> Dictionary:
 	var g := RandomNumberGenerator.new()
 	g.seed = sd
@@ -219,11 +230,15 @@ static func owner_of(id: String, style: String, who: String, sd: int) -> Diction
 	if sp.year < 1985: l.neon = -1
 	c.paint = int(l.paint)
 	var keep := {}
-	for k in l: if not k in ["paint", "rally", "ads"] and l[k] != Look.DEF[k]: keep[k] = l[k]
+	for k in l: if not k in ["paint", "rally", "ads", "eng"] and l[k] != Look.DEF[k]: keep[k] = l[k]
 	c.look = keep
 	if up.size(): c.up = up
 	var spent := Look.cost(Look.of({"paint": stock_paint}), l, sp)
-	for k in up: spent += Career.upgrade_price({"id": id}, k, up[k])
+	var e := _heart(sp, sd) if style == "potencia" else ""
+	if e != "":
+		c.eng = e
+		c.stock = {"up": {}, "dmg": 0.0}
+	for k in up: spent += Career.upgrade_price({"id": id, "eng": e}, k, up[k])
 	c.invested = spent
 	var o := {"seed": sd, "who": who, "style": style, "car": c, "sells": g.randf() < {"dia": 0.85, "calle": 0.5, "potencia": 0.45, "pista": 0.35, "fino": 0.3, "origen": 0.3}[style], "swaps": g.randf() < 0.45,
 		"races": sp.category != "Clásico de preguerra" and g.randf() < {"dia": 0.35, "calle": 0.8, "potencia": 1.0, "pista": 0.9, "fino": 0.4, "origen": 0.25}[style], "hood": g.randf() < 0.45}
@@ -340,6 +355,7 @@ static func greet(o: Dictionary, w: Dictionary) -> int:
 # --- Charla ----------------------------------------------------------------------------------------------------------------------
 static func _mods(c: Dictionary) -> Array:
 	var r := []
+	if Engines.mounted(c) != "": r.append("un motor %s de %s" % [Engines.of(c.eng).name, Engines.of(c.eng).maker])
 	for k in ["engine", "turbo", "gear", "weight", "brakes", "susp", "lsd", "width"]:
 		var lv := Career.upgrade_level(c, k)
 		if lv > 0: r.append(String(VehicleSpec.upgrade(k)[2][lv - 1][0]).to_lower())
@@ -578,7 +594,7 @@ static func _reward(o: Dictionary, r: Dictionary, what: String) -> void:
 static func duel_prize(w: Dictionary, me: VehicleSpec) -> int:
 	var t := Perf.tuned(w.car.id, tune_of(w.car))
 	var k := clampf(t.power_to_weight() / maxf(20.0, me.power_to_weight()), 0.4, 2.2)
-	return int(roundf(float(DUEL[VehicleSpec.class_of(VehicleSpec.peek(w.car.id).index)]) * k / 50.0) * 50.0)
+	return int(roundf(float(DUEL[VehicleSpec.class_of(Engines.base_of(w.car).index)]) * k / 50.0) * 50.0)
 
 
 static func duel_done(o: Dictionary, w: Dictionary, won: bool, prize_: int) -> Dictionary:
