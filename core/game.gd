@@ -179,10 +179,11 @@ func build(c: Dictionary) -> void:
 	PlayerInput.horn_pressed.connect(_on_horn)
 	Settings.changed.connect(apply_settings)
 	if cfg.get("skill", "") != "":
-		skill = DriftRun.new() if Skill.by_id(cfg.skill).kind == "chain" else Skill.new()
+		skill = Lesson.new() if not School.by_id(cfg.skill).is_empty() else DriftRun.new() if Skill.by_id(cfg.skill).kind == "chain" else Skill.new()
 		add_child(skill)
 		skill.setup(self, cfg.skill)
 		skill.ended.connect(func(r: Dictionary) -> void: skill_ended.emit(r))
+		touch.by_hand = skill is Lesson and (skill as Lesson).by_hand()
 	if session is RallySession:
 		talker = Codriver.new()
 		add_child(talker)
@@ -429,15 +430,11 @@ func _exit_tree() -> void:
 
 func apply_settings() -> void:
 	var d := Settings.data
-	player.auto_gears = d.auto_gears
-	player.abs_on = d.abs
-	player.tc_level = float(d.tc)
-	player.esc_on = d.esc
-	player.steer_assist = float(d.steer_assist)
+	aids()
 	for c in cars:
 		c.damage_enabled = d.damage
 		c.wear_enabled = (d.wear or int(cfg.get("stops", 0)) > 0) and skill == null      # en resistencia el desgaste es la prueba
-	if skill is DriftRun: (skill as DriftRun).trim()
+	if skill: skill.trim()
 	if not is_inside_tree(): return      # la partida se está cerrando
 	_scale = float(Settings.gfx("scale"))
 	Settings.apply_viewport(get_viewport())
@@ -445,6 +442,16 @@ func apply_settings() -> void:
 	track.apply_quality()
 	track.line_mesh.visible = d.racing_line and not skill is DriftRun
 	if touch: touch.visible = _touch_on()
+
+
+## Las ayudas a la conducción, como las tiene puestas el jugador
+func aids() -> void:
+	var d := Settings.data
+	player.auto_gears = d.auto_gears
+	player.abs_on = d.abs
+	player.tc_level = float(d.tc)
+	player.esc_on = d.esc
+	player.steer_assist = float(d.steer_assist)
 
 
 ## Lo que solo tiene la edición Ultra: reflejos del entorno en la pintura y sombras de los faros propios

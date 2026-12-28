@@ -38,6 +38,8 @@ func _ready() -> void:
 	Settings.changed.connect(queue_redraw)
 
 
+var by_hand := false        ## una lección de cambio manual enseña las levas aunque se juegue en automático
+
 ## Cambia entre conducir y andar
 func mode(on_foot: bool) -> void:
 	release_all()
@@ -54,7 +56,7 @@ func keys() -> Array:
 	match str(Settings.data.touch_mode):
 		"wheel": k.append("wheel")
 		"buttons": k.append_array(["left", "right"])
-	if not Settings.data.auto_gears: k.append_array(["up", "down"])
+	if not Settings.data.auto_gears or by_hand: k.append_array(["up", "down"])
 	if nitro or editing: k.append("nos")
 	if roam and roam.session == null or editing: k.append_array(["horn", "radio"])
 	if roam and roam.session == null and absf(roam.player.speed) < 1.5 or editing: k.append("exit")

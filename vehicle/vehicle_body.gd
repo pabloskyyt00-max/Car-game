@@ -43,6 +43,7 @@ var rough := false            ## en un tramo de rally los saltos rompen cosas
 var _air := 0.0
 var _vfall := 0.0
 var wear_enabled := true
+var grease := 1.0          ## agarre del eje trasero sobre una placa deslizante de la autoescuela
 var wear_k := 1.0          ## en resistencia los neumáticos se gastan más deprisa
 
 # Estado del tren motriz
@@ -313,6 +314,7 @@ func _physics_process(dt: float) -> void:
 			aqua = 1.0 - minf(0.4, (wet - 0.55) * (absf(w.vx) - 42.0) * 0.03)
 		w.grip = surf * tg * aqua * (1.0 - 0.28 * w.wear * w.wear) * (1.0 - 0.35 * w.damage) * (0.52 if w.flat else 1.0) * (spec.grip_front if w.front else spec.grip_rear)
 		if launch == 1 and (spec.drivetrain == "AWD" or w.front == (spec.drivetrain == "FWD")): w.grip *= 0.42      # el charco de la zona de quemado
+		if grease < 1.0 and not w.front: w.grip *= grease
 
 	_simulate_drivetrain(dt, thr, brk, hb)
 

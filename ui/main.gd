@@ -41,6 +41,7 @@ var rally := RallyPages.new(self)
 var sponsors := SponsorPages.new(self)
 var team := TeamPages.new(self)
 var practice := PracticePages.new(self)
+var school := SchoolPages.new(self)
 var photo := PhotoPage.new(self)
 var replays := ReplayPage.new(self)
 var meets := MeetPages.new(self)
@@ -1020,18 +1021,22 @@ func page_home() -> void:
 		if Scrap.projects().size(): l.append(["Mi taller", go.bind(shop.page_shop), false])
 		l.append([_net_name(), _open_net, false])
 		l.append(["Rally", go.bind(rally.page_rally), false])
+		l.append(["Autoescuela", go.bind(school.page_school), false])
 		l.append(["Entrenamiento", go.bind(practice.page_practice), false])
 		l.append(["Ya tengo una partida", go.bind(saves.page_saves), false])
 	else:
-		l += [["Carrera", go.bind(page_setup.bind(RaceSession.Mode.RACE)), true], ["Competiciones", go.bind(cups.page_cups), false], ["Mundo abierto", go.bind(roam.page_setup), false], [_net_name(), _open_net, false], ["Contrarreloj", go.bind(page_setup.bind(RaceSession.Mode.TIME_TRIAL)), false], ["Entrenamiento", go.bind(practice.page_practice), false], ["Rally", go.bind(rally.page_rally), false],
+		l += [["Carrera", go.bind(page_setup.bind(RaceSession.Mode.RACE)), true], ["Competiciones", go.bind(cups.page_cups), false], ["Mundo abierto", go.bind(roam.page_setup), false], [_net_name(), _open_net, false], ["Contrarreloj", go.bind(page_setup.bind(RaceSession.Mode.TIME_TRIAL)), false], ["Entrenamiento", go.bind(practice.page_practice), false], [school.home_name(), go.bind(school.page_school), false], ["Rally", go.bind(rally.page_rally), false],
 			["Garaje", go.bind(garage.page_garage), false], ["Concesionario", go.bind(dealer.page_dealer), false], ["Desguace", go.bind(yard.page_yard), false], ["Clientes" + (" (%d)" % Business.cars().size() if Business.cars().size() else ""), go.bind(business.page_desk), false], ["Mi taller", go.bind(shop.page_shop), false], ["Subastas", go.bind(auction.page_hall), false], ["Mercado", go.bind(market.page_market), false], ["Patrocinios", go.bind(sponsors.page_sponsors), false], ["Progreso", go.bind(career.page_progress), false]]
 		l.append([replays.home_name(), go.bind(replays.page_list), false])
 		l.append([saves.home_name(), go.bind(saves.page_saves), false])
-	l += [["Edición " + Settings.Q_NAMES[int(Settings.data.quality)], go.bind(page_editions), false], ["Ajustes", go.bind(page_settings), false]]
+	var ed: String = "Edición " + Settings.Q_NAMES[int(Settings.data.quality)]
+	if not Kit.big(): l.append([ed, go.bind(page_editions), false])
+	l.append(["Ajustes", go.bind(page_settings), false])
 	if Kit.big():      # en el teléfono, arriba: así la rejilla son cinco filas justas
 		var fill := Control.new()
 		fill.size_flags_horizontal = SIZE_EXPAND_FILL
 		top.add_child(fill)
+		top.add_child(Kit.button(ed, go.bind(page_editions), 22))
 		top.add_child(Kit.button("Créditos", go.bind(page_credits), 22))
 	else: l.append(["Créditos", go.bind(page_credits), false])
 	if not (OS.has_feature("ios") or Settings.is_web()):
@@ -1299,7 +1304,7 @@ func _tab_driving(c: Container) -> void:
 	_s_toggle(c, "Golpes a la vista", "dents", "La chapa se hunde, los cristales se rompen y las piezas se sueltan. Con los daños activados se queda así hasta que lo repares.")
 	_s_toggle(c, "Desgaste de neumáticos", "wear")
 	_s_toggle(c, "Fantasma en contrarreloj", "ghost")
-	_s_toggle(c, "Voz del copiloto", "codriver", "En los tramos de rally te canta las curvas antes de llegar.")
+	_s_toggle(c, "Copiloto e instructora", "codriver", "Sus voces, en los tramos de rally y en la autoescuela. Lo escrito sale siempre.")
 	_s_toggle(c, "Notas del copiloto en pantalla", "notes_hud", "La próxima curva y las siguientes, con su dificultad de 1 a 6.")
 	c.add_child(Kit.row("Cámara", Kit.option(CameraRig.NAMES, int(Settings.data.camera), func(i: int) -> void:
 		Settings.setv("camera", i)
@@ -1491,7 +1496,9 @@ func start(cfg: Dictionary) -> void:
 		_results = r
 		stack.clear()
 		go(page_results))
-	game.skill_ended.connect(cups.skill_done)
+	game.skill_ended.connect(func(r: Dictionary) -> void:
+		if game.skill is Lesson: school.done(r)
+		else: cups.skill_done(r))
 	var why := [""]
 	game.failed.connect(func(t: String) -> void: why[0] = t)
 	await game.build(cfg)
@@ -1710,6 +1717,9 @@ func play(cfg: Dictionary) -> void:
 
 
 func quit_to_menu() -> void:
+	if game and game.skill is Lesson:
+		leave_game(school.pages(game.cfg.skill))
+		return
 	if game and (game.cfg.has("cup") or game.cfg.has("skill")):      # de una competición se vuelve a su ficha
 		leave_game(cups.pages(game.cfg.get("cup", game.cfg.get("skill", ""))))
 		return

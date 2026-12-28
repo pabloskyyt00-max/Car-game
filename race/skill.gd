@@ -51,7 +51,7 @@ var _cone_mesh: Array = []
 # --- Progreso ------------------------------------------------------------------------------------------------------------
 static func by_id(id: String) -> Dictionary:
 	for d in LIST: if d.id == id: return d
-	return Drift.by_id(id)
+	return School.by_id(id) if id.begins_with("e_") else Drift.by_id(id)
 
 
 static func group(g: int) -> Array:
@@ -143,6 +143,10 @@ func setup(g: Game, id: String) -> void:
 		for i in int(def.n): _cones.append(_cone(i))
 	for c: Car in g.cars: c.wear_enabled = false
 	restart()
+
+
+## Ayudas que la prueba cambia por su cuenta (derrape, autoescuela)
+func trim() -> void: pass
 
 
 func _data() -> TrackData:
@@ -293,7 +297,9 @@ func restart() -> void:
 		c.repair()
 		c.fit_new_tyres()
 		if game.session.ai.has(c) and c != game.player: game.session.ai[c]._next_mistake = 1e9
-	if not pilot.is_valid(): game.session.ai.erase(game.player)
+	if not pilot.is_valid():
+		game.session.ai.erase(game.player)
+		game.aids()      # al acabar, el coche se frena solo con las ayudas del piloto automático: vuelven las del jugador
 	if game.fx: game.fx.clear()
 	if game.rig: game.rig.follow_reset()
 
@@ -307,7 +313,7 @@ func _line_up(v: float) -> void:
 		if c != game.player:
 			k += 1
 			s += float(def.gap) * k
-		var lat := d.sample(d.line, s) if def.kind != "slalom" else 0.0
+		var lat := d.sample(d.line, s) if def.kind != "slalom" and not def.has("lat") else 0.0
 		c.place(d.frame(s, lat, 0.02), v)
 		var pr := d.project(c.global_position)
 		c.track_s = pr.x

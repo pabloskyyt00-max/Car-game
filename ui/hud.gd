@@ -297,6 +297,7 @@ static func note_icon(ci: CanvasItem, r: Rect2, n: Array, f: Font) -> void:
 
 ## Prueba de habilidad: la marca en grande, lo que falta y la siguiente medalla
 func _draw_skill(W: float, H: float, L: float, y: float) -> void:
+	if game.skill is Lesson: return _draw_lesson(game.skill as Lesson, W, H, L, y)
 	var sk := game.skill
 	var d := sk.def
 	_t(Vector2(L, y + 14), String(d.name).to_upper(), 20, SUB, _fb)
@@ -315,6 +316,35 @@ func _draw_skill(W: float, H: float, L: float, y: float) -> void:
 		var hy := H * 0.40 + 30.0 if big else y + 44.0
 		_plate(Rect2(W * 0.5 - tw * 0.5, hy, tw, 46), 0.6)
 		_t(Vector2(W * 0.5 - tw * 0.5, hy + 33), sk.hint, 28 if tw < W * 0.79 else 22, Color.WHITE, _fb, HORIZONTAL_ALIGNMENT_CENTER, tw)
+
+
+## Autoescuela: a la izquierda lo que se mide; en el centro lo que toca hacer y, debajo, lo que está diciendo la instructora
+func _draw_lesson(le: Lesson, W: float, H: float, L: float, y: float) -> void:
+	_t(Vector2(L, y + 14), "DEMOSTRACIÓN" if le.demo else "AUTOESCUELA", 20, Kit.ACC if le.demo else SUB, _fb)
+	_t(Vector2(L, y + 50), String(le.def.name), 32, Color.WHITE, _fb)
+	var yy := y + 88.0
+	for q: Array in le.board:
+		_t(Vector2(L, yy), String(q[0]), 21, SUB, _fm)
+		_t(Vector2(L, yy + 28), String(q[1]), 28, [Kit.BAD, Kit.TXT, Kit.OK][int(q[2]) + 1], _fb)
+		yy += 62.0
+	var big := le.state != Skill.RUN
+	if le.text != "": _t(Vector2(0, H * 0.40), le.text, 110 if le.state == Skill.READY else 58, Kit.BAD if le.text in ["NO VALE", "SUSPENSO"] else Color.WHITE, _fk, HORIZONTAL_ALIGNMENT_CENTER, W)
+	if le.hint != "":
+		var tw := minf(W * 0.6, _fb.get_string_size(le.hint, 0, -1, 28).x + 50.0)
+		var hy := H * 0.40 + 30.0 if big else y - 14.0
+		_plate(Rect2(W * 0.5 - tw * 0.5, hy, tw, 46), 0.6)
+		_t(Vector2(W * 0.5 - tw * 0.5, hy + 33), le.hint, 28 if tw < W * 0.59 else 21, Color.WHITE, _fb, HORIZONTAL_ALIGNMENT_CENTER, tw)
+	if le.said_t > 0.0 and le.said != "":
+		var a := minf(1.0, le.said_t * 3.0)
+		var w := minf(760.0, W * 0.50)
+		var fs := 26
+		var h := _fm.get_multiline_string_size(le.said, HORIZONTAL_ALIGNMENT_LEFT, w - 48.0, fs).y
+		var one := _fm.get_string_size(le.said, 0, -1, fs).x
+		if one < w - 60.0: w = maxf(one + 52.0, 210.0)
+		var o := Vector2(W * 0.5 - w * 0.5, y + 44.0)
+		draw_style_box(Kit.dbox(Color(0.02, 0.025, 0.033, 0.74 * a), 8, Color(Kit.ACC, 0.55 * a)), Rect2(o, Vector2(w, h + 44.0)))
+		draw_string(_fb, o + Vector2(24, 27), "INSTRUCTORA", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(Kit.ACC, a))
+		draw_multiline_string(_fm, o + Vector2(24, 55), le.said, HORIZONTAL_ALIGNMENT_LEFT, w - 48.0, fs, -1, Color(1, 1, 1, a))
 
 
 ## Derrape: la cadena abierta con su multiplicador y lo que le queda antes de cerrarse, el ángulo en un cuadrante y el último aviso
