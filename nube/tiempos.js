@@ -13,8 +13,8 @@ const KEEP = 10, SHOW = 25;      // fantasmas que se guardan por tabla y filas q
 const ID = /^[a-z0-9_]{2,40}$/;
 
 export const board = (q, all) => {
-  const t = TRACKS[q.pista];
-  if (!t || ![0, 1].includes(q.agua) || !(q.clase in t.low || (all && !q.clase))) return null;
+  const t = Object.hasOwn(TRACKS, q.pista) ? TRACKS[q.pista] : null;
+  if (!t || ![0, 1].includes(q.agua) || !(Object.hasOwn(t.low, q.clase) || (all && !q.clase))) return null;
   return t;
 };
 

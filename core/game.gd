@@ -148,6 +148,7 @@ func build(c: Dictionary) -> void:
 	session.rule = int(cfg.get("rule", 0))
 	session.cup = cfg.get("cup", "")
 	session.min_stops = int(cfg.get("stops", 0))
+	session.chased = cfg.get("chased", {})
 	for q in cars: q.wear_k = float(cfg.get("wear_k", 1.0))
 	add_child(session)
 	session.start(int(cfg.mode), track, atmo, cars, player, int(cfg.laps), int(cfg.difficulty), int(cfg.seed))
@@ -436,9 +437,16 @@ func _build_ghost() -> void:
 	ghost = Node3D.new()
 	add_child(ghost)
 	var sp := player.spec
+	var look: Dictionary = player.visual.look
+	var at := player.wheels.map(func(w: WheelState) -> Vector3: return Vector3(w.anchor.x, sp.wheel_radius, w.anchor.z))
+	if session.chased.get("car", "") != "":      # el coche con el que hizo la vuelta la otra persona
+		var o := VehicleSpec.load_id(session.chased.car)
+		look = session.chased.look
+		at = [Vector3(-o.track_half, o.wheel_radius, o.front_z), Vector3(o.track_half, o.wheel_radius, o.front_z), Vector3(-o.track_half, o.wheel_radius, o.rear_z), Vector3(o.track_half, o.wheel_radius, o.rear_z)]
+		sp = o
 	var g := CarLite.new()
 	ghost.add_child(g)
-	g.setup(sp, player.visual.look, player.wheels.map(func(w: WheelState) -> Vector3: return Vector3(w.anchor.x, sp.wheel_radius, w.anchor.z)))
+	g.setup(sp, look, at)
 	var m := StandardMaterial3D.new()
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.albedo_color = Color(0.62, 0.45, 1.0, 0.20)
@@ -524,7 +532,7 @@ func _limit_beams(eye: Vector3) -> void:
 func _update_ghost() -> void:
 	var lt: LapTimer = session.timers[player]
 	var xf: Variant = null
-	if session.mode != RaceSession.Mode.RACE and Settings.data.ghost and lt.lap > 0: xf = session.ghost_at(lt.time)
+	if session.mode != RaceSession.Mode.RACE and (Settings.data.ghost or session.chased.size()) and lt.lap > 0: xf = session.ghost_at(lt.time)
 	ghost.visible = xf != null and rig.cam.global_position.distance_to((xf as Transform3D).origin) > 3.0
 	if xf != null: ghost.global_transform = xf
 

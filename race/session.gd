@@ -53,7 +53,10 @@ var _leaving := {}           ## eliminados que aún no se han apartado
 var _phase_t := 0.0
 var _go_t := 0.0
 var _lit := 0
-var _ghost_t := 0.0
+var _ghost_t := 0.1          ## la primera muestra, nada más empezar la vuelta
+var world_cls := ""          ## clase con la que cuenta en la tabla mundial
+var _blown := false          ## ha tirado de nitro en esta vuelta: no cuenta en la tabla mundial
+var chased := {}                ## vuelta de otra persona contra la que se corre: {name, ms, car, look, ghost}
 var _jump := false
 var _cut_strikes := 0
 var _over_t := -1.0          ## segundos desde que llegó el primero
@@ -101,7 +104,8 @@ func start(m: int, t: Track, a: Atmosphere, list: Array, pl: Car, n_laps: int, d
 		start_pos = cars.find(pl) + 1
 		ref_lap = Perf.lap(pl.spec, t.data, 1.0 if wet_session else 0.0)
 		if official: record = SaveGame.get_record(t.data.id, pl.spec.id, wet_session)
-		ghost_ref = record.get("ghost", [])
+		ghost_ref = record.get("ghost", []) if chased.is_empty() else chased.ghost
+		if official and mode == Mode.TIME_TRIAL: world_cls = WorldTimes.class_of(pl.spec, t.data, uid)
 	if min_stops > 0:
 		for i in cars.size(): if cars[i] != pl and ai.has(cars[i]): _plan_stops(cars[i], i, rng)
 	order = cars.duplicate()
@@ -443,17 +447,20 @@ func _on_player_lap(time: float, valid: bool, sectors: Array) -> void:
 		var old := float(record.get("time", 0.0))
 		new_record = old <= 0.0 or time < old
 		if official:
-			SaveGame.submit_lap(track.data.id, player.spec.id, wet_session, time, sectors, ghost_rec.duplicate())
+			SaveGame.submit_lap(track.data.id, player.spec.id, wet_session, time, sectors, ghost_rec.duplicate(), "" if _blown else world_cls)
+			if mode == Mode.TIME_TRIAL and not _blown: WorldTimes.ran(track.data.id, wet_session, world_cls, time, player.spec.id, player.visual.look, ghost_rec)
 			var w := Career.lap_done(SaveGame.key(track.data.id, player.spec.id, wet_session), time, old, ref_lap, player.spec, mode == Mode.TIME_TRIAL)
 			if w.medal > 0: extra = "  ·  medalla de %s" % Career.MEDALS[w.medal - 1][0].to_lower()
 			if w.total > 0: extra += "  ·  +" + Career.fmt(w.total)
 			record = SaveGame.get_record(track.data.id, player.spec.id, wet_session)
 		elif new_record:
 			record = {"time": time, "sectors": sectors, "ghost": ghost_rec.duplicate()}
-		if new_record: ghost_ref = record.ghost
+		if new_record and chased.is_empty(): ghost_ref = record.ghost
+		extra += _beat(time)
 	message.emit("%s  %s%s" % [LapTimer.fmt(time), ("¡NUEVO RÉCORD!" if official else "tu mejor vuelta") if new_record else ("" if valid else "vuelta anulada"), extra], "record" if new_record else "info")
 	ghost_rec = []
-	_ghost_t = 0.0
+	_ghost_t = 0.1
+	_blown = false
 
 
 func _on_cut() -> void:
@@ -516,12 +523,18 @@ func pit_time(c: Car) -> float:
 func _ghost(dt: float) -> void:
 	var lt: LapTimer = timers[player]
 	if lt.lap < 1: return
+	_blown = _blown or player.nos_on
 	_ghost_t += dt
 	while _ghost_t >= 0.1:
 		_ghost_t -= 0.1
 		var p := player.global_position
 		var q := player.global_basis.get_rotation_quaternion()
 		ghost_rec.append_array([snappedf(p.x, 0.01), snappedf(p.y, 0.01), snappedf(p.z, 0.01), snappedf(q.x, 0.001), snappedf(q.y, 0.001), snappedf(q.z, 0.001), snappedf(q.w, 0.001)])
+
+
+## Si se ha mejorado la vuelta de la persona a la que se retaba
+func _beat(time: float) -> String:
+	return "  ·  ¡superas a %s!" % chased.name if chased.size() and roundi(time * 1000.0) < int(chased.ms) else ""
 
 
 ## Transformación del fantasma del récord en el instante t de la vuelta (o null si no hay)

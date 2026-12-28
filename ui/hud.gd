@@ -139,6 +139,7 @@ func _draw() -> void:
 		_t(Vector2(L, y + 66), LapTimer.fmt(lt.time) if lt.lap > 0 else "0:00.000", 54, Color.WHITE if lt.valid else Kit.BAD, _fk)
 		_t(Vector2(L, y + 104), "Última  %s" % LapTimer.fmt(lt.last), 24, Kit.TXT, _fm)
 		_t(Vector2(L, y + 136), "%s  %s" % ["Récord" if ses.official else "Mejor", LapTimer.fmt(float(ses.record.get("time", 0.0)))], 24, Kit.BEST, _fm)
+		if ses.chased.size(): _t(Vector2(L, y + 168), "%s  %s" % [ses.chased.name, LapTimer.fmt(int(ses.chased.ms) / 1000.0)], 24, Kit.ACC, _fm)
 		if ses.mode == RaceSession.Mode.PRACTICE: _draw_board(Vector2(L, y + 160), ses.board())
 	if race: _t(Vector2(W * 0.5 - 200, y + 10), LapTimer.fmt(lt.time) if lt.lap > 0 else LapTimer.fmt(ses.clock), 40, Color.WHITE if lt.valid else Color(1, 0.8, 0.3), _fb, HORIZONTAL_ALIGNMENT_CENTER, 400)
 	if _delta_ok and lt.lap > 0 and not ses is RallySession and not race and game.skill == null:
@@ -196,7 +197,7 @@ func _draw_rally(W: float, H: float, L: float, R: float, y: float, touch: bool) 
 		_t(Vector2(L, yy), "Parcial %d  %s" % [i + 1, LapTimer.fmt_delta(d) if ref > 0.0 else LapTimer.fmt(lt.splits[i])], 24, Kit.TXT if ref <= 0.0 else Kit.OK if d < 0.0 else Color(1.0, 0.80, 0.25), _fb)
 		yy += 32.0
 	if _delta_ok and lt.lap > 0 and not lt.done:
-		_t(Vector2(L, yy), "Tu récord  %s" % LapTimer.fmt_delta(_delta), 24, Kit.OK if _delta < 0.0 else Kit.BAD, _fb)
+		_t(Vector2(L, yy), "%s  %s" % ["Tu récord" if ses.chased.is_empty() else String(ses.chased.name), LapTimer.fmt_delta(_delta)], 24, Kit.OK if _delta < 0.0 else Kit.BAD, _fb)
 	elif float(ses.record.get("time", 0.0)) > 0.0: _t(Vector2(L, yy), "Tu récord  %s" % LapTimer.fmt(float(ses.record.time)), 24, Kit.BEST, _fm)
 	if ses is NetRally:
 		_draw_board(Vector2(L, yy + 16.0), (ses as NetRally).board())

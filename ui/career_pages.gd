@@ -112,6 +112,7 @@ func _records(c: VBoxContainer) -> void:
 	c.add_child(Kit.row("Circuito", Kit.option(Circuits.all().map(func(q: Dictionary) -> String: return q.name), ids.find(m.track_info.id), func(i: int) -> void:
 		m.pick_circuit(ids[i])
 		m._rebuild.call_deferred(), 520)))
+	c.add_child(Kit.button("Tabla mundial de tiempos", func() -> void: m.times.open(m.track_info.id), 24))
 	for s in DealerPages.catalogue():
 		for w in [false, true]:
 			var r := SaveGame.get_record(m.track_info.id, s.id, w)

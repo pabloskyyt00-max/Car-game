@@ -67,7 +67,8 @@ func start(_m: int, t: Track, a: Atmosphere, list: Array, pl: Car, _laps: int, d
 	_rng.randomize()
 	ref_lap = Perf.stage(pl.spec, sd)[-1] * float(PACE.get(sd.surface, 1.06))
 	if official: record = SaveGame.get_record(sd.id, pl.spec.id, wet_session)
-	ghost_ref = record.get("ghost", [])
+	ghost_ref = record.get("ghost", []) if chased.is_empty() else chased.ghost
+	if official and not rally and team.is_empty(): world_cls = WorldTimes.class_of(pl.spec, sd, uid)
 	_set_state(State.GRID)
 	_phase_t = 3.0
 	(track as Stage).set_clock("")
@@ -257,11 +258,12 @@ func _on_finish(t: float, _ok: bool, sp: Array) -> void:
 	var old := float(record.get("time", 0.0))
 	new_record = old <= 0.0 or total < old
 	if official:
-		SaveGame.submit_lap(sd.id, player.spec.id, wet_session, total, sp, _thin(ghost_rec) if new_record else [])
+		SaveGame.submit_lap(sd.id, player.spec.id, wet_session, total, sp, _thin(ghost_rec) if new_record else [], world_cls if penalties[player] == 0.0 and not _blown else "")
+		if penalties[player] == 0.0 and not _blown: WorldTimes.ran(sd.id, wet_session, world_cls, total, player.spec.id, player.visual.look, ghost_rec)      # con sanción el fantasma no dura lo que dice el tiempo
 		if not rally:
 			reward = Career.lap_done(SaveGame.key(sd.id, player.spec.id, wet_session), total, old, ref_lap, player.spec)
 			medal = int(reward.medal)
-	message.emit("META  ·  %s%s" % [LapTimer.fmt(total), "  ·  ¡RÉCORD!" if new_record and old > 0.0 else ""], "record" if new_record and old > 0.0 else "go")
+	message.emit("META  ·  %s%s" % [LapTimer.fmt(total), ("  ·  ¡RÉCORD!" if new_record and old > 0.0 else "") + _beat(total)], "record" if new_record and old > 0.0 else "go")
 	_give_ai(player, 0.3, 0.2, 1.0, 1)      # el coche sigue solo hasta el punto de parada
 	ai[player].stop_at = minf(sd.finish + 118.0, sd.length - 24.0)
 

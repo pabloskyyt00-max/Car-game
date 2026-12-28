@@ -13,7 +13,7 @@ func _ready() -> void:
 	if what == "pistas": for q in Circuits.all(): tracks.append(TrackData.load_id(q.id))
 	else: for r in StageData.rallies(): for q in r.stages: for d in ["", "_r"]: tracks.append(StageData.load_stage(String(q.id) + d))
 	var low := {}
-	for i in ids.size():
+	for i in (0 if "solo=trazados" in OS.get_cmdline_user_args() else ids.size()):
 		if i % 4 != part: continue
 		var ups := {}
 		for u in VehicleSpec.load_id(ids[i]).upgrades(): ups[u[0]] = u[2].size()
@@ -38,6 +38,6 @@ func _ready() -> void:
 	if part == 0:
 		for td in tracks:
 			var st := td is StageData
-			var p: Vector3 = td.frame(td.start_s if st else 0.0, 0.0, 0.0).origin
+			var p: Vector3 = td.frame(td.start_s, 0.0, 0.0).origin
 			print("TRAZADO %s %d %d %d %d" % [td.id, roundi(td.finish - td.start_s) if st else roundi(td.length), 0 if st else 1, roundi(p.x), roundi(p.z)])
 	get_tree().quit()

@@ -21,7 +21,7 @@ func _defaults() -> Dictionary:
 		"money": Career.START_MONEY, "xp": 0, "ledger": [],
 		"garage": [], "current": 0, "next_uid": 1, "slots": Career.START_SLOTS,
 		"licences": ["D", "C"], "medals": {}, "achievements": {}, "challenges": [], "challenge_n": 0,
-		"records": {}, "stats": _default_stats(), "world": {}, "cups": {}, "scrap": {}, "rally": {}, "sponsors": {}, "team": {}, "engines": [], "outlaw": {}, "drag": {}, "business": {}, "vinyls": [],
+		"records": {}, "stats": _default_stats(), "world": {}, "cups": {}, "scrap": {}, "rally": {}, "sponsors": {}, "team": {}, "engines": [], "outlaw": {}, "drag": {}, "business": {}, "vinyls": [], "board": {},
 	}
 
 
@@ -186,12 +186,12 @@ func get_record(track: String, vehicle: String, wet: bool) -> Dictionary:
 
 
 ## Guarda la vuelta si mejora el récord. Devuelve true si lo es.
-func submit_lap(track: String, vehicle: String, wet: bool, time: float, sectors: Array, ghost: Array) -> bool:
+func submit_lap(track: String, vehicle: String, wet: bool, time: float, sectors: Array, ghost: Array, cls := "") -> bool:
 	data.stats.laps = int(data.stats.laps) + 1
 	var k := key(track, vehicle, wet)
 	var old: Dictionary = data.records.get(k, {})
 	var better := old.is_empty() or time < float(old.time)
 	if better:
-		data.records[k] = {"time": time, "sectors": sectors, "date": Time.get_date_string_from_system(), "ghost": ghost}
+		data.records[k] = {"time": time, "sectors": sectors, "date": Time.get_date_string_from_system(), "ghost": ghost, "cls": cls}
 	save_game()
 	return better

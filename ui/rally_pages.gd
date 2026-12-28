@@ -590,6 +590,7 @@ func page_stage(id: String) -> void:
 		m._fact(rc, "Oro / plata / bronce", " / ".join([2, 1, 0].map(func(i: int) -> String: return LapTimer.fmt(ref * Career.MEDALS[i][1]).left(-4))), Kit.OK)
 		var rec := SaveGame.get_record("tramo_" + sid, car.id, wet)
 		m._fact(rc, "Tu récord", LapTimer.fmt(float(rec.get("time", 0.0))), Kit.BEST)
+		rc.add_child(Kit.button("Tabla mundial", func() -> void: m.times.open("tramo_" + sid, wet, RallyKit.group_of(ix)), 21))
 		var b := Kit.button("Salir al tramo", func() -> void: m.play(Rally.loose_cfg(sid, weather, hour, car)), 30, true)
 		b.set_meta("starts", true)
 		r.add_child(b)

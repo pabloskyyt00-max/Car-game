@@ -20,6 +20,7 @@ var garage := GaragePages.new(self)
 var engines := EnginePages.new(self)
 var custom := CustomPages.new(self)
 var vinyls := VinylPages.new(self)
+var times := WorldPages.new(self)
 var career := CareerPages.new(self)
 var circuits := CircuitPages.new(self)
 var roam := RoamPages.new(self)
@@ -76,6 +77,7 @@ func _ready() -> void:
 	get_tree().auto_accept_quit = false
 	Cloud.free = func() -> bool: return game == null and _loading == null and stage == null and not Net.active()
 	Cloud.calm = func() -> bool: return Cloud.free.call() or (game != null and stack.size() > 0 and stack[-1] == page_pause and not game.online)
+	times.setup()
 	Cloud.changed.connect(saves.cloud_changed)
 	Cloud.pulled.connect(saves.cloud_pulled)
 	net.from_link()
@@ -734,6 +736,7 @@ func _process(dt: float) -> void:
 	meets.tick(dt)
 	roam.tick()
 	vinyls.tick(dt)
+	times.tick()
 	drag.tick(dt)
 	_business(dt)
 	if game == null and stack.size() and stack[-1].get_object() is WorkPages: stack[-1].get_object().tick(dt)
@@ -1161,6 +1164,11 @@ func page_setup(mode: int) -> void:
 	bt.custom_minimum_size.y = 52 if Kit.big() else 42
 	bt.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	r.add_child(bt)
+	if not race:
+		var bw := Kit.button("Tabla mundial", func() -> void: times.open(track_info.id, int(d.weather) < 5 and Atmosphere.W_PARAM[int(d.weather)][2] > 0.0, klass), 21)
+		bw.custom_minimum_size.y = 52 if Kit.big() else 42
+		bw.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		r.add_child(bw)
 	var dl := Career.damage_level(car)
 	var wl := Career.wear_of(car, car.compound)
 	if dl > 0.05: _fact(r, "Daños sin reparar", "%d %%" % roundi(dl * 100.0), Color(1.0, 0.72, 0.2))
