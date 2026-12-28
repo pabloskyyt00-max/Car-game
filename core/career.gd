@@ -559,6 +559,7 @@ static func achievements() -> Array:
 	var jo := Jobs.state()
 	var au := Auction.state()
 	var dr := Drag.data()
+	var bz := Business.data()
 	var brands := {}
 	var top := 0
 	for c in garage():
@@ -610,6 +611,11 @@ static func achievements() -> Array:
 		["buenojo", "Buen ojo", "Gana 10.000 Cr con una sola restauración", 10000, 10000, sc.best],
 		["historias", "Cada coche, una historia", "Compra en el desguace coches de 8 historias distintas", 8, 12000, sc.stories.size()],
 		["completo", "Taller completo", "Ten todas las herramientas del taller", Scrap.TOOLS.size(), 10000, sc.tools.size()],
+		["persiana", "Persiana arriba", "Entrega el coche de un cliente de tu taller", 1, 2000, bz.done],
+		["boca", "Boca a boca", "Consigue 10 reseñas de cinco estrellas en tu taller", 10, 15000, bz.five],
+		["preparador", "Preparador", "Entrega 10 preparaciones de competición a tus clientes", 10, 25000, bz.prep],
+		["escuela", "Taller escuela", "Ten 3 mecánicos en nómina", 3, 10000, bz.staff.size()],
+		["famoso", "Leyenda del motor", "Lleva tu taller a lo más alto de la fama", int(Business.FAME[-1][1]), 120000, bz.rep],
 		["copiloto", "Notas del copiloto", "Termina 3 tramos del campeonato de rally", 3, 4000, ra.stages],
 		["barro", "El más rápido del valle", "Gana 5 tramos del campeonato de rally", 5, 12000, ra.stage_wins],
 		["rallista", "A lo más alto", "Gana un rally", 1, 15000, ra.wins],

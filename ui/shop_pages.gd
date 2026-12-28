@@ -40,6 +40,11 @@ func hook(s: ShopScene) -> void:
 	s.say.connect(func(t: String) -> void: m.toast(t))
 
 
+## Páginas que quedan debajo de la faena: para el coche de un cliente, su encargo
+func base(q: Dictionary) -> Array[Callable]:
+	return [m.page_home, m.business.page_desk, m.business.page_order] if q.has("client") else [m.page_home, page_shop]
+
+
 func _on_work() -> bool:
 	return m.stack.size() > 0 and m.stack[-1].get_method() == "page_work"
 
@@ -52,6 +57,7 @@ func tick(dt: float) -> void:
 	if _t > 0.0: return
 	_t = 0.25
 	if m.stack[-1].get_method() != "page_shop" or _arriving: return
+	s3().set_sign(Business.title())
 	var q := p()
 	if not q.is_empty() and q.where == "camino" and is_instance_valid(_clock): _clock.text = "Llega en " + clock(int(q.eta) - Scrap.now())
 	var before: bool = not q.is_empty() and q.where == "camino"
@@ -67,9 +73,12 @@ func page_shop() -> void:
 	Scrap.arrivals()
 	var d := Scrap.data()
 	var q := p()
+	if not q.is_empty() and q.has("client") and q.where == "taller": q = {}      # los de los clientes se llevan desde el mostrador
 	if q.is_empty() and Scrap.projects().size():
-		d.sel = int(Scrap.projects()[0].uid)
-		q = p()
+		var own := Scrap.projects().filter(func(x: Dictionary) -> bool: return not x.has("client"))
+		if own.size():
+			d.sel = int(own[0].uid)
+			q = p()
 	if not q.is_empty() and q.where == "llega":
 		_arrival(q)
 		return
@@ -81,6 +90,7 @@ func page_shop() -> void:
 		c.add_child(Kit.flow(Kit.label("El taller está vacío. Compra un coche en el desguace, desmóntalo pieza a pieza, cambia lo que no sirva, píntalo y véndelo o quédatelo.", 23, Kit.DIM)))
 		c.add_child(Kit.button("Ir al desguace", _to_yard, 27, true))
 	for x in Scrap.projects():
+		if x.has("client"): continue
 		var sp := VehicleSpec.load_id(x.id)
 		var sub: String = "En la grúa" if x.where == "camino" else ("Acaba de llegar" if x.where == "llega" else ("ITV pasada" if x.itv else "Restaurado al %d %%" % roundi(total(x) * 100.0)))
 		c.add_child(line(int(x.uid) == int(d.sel), func() -> void:
@@ -103,6 +113,7 @@ func page_shop() -> void:
 	v.add_child(f)
 	add(f, Kit.button("Herramientas", m.go.bind(page_tools), 24))
 	add(f, Kit.button("Almacén (%d)" % d.inv.size(), m.go.bind(page_store), 24))
+	v.add_child(Kit.button("Clientes" + (" (%d)" % Business.cars().size() if Business.cars().size() else "") if Business.open_() else "Abrir el taller al público", m.go.bind(m.business.page_desk), 24))
 	if not q.is_empty(): v.add_child(Kit.button("Ir al desguace", _to_yard, 24))
 	v.add_child(Kit.button("Volver", m.back))
 	if int(d.done) > 0: v.add_child(Kit.label("%s · %s de ganancia" % [Career.n_of(int(d.done), "coche acabado", "coches acabados"), Career.fmt(int(d.profit))], 19, Kit.DIM))
@@ -126,6 +137,7 @@ func _load(q: Dictionary) -> void:
 
 
 static func total(q: Dictionary) -> float:
+	if q.has("client"): return Business.progress(q)
 	var t := 0.0
 	for x in STATIONS: t += Scrap.share(q, x[0])
 	return t / STATIONS.size()
@@ -141,7 +153,8 @@ func _arrival(q: Dictionary) -> void:
 		s.arrived.connect(func() -> void:
 			_arriving = false
 			if m.stage == s:
-				m.stack = [m.page_home, page_shop, page_work]
+				m.stack = base(q)
+				if not q.has("client"): m.stack.append(page_work)
 				m._rebuild()
 				m.toast(VehicleSpec.peek(q.id).display_name() + " ya está en el taller"), CONNECT_ONE_SHOT)
 		s.arrive()
@@ -171,7 +184,7 @@ func page_work() -> void:
 	g.add_theme_constant_override("v_separation", 8)
 	v.add_child(g)
 	for x in STATIONS: add(g, Kit.button(x[1], _station.bind(x[0]), 21, st == x[0]))
-	add(g, Kit.button("Papeles", m.go.bind(page_papers), 21)).set_meta("notab", true)
+	add(g, Kit.button("Encargo" if q.has("client") else "Papeles", m.go.bind(page_papers), 21)).set_meta("notab", true)
 	for i in STATIONS.size(): if STATIONS[i][0] == st: g.set_meta("tabs", i)
 	_list = m._scroll(v)
 	var f := HBoxContainer.new()
@@ -206,7 +219,8 @@ func _go_part(x: String, k: String) -> void:
 	s3().select(k)
 	if _on_work(): m._rebuild()
 	else:
-		m.stack = [m.page_home, page_shop, page_work]
+		m.stack = base(p())
+		m.stack.append(page_work)
 		m._rebuild()
 
 
@@ -235,6 +249,7 @@ static func state(q: Dictionary, k: String) -> Array:
 
 
 static func pending(q: Dictionary, k: String) -> bool:
+	if q.has("client"): return Business.pending(q, k)
 	var d: Dictionary = CarParts.of(q.id)[k]
 	if d.has("zone"): return not Scrap.zone_state(q, d.zone).ok
 	return not Scrap.on(q, k) or int(q.parts[k][Scrap.K]) == 0 or float(q.parts[k][Scrap.C]) < 0.5
@@ -249,7 +264,7 @@ func _fill() -> void:
 	var t := Kit.label(VehicleSpec.peek(q.id).display_name(), 30, Kit.TXT, "Black")
 	t.clip_text = true
 	_head.add_child(t)
-	_head.add_child(Kit.label("%d %% hecho   ·   llevas %s" % [roundi(total(q) * 100.0), Career.fmt(Scrap.invested(q))], 20, Kit.DIM))
+	_head.add_child(Kit.label("%d %% hecho   ·   llevas %s%s" % [roundi(total(q) * 100.0), Career.fmt(Scrap.invested(q)), "   ·   paga " + Career.fmt(int(q.client.pay)) if q.has("client") else ""], 20, Kit.DIM))
 	var nx := Scrap.next_step(q)
 	var lb := Kit.list_button(false, func() -> void:
 		if nx[1] == st and nx[2] == part: m.toast(nx[0])      # ya se está en ello
@@ -492,7 +507,7 @@ func _tools(q: Dictionary) -> HFlowContainer:
 					s.refresh()
 					_fill(), 22, false))
 	elif not q.aligned: add(fl, _align_button(q))
-	if z == 0 or Scrap.zone_state(q, z).paint: add(fl, Kit.button("Color", m.go.bind(page_color), 22))
+	if not q.has("client") and (z == 0 or Scrap.zone_state(q, z).paint): add(fl, Kit.button("Color", m.go.bind(page_color), 22))
 	return fl
 
 
@@ -581,6 +596,9 @@ func page_papers() -> void:
 	var q := p()
 	if q.is_empty() or q.where != "taller" or not m.open_stage("shop"):
 		m.back.call_deferred()
+		return
+	if q.has("client"):
+		m.business.page_order()
 		return
 	_load(q)
 	if s3().station != "chapa": s3().go("chapa")
@@ -737,6 +755,7 @@ func page_tools() -> void:
 		h.add_child(b)
 	var bays := int(Scrap.data().bays)
 	var bp := Scrap.bay_price()
+	s3().set_sign(Business.title())
 	add_row.call("Plazas del taller: %d de %d" % [bays, Scrap.BAYS.size()], "Cada plaza te deja arreglar un coche más a la vez", Kit.label("Al máximo", 22, Kit.OK, "Bold") if bp <= 0 else Kit.guarded(Career.fmt(bp), "" if Career.free_money() >= bp else Career.fmt(bp), func() -> void:
 		if Scrap.buy_bay():
 			m._rebuild()

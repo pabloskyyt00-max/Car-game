@@ -21,7 +21,7 @@ func _defaults() -> Dictionary:
 		"money": Career.START_MONEY, "xp": 0, "ledger": [],
 		"garage": [], "current": 0, "next_uid": 1, "slots": Career.START_SLOTS,
 		"licences": ["D", "C"], "medals": {}, "achievements": {}, "challenges": [], "challenge_n": 0,
-		"records": {}, "stats": _default_stats(), "world": {}, "cups": {}, "scrap": {}, "rally": {}, "sponsors": {}, "team": {}, "engines": [], "outlaw": {}, "drag": {},
+		"records": {}, "stats": _default_stats(), "world": {}, "cups": {}, "scrap": {}, "rally": {}, "sponsors": {}, "team": {}, "engines": [], "outlaw": {}, "drag": {}, "business": {},
 	}
 
 
@@ -158,7 +158,10 @@ func _next_free(l: Array) -> int:
 	return m
 
 
+var hold := false              ## varias operaciones seguidas: se guarda una vez al final
+
 func save_game() -> void:
+	if hold: return
 	data.version = VERSION
 	data.updated = int(Time.get_unix_time_from_system())
 	var tmp := PATH + ".tmp"

@@ -40,6 +40,8 @@ var _arms: Array[Node3D] = []
 var _crane: Node3D
 var _boom: Node3D
 var _slats: Node3D
+var _sign: Label3D
+var _crew: Array[MultiMesh] = []
 var _truck: Node3D
 var _bed: Node3D
 var _stand: Node3D
@@ -120,7 +122,8 @@ func _ready() -> void:
 func _room() -> void:
 	for n in ["nave", "fachada"]: add_child(ShopProps.piece("taller", n))
 	(get_child(-1) as Node3D).position.z = -6.44
-	add_child(sign_text("TALLER VÉRTICE", Vector3(0, 4.30, -6.56), 0.0052, Color(1.0, 0.62, 0.28)))
+	_sign = sign_text("TALLER VÉRTICE", Vector3(0, 4.30, -6.56), 0.0052, Color(1.0, 0.62, 0.28))
+	add_child(_sign)
 	_slats = ShopProps.piece("taller", "persiana")
 	_slats.position.z = -6.4
 	add_child(_slats)
@@ -186,6 +189,45 @@ func _room() -> void:
 	sun.light_cull_mask = 4
 	add_child(sun)
 	for n in [out, get_child(2)]: (n as VisualInstance3D).layers = 5
+
+
+## Rótulo de la fachada: el nombre del taller, encogido si no cabe
+func set_sign(t: String) -> void:
+	_sign.text = t.to_upper()
+	_sign.pixel_size = 0.0052 * minf(1.0, 15.0 / maxf(1.0, t.length()))
+
+
+## Gente del taller: [semilla, si está trabajando, sitio]. Quien trabaja mira al coche.
+func crew(l: Array) -> void:
+	if _crew.is_empty():
+		if l.is_empty(): return
+		for k in 4:
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.use_colors = true
+			mm.use_custom_data = true
+			mm.mesh = People._body(k)
+			mm.mesh.surface_set_material(0, Track._shader("person", {"shoulder": (0.172 if k == 1 else 0.198) * 1.02}))
+			mm.instance_count = 6
+			var mi := MultiMeshInstance3D.new()
+			mi.multimesh = mm
+			mi.custom_aabb = AABB(Vector3(-6, 0, -7), Vector3(12, 3, 14))
+			add_child(mi)
+			_crew.append(mm)
+	var n := [0, 0, 0, 0]
+	for q in l:
+		var g := RandomNumberGenerator.new()
+		g.seed = q[0]
+		var k: int = [0, 1, 3][g.randi() % 3]
+		var at: Vector3 = q[2]
+		var z := g.randf_range(0.95, 1.04) * (0.96 if k == 1 else 1.0)
+		var to := Vector3(0, 0, at.z * 0.6) - at
+		var yaw_ := atan2(-to.x, -to.z)
+		_crew[k].set_instance_transform(n[k], Transform3D(Basis(Vector3.UP, yaw_).scaled(Vector3.ONE * z), at))
+		_crew[k].set_instance_color(n[k], Color(0.10, 0.17, 0.34, g.randf()))      # mono azul
+		_crew[k].set_instance_custom_data(n[k], Color(g.randf() * TAU, 0.0, float(g.randi() % 6) + 8.0 * float(g.randi() % 5), 2.0 if q[1] else 0.0))
+		n[k] += 1
+	for k in 4: _crew[k].visible_instance_count = n[k]
 
 
 static func sign_text(t: String, at: Vector3, px: float, c: Color) -> Label3D:

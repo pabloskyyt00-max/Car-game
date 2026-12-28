@@ -25,6 +25,7 @@ func _ready() -> void:
 		for i in 3: await get_tree().process_frame
 	for x in a:
 		if x.begins_with("pista="): m.pick_circuit(x.substr(6))
+		if x.begins_with("fotos="): _pics = x.substr(6)
 		if x.begins_with("solo="): _only = x.substr(5).replace("_", " ")
 		if x.begins_with("parte="):      # las páginas se reparten entre varios procesos
 			_part = int(x.substr(6))
@@ -54,13 +55,15 @@ func _ready() -> void:
 	elif "motores" in a: await _swap_flow()
 	elif "prueba" in a: await _skill_flow()
 	elif "desguace" in a: await _yard_flow()
+	elif "negocio" in a: await _business_flow()
+	elif "clientes" in a: await _business_pages()
 	elif "paginas" in a: await _yard_pages()
 	else: await _press_all()
 	get_tree().quit(1 if fails > 0 else 0)
 
 
 func _state() -> int:
-	return hash([var_to_str([SaveGame.data.rally, SaveGame.data.sponsors, SaveGame.data.team, SaveGame.data.engines]), m.engines.fam, m.engines.in_car, _demo(), [m.rally.tab, m.rally.diff, m.rally.weather, m.rally.hour, m.rally.back_way, m.sponsors.slot, m.practice.o, m.roam._meet, m.practice.place, m.practice.track, m.practice.back_way, m.practice.now, m.team._c1, m.team._c2, m.team._gift, Team.busy, Team.seen, Net.phase, m.show3d.shown if m.show3d else "", Net.pick], PlayerInput.capture.is_valid(), Cloud.state, Cloud.note, var_to_str(Settings.data), var_to_str([SaveGame.data.money, SaveGame.data.garage, SaveGame.data.current, SaveGame.data.slots, SaveGame.data.challenges, SaveGame.data.licences, SaveGame.data.id, SaveGame.data.cups]), m.cups.tab, m.cups.level, m.garage.sel, m.garage.tab, m.custom.tab, var_to_str(m.custom.draft), m.career.tab, m.dealer.sel, m.dealer.paint, m.dealer.sort, var_to_str([m.dealer.flt, m.dealer.cmp]), m.show3d.visual.paint_mat.get_shader_parameter("color") if m.show3d else null, m.stack.map(func(c: Callable) -> String: return str(c.get_method(), c.get_bound_arguments())), m._tab, var_to_str(m._last_cfg), m.game != null, get_tree().paused, Net.phase, var_to_str([Net.room, Net.running, Net.players.keys()]), m._toast.get_instance_id() if is_instance_valid(m._toast) else 0, _work_state()])
+	return hash([var_to_str([SaveGame.data.rally, SaveGame.data.sponsors, SaveGame.data.team, SaveGame.data.engines, SaveGame.data.business, m.business.tab]), m.engines.fam, m.engines.in_car, _demo(), [m.rally.tab, m.rally.diff, m.rally.weather, m.rally.hour, m.rally.back_way, m.sponsors.slot, m.practice.o, m.roam._meet, m.practice.place, m.practice.track, m.practice.back_way, m.practice.now, m.team._c1, m.team._c2, m.team._gift, Team.busy, Team.seen, Net.phase, m.show3d.shown if m.show3d else "", Net.pick], PlayerInput.capture.is_valid(), Cloud.state, Cloud.note, var_to_str(Settings.data), var_to_str([SaveGame.data.money, SaveGame.data.garage, SaveGame.data.current, SaveGame.data.slots, SaveGame.data.challenges, SaveGame.data.licences, SaveGame.data.id, SaveGame.data.cups]), m.cups.tab, m.cups.level, m.garage.sel, m.garage.tab, m.custom.tab, var_to_str(m.custom.draft), m.career.tab, m.dealer.sel, m.dealer.paint, m.dealer.sort, var_to_str([m.dealer.flt, m.dealer.cmp]), m.show3d.visual.paint_mat.get_shader_parameter("color") if m.show3d else null, m.stack.map(func(c: Callable) -> String: return str(c.get_method(), c.get_bound_arguments())), m._tab, var_to_str(m._last_cfg), m.game != null, get_tree().paused, Net.phase, var_to_str([Net.room, Net.running, Net.players.keys()]), m._toast.get_instance_id() if is_instance_valid(m._toast) else 0, _work_state()])
 
 
 ## El acelerón de muestra que esté sonando
@@ -128,6 +131,8 @@ func _spread(title: String) -> void:
 				seen[q] = true
 				l.append(q)
 	n += all.size()
+	if "--rects" in OS.get_cmdline_user_args() and all.any(func(c: Control) -> bool: return not seen.has(c)):
+		for c in all: print("      ", _name(c).left(30), " ", c.get_global_rect(), " ", seen.has(c), " ", PadNav._box(c).get_global_rect() if PadNav._box(c) else "")
 	for c in all: if not seen.has(c):
 		fails += 1
 		print("  NO SE LLEGA CON EL MANDO: %s / %s" % [title, _name(c)])
@@ -312,6 +317,7 @@ func _pad_flow() -> void:
 	print("RESULTADO MANDO: ", "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
 
 
+var _pics := ""     ## fotos=carpeta: solo se retratan las páginas
 var _only := ""      ## solo=título_de_la_página
 var _part := 0
 var _parts := 1
@@ -378,6 +384,7 @@ func _is_current(c: Button, title: String) -> bool:
 	if title == "ediciones" and c.text == "En uso": return true
 	if title.begins_with("ajustes") and c.text == ["Gráficos", "Conducción", "Controles", "Sonido", "Partida"][m._tab]: return true
 	if title.begins_with("competiciones") and c.text == CupPages.TABS[m.cups.tab][1]: return true
+	if title.begins_with("negocio, ") and c.text.begins_with(BusinessPages.TABS[m.business.tab][1]): return true
 	if title.begins_with("rally") and c.text == RallyPages.TABS[m.rally.tab][1]: return true
 	if title.begins_with("equipo") and c.text == "Equipo": return true
 	if (title.begins_with("rally") or title.begins_with("tramo")) and c.text.begins_with(String(Career.current().get("compound", "-"))) and sb and sb.bg_color.is_equal_approx(Kit.ACC): return true
@@ -1730,6 +1737,248 @@ func _calm() -> bool:
 
 
 ## Un jugador que restaura su primer coche por la interfaz, de la compra a la subasta
+## Taller abierto, con un coche de cada clase dentro, un mecánico trabajando y reseñas. Devuelve los coches.
+func _biz_seed(lv := 3) -> Array:
+	SaveGame.data.scrap = {}
+	SaveGame.data.business = {}
+	Scrap._lots = {}
+	SaveGame.data.money = 200000
+	Settings.data.cloud_asked = true
+	var d := Business.data()
+	d.lv = lv
+	d.rep = 45
+	d.n = 12
+	d.sum = 52
+	d.done = 12
+	d.earned = 61200
+	d.name = "Motores Ría"
+	d.rev = [{"st": 5, "who": "Lucía", "id": "hoshiro_kanna", "tx": "Lo recogí como nuevo."}, {"st": 2, "who": "Iker", "id": "kessin_340c", "tx": "Tardaron más de lo que dijeron."}]
+	var l := []
+	for k in ["averia", "prep", "golpe"].slice(0, Business.room()):
+		var u := Business.adopt(Business.make(7 + l.size() * 5, 2, [], "hoshiro_kanna" if k != "golpe" else "kessin_340c", k))
+		var p := Scrap.project(u)
+		p.where = "taller"
+		l.append(p)
+	for x in ["motor", "chapa"].slice(0, Business.staff_max()):
+		Business.staff().append({"id": 10 + Business.staff().size(), "n": "Nora Vidal" if x == "motor" else "Teo Luna", "spec": x, "lv": 2, "xp": 3, "jobs": 4, "uid": 0, "say": "", "t": 0})
+	Scrap.data().sel = int(l[0].uid)
+	m.shop._fresh()
+	m.shop.todo = false
+	m.shop.run = {}
+	return l
+
+
+## Pone en la tanda de clientes un encargo conocido, para poder seguirlo de principio a fin
+func _customer(id: String, kind: String, what := "", sd := 11) -> Dictionary:
+	var b := Business.board()
+	var i := 0
+	while i < b.size() and b[i] == null: i += 1
+	if i >= b.size():      # atendidos todos: entra otra tanda
+		Business.data().taken = {}
+		i = 0
+	Business._board[i] = Business.make(sd, Business.fame(), [], id, kind, what)
+	m._rebuild()
+	for k in 2: await get_tree().process_frame
+	return Business._board[i]
+
+
+func _business_flow() -> void:
+	SaveGame.new_game()
+	Settings.data.edition_seen = true
+	Settings.data.cloud_asked = true
+	SaveGame.data.money = 60000
+	Career.buy("solenne_pico", 5)
+	m.stack = [m.page_home]
+	m._rebuild()
+	_ok("la portada lleva a los clientes", await _click("Clientes"))
+	_ok("cerrado: se ofrece abrir", _top() == "page_desk" and _has("Abre tu taller"))
+	_layout("abrir el taller")
+	var e: LineEdit = m.layer.find_children("*", "LineEdit", true, false)[0]
+	e.text = "Motores Ría"
+	var had := Career.money()
+	await _click("Abrir al público")
+	_ok("se abre y se paga el local", Business.open_() and Career.money() == had - 9000 and Business.title() == "Motores Ría")
+	_ok("el rótulo de la pared lleva el nombre", m.stage._sign.text == "MOTORES RÍA")
+	# un cliente con una avería que no se sabe
+	var l: Dictionary = await _customer("hoshiro_kanna", "averia", "frena")
+	var who: String = l.client.who
+	await _row(who)
+	_ok("cuenta lo que le pasa", _top() == "page_client" and _has(l.client.say))
+	_layout("cliente")
+	await _click("Aceptar el encargo")
+	_ok("el coche entra solo en el taller", await _wait(func() -> bool: return _top() == "page_order", 25.0))
+	var p := Scrap.project(int(Scrap.data().sel))
+	_ok("es el coche del cliente", p.client.who == who and p.where == "taller" and m.stage.car.spec.id == p.id)
+	_ok("aún no se sabe qué tiene", not Business.known(p) and _has("Encuentra la avería") and not _enabled("Entregar"))
+	for i in 3: await get_tree().process_frame
+	_layout("encargo sin diagnóstico")
+	await _click("Girar la llave")
+	_ok("la llave da pistas", m.shop.run.size() > 0 and _has(m.shop.run.say))
+	await _click("Mirar por debajo")
+	_ok("sube al elevador", m.stage.station == "elevador")
+	if not Business.known(p): await _click("Mirar bajo el capó")
+	_ok("se ve la avería (%s)" % [p.client.keys], Business.known(p) and _has("Cambia"))
+	for k: String in p.client.keys.duplicate():
+		m.stack = m.shop.base(p)
+		m._rebuild()
+		_ok("la lista lleva a la pieza", await _row(CarParts.of(p.id)[k].n) and _top() == "page_work" and m.shop.part == k)
+		if k == p.client.keys[0]: _layout("puesto con coche de cliente")
+		if _enabled("Quitar lo que estorba"):
+			await _click("Quitar lo que estorba")
+			await _calm()
+			m.shop._go_part(CarParts.of(p.id)[k].st, k)
+			for i in 2: await get_tree().process_frame
+		await _click("Quitar")
+		_ok("fuera la vieja", await _screws() and not Scrap.on(p, k))
+		await _click("Nueva ·")
+		await _click("Montar")
+		await _screws()
+		_ok("puesta la nueva", Scrap.on(p, k) and Business.good(p, k))
+	for i in 12:      # y lo que hubo que quitar para llegar
+		var r := Business.left(p)
+		if r.is_empty(): break
+		m.shop._go_part(r[0][2], r[0][0])
+		for j in 2: await get_tree().process_frame
+		await _click("Montar")
+		await _screws()
+	_ok("no falta nada", Business.left(p).is_empty())
+	await _click("Encargo")
+	_ok("se puede entregar", _top() == "page_papers" and _enabled("Entregar"))
+	_layout("encargo acabado")
+	had = Career.money()
+	var d := Business.data()
+	await _click("Entregar")
+	_ok("factura en pantalla", _top() == "page_bill" and _has("Ganas") and Scrap.project(int(p.uid)).is_empty())
+	_layout("factura")
+	_ok("cobrado: %s, %d estrellas" % [Career.fmt(Career.money() - had), int(m.business.bill.stars)], Career.money() == had + int(m.business.bill.pay) + int(m.business.bill.tip) - int(m.business.bill.adv) + 2000 and _has("Persiana arriba") and int(d.n) == 1 and int(d.rep) > 0)
+	await _click("Siguiente cliente")
+	await _click("Reseñas")
+	_ok("la reseña está colgada", _top() == "page_desk" and _has(m.business.bill.text))
+	# contratar y dejar que trabaje
+	await _click("Equipo")
+	_layout("equipo")
+	had = Career.money()
+	_ok("se contrata a alguien", await _click("Contratar") and Business.staff().size() == 1 and Career.money() < had)
+	await _click("Clientes")
+	l = await _customer("hoshiro_kanna", "revision", "", 21)
+	await _row(l.client.who)
+	await _click("Aceptar el encargo")
+	await _wait(func() -> bool: return _top() == "page_order", 25.0)
+	p = Scrap.project(int(Scrap.data().sel))
+	await _click("Que lo haga…")
+	var s: Dictionary = Business.staff()[0]
+	await _row(s.n)
+	_ok("el mecánico se pone con ello", int(s.uid) == int(p.uid) and _top() == "page_order")
+	var seen := false
+	var f0 := Business.progress(p)
+	for i in 60:
+		Scrap.clock_offset += 30
+		for j in 62: await get_tree().process_frame
+		if Business.progress(p) > f0 and not Business.left(p).is_empty(): seen = true
+		if String(s.say).begins_with("Terminado"): break
+	_ok("avanza a la vista y termina", seen and String(s.say).begins_with("Terminado") and Business.left(p).is_empty() and _enabled("Entregar"))
+	await _click("Entregar")
+	_ok("se lleva su parte (%s)" % Career.fmt(int(m.business.bill.cut)), int(m.business.bill.cut) > 0 and int(s.jobs) == 1)
+	# prueba de carretera de más: devolver un coche sin tocar
+	await _click("Siguiente cliente")
+	l = await _customer("kessin_340c", "golpe", "", 31)
+	await _row(l.client.who)
+	await _click("Aceptar el encargo")
+	await _wait(func() -> bool: return _top() == "page_order", 25.0)
+	p = Scrap.project(int(Scrap.data().sel))
+	_ok("un golpe no necesita diagnóstico", Business.known(p) and Business.left(p).size() > 0)
+	m.back()
+	await get_tree().process_frame
+	await _click("Taller")
+	await _row(l.client.who)
+	_ok("desde «Taller» se vuelve al encargo", _top() == "page_order")
+	var rep := int(d.rep)
+	await _click("Devolvérselo")
+	await _click("Devolverlo")
+	_ok("devuelto: se va y baja la fama", Business.cars().is_empty() and int(d.rep) < rep and _top() == "page_desk")
+	# mudanza
+	d.rep = 200
+	Business._key = [-1, -1, -1]
+	SaveGame.data.money = 90000
+	await _click("Local")
+	_layout("local")
+	await _click("Mudarse")
+	_ok("nave nueva con más sitio", int(d.lv) == 2 and Business.room() == 3)
+	# el coche propio del desguace sigue teniendo su sitio y sus papeles
+	m.stack = [m.page_home, m.shop.page_shop]
+	m._rebuild()
+	await get_tree().process_frame
+	_ok("en «Mi taller» no salen los coches de clientes", _has("Mi taller") and _enabled("Clientes"))
+	SaveGame.save_game()
+	var txt := var_to_str(SaveGame.data.business)
+	SaveGame.load_game()
+	_ok("la partida guarda el negocio", int(Business.data().lv) == 2 and Business.staff().size() == 1 and txt.length() > 100)
+	print("RESULTADO NEGOCIO: ", "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
+
+
+func _business_pages() -> void:
+	Settings.data.edition_seen = true
+	var b: BusinessPages = m.business
+	var desk := func(t: int, lv := 3) -> Callable: return func() -> void:
+		_biz_seed(lv)
+		b.tab = t
+		b._sig = ""
+		m.stack = [m.page_home, b.page_desk]
+		m._rebuild()
+	var order := func(i: int, pg: Callable, how := "") -> Callable: return func() -> void:
+		var l := _biz_seed()
+		Scrap.data().sel = int(l[i].uid)
+		if how == "mecánico": Business.assign(Business.staff()[0], l[i])
+		if how == "hecho":
+			for k in 400:
+				if Business.left(l[i]).is_empty(): break
+				var o: Array = Business.next_op(l[i])
+				if o.is_empty(): break
+				Business.do_op(l[i], o)
+		if how == "aviso": l[i].client.extra = {"keys": ["pastilla_di"], "yes": true, "told": 0, "pay": 400, "lab": 120, "n": 1}
+		m.stack = [m.page_home, b.page_desk, pg]
+		m._rebuild()
+	if _pics != "":
+		for q in [["mostrador", desk.call(0)], ["dentro", desk.call(1)], ["equipo", desk.call(2)], ["local", desk.call(3)], ["resenas", desk.call(4)], ["averia", order.call(0, b.page_order)], ["mecanico", order.call(1, b.page_order, "mecánico")], ["hecho", order.call(1, b.page_order, "hecho")], ["puesto", order.call(1, m.shop.page_work)], ["taller", func() -> void:
+			_biz_seed()
+			_open(m.shop.page_shop).call()]]:
+			_seed()
+			q[1].call()
+			await _snap(_pics, "neg_" + q[0], 24)
+		return
+	await _page("negocio cerrado", func() -> void:
+		SaveGame.data.scrap = {}
+		SaveGame.data.business = {}
+		SaveGame.data.money = 30000
+		m.stack = [m.page_home, b.page_desk]
+		m._rebuild())
+	for t in 5: await _page("negocio, " + b.TABS[t][1], desk.call(t))
+	await _page("negocio, barrio", desk.call(3, 1))
+	await _page("cliente", func() -> void:
+		desk.call(0).call()
+		m.stack.append(b.page_client.bind(0, int(Business.board()[0].seed)))
+		m._rebuild())
+	await _page("encargo sin diagnóstico", order.call(0, b.page_order))
+	await _page("encargo, preparación", order.call(1, b.page_order))
+	await _page("encargo, golpe", order.call(2, b.page_order))
+	await _page("encargo con mecánico", order.call(1, b.page_order, "mecánico"))
+	await _page("encargo acabado", order.call(1, b.page_order, "hecho"))
+	await _page("quién lo hace", order.call(1, b.page_who))
+	await _page("devolver", order.call(1, b.page_return))
+	await _page("ficha del mecánico", order.call(1, b.page_mate.bind(10)))
+	await _page("ficha del mecánico ocupado", order.call(1, b.page_mate.bind(10), "mecánico"))
+	await _page("factura", func() -> void:
+		b.bill = {"pay": 3200, "adv": 0, "tip": 150, "cut": 300, "spent": 1240, "net": 1810, "stars": 5, "text": "Lo recogí como nuevo.", "why": ["+ Entregado antes de tiempo", "Volvió sin lavar"], "rep": 3, "up": 2, "who": "Lucía", "car": "Hoshiro Kanna"}
+		order.call(1, b.page_bill).call())
+	await _page("puesto de cliente", func() -> void:
+		order.call(1, m.shop.page_work).call())
+	await _page("mi taller con clientes", func() -> void:
+		_biz_seed()
+		_open(m.shop.page_shop).call())
+	print("Total: %d acciones, %d sin efecto" % [n, fails])
+	print("RESULTADO PÁGINAS DEL NEGOCIO: ", "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
+
+
 func _yard_flow() -> void:
 	SaveGame.new_game()
 	Settings.data.edition_seen = true

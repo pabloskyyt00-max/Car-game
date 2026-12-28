@@ -513,8 +513,9 @@ static func reveal(p: Dictionary, f: Callable) -> Array:
 	return r
 
 
+## Los coches de los clientes tienen su propio sitio
 static func bays_used() -> int:
-	return data().projects.size()
+	return data().projects.filter(func(p: Dictionary) -> bool: return not p.has("client")).size()
 
 
 static func cannot_buy(i: int, tow: int) -> String:
@@ -901,6 +902,7 @@ static func share(p: Dictionary, st: String) -> float:
 ## Qué hacer ahora: [texto, puesto, pieza]
 static func next_step(p: Dictionary) -> Array:
 	var defs := CarParts.of(p.id)
+	if p.has("client"): return Business.next_step(p)
 	if p.itv: return ["Ya tiene la ITV: matricúlalo para tu garaje o véndelo en la subasta.", "ficha", ""]
 	if not p.aligned: return ["El chasis está doblado: pásalo por la bancada antes de tocar la chapa.", "chapa", ""]
 	if p.engine != "coche":
@@ -1030,10 +1032,17 @@ static func weld(p: Dictionary, z: int) -> bool:
 	return true
 
 
-## El chapista deja un panel listo: abolladuras, picado, imprimación y pintura
-static func pro_zone(p: Dictionary, z: int) -> bool:
+## Lo hace un mecánico en nómina: solo se paga el material
+static func staff_zone(p: Dictionary, z: int) -> bool:
 	var s := zone_state(p, z)
-	if not s.here or s.bent or s.ok or not pay(p, pro_cost(p, z), "Chapista: " + ZoneMap.NAMES[z]): return false
+	var n := (step_cost(p, 1) + step_cost(p, 2) + step_cost(p, 3) if s.todo else 0) + int(s.dents) * step_cost(p, 0) + (step_cost(p, 2) if s.hole > 0.0 else 0)
+	return pro_zone(p, z, n)
+
+
+## El chapista deja un panel listo: abolladuras, picado, imprimación y pintura
+static func pro_zone(p: Dictionary, z: int, cost := -1) -> bool:
+	var s := zone_state(p, z)
+	if not s.here or s.bent or s.ok or not pay(p, pro_cost(p, z) if cost < 0 else cost, "Chapista: " + ZoneMap.NAMES[z]): return false
 	p.body.dents = p.body.dents.filter(func(x: Array) -> bool: return int(x[8]) != z)
 	p.body.zh[z] = 0.0
 	p.body.pro[str(z)] = 1
@@ -1111,7 +1120,7 @@ static func start(p: Dictionary, boost := false) -> Dictionary:
 	if cond(p, "bujias") < 0.2 or cond(p, "centralita") < 0.25: return no.call(true, "Gira y huele a gasolina cruda: no hay chispa.")
 	var s := []
 	if _avg(p, ["piston", "sellos"]) < 0.55: s.append(["humo_azul", "Humo azul por el escape: quema aceite (pistones y segmentos)"])
-	if _avg(p, ["junta", "culata"]) < 0.5: s.append(["humo_blanco", "Humo blanco y dulce: pasa agua al motor (junta de culata)"])
+	if _avg(p, ["junta", "culata"]) < 0.5 or _avg(p, ["junta"]) < 0.40: s.append(["humo_blanco", "Humo blanco y dulce: pasa agua al motor (junta de culata)"])
 	if _low_of(p, ["cojinetes", "ciguenal", "excentrica"]) < 0.5: s.append(["golpeteo", "Golpeteo sordo abajo: casquillos o cigüeñal"])
 	if _low_of(p, ["valvulas", "arboles"]) < 0.5: s.append(["tictac", "Tic, tic, tic arriba: válvulas o árboles de levas"])
 	if _low_of(p, ["bujias", "inyeccion", "carburador"]) < 0.5: s.append(["fallo", "Le falla un cilindro: bujías o alimentación"])
@@ -1274,6 +1283,7 @@ static func _close(p: Dictionary, income: int) -> void:
 
 ## Matricula el coche restaurado: pasa a tu garaje como uno más
 static func cannot_register(p: Dictionary) -> String:
+	if p.has("client"): return "Es de un cliente"
 	if not p.itv: return "Primero tiene que pasar la ITV"
 	if Career.full(): return "Garaje lleno"
 	return ""
@@ -1303,7 +1313,7 @@ static func register(p: Dictionary) -> int:
 
 ## Tres ofertas en la subasta; cambian con cada tanda del desguace
 static func bids(p: Dictionary) -> Array:
-	if not p.itv: return []
+	if not p.itv or p.has("client"): return []
 	var g := RandomNumberGenerator.new()
 	g.seed = hash("puja %d %d" % [int(p.uid), slot()])
 	var who := ["Clásicos Montalbán", "un coleccionista de la costa", "Autos Ribera", "una familia de Sierra Alta", "un taller de carreras", "un comprador por teléfono", "Garaje Duarte", "un piloto retirado"]
@@ -1335,6 +1345,7 @@ static func as_is(p: Dictionary) -> int:
 
 
 static func sell_as_is(p: Dictionary) -> int:
+	if p.has("client"): return 0
 	var n := as_is(p)
 	Career.earn_sale(n, "Proyecto sin acabar: " + VehicleSpec.peek(p.id).display_name())
 	var d := data()
@@ -1350,6 +1361,7 @@ static func crush_value(p: Dictionary) -> int:
 
 
 static func to_press(p: Dictionary) -> int:
+	if p.has("client"): return 0
 	for k in p.parts: if int(p.parts[k][M]) == ST_OFF: _stow(p, k)
 	var n := crush_value(p)
 	Career.earn_sale(n, "Prensa: " + VehicleSpec.peek(p.id).display_name())

@@ -30,6 +30,8 @@ var cups := CupPages.new(self)
 var yard := YardPages.new(self)
 var auction := AuctionPages.new(self)
 var shop := ShopPages.new(self)
+var business := BusinessPages.new(self)
+var _biz_t := 0.0
 var controls := ControlPages.new(self)
 var rally := RallyPages.new(self)
 var sponsors := SponsorPages.new(self)
@@ -126,6 +128,9 @@ func _self_test() -> void:
 		print("AUTOPRUEBA SUBASTA CORRECTA · %s · sala montada, %d lotes" % [OS.get_name(), Auction.lots().size()])
 		if not Settings.is_web(): get_tree().quit(0)
 		return
+	if "negocio" in OS.get_cmdline_user_args():
+		await _self_test_business()
+		return
 	var cfg := Game.default_config()
 	cfg.merge({"mode": RaceSession.Mode.RACE, "laps": 1, "rivals": 3, "difficulty": 2, "weather": 0, "hour": 12.0, "trial": true, "uid": 0}, true)
 	for arg in OS.get_cmdline_user_args():      # parrilla y duración para medir: rivales=5 segundos=60
@@ -152,6 +157,38 @@ func _self_test() -> void:
 	var ok := game.player.track_s > 0.0 and game.player.speed > 5.0 and game.cars.size() == int(cfg.rivals) + 1
 	print("AUTOPRUEBA %s · %s · %s · %.0f km/h · %d FPS" % ["CORRECTA" if ok else "FALLIDA", OS.get_name(), RenderingServer.get_video_adapter_name(), game.player.speed * 3.6, Engine.get_frames_per_second()])
 	get_tree().quit(0 if ok else 1)
+
+
+## Un encargo entero en el taller: abrir, aceptar, que lo arregle un mecánico y entregarlo. Solo con la partida vacía.
+func _self_test_business() -> void:
+	if not Career.garage().is_empty() or Scrap.projects().size():
+		print("AUTOPRUEBA NEGOCIO: necesita una partida sin empezar")
+		return
+	SaveGame.hold = true      # nada de esto se guarda
+	SaveGame.data.money = 60000
+	go(business.page_desk)
+	while not stage is ShopScene: await get_tree().process_frame
+	var ok := Business.grow() and Business.hire(0)
+	var i := 0
+	while Business.cannot_take(i) != "": i += 1
+	var u := Business.take(i)
+	stack = [page_home, business.page_desk, shop.page_shop]
+	_rebuild()
+	while stack[-1].get_method() != "page_order": await get_tree().process_frame
+	var p := Scrap.project(u)
+	await get_tree().create_timer(4.0).timeout
+	Business.assign(Business.staff()[0], p)
+	_rebuild()
+	for k in 200:
+		if Business.left(p).is_empty(): break
+		Scrap.clock_offset += 40
+		await get_tree().create_timer(1.1).timeout
+	await get_tree().create_timer(3.0).timeout
+	business._deliver()
+	var b := business.bill
+	ok = ok and not b.is_empty() and stack[-1].get_method() == "page_bill" and int(b.stars) >= 4
+	print("AUTOPRUEBA NEGOCIO %s · %s · %s · %d estrellas · gana %s" % ["CORRECTA" if ok else "FALLIDA", OS.get_name(), b.get("car", "-"), int(b.get("stars", 0)), Career.fmt(int(b.get("net", 0)))])
+	if not Settings.is_web(): get_tree().quit(0 if ok else 1)
 
 
 ## Dos copias en red: una con «sala» crea la sala y escribe su código; la otra entra por el enlace ?sala=CÓDIGO.
@@ -565,6 +602,23 @@ func _flush() -> void:
 	SaveGame.save_game()
 
 
+## El negocio sigue mientras se está en los menús: plazos, mecánicos y lo que hayan hecho durante una carrera
+func _business(dt: float) -> void:
+	if not Business.open_(): return
+	_biz_t += dt
+	if _biz_t < 1.0: return
+	Business.tick(_biz_t)
+	_biz_t = 0.0
+	if game or _loading or not Packs.has("taller"): return
+	Business.hands = int(Scrap.data().sel) if stack.size() and stack[-1].get_method() in ["page_work", "page_bulk"] else 0
+	for t in Business.work(): toast(t)
+	if stage is ShopScene and not stage.p.is_empty() and Business.touched.has(int(stage.p.get("uid", 0))) and not stage.busy:
+		for z in Business.touched[int(stage.p.uid)]: stage.wreck.fill(z, 15)
+		stage.refresh()
+		business.crew()
+	Business.touched.clear()
+
+
 func _process(dt: float) -> void:
 	net.tick(dt)
 	saves.tick()
@@ -573,6 +627,7 @@ func _process(dt: float) -> void:
 	meets.tick(dt)
 	roam.tick()
 	drag.tick(dt)
+	_business(dt)
 	if game == null and stack.size() and stack[-1].get_object() is WorkPages: stack[-1].get_object().tick(dt)
 	if _save_t < 0.0: return
 	_save_t -= dt
@@ -849,7 +904,7 @@ func page_home() -> void:
 		l.append(["Ya tengo una partida", go.bind(saves.page_saves), false])
 	else:
 		l += [["Carrera", go.bind(page_setup.bind(RaceSession.Mode.RACE)), true], ["Competiciones", go.bind(cups.page_cups), false], ["Mundo abierto", go.bind(roam.page_setup), false], [_net_name(), _open_net, false], ["Contrarreloj", go.bind(page_setup.bind(RaceSession.Mode.TIME_TRIAL)), false], ["Entrenamiento", go.bind(practice.page_practice), false], ["Rally", go.bind(rally.page_rally), false],
-			["Garaje", go.bind(garage.page_garage), false], ["Concesionario", go.bind(dealer.page_dealer), false], ["Desguace", go.bind(yard.page_yard), false], ["Mi taller", go.bind(shop.page_shop), false], ["Subastas", go.bind(auction.page_hall), false], ["Patrocinios", go.bind(sponsors.page_sponsors), false], ["Progreso", go.bind(career.page_progress), false]]
+			["Garaje", go.bind(garage.page_garage), false], ["Concesionario", go.bind(dealer.page_dealer), false], ["Desguace", go.bind(yard.page_yard), false], ["Clientes" + (" (%d)" % Business.cars().size() if Business.cars().size() else ""), go.bind(business.page_desk), false], ["Mi taller", go.bind(shop.page_shop), false], ["Subastas", go.bind(auction.page_hall), false], ["Patrocinios", go.bind(sponsors.page_sponsors), false], ["Progreso", go.bind(career.page_progress), false]]
 		l.append([saves.home_name(), go.bind(saves.page_saves), false])
 	l += [["Edición " + Settings.Q_NAMES[int(Settings.data.quality)], go.bind(page_editions), false], ["Ajustes", go.bind(page_settings), false], ["Créditos", go.bind(page_credits), false]]
 	if not (OS.has_feature("ios") or Settings.is_web()): l.append(["Salir", func() -> void:
@@ -1514,8 +1569,11 @@ func quit_to_menu() -> void:
 	stack.clear()
 	if trial and trial_from.begins_with("#"):      # de vuelta al taller después de probar el coche que se está arreglando
 		trial_from = ""
-		stack = [page_home, shop.page_shop, shop.page_work]
-		go(shop.page_papers)
+		stack = shop.base(shop.p())
+		if not shop.p().has("client"):
+			stack.append(shop.page_work)
+			stack.append(shop.page_papers)
+		_rebuild()
 		return
 	_open_showroom()
 	if trial:
