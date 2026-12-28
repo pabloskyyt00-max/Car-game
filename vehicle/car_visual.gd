@@ -190,6 +190,8 @@ func set_look(l: Dictionary, first := false) -> void:
 		var c: Color = Look.COLORS[l.c2][1] if l.pattern > 0 else lv.get_meta("stock")
 		lv.set_shader_parameter("color", c)
 		lv.set_shader_parameter("color_edge", c * 0.75)
+		lv.set_shader_parameter("box", paint_mat.get_shader_parameter("box"))
+		VinylPress.dress(lv, l.art, sp)
 	var hc: Color = Look.HEADS[l.head][1]
 	head_mat.emission = Color(0.75, 0.86, 1.0) if l.head == 0 else hc
 	for h in headlights: h.light_color = hc
@@ -334,6 +336,7 @@ func _materials() -> Dictionary:
 	var d := {}
 	paint_mat = ShaderMaterial.new()
 	paint_mat.shader = Lite.shader("paint")
+	if _is_player: paint_mat.set_meta("own", true)      # el duplicado de la librea también lo hereda
 	for k in [["flakes", "res://assets/tex/flakes_n.png"], ["ao_tex", A + "Occlusion.png"], ["drops", "res://assets/tex/drops_n.png"], ["noise", "res://assets/tex/noise.png"]]:
 		paint_mat.set_shader_parameter(k[0], load(k[1]))
 	paint_mat.set_shader_parameter("ao_uv2", 0.0 if _gen else 1.0)

@@ -34,6 +34,8 @@ void fragment() {
 	float near = clamp(1.0 + VERTEX.z / 9.0, 0.0, 1.0);
 	vec3 c = mix(color_edge, color, pow(ndv, 0.65));
 	if (pattern > 0) c = livery(c, lp, ln);
+	vec4 ar = livery_art(lp, ln);
+	c = mix(c, ar.rgb, ar.a);
 	vec4 ad = livery_ads(lp, ln);
 	c = mix(c, ad.rgb, ad.a);
 	vec4 nb = livery_number(lp, ln);
@@ -46,7 +48,7 @@ void fragment() {
 	if (under) c = vec3(0.028) * (0.7 + 0.6 * texture(noise, cp.xz * 5.0).g);
 #endif
 	ALBEDO = c;
-	METALLIC = metallic * (1.0 - grime) * (1.0 - nb.a);
+	METALLIC = metallic * (1.0 - grime) * (1.0 - nb.a) * (1.0 - 0.75 * ar.a);
 	ROUGHNESS = mix(roughness, 0.85, clamp(grime, 0.0, 1.0));
 	SPECULAR = 0.5;
 	vec2 nn = (fl.xy - 0.5) * flake * near;

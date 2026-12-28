@@ -16,6 +16,7 @@ func _init(main: Control) -> void:
 func page(u: int) -> void:
 	var c := Career.car(u)
 	if uid != u or draft.is_empty():
+		_spare()
 		uid = u
 		tab = 0
 		draft = Look.of_car(c)
@@ -38,7 +39,14 @@ func page(u: int) -> void:
 	_total()
 
 
+## Un diseño que no se llegó a aplicar no se pierde: queda en la lista
+func _spare() -> void:
+	if draft.is_empty() or Career.car(uid).is_empty(): return
+	if draft.art != Look.of_car(Career.car(uid)).art and VinylBook.keep(draft.art): m.toast("Tu diseño queda guardado como «%s»" % VinylBook.LAST)
+
+
 func _leave() -> void:
+	_spare()
 	draft = {}
 	m.back()
 
@@ -67,6 +75,7 @@ func _total() -> void:
 			m.toast("Coche personalizado")
 			m._rebuild(), 25)))
 	if not same: h.add_child(Kit.button("Deshacer", func() -> void:
+		_spare()
 		draft = Look.of_car(Career.car(uid))
 		m.show3d.visual.set_look(draft.duplicate(true))
 		m._rebuild(), 25))
@@ -135,7 +144,12 @@ func _paint(b: Container, _c: Dictionary) -> void:
 
 
 func _vinyl(b: Container, _c: Dictionary) -> void:
-	_head(b, "Diseño")
+	_head(b, "Tu propio diseño")
+	var n := Vinyl.count(draft.art)
+	b.add_child(Kit.button("Crear un diseño" if n == 0 else "Editar el diseño · %d %s" % [n, "capa" if n == 1 else "capas"], m.vinyls.open, 26, true))
+	b.add_child(Kit.flow(Kit.label("Formas, letras y colores por capas, en cualquier parte del coche. Se comparte con un enlace.", 20, Kit.DIM)))
+	if n > 0: b.add_child(Kit.button("Quitar el diseño", func() -> void: _put("art", "", true), 23))
+	_head(b, "Vinilo de catálogo")
 	b.add_child(Kit.option(Look.PATTERNS.map(func(p: Array) -> String: return p[0] if p[1] == 0 else "%s · %s" % [p[0], Career.fmt(p[1])]), draft.pattern, func(i: int) -> void: _put("pattern", i, true), 420))
 	if draft.pattern > 0:
 		_head(b, "Color principal")

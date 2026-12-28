@@ -228,6 +228,11 @@ static func owner_of(id: String, style: String, who: String, sd: int) -> Diction
 			c.km = g.randf_range(40.0, 700.0)
 			if g.randf() < 0.3: l.plate = "H %04d" % (g.randi() % 10000)
 	if sp.year < 1985: l.neon = -1
+	var h := RandomNumberGenerator.new()      # sorteo aparte: vinilos de la casa en uno de cada tres coches de calle
+	h.seed = sd ^ 0x71f3
+	if style in ["calle", "pista", "potencia"] and h.randf() < (0.34 if style == "calle" else 0.2):
+		l.art = VinylHouse.any(h)
+		if style != "pista": l.pattern = Look.DEF.pattern
 	c.paint = int(l.paint)
 	var keep := {}
 	for k in l: if not k in ["paint", "rally", "ads", "eng"] and l[k] != Look.DEF[k]: keep[k] = l[k]

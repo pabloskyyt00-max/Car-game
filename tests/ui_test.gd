@@ -33,6 +33,7 @@ func _ready() -> void:
 	print("ventana ", get_window().size, " lienzo ", m.size)
 	if "foto" in a: await _photos(a[a.find("foto") + 1], a)
 	elif "repeticion" in a: await _replay_flow(a[a.find("repeticion") + 1])
+	elif "vinilos" in a: await _vinyl_flow()
 	elif "partida" in a: await _play()
 	elif "compra" in a: await _buy_flow()
 	elif "mando" in a: await _pad_flow()
@@ -63,8 +64,18 @@ func _ready() -> void:
 	get_tree().quit(1 if fails > 0 else 0)
 
 
+func _vinyl_state() -> Array:
+	var v: VinylPages = m.vinyls
+	return [var_to_str(v.layers), v.sel, v.zone, v.turn, v.group, v.word, v.face, v.custom, v.gone, v.naming, var_to_str(SaveGame.data.vinyls), m.show3d.pose if m.show3d else [], _toasts()]
+
+
+## Avisos a la vista: hay botones que solo dejan eso
+func _toasts() -> int:
+	return m._toast.get_instance_id() if is_instance_valid(m._toast) else 0
+
+
 func _state() -> int:
-	return hash([m.replays._ask, ReplayStore.count(), var_to_str([SaveGame.data.rally, SaveGame.data.sponsors, SaveGame.data.team, SaveGame.data.engines, SaveGame.data.business, m.business.tab]), m.engines.fam, m.engines.in_car, _demo(), [m.rally.tab, m.rally.diff, m.rally.weather, m.rally.hour, m.rally.back_way, m.sponsors.slot, m.practice.o, m.roam._meet, m.practice.place, m.practice.track, m.practice.back_way, m.practice.now, m.team._c1, m.team._c2, m.team._gift, Team.busy, Team.seen, Net.phase, m.show3d.shown if m.show3d else "", Net.pick], PlayerInput.capture.is_valid(), Cloud.state, Cloud.note, var_to_str(Settings.data), var_to_str([SaveGame.data.money, SaveGame.data.garage, SaveGame.data.current, SaveGame.data.slots, SaveGame.data.challenges, SaveGame.data.licences, SaveGame.data.id, SaveGame.data.cups]), m.cups.tab, m.cups.level, m.garage.sel, m.garage.tab, m.custom.tab, var_to_str(m.custom.draft), m.career.tab, m.dealer.sel, m.dealer.paint, m.dealer.sort, var_to_str([m.dealer.flt, m.dealer.cmp]), m.show3d.visual.paint_mat.get_shader_parameter("color") if m.show3d else null, m.stack.map(func(c: Callable) -> String: return str(c.get_method(), c.get_bound_arguments())), m._tab, var_to_str(m._last_cfg), m.game != null, get_tree().paused, Net.phase, var_to_str([Net.room, Net.running, Net.players.keys()]), m._toast.get_instance_id() if is_instance_valid(m._toast) else 0, _work_state()])
+	return hash([_vinyl_state(), m.replays._ask, ReplayStore.count(), var_to_str([SaveGame.data.rally, SaveGame.data.sponsors, SaveGame.data.team, SaveGame.data.engines, SaveGame.data.business, m.business.tab]), m.engines.fam, m.engines.in_car, _demo(), [m.rally.tab, m.rally.diff, m.rally.weather, m.rally.hour, m.rally.back_way, m.sponsors.slot, m.practice.o, m.roam._meet, m.practice.place, m.practice.track, m.practice.back_way, m.practice.now, m.team._c1, m.team._c2, m.team._gift, Team.busy, Team.seen, Net.phase, m.show3d.shown if m.show3d else "", Net.pick], PlayerInput.capture.is_valid(), Cloud.state, Cloud.note, var_to_str(Settings.data), var_to_str([SaveGame.data.money, SaveGame.data.garage, SaveGame.data.current, SaveGame.data.slots, SaveGame.data.challenges, SaveGame.data.licences, SaveGame.data.id, SaveGame.data.cups]), m.cups.tab, m.cups.level, m.garage.sel, m.garage.tab, m.custom.tab, var_to_str(m.custom.draft), m.career.tab, m.dealer.sel, m.dealer.paint, m.dealer.sort, var_to_str([m.dealer.flt, m.dealer.cmp]), m.show3d.visual.paint_mat.get_shader_parameter("color") if m.show3d else null, m.stack.map(func(c: Callable) -> String: return str(c.get_method(), c.get_bound_arguments())), m._tab, var_to_str(m._last_cfg), m.game != null, get_tree().paused, Net.phase, var_to_str([Net.room, Net.running, Net.players.keys()]), m._toast.get_instance_id() if is_instance_valid(m._toast) else 0, _work_state()])
 
 
 ## El acelerón de muestra que esté sonando
@@ -383,6 +394,8 @@ func _is_current(c: Button, title: String) -> bool:
 	if c.tooltip_text != "": return sb.border_color == Color.WHITE
 	if title.begins_with("ajustes") and c.text == Settings.Q_NAMES[int(Settings.data.quality)]: return true
 	if title == "ediciones" and c.text == "En uso": return true
+	if title.begins_with("vinilos") and c.text == Vinyl.ZONES[m.vinyls.zone] and not m.vinyls.turn: return true
+	if title.begins_with("formas") and c.get_parent().has_meta("tabs") and c.get_index() == m.vinyls.group: return true
 	if title.begins_with("ajustes") and c.text == ["Gráficos", "Conducción", "Controles", "Sonido", "Partida"][m._tab]: return true
 	if title.begins_with("competiciones") and c.text == CupPages.TABS[m.cups.tab][1]: return true
 	if title.begins_with("negocio, ") and c.text.begins_with(BusinessPages.TABS[m.business.tab][1]): return true
@@ -442,6 +455,50 @@ func _seed() -> void:
 	m.dealer.sort = 0
 	m.dealer.cmp = ["solenne_pico", "hoshiro_sori", ""]
 	m.dealer.sel = "hoshiro_kanna"
+
+
+## El editor de vinilos en cada situación
+func _vinyl(k: String) -> Callable:
+	return func() -> void:
+		SaveGame.data.vinyls = []
+		m.custom.uid = 1
+		m.custom.tab = 1
+		m.custom.draft = Look.of({"paint": 3, "art": "" if k in ["vinilos vacío", "diseños vacío"] else VinylHouse.code(7)})
+		m.stack = [m.page_home, m.garage.page_garage, m.custom.page.bind(1)]
+		var v: VinylPages = m.vinyls
+		v.word = "HOLA" if k == "texto escrito" else ""
+		v.face = 0
+		v.gone = -1
+		v.naming = ""
+		v.open()
+		match k:
+			"vinilos, derecha": v.zone = 1
+			"vinilos, arriba": v.zone = 2
+			"vinilos, frente": v.zone = 3
+			"vinilos, forma": v.sel = 1
+			"vinilos, letras": v.sel = 3
+			"vinilos, fundido":
+				v.layers = [Vinyl.layer(Vinyl.FADE), Vinyl.layer(5)]
+				v.sel = 0
+			"vinilos, reflejo":
+				v.zone = 1
+				v.sel = 1
+				v.custom = true
+			"vinilos, girando": v.turn = true
+			"vinilos, lleno":
+				while v.layers.size() < Vinyl.MAX: v.layers.append(Vinyl.layer(v.layers.size()))
+			"diseños":
+				VinylBook.save("Uno", VinylHouse.code(2))
+				VinylBook.save("Dos", VinylHouse.code(3))
+		if k in ["vinilos, izquierda", "vinilos, forma"]:
+			v._touch("")
+			v.layers[1].x += 0.1
+		if k.begins_with("formas"):
+			v.group = int(k.get_slice(" ", 1))
+			m.stack.append(v.page_shapes)
+		if k.begins_with("texto"): m.stack.append(v.page_text)
+		if k.begins_with("diseños"): m.stack.append(v.page_designs)
+		m._rebuild()
 
 
 func _open(p: Callable, tab := -1) -> Callable:
@@ -767,6 +824,8 @@ func _press_all() -> void:
 			m.custom.tab = t
 			m.custom.draft = Look.of({"paint": 3, "hsv": [0.6, 0.8, 0.5], "finish": 1, "pattern": 1, "c2": 1, "c3": 4, "number": 27, "wing": 3})
 			_open(m.custom.page.bind(1)).call())
+	for k in ["vinilos vacío", "vinilos, izquierda", "vinilos, derecha", "vinilos, arriba", "vinilos, frente", "vinilos, forma", "vinilos, letras", "vinilos, fundido", "vinilos, reflejo", "vinilos, girando", "vinilos, lleno",
+		"formas 0", "formas 2", "formas 4", "texto", "texto escrito", "diseños vacío", "diseños"]: await _page(k, _vinyl(k))
 	await _page("venta", _open(m.garage.page_sell.bind(1)))
 	for t in 5:
 		await _page("progreso %d" % t, func() -> void:
@@ -2532,6 +2591,254 @@ func _swap_flow() -> void:
 	for i in 3: await get_tree().process_frame
 	_ok("B vuelve al taller con el mismo motor elegido", _top() == "page_workshop" and get_viewport().gui_get_focus_owner() != null and get_viewport().gui_get_focus_owner().has_meta("engine"))
 	print("RESULTADO MOTORES: ", "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
+
+
+func _mouse(p: Vector2, b := 0, down := true, rel := Vector2.ZERO, shift := false) -> void:
+	var e: InputEventMouse
+	if b > 0:
+		e = InputEventMouseButton.new()
+		e.button_index = b
+		e.pressed = down
+		e.button_mask = MOUSE_BUTTON_MASK_LEFT if down and b == 1 else 0
+	else:
+		e = InputEventMouseMotion.new()
+		e.relative = rel
+		e.button_mask = MOUSE_BUTTON_MASK_LEFT
+	e.shift_pressed = shift
+	e.position = p
+	m._unhandled_input(e)
+
+
+## Arrastra de un punto a otro de la pantalla en pasos cortos
+func _drag_to(a: Vector2, b: Vector2) -> void:
+	_mouse(a, 1)
+	var was := a
+	for i in range(1, 21):
+		var p := a.lerp(b, i / 20.0)
+		_mouse(p, 0, true, p - was)
+		was = p
+	_mouse(b, 1, false)
+
+
+## Dónde se ve en pantalla el centro de una capa
+func _seen_at(l: Dictionary) -> Vector2:
+	var b: Vector4 = m.vinyls.box
+	var L := b.w - b.z
+	var p := Vector3(-b.x * 0.94, (1.0 - l.y) * b.y, b.z + l.x * L)
+	if l.z == Vinyl.RIGHT: p = Vector3(b.x * 0.94, p.y, b.w - l.x * L)
+	if l.z == Vinyl.TOP: p = Vector3((0.5 - l.y) * b.x * 2.0, b.y * 0.78, b.z + l.x * L)
+	if l.z == Vinyl.FRONT: p = Vector3((0.5 - l.x) * b.x * 2.0, p.y, b.z * 0.95)
+	if l.z == Vinyl.REAR: p = Vector3((l.x - 0.5) * b.x * 2.0, p.y, b.w * 0.95)
+	return m.show3d.cam.unproject_position(p)
+
+
+func _vinyl_rules() -> void:
+	var bad := 0
+	var g := RandomNumberGenerator.new()
+	g.seed = 5
+	for t in 200:
+		var l := []
+		for i in 1 + g.randi() % Vinyl.MAX:
+			var q := Vinyl.layer([g.randi() % VinylShapes.ALL.size(), Vinyl.FADE, Vinyl.GLOW, Vinyl.TEXT][g.randi() % 4], g.randi() % 5)
+			q.merge({"x": g.randf_range(-0.2, 1.2), "y": g.randf_range(-0.2, 1.2), "w": g.randf_range(0.01, 1.6), "h": g.randf_range(0.01, 1.6), "r": g.randf_range(0, 359.9), "c": Color(g.randf(), g.randf(), g.randf()), "a": g.randf(),
+				"sym": g.randf() < 0.5, "flip": g.randf() < 0.5, "o": g.randi() % 61, "oc": Color(g.randf(), g.randf(), g.randf()), "f": g.randi() % Vinyl.FONTS.size() if q.s == Vinyl.TEXT else 0, "t": "ÑÁ %d!" % i if q.s == Vinyl.TEXT else ""}, true)
+			if q.o == 0: q.oc = Vinyl.layer(0).oc
+			l.append(q)
+		var c := Vinyl.encode(l)
+		var d := Vinyl.decode(c)
+		if d.size() != l.size() or Vinyl.encode(d) != c: bad += 1
+		else: for i in l.size(): for k in l[i]:
+			if l[i][k] is float and absf(l[i][k] - d[i][k]) > (0.006 if k in ["r", "a"] else 0.0001) or l[i][k] is Color and absf(l[i][k].r - d[i][k].r) > 0.003 or (l[i][k] is int or l[i][k] is String or l[i][k] is bool) and l[i][k] != d[i][k]: bad += 1
+	_ok("200 diseños al azar van y vuelven en su código sin cambiar", bad == 0)
+	var code := VinylHouse.code(0)
+	var passed := 0
+	for i in range(5, code.length()):
+		for ch in ["A", "z", "7"]:
+			if code[i] == ch: continue
+			var q := Vinyl.checked(code.left(i) + ch + code.substr(i + 1))
+			if q != "" and q != code: passed += 1      # la última letra tiene bits de sobra: cambiarlos da el mismo diseño
+		if Vinyl.decode(code.left(i)).size(): passed += 1
+	_ok("un código cambiado o cortado se rechaza (%d de %d colados)" % [passed, (code.length() - 5) * 4], passed == 0)
+	_ok("se encuentra dentro de un mensaje", Vinyl.find("mira qué chulo: https://ejemplo.es/#vinilo=%s ¿te gusta?" % code) == code and Vinyl.find("hola") == "" and Vinyl.find("VTX1-") == "")
+	var worst := 0
+	for i in VinylHouse.NAMES.size():
+		worst = maxi(worst, VinylHouse.code(i).length())
+		if Vinyl.count(VinylHouse.code(i)) < 4: bad += 1
+	_ok("los %d diseños de la casa valen (el código más largo, %d letras)" % [VinylHouse.NAMES.size(), worst], bad == 0)
+	var l := Look.checked({"art": code + "x", "paint": 3})
+	_ok("de otro ordenador no entra un diseño roto", l.art == "" and Look.checked({"art": code}).art == code and Look.of({"art": 5}).art == "")
+
+
+func _vinyl_flow() -> void:
+	if _pics != "":
+		Settings.data.edition_seen = true
+		for k in ["vinilos vacío", "vinilos, izquierda", "vinilos, forma", "vinilos, letras", "vinilos, reflejo", "vinilos, arriba", "vinilos, frente", "vinilos, girando", "formas 2", "texto escrito", "diseños"]:
+			_seed()
+			_vinyl(k).call()
+			await _snap(_pics, "vi_" + k.replace(", ", "_").replace(" ", "_").replace("í", "i").replace("ñ", "n"), 70 if k != "texto escrito" else 20)
+		return
+	_vinyl_rules()
+	SaveGame.new_game()
+	SaveGame.data.money = 90000
+	Career.buy("hoshiro_kanna", 5)
+	SaveGame.data.money = 20000
+	m.stack = [m.page_home, m.garage.page_garage]
+	m.custom.tab = 0
+	m.go(m.custom.page.bind(1))
+	await _click("Vinilos")
+	await _click("Crear un diseño")
+	var v: VinylPages = m.vinyls
+	_ok("se abre el editor con el coche de lado", _top() == "page" and v.up() and v.layers.is_empty())
+	for i in 90: await get_tree().process_frame
+	await _click("+ Forma")
+	await _click("Fuego y tribales")
+	for b in _controls(m.layer): if b.tooltip_text == "Lenguas de fuego":
+		b.pressed.emit()
+		break
+	for i in 3: await get_tree().process_frame
+	var pm: ShaderMaterial = m.show3d.visual.paint_mat
+	_ok("el coche enseña la lámina en directo", pm.has_meta("live") and pm.get_shader_parameter("art") == v._sheet.get_texture() and bool(pm.get_shader_parameter("art_on")))
+	_ok("la forma queda puesta y elegida", v.layers.size() == 1 and v.sel == 0 and v.layers[0].s == 33 and v.layers[0].sym and _reads("Lenguas de fuego"))
+	# moverla con el ratón: tiene que quedar bajo el cursor
+	var worst := 0.0
+	for z in [0, 2, 3, 4, 1]:
+		v.zone = z
+		v.layers[0].z = z
+		v.layers[0].x = 0.5
+		v.layers[0].y = 0.5
+		m._rebuild()
+		for i in 100: await get_tree().process_frame
+		var a := _seen_at(v.layers[0])
+		var b := a + Vector2(90, -28)
+		_drag_to(a, b)
+		print("     lado %d: %s -> %s, queda en %s" % [z, a.round(), b.round(), _seen_at(v.layers[0]).round()])
+		worst = maxf(worst, _seen_at(v.layers[0]).distance_to(b))
+	_ok("al arrastrarla sigue al cursor en los cinco lados (%.1f px de error)" % worst, worst < 4.0)
+	v.zone = 0
+	v.layers[0].z = 0
+	v.layers[0].x = 0.5
+	v.layers[0].y = 0.6
+	m._rebuild()
+	for i in 100: await get_tree().process_frame
+	var at := _seen_at(v.layers[0])
+	var w: float = v.layers[0].w
+	for i in 5: _mouse(at, MOUSE_BUTTON_WHEEL_UP)
+	_ok("la rueda la agranda (%.2f -> %.2f)" % [w, v.layers[0].w], v.layers[0].w > w * 1.3)
+	for i in 4: _mouse(at, MOUSE_BUTTON_WHEEL_UP, true, Vector2.ZERO, true)
+	_ok("con mayúsculas la gira", absf(v.layers[0].r - 20.0) < 0.1)
+	# dos dedos: abrirlos al doble y girarlos un cuarto de vuelta
+	v.layers[0].r = 0.0
+	w = v.layers[0].w
+	for i in 2:
+		var e := InputEventScreenTouch.new()
+		e.index = i
+		e.pressed = true
+		e.position = at + Vector2(-60 if i == 0 else 60, 0)
+		m._unhandled_input(e)
+	for i in range(1, 31):
+		var e := InputEventScreenDrag.new()
+		e.index = 1
+		e.position = at + Vector2(-60, 0) + Vector2(120 + i * 2, 0).rotated(PI / 2 * i / 30.0)
+		m._unhandled_input(e)
+	for i in 2:
+		var e := InputEventScreenTouch.new()
+		e.index = i
+		e.position = at
+		m._unhandled_input(e)
+	_ok("con dos dedos se agranda x%.2f y gira %.0f°" % [v.layers[0].w / w, v.layers[0].r], absf(v.layers[0].w / w - 1.5) < 0.02 and absf(v.layers[0].r - 90.0) < 1.0)
+	v.layers[0].r = 0.0
+	v.layers[0].w = 0.3
+	v.layers[0].h = 0.1
+	m._rebuild()
+	await _click("Listo con esta capa")
+	_ok("se deja la capa", v.sel == -1)
+	_mouse(at, 1)
+	_mouse(at, 1, false)
+	for i in 2: await get_tree().process_frame
+	_ok("tocándola en el coche se vuelve a elegir", v.sel == 0)
+	_mouse(at + Vector2(0, -260), 1)
+	_mouse(at + Vector2(0, -260), 1, false)
+	for i in 2: await get_tree().process_frame
+	_ok("tocando fuera se suelta", v.sel == -1)
+	# texto
+	await _click("+ Texto")
+	v.word = "Trueno 7"
+	v.face = 1
+	m._rebuild()
+	await get_tree().process_frame
+	await _click("Poner en el coche")
+	_ok("el texto queda puesto encima", v.layers.size() == 2 and v.sel == 1 and v.layers[1].t == "Trueno 7" and absf(v.layers[1].w / v.layers[1].h - Vinyl.aspect(v.layers[1])) < 0.05)
+	await _click("Llevar detrás")
+	_ok("se puede llevar detrás", v.sel == 0 and v.layers[0].s == Vinyl.TEXT)
+	await _click("Duplicar")
+	_ok("y duplicar", v.layers.size() == 3 and v.sel == 1)
+	await _click("Quitar")
+	_ok("y quitar", v.layers.size() == 2 and v.sel == -1)
+	await _click("Deshacer")
+	_ok("deshacer la devuelve", v.layers.size() == 3)
+	await _click("Deshacer")
+	await _click("Deshacer")
+	_ok("y sigue hacia atrás", v.layers.size() == 2 and v.layers[1].s == Vinyl.TEXT)
+	await _click("Rehacer")
+	_ok("rehacer va hacia delante", v.layers.size() == 2 and v.layers[0].s == Vinyl.TEXT)
+	await _click("Derecha")
+	_ok("en el otro lado se ven sus reflejos", v.zone == 1 and _reads("Lenguas de fuego") and _reads("«Trueno 7»"))
+	await _click("Arriba")
+	_ok("arriba no hay nada", _reads("Este lado está limpio."))
+	await _click("Girar el coche")
+	var y0: float = m.show3d.yaw
+	_mouse(Vector2(300, 400), 0, true, Vector2(120, 0))
+	_ok("girar el coche no toca las capas", m.show3d.yaw != y0 and v.sel == -1)
+	await _click("Volver a colocar")
+	# compartir
+	await _click("Diseños y código para compartir")
+	v.naming = "Trueno"
+	await _click("Guardar este")
+	_ok("se guarda en la lista", VinylBook.all().size() == 1 and VinylBook.all()[0].n == "Trueno")
+	var mine := Vinyl.encode(v.layers)
+	await _click("Calavera")
+	_ok("uno de la casa entra entero", _top() == "page" and Vinyl.encode(v.layers) == VinylHouse.code(6))
+	v._receive("toma: " + VinylPages.link(mine))
+	for i in 2: await get_tree().process_frame
+	_ok("y el que llega por un enlace, también", Vinyl.encode(v.layers) == mine)
+	var had := v.layers.size()
+	v._receive(VinylPages.link(mine).left(70))
+	_ok("uno cortado no toca nada", v.layers.size() == had)
+	# ponerlo en el coche
+	m.stack = [m.page_home, m.garage.page_garage, m.custom.page.bind(1), v.page]
+	m._rebuild()
+	v.sel = 0
+	m.back()
+	_ok("atrás suelta primero la capa", _top() == "page" and v.sel == -1 and v.up())
+	m.back()
+	for i in 2: await get_tree().process_frame
+	var cost := Vinyl.price(mine)
+	_ok("de vuelta en personalizar, con su precio (%s)" % Career.fmt(cost), _reads("Editar el diseño · 2 capas") and _enabled("Aplicar · " + Career.fmt(cost)))
+	await _click("Aplicar · " + Career.fmt(cost))
+	_ok("se cobra y queda en el coche", Career.money() == 20000 - cost and Career.car(1).look.art == mine)
+	SaveGame.load_game()
+	_ok("sigue al volver a cargar la partida", Look.of_car(Career.car(1)).art == mine and VinylBook.all().size() == 1)
+	_ok("los materiales del coche lo llevan", m.show3d.visual.paint_mat.has_meta("art") and not m.show3d.visual.paint_mat.has_meta("live") and String(m.show3d.visual.paint_mat.get_meta("art")).begins_with(mine))
+	# salir sin aplicar no pierde el trabajo
+	await _click("Editar el diseño · 2 capas")
+	v._use(VinylHouse.code(5))
+	m.stack = [m.page_home, m.garage.page_garage, m.custom.page.bind(1), v.page]
+	v.layers.append(Vinyl.layer(46))
+	m._rebuild()
+	await _click("Terminar")
+	m.custom._leave()
+	await get_tree().process_frame
+	_ok("al salir sin aplicar se guarda aparte", VinylBook.all().size() == 2 and VinylBook.all()[1].n == VinylBook.LAST and Look.of_car(Career.car(1)).art == mine)
+	# correr con él, y que los demás lo reciban
+	var card := Net.card()
+	_ok("los demás jugadores reciben el diseño", Net._clean(JSON.parse_string(JSON.stringify(card)), 5).look.art == mine)
+	Settings.data.quality = 0
+	var cfg := Game.default_config()
+	cfg.merge({"mode": RaceSession.Mode.TIME_TRIAL, "laps": 1, "rivals": 0}, true)
+	await m.start(cfg)
+	for i in 30: await get_tree().process_frame
+	_ok("en la pista el coche lo lleva puesto", String(m.game.player.visual.look.art) == mine and v._sheet == null)
+	print("RESULTADO VINILOS: ", "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
 
 
 func _drift_flow() -> void:

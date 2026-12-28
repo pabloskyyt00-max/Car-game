@@ -4,7 +4,7 @@ extends RefCounted
 ## Las claves que faltan valen lo de serie.
 
 const DEF := {"paint": 0, "hsv": [], "finish": -1, "pattern": 0, "c2": 0, "c3": 1, "number": -1, "rim": "", "rimc": -1, "wing": 0, "wingm": 0,
-	"split": 0, "skirt": 0, "diff": 0, "tint": 0, "caliper": -1, "head": 0, "neon": -1, "plate": "", "accent": -1, "rally": {}, "ads": [], "eng": ""}
+	"split": 0, "skirt": 0, "diff": 0, "tint": 0, "caliper": -1, "head": 0, "neon": -1, "plate": "", "accent": -1, "rally": {}, "ads": [], "eng": "", "art": ""}
 ## nombre, metalizado, rugosidad, copos, barniz, precio
 const FINISHES := [["Liso", 0.0, 0.42, 0.0, 1.0, 380], ["Metalizado", 0.62, 0.30, 0.8, 1.0, 950], ["Perlado", 0.70, 0.30, 0.85, 1.0, 1600], ["Satinado", 0.35, 0.50, 0.2, 0.25, 1200], ["Mate", 0.30, 0.72, 0.05, 0.05, 1300], ["Cromado", 1.0, 0.07, 0.0, 1.0, 5200]]
 const COLORS := [
@@ -42,6 +42,7 @@ static func of(v: Variant) -> Dictionary:
 	for x in d.ads.slice(0, 4): ad.append(clampi(int(x), -1, 15) if x is int or x is float else -1)
 	while ad.size() < 4 and ad.size() > 0: ad.append(-1)
 	d.eng = d.eng if d.eng is String and Engines.exists(d.eng) else ""      # motor cambiado: para saber cómo suena y qué se ve al abrir el capó
+	if not d.art is String: d.art = ""
 	d.ads = [] if ad.max() == null or int(ad.max()) < 0 else ad
 	return d
 
@@ -55,6 +56,7 @@ static func checked(v: Dictionary) -> Dictionary:
 	d.hsv = d.hsv.map(func(x: Variant) -> float: return clampf(float(x), 0.0, 1.0) if x is float or x is int else 0.0) if d.hsv.size() == 3 else []
 	if not RIMS.any(func(q: Array) -> bool: return q[0] == d.rim): d.rim = ""
 	d.plate = String(d.plate).left(8)
+	d.art = Vinyl.checked(d.art)
 	var r := {}
 	for p in RallyKit.PARTS: if d.rally.has(p[0]): r[p[0]] = clampi(d.rally[p[0]], 0, p[2].size())
 	if d.rally.has("flapc"): r.flapc = clampi(d.rally.flapc, 0, COLORS.size() - 1)
@@ -111,6 +113,7 @@ static func apply(m: ShaderMaterial, l: Dictionary, sp: VehicleSpec) -> void:
 	if l.number >= 0:
 		if _digits == null: _digits = load("res://assets/tex/digits.png")
 		m.set_shader_parameter("digits", _digits)
+	VinylPress.dress(m, l.art, sp)
 	m.set_shader_parameter("ads_on", l.ads.size() == 4)
 	if l.ads.size() == 4:
 		if _ads == null: _ads = load("res://assets/tex/ads.png")
@@ -136,6 +139,7 @@ static func cost(a: Dictionary, b: Dictionary, sp: VehicleSpec) -> int:
 	if a.paint != b.paint or a.hsv != b.hsv or a.finish != b.finish:
 		t += FINISHES[maxi(0, b.finish)][5] if b.finish >= 0 or b.hsv.size() == 3 else Career.paint_price(b.paint)
 	if b.pattern > 0 and (a.pattern != b.pattern or a.c2 != b.c2 or a.c3 != b.c3): t += PATTERNS[b.pattern][1]
+	if a.art != b.art: t += Vinyl.price(b.art)
 	if b.number >= 0 and a.number != b.number: t += 150
 	if a.rim != b.rim and b.rim != "": t += rim_price(sp)
 	if a.rimc != b.rimc: t += 280

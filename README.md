@@ -2,7 +2,7 @@
 
 Juego nativo hecho con **Godot 4.8** (GDScript, Vulkan/Metal, Jolt Physics). El mismo proyecto genera las tres versiones.
 
-## Estado: versión 0.22.0
+## Estado: versión 0.23.0
 
 | Fase | Contenido | Estado |
 |---|---|---|
@@ -30,6 +30,7 @@ Juego nativo hecho con **Godot 4.8** (GDScript, Vulkan/Metal, Jolt Physics). El 
 | 9 | Aceleración: pista propia con semáforo, 201 y 402 metros, torneos por categorías de tiempo, reacción y salidas en rojo | Hecha |
 | 8 | Nitro, neumáticos de aceleración, centralita programable, banco de potencia con gráfica y motores que se rompen si se fuerzan | Hecha |
 | 6 | Taller propio como negocio: clientes con averías, revisiones, golpes y preparaciones, reseñas y fama, cuatro locales y mecánicos que trabajan mientras corres | Hecha |
+| 8 | Editor de vinilos: hasta 60 capas de formas, letras y fundidos en los cinco lados del coche, que se colocan arrastrándolas sobre él; deshacer, simetría, 12 diseños de la casa, lista propia y enlace para compartirlos | Hecha |
 | 7 | Repeticiones: cámaras de televisión con realización automática, cámara lenta, rebobinado, mejores momentos, seguir a cualquier coche, modo foto y guardarlas para verlas otro día | Hecha |
 | — | Mandos: todo el juego, menús incluidos, con botones reasignables, zona muerta y vibración | Hecha |
 | 8 | Cambio de motor: 37 motores (de 2 cilindros a V12, con V4, 5 en línea, bóxer y rotativo) que se montan en los coches donde caben | Hecha |
@@ -351,6 +352,7 @@ Una compilación exportada se comprueba sola con `Vertice.exe -- --autoprueba`. 
 - Geometría del Tarvos Seren GT, y neumáticos, discos y pinzas de los demás coches, derivados de **«Car Concept»**, de Eric Chadwick y Darmstadt Graphics Group GmbH para Khronos (glTF Sample Assets), licencia **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/), basado en un modelo CC0 de Unity Fan. Cambios: proporciones, logotipos eliminados, piezas reagrupadas, luces traseras, matrícula, escapes y materiales nuevos. Esta atribución es obligatoria si distribuyes el juego.
 - Multijugador en PC y móvil: webrtc-native 1.1.0 (MIT) con libdatachannel, libjuice (MPL 2.0), usrsctp, libsrtp (BSD), Mbed TLS (Apache 2.0) y plog (MIT). Los textos están en `addons/webrtc/`.
 - Voces del copiloto, de la emisora de la policía y del subastador sintetizadas con SVOX Pico, de SVOX AG (Apache 2.0).
+- Letras de los vinilos: Racing Sans One, Black Ops One, Bebas Neue, Audiowide, Bungee, Pacifico, UnifrakturCook y Press Start 2P (SIL OFL 1.1) y Permanent Marker (Apache 2.0). Los textos completos están en `assets/fonts/vinilos/LICENCIAS.txt`.
 - Tipografía Inter (SIL OFL 1.1). Godot Engine y Jolt Physics (MIT).
 - Los demás coches son diseños originales, generados con `tools/cars/`.
 - Marcas, modelos, circuitos y patrocinadores son ficticios. Antes de publicar comercialmente hay que comprobar que ninguno de los nombres esté registrado. Circuito, texturas y sonidos se generaron por código para este juego.

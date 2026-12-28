@@ -19,6 +19,7 @@ var dealer := DealerPages.new(self)
 var garage := GaragePages.new(self)
 var engines := EnginePages.new(self)
 var custom := CustomPages.new(self)
+var vinyls := VinylPages.new(self)
 var career := CareerPages.new(self)
 var circuits := CircuitPages.new(self)
 var roam := RoamPages.new(self)
@@ -79,6 +80,7 @@ func _ready() -> void:
 	Cloud.pulled.connect(saves.cloud_pulled)
 	net.from_link()
 	saves.from_link()
+	vinyls.from_link()
 	if not OS.is_userfs_persistent(): toast.call_deferred("Este navegador no deja guardar: la partida se perderá al cerrar")
 	if "--sin3d" in OS.get_cmdline_user_args(): get_viewport().disable_3d = true
 	if "--medir" in OS.get_cmdline_user_args(): _measure()
@@ -131,6 +133,9 @@ func _self_test() -> void:
 		return
 	if "repeticion" in OS.get_cmdline_user_args():
 		await _self_test_replay()
+		return
+	if "vinilos" in OS.get_cmdline_user_args():
+		await _self_test_vinyl()
 		return
 	if "negocio" in OS.get_cmdline_user_args():
 		await _self_test_business()
@@ -207,6 +212,50 @@ func _self_test_replay() -> void:
 		ok = ok and replays.up() and game.replay._nodes.size() == 4
 		ReplayStore.erase(made[0])
 	print("AUTOPRUEBA REPETICION %s · %s · a %.1f cm de lo que pasó · cámara lenta x%.2f · %d coches" % ["CORRECTA" if ok else "FALLIDA", OS.get_name(), off * 100.0, slow, game.replay._nodes.size() if game else 0])
+	if not Settings.is_web(): get_tree().quit(0 if ok else 1)
+
+
+## Decora un coche en el editor, lo aplica, comprueba que se ha impreso y sale a pista con él. Solo con la partida vacía.
+func _self_test_vinyl() -> void:
+	if not Career.garage().is_empty():
+		print("AUTOPRUEBA VINILOS: necesita una partida sin empezar")
+		return
+	SaveGame.hold = true      # nada de esto se guarda
+	SaveGame.data.money = 90000
+	Career.buy("hoshiro_kanna", 5)
+	stack = [page_home, garage.page_garage]
+	go(custom.page.bind(int(Career.garage()[0].uid)))
+	custom.tab = 1
+	vinyls.open()
+	vinyls.layers = Vinyl.decode(VinylHouse.code(0))
+	var l := Vinyl.layer(Vinyl.TEXT)
+	l.t = "AÑO 2026"
+	l.f = 1
+	vinyls.add(l)
+	_rebuild()
+	await get_tree().create_timer(3.0).timeout
+	var live: bool = show3d.visual.paint_mat.has_meta("live")
+	while stack[-1] == vinyls.page: back()
+	var ok := live and Career.apply_look(custom.uid, custom.draft)
+	_rebuild()
+	var ms := Time.get_ticks_msec()
+	while VinylPress.pending() and Time.get_ticks_msec() - ms < 15000: await get_tree().process_frame
+	for i in 5: await get_tree().process_frame
+	var ink := 0
+	var t: Variant = show3d.visual.paint_mat.get_shader_parameter("art")
+	if t is ImageTexture:
+		var im: Image = (t as ImageTexture).get_image()
+		for y in range(0, im.get_height(), 8): for x in range(0, im.get_width(), 8): if im.get_pixel(x, y).a > 0.5: ink += 1
+		ink = ink * 6400 / (im.get_width() * im.get_height())
+	ok = ok and (ink > 3 and ink < 60 or DisplayServer.get_name() == "headless")
+	Career.select(custom.uid)
+	var cfg := Game.default_config()
+	cfg.merge({"mode": RaceSession.Mode.RACE, "laps": 1, "rivals": 2, "weather": 0, "hour": 12.0}, true)
+	await start(cfg)
+	game.session._give_ai(game.player, 0.8, 0.5, 1.0, 3)
+	while game.session.clock < 6.0: await get_tree().process_frame
+	ok = ok and String(game.player.visual.look.art) == Look.of_car(Career.garage()[0]).art and Vinyl.count(game.player.visual.look.art) == 8
+	print("AUTOPRUEBA VINILOS %s · %s · %d capas · %d %% de la lámina pintada" % ["CORRECTA" if ok else "FALLIDA", OS.get_name(), Vinyl.count(game.player.visual.look.art), ink])
 	if not Settings.is_web(): get_tree().quit(0 if ok else 1)
 
 
@@ -531,6 +580,9 @@ func go(p: Callable) -> void:
 
 func back() -> void:
 	if stack.size() <= 1: return
+	if vinyls.up() and vinyls.leaving():
+		vinyls.leave()
+		return
 	if photo.direct and stack[-1] == photo.page:      # se entró conduciendo, con la tecla: se vuelve a conducir
 		photo.close()
 		resume()
@@ -681,6 +733,7 @@ func _process(dt: float) -> void:
 	replays.tick(dt)
 	meets.tick(dt)
 	roam.tick()
+	vinyls.tick(dt)
 	drag.tick(dt)
 	_business(dt)
 	if game == null and stack.size() and stack[-1].get_object() is WorkPages: stack[-1].get_object().tick(dt)
@@ -718,6 +771,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 		elif stage is ShopScene and stage.job.has("key"): shop.stop_job()
 		else: back()
 		get_viewport().set_input_as_handled()
+	if vinyls.input(ev): return
 	if game == null: ev = _pinch(ev)
 	if ev == null: return
 	if stage and game == null: stage.input(ev)
@@ -1344,6 +1398,7 @@ func page_credits() -> void:
 		["Multijugador", "Las salas usan PeerJS (peerjs.com), un servicio gratuito ajeno a este juego, para presentar a los jugadores; después se conectan entre sí. En PC y móvil la conexión la pone webrtc-native (MIT), con libdatachannel y libjuice (MPL 2.0, código en github.com/paullouisageneau), usrsctp y libsrtp (BSD), Mbed TLS (Apache 2.0) y plog (MIT)."],
 		["Copiloto, emisora de la policía y subastador", "Voz sintetizada con SVOX Pico, de SVOX AG (licencia Apache 2.0) y retocada para este juego."],
 		["Tipografía", "Inter, de Rasmus Andersson, con licencia SIL Open Font License 1.1."],
+		["Letras de los vinilos", "Racing Sans One (Pablo Impallari y Rodrigo Fuenzalida), Black Ops One (The Black-Ops Project Authors), Bebas Neue (Dharma Type), Audiowide (Astigmatic), Bungee (The Bungee Project Authors), Pacifico (The Pacifico Project Authors), UnifrakturCook (j. «mach» wust y Peter Wiegel) y Press Start 2P (The Press Start 2P Project Authors), con licencia SIL Open Font License 1.1; y Permanent Marker (Font Diner), con licencia Apache 2.0."],
 		["Circuito, sonido y texturas", "Generados por código expresamente para este juego."],
 	]:
 		c.add_child(Kit.label(t[0], 28, Kit.ACC, "Black"))

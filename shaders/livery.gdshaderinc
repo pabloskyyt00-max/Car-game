@@ -62,6 +62,37 @@ vec4 livery_ads(vec3 p, vec3 n) {
 	return textureLod(ads, (vec2(mod(id, 4.0), floor(id / 4.0 + 0.01)) + q) * 0.25, log2(max(px / w, 1.0)));
 }
 
+uniform bool art_on = false;
+uniform sampler2D art : filter_linear_mipmap_anisotropic, repeat_disable;      // lámina del editor de vinilos, con el color ya multiplicado por el alfa
+
+// Cada lado del coche lee su trozo de la lámina (vehicle/vinyl_sheet.gd). La derivada se toma sobre el coche: entre un lado y otro la lectura salta.
+vec4 livery_art(vec3 p, vec3 n) {
+	if (!art_on) return vec4(0.0);
+	vec3 dx = dFdx(p), dy = dFdy(p);
+	float il = 1.0 / (box.w - box.z), iw = 0.5 / box.x, ih = 1.0 / box.y;
+	vec2 q, gx, gy; vec4 r;
+	if (abs(n.x) > 0.55) {
+		float s = p.x < 0.0 ? 1.0 : -1.0;
+		q = vec2(s > 0.0 ? (p.z - box.z) * il : (box.w - p.z) * il, 1.0 - p.y * ih);
+		gx = vec2(dx.z * il, dx.y * ih); gy = vec2(dy.z * il, dy.y * ih);
+		r = vec4(0.0, s > 0.0 ? 0.0 : 0.23, 1.0, 0.23);
+	} else if (n.y > 0.30) {
+		q = vec2((p.z - box.z) * il, 0.5 - p.x * iw);
+		gx = vec2(dx.z * il, dx.x * iw); gy = vec2(dy.z * il, dy.x * iw);
+		r = vec4(0.0, 0.46, 1.0, 0.32);
+	} else {
+		float s = n.z < 0.0 ? -1.0 : 1.0;
+		q = vec2(0.5 + s * p.x * iw, 1.0 - p.y * ih);
+		gx = vec2(dx.x * iw, dx.y * ih); gy = vec2(dy.x * iw, dy.y * ih);
+		r = vec4(s < 0.0 ? 0.0 : 0.5, 0.78, 0.5, 0.22);
+	}
+	if (q.x < 0.002 || q.x > 0.998 || q.y < 0.004 || q.y > 0.996) return vec4(0.0);
+	vec4 t = textureGrad(art, r.xy + r.zw * q, r.zw * gx, r.zw * gy);
+	if (t.a < 0.004) return vec4(0.0);
+	vec3 k = min(t.rgb / t.a, vec3(1.0));
+	return vec4(k * (k * (k * 0.305306011 + 0.682171111) + 0.012522878), t.a);
+}
+
 vec3 livery(vec3 c, vec3 p, vec3 n) {
 	float hw = box.x, len = box.w - box.z;
 	float u = (p.z - box.z) / len;      // 0 en el morro, 1 en la cola

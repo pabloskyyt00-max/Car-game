@@ -19,6 +19,8 @@ void fragment() {
 	vec3 pc = mix(color_edge, color, ndv);
 	if (paint > 0.5) {
 		if (pattern > 0) pc = livery(pc, lp, ln);
+		vec4 ar = livery_art(lp, ln);
+		pc = mix(pc, ar.rgb, ar.a);
 		vec4 ad = livery_ads(lp, ln);
 		pc = mix(pc, ad.rgb, ad.a);
 		vec4 nb = livery_number(lp, ln);

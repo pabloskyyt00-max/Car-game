@@ -15,6 +15,7 @@ var _back := 1.0
 var _idle := 0.0
 var _drag := false
 var shown := ""
+var pose := []               ## [giro, altura] fijos: el editor de vinilos mira cada lado de frente
 var lift := 0.0            ## sube el coche en pantalla para dejar sitio a la ficha de abajo
 var _lift := 0.0
 
@@ -222,7 +223,7 @@ func frame(f: float, up := 0.0, far := 0.0) -> void:
 func rotate_by(rel: Vector2) -> void:
 	_yaw_v = -rel.x * 0.26
 	yaw -= rel.x * 0.0052
-	pitch = clampf(pitch + rel.y * 0.003, 0.02, 0.85)
+	pitch = clampf(pitch + rel.y * 0.003, 0.02, maxf(0.85, pitch))
 	_idle = 0.0
 
 
@@ -233,6 +234,12 @@ func zoom(k: float) -> void:
 func _process(dt: float) -> void:
 	_idle += dt
 	_yaw_v = lerpf(_yaw_v, 0.10 if _idle > 5.0 else 0.0, 1.0 - exp(-dt * 2.5))
+	if pose.size() == 2:
+		_idle = 0.0
+		_yaw_v = 0.0
+		yaw = lerp_angle(yaw, pose[0], 1.0 - exp(-dt * 7.0))
+		pitch = lerpf(pitch, pose[1], 1.0 - exp(-dt * 7.0))
+	elif pitch > 0.85: pitch = lerpf(pitch, 0.80, 1.0 - exp(-dt * 5.0))
 	if _idle > 0.05: yaw += _yaw_v * dt
 	_shift = lerpf(_shift, shift, 1.0 - exp(-dt * 7.0))
 	_back = lerpf(_back, back, 1.0 - exp(-dt * 7.0))

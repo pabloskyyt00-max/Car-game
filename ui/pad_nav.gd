@@ -296,6 +296,9 @@ func _view(dt: float, rs: Vector2, lt: float, rt: float, e: Dictionary, ls: Vect
 		if absf(z) > 0.15: m.roam._zoom(exp(z * dt * 1.8), map.size * 0.5)
 		if e.X: m.roam._tap(map.size * 0.5)
 		return
+	if m.vinyls.moving():
+		if rs != Vector2.ZERO: m.vinyls.nudge(rs * dt * 1.1)
+		return
 	if m.photo.cam: return      # el modo foto lee las palancas por su cuenta
 	if m.game:
 		if rs.y != 0.0: _scroll(rs.y * dt * 1400.0)

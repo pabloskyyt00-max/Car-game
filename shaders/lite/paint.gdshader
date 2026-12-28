@@ -16,11 +16,13 @@ void fragment() {
 	float ao = mix(COLOR.r, 1.0, ao_uv2);
 	vec3 c = mix(color_edge, color, ndv);
 	if (pattern > 0) c = livery(c, lp, ln);
+	vec4 ar = livery_art(lp, ln);
+	c = mix(c, ar.rgb, ar.a);
 	vec4 ad = livery_ads(lp, ln);
 	c = mix(c, ad.rgb, ad.a);
 	vec4 nb = livery_number(lp, ln);
 	c = mix(c, nb.rgb, nb.a);
 	ALBEDO = mix(c, vec3(0.16, 0.13, 0.10), dirt * low) * (0.4 + 0.6 * ao);
-	METALLIC = metallic * 0.6;
+	METALLIC = metallic * 0.6 * (1.0 - 0.75 * ar.a);
 	ROUGHNESS = 0.22;
 }
