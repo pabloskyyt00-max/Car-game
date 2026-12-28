@@ -222,11 +222,14 @@ func advance(dt: float) -> void:
 
 
 func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
-	if not driving: return
+	if not driving:
+		_knock(st)
+		return
 	for i in st.get_contact_count():
 		var o := st.get_contact_collider_object(i)
 		if o is VehicleBody or o is TrafficCar:
 			crash(o is VehicleBody)
+			_knock(st)
 			return
 	var h := st.step
 	st.linear_velocity = (_pose.origin - st.transform.origin) / h
@@ -235,6 +238,37 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 		st.linear_velocity = forward() * v
 	var q := (_pose.basis * st.transform.basis.inverse()).get_rotation_quaternion()
 	st.angular_velocity = (q.get_axis() * q.get_angle() / h) if q.get_angle() > 1e-5 else Vector3.ZERO
+
+
+var crash_vis: CrashVisual
+var _knock_t := 0.0
+
+
+## Golpe en la chapa de un coche del tráfico
+func _knock(st: PhysicsDirectBodyState3D) -> void:
+	_knock_t -= st.step
+	if _knock_t > 0.0 or st.get_contact_count() == 0 or not CrashVisual.on(): return
+	var sum := Vector3.ZERO
+	var at := Vector3.ZERO
+	var total := 0.0
+	for i in st.get_contact_count():
+		var j := st.get_contact_impulse(i)
+		var k := j.length()
+		sum += j
+		total += k
+		at += to_local(st.get_contact_local_position(i)) * k
+	var dv := total / mass
+	if dv < 0.9: return
+	at /= total
+	_knock_t = 0.15
+	var push := (sum * global_basis).normalized() if sum.length_squared() > 0.01 else -at.normalized()
+	if push.y > 0.75 and at.y < 0.45: return
+	dent.call_deferred(Crash.make(at, push, 0.2, dv, v * 0.3))
+
+
+func dent(h: Array) -> void:
+	if crash_vis == null: crash_vis = CrashVisual.light(self, spec, view, Look.of(get_meta("look", {})))
+	crash_vis.strike(h)
 
 
 ## Deja de conducir: a partir de aquí manda la física

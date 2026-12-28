@@ -12,8 +12,10 @@ varying vec3 ln;
 void vertex() { lp = VERTEX; ln = NORMAL; }
 void fragment() {
 	float k = COLOR.a;
-	vec3 c = COLOR.rgb * COLOR.rgb;
 	float paint = step(0.9, k), glass = step(0.7, k) * (1.0 - paint);
+	float wear = clamp((COLOR.r - COLOR.g) * 1.15, 0.0, 1.0) * paint, bare = 0.0;      // chapa arañada
+	vec3 c = COLOR.rgb * COLOR.rgb;
+	if (paint > 0.5) c = vec3(COLOR.r * COLOR.r);
 	float hd = step(0.5, k) * step(k, 0.7), br = step(0.3, k) * step(k, 0.5);
 	float ndv = clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0);
 	vec3 pc = mix(color_edge, color, ndv);
@@ -25,9 +27,14 @@ void fragment() {
 		pc = mix(pc, ad.rgb, ad.a);
 		vec4 nb = livery_number(lp, ln);
 		pc = mix(pc, nb.rgb, nb.a);
+		if (wear > 0.02) {
+			vec2 wq = abs(ln.x) > 0.6 ? lp.zy : (abs(ln.y) > 0.6 ? lp.zx : lp.xy);
+			bare = smoothstep(0.80 - wear * 0.62, 0.86 - wear * 0.58, lv_n(wq * vec2(9.0, 70.0)) * 0.6 + lv_n(wq * vec2(37.0, 26.0)) * 0.4);
+			pc = mix(pc, vec3(0.22), bare);
+		}
 	}
 	ALBEDO = c * mix(vec3(1.0), pc, paint);
-	METALLIC = metallic * 0.6 * paint;
-	ROUGHNESS = mix(mix(0.75, 0.24, paint), 0.08, glass);
+	METALLIC = metallic * 0.6 * paint * (1.0 - bare);
+	ROUGHNESS = mix(mix(0.75, mix(0.24, 0.8, bare), paint), 0.08, glass);
 	EMISSION = vec3(0.75, 0.86, 1.0) * hd * head + vec3(1.0, 0.02, 0.006) * br * brake;
 }

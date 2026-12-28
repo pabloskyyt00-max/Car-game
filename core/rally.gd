@@ -287,9 +287,7 @@ static func service_job(part: String) -> Array:
 	var e := event()
 	var c := Career.car(int(e.uid))
 	var d := 0.0
-	if part == "wheels":
-		for w in c.dmg.wheels: d = maxf(d, float(w))
-	else: d = absf(float(c.dmg[part]))
+	d = Career.part_level(c, part)
 	if d < 0.005: return [0, 0, 0.0]
 	var need := maxf(1.0, MINUTES[part] * d / (1.0 + Team.perk("service")))
 	var k := clampf(float(e.left) / need, 0.0, 1.0)
@@ -304,6 +302,9 @@ static func service(part: String) -> bool:
 	var c := Career.car(int(e.uid))
 	if part == "wheels": c.dmg.wheels = c.dmg.wheels.map(func(w: Variant) -> float: return float(w) * (1.0 - j[2]))
 	else: c.dmg[part] = float(c.dmg[part]) * (1.0 - j[2])
+	if part == "aero" and c.has("hits"):      # si no da tiempo a todo, se enderezan los golpes que quepan
+		c.hits = (c.hits as Array).slice(0, int(ceilf(c.hits.size() * (1.0 - j[2]) - 0.001)))
+		if c.hits.is_empty(): c.erase("hits")
 	e.left = maxi(0, int(e.left) - int(j[0]))
 	SaveGame.save_game()
 	return true

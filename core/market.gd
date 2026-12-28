@@ -47,6 +47,8 @@ static func checked(v: Variant) -> Dictionary:
 	o.invested = int(_num(v.get("invested"), 0, sp.price * 2.0 + 200000.0))
 	if o.invested == 0: o.erase("invested")
 	_hurt(o.dmg, v.get("dmg"))
+	o.hits = Crash.checked(v.get("hits"))
+	if o.hits.is_empty(): o.erase("hits")
 	var e: Variant = v.get("eng", "")
 	if e is String and Engines.exists(e) and Engines.why_not(sp.id, e) == "":
 		o.eng = e
@@ -58,7 +60,7 @@ static func checked(v: Variant) -> Dictionary:
 	if l is Dictionary:
 		var q := Look.checked(l)
 		o.look = {}
-		for k in q: if not k in ["plate", "art", "ads", "eng", "paint", "rally"] and q[k] != Look.DEF[k]: o.look[k] = q[k]
+		for k in q: if not k in ["plate", "art", "ads", "eng", "paint", "rally", "hits"] and q[k] != Look.DEF[k]: o.look[k] = q[k]
 		if o.look.is_empty(): o.erase("look")
 	var r: Variant = v.get("rally")
 	if r is Dictionary and RallyKit.why_not(sp) == "":

@@ -161,6 +161,7 @@ func build(c: Dictionary) -> void:
 	Settings.changed.connect(apply_settings)
 	_set_lights(atmo.night > 0.3 or atmo.rain > 0.3)
 	_make_replay()
+	if CrashVisual.on(): CrashVisual.of(player.visual).warm()
 	loading.emit("Compilando sombreadores", 0.97)
 	for i in 3: await get_tree().process_frame
 	ready_to_run = true
@@ -201,6 +202,7 @@ func _net_enter(id: int) -> void:
 	cars.append(c)
 	add_child(c)
 	fx.add_car(c)
+	_pay_dents(id)
 
 
 ## Hueco en la carretera justo detrás de otro jugador

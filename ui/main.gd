@@ -1296,6 +1296,7 @@ func _tab_driving(c: Container) -> void:
 	_s_toggle(c, "Ayuda de derrape", "drift_aid", "En las pruebas de derrape pides ángulo con el volante y las ruedas delanteras se colocan solas.")
 	_s_toggle(c, "Trazada recomendada", "racing_line", "Verde: a fondo. Rojo: frena.")
 	_s_toggle(c, "Daños", "damage", "Los golpes afectan a motor, cambio, aerodinámica y dirección.")
+	_s_toggle(c, "Golpes a la vista", "dents", "La chapa se hunde, los cristales se rompen y las piezas se sueltan. Con los daños activados se queda así hasta que lo repares.")
 	_s_toggle(c, "Desgaste de neumáticos", "wear")
 	_s_toggle(c, "Fantasma en contrarreloj", "ghost")
 	_s_toggle(c, "Voz del copiloto", "codriver", "En los tramos de rally te canta las curvas antes de llegar.")

@@ -20,6 +20,7 @@ var reel: Array = []          ## mejores momentos: [[desde, hasta, a cámara len
 var clock := 0.0
 var _k := 0
 var _tick := 0
+var _dk := 0                  ## golpes de la cinta que ya se ven
 var _ids := {}                ## coche -> número
 var _small := {}              ## coche del tráfico -> número
 var _next := 1
@@ -59,7 +60,9 @@ func _id(c: Car) -> int:
 	_next += 1
 	_ids[c] = n
 	tape.actors[n] = {"car": c.spec.id, "look": c.visual.look.duplicate(true), "name": c.driver_name, "tune": c.get_meta("tune", {}), "me": c == game.player, "cop": -1}
+	tape.actors[n].look.hits = c.hits().duplicate(true)
 	c.collided.connect(func(dv: float, p: Vector3) -> void: _bump(n, dv, p))
+	c.dented.connect(func(h: Array) -> void: if not on and not alone and clock <= _stop: tape.dents.append([clock, n, h.duplicate()]))
 	c.tree_exited.connect(func() -> void: _ids.erase(c), CONNECT_ONE_SHOT)
 	return n
 
@@ -237,7 +240,7 @@ func _hold(c: Car, back: bool) -> void:
 		for w in c.wheels: ws.append([w.omega, w.angle, w.steer, w.compression, w.contact, w.slip, w.slide_v, w.surface])
 		_was[c] = {"xf": c.global_transform, "v": c.linear_velocity, "w": c.angular_velocity, "frz": c.freeze, "mode": c.freeze_mode, "lay": c.collision_layer, "msk": c.collision_mask, "vis": c.visible,
 			"lights": c.visual.lights_on, "gear": c.gear, "om": c.engine_omega, "thr": c.throttle_eff, "brk": c.input.brake, "st": c.steer_state, "fc": c.frozen_controls, "cut": c.fuel_cut, "nos": c.nos_on, "boost": c.boost,
-			"eng": c.damage.engine, "ws": ws, "pp": c.is_physics_processing(), "p": c.is_processing(), "int": c.physics_interpolation_mode, "dirt": c.visual.dirt, "speed": c.speed}
+			"eng": c.damage.engine, "ws": ws, "pp": c.is_physics_processing(), "p": c.is_processing(), "int": c.physics_interpolation_mode, "dirt": c.visual.dirt, "speed": c.speed, "hits": c.hits().duplicate(true)}
 	c.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 	c.freeze = true
 	c.collision_layer = 0
@@ -291,6 +294,7 @@ func close() -> void:
 		c.speed = q.speed
 		c.damage.engine = q.eng
 		c.visual.dirt = q.dirt
+		if CrashVisual.on() and c.hits() != q.hits: CrashVisual.of(c.visual).restore(q.hits)
 		if c.visual.lights_on != q.lights: c.visual.set_lights(q.lights)
 		for i in 4:
 			var w := c.wheels[i]
@@ -353,6 +357,8 @@ func seek(v: float) -> void:
 	t = clampf(v, a, b)
 	_chunk = {}
 	game.fx.clear()
+	if is_instance_valid(Bits._now): Bits._now.sweep()
+	_dent()
 	_past()
 	_pose(0.0)
 	for n in _nodes: (_nodes[n] as Car).reset_physics_interpolation()
@@ -470,8 +476,29 @@ func _process(dt: float) -> void:
 	game.fx.set_physics_process(r > 0.0)
 	if r <= 0.0: game.fx.quiet()
 	_pose(t - was)
+	if _dk < tape.dents.size() and float(tape.dents[_dk][0]) <= t or _dk > 0 and float(tape.dents[_dk - 1][0]) > t: _dent(r > 0.0 and r <= 1.0)
 	if r > 0.0 and r <= 1.0: for e in tape.events: if e[1] == "golpe" and float(e[0]) > was and float(e[0]) <= t and _nodes.has(int(e[3])):
 		(_nodes[int(e[3])] as Car).audio._on_hit(float(e[4]), Vector3.ZERO)
+
+
+## La chapa de cada coche, como estaba en el segundo t. live: ha pasado ahora mismo, así que saltan trozos.
+func _dent(live := false) -> void:
+	if not CrashVisual.on(): return
+	var k := 0
+	while k < tape.dents.size() and float(tape.dents[k][0]) <= t: k += 1
+	if live and k > _dk and k - _dk < 6:
+		for i in range(_dk, k):
+			var c: Car = _nodes.get(tape.dents[i][1])
+			if c: CrashVisual.of(c.visual).strike((tape.dents[i][2] as Array).duplicate())
+		_dk = k
+		return
+	_dk = k
+	var now := {}
+	for n in _nodes: now[n] = (tape.actors[n].look.get("hits", []) as Array).duplicate(true) if tape.actors.has(n) else []
+	for i in k: if now.has(tape.dents[i][1]): Crash.add(now[tape.dents[i][1]], (tape.dents[i][2] as Array).duplicate())
+	for n in _nodes:
+		var c: Car = _nodes[n]
+		if c.hits() != now[n]: CrashVisual.of(c.visual).restore(now[n])
 
 
 ## Pone a cada coche donde estaba en el segundo t

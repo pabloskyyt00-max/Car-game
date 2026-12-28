@@ -118,10 +118,7 @@ func _repair(v: VBoxContainer, c: Dictionary, _s: VehicleSpec) -> void:
 	var uid := int(c.uid)
 	var effect := {"engine": "Pierde potencia", "gearbox": "Cambia más despacio", "aero": "Menos carga y más resistencia al aire", "suspension": "La dirección tira hacia un lado", "wheels": "Menos agarre en esa rueda"}
 	for p in Career.PARTS + [["wheels", "Llantas y bujes", 0, 0]]:
-		var d := 0.0
-		if p[0] == "wheels":
-			for w in c.dmg.wheels: d = maxf(d, float(w))
-		else: d = absf(float(c.dmg[p[0]]))
+		var d := Career.part_level(c, p[0])
 		var h := HBoxContainer.new()
 		h.custom_minimum_size.y = 76
 		var bar := Kit.bar(p[1], "Perfecto" if d < 0.005 else "%d %%" % roundi(d * 100.0), 1.0 - d, _health(d))

@@ -351,8 +351,7 @@ func _service(c: Container, car: Dictionary, e: Dictionary) -> void:
 	for p in Career.PARTS + [["wheels", "Llantas y bujes", 0, 0]]:
 		var j := Rally.service_job(p[0])
 		var d := 0.0
-		if p[0] == "wheels": for x in car.dmg.wheels: d = maxf(d, float(x))
-		else: d = absf(float(car.dmg[p[0]]))
+		d = Career.part_level(car, p[0])
 		if d < 0.005: continue
 		any = true
 		var h := HBoxContainer.new()

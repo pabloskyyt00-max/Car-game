@@ -1,6 +1,7 @@
 class_name Car
 extends VehicleBody
 ## Coche completo: físicas + aspecto + sonido + colisionador.
+signal dented(h: Array)      ## un golpe que ha dejado marca (ver Crash)
 var visual: CarVisual
 var audio: CarAudio
 var driver_name := ""
@@ -47,7 +48,10 @@ static func fill(c: Car, vehicle_id: String, look: Variant, player: bool, dname:
 	c.visual = CarVisual.new()
 	c.add_child(c.visual)
 	c.visual.setup(c, look, player)
+	c.mended.connect(func() -> void: if c.visual.crash: c.visual.crash.clear())
 	if not sound: return c
+	c.collided.connect(c._crumple)
+	c.rubbed.connect(c._scrape)
 	c.audio = CarAudio.new()
 	c.add_child(c.audio)
 	c.audio.setup(c, player)
@@ -55,6 +59,38 @@ static func fill(c: Car, vehicle_id: String, look: Variant, player: bool, dname:
 	c.add_child(ef)
 	ef.setup(c)
 	return c
+
+
+## La física dice dónde y con cuánta fuerza; de ahí sale la abolladura
+func _crumple(dv: float, at: Vector3) -> void:
+	if dv < 0.7 or not CrashVisual.on(): return
+	if hit_push.y > 0.75 and at.y < 0.45: return      # los bajos no se ven
+	dent(Crash.make(at, hit_push, hit_wide, dv, hit_rub, spec.armour))
+
+
+## Deja un golpe en la carrocería y avisa a quien lo tenga que contar
+func dent(h: Array) -> void:
+	CrashVisual.of(visual).strike(h)
+	dented.emit(h)
+
+
+var _scuff_t := 0.0
+
+
+## Roce: chispas, y la pintura que se va quedando en el muro
+func _scrape(at: Vector3, v: float) -> void:
+	if not visual.visible: return
+	var b := Bits.of(self)
+	if b and v > 9.0: b.sparks.call_deferred(global_transform * at, global_basis * hit_push, linear_velocity, clampi(int(v / 9.0), 1, 5))
+	var now := Time.get_ticks_msec() * 0.001
+	if now - _scuff_t < 0.6 or hit_push.y > 0.6 or not CrashVisual.on(): return
+	_scuff_t = now
+	var h := Crash.make(at, hit_push, hit_wide, 0.0, v)
+	dent.call_deferred(h)
+
+
+## Golpes que lleva encima
+func hits() -> Array: return visual.crash.hits if visual and visual.crash else []
 
 
 static var _profiles := {}      ## el cálculo tarda unas décimas: se comparte entre coches iguales

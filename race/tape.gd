@@ -10,6 +10,7 @@ const VERSION := 1
 enum { LIGHTS = 1, FROZEN = 2, CUT = 4, NOS = 8, BLOWN = 16, SIREN = 32, HID = 64 }
 var actors := {}              ## número -> {car, look, name, tune, me, cop}
 var extras := {}              ## número -> {car, look} del tráfico
+var dents: Array = []         ## golpes en la chapa: [segundo, coche, golpe]
 var events: Array = []        ## [segundo, clase, texto, coche, fuerza]
 var info := {}                ## circuito o mundo, fecha, resultado
 var chunks: Array = []        ## {t, ids, d, xids, x, sky}
@@ -198,6 +199,9 @@ func slice(a: float, b: float) -> Tape:
 	r.actors = actors.duplicate(true)
 	r.extras = extras.duplicate(true)
 	r.info = info.duplicate(true)
+	for q in dents:
+		if float(q[0]) < a and r.actors.has(q[1]): Crash.add(r.actors[q[1]].look.hits, (q[2] as Array).duplicate())      # con esos ya sale
+		elif float(q[0]) <= b: r.dents.append(q.duplicate(true))
 	r.events = events.filter(func(e: Array) -> bool: return float(e[0]) >= a and float(e[0]) <= b).duplicate(true)
 	r.chunks = chunks.filter(func(c: Dictionary) -> bool: return float(c.t) + 1.0 >= a and float(c.t) <= b)
 	var used := {}
@@ -207,7 +211,7 @@ func slice(a: float, b: float) -> Tape:
 
 
 func raw() -> PackedByteArray:
-	return var_to_bytes({"v": VERSION, "info": info, "actors": actors, "extras": extras, "events": events, "chunks": chunks})
+	return var_to_bytes({"v": VERSION, "info": info, "actors": actors, "extras": extras, "events": events, "dents": dents, "chunks": chunks})
 
 
 ## null si el archivo no es una cinta de esta versión
@@ -220,5 +224,6 @@ static func from_bytes(b: PackedByteArray, n: int) -> Tape:
 	r.actors = d.actors
 	r.extras = d.extras
 	r.events = d.events
+	r.dents = d.get("dents", [])
 	r.chunks = d.chunks
 	return r

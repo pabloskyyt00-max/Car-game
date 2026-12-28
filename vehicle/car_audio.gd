@@ -13,6 +13,7 @@ var kerb: AudioStreamPlayer3D
 var gravel: AudioStreamPlayer3D
 var shot: AudioStreamPlayer3D
 var hit: AudioStreamPlayer3D
+var _smash: AudioStreamPlayer3D
 var turbo: AudioStreamPlayer3D
 var nitro: AudioStreamPlayer3D
 var _blew := false
@@ -159,6 +160,18 @@ func _on_hit(dv: float, at: Vector3) -> void:
 	hit.volume_db = clampf(linear_to_db(dv / 6.0), -22.0, 4.0)
 	hit.pitch_scale = randf_range(0.88, 1.1) * slow
 	hit.play()
+
+
+## Cristales que se rompen y piezas que caen
+func smash(what: String, at: Vector3, k: float) -> void:
+	var s := load(D + what + ".wav")
+	if s == null: return
+	if _smash == null: _smash = _mk(null, "Efectos", 12.0)
+	_smash.stream = s
+	_smash.position = at
+	_smash.volume_db = linear_to_db(clampf(k, 0.05, 1.0))
+	_smash.pitch_scale = randf_range(0.9, 1.12) * slow
+	_smash.play()
 
 
 ## Cuánto suena el bucle grabado a r cuando el motor gira a rpm

@@ -9,7 +9,9 @@ uniform float inside = 0.0;        // 1 = la cámara está en el habitáculo
 uniform float speed = 0.0;
 uniform sampler2D drops : filter_linear_mipmap, repeat_enable;
 varying vec3 lp;
-void vertex() { lp = VERTEX; }
+varying vec3 ln;
+#include "res://shaders/crack.gdshaderinc"
+void vertex() { lp = VERTEX; ln = NORMAL; }
 void fragment() {
 	float f = pow(1.0 - clamp(abs(dot(normalize(NORMAL), VIEW)), 0.0, 1.0), 4.0);
 	ALBEDO = tint;
@@ -27,6 +29,13 @@ void fragment() {
 		n += (max(d.a, 0.0) > 0.4 ? (d.xy - 0.5) : (d2.xy - 0.5)) * 1.8 * m;
 		a = max(a, m * 0.30);
 		ALBEDO = mix(tint, vec3(0.30, 0.33, 0.36), m * 0.4);
+	}
+	if (cracked) {
+		float k = crack(lp, normalize(ln));
+		if (k < 0.0) discard;
+		ALBEDO = mix(ALBEDO, vec3(0.80, 0.86, 0.86), k);
+		ROUGHNESS = mix(0.03, 0.5, k);
+		a = max(a, k * 0.85);
 	}
 	NORMAL_MAP = vec3(n, 1.0);
 	ALPHA = clamp(a, 0.0, 0.92);

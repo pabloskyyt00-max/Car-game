@@ -22,7 +22,13 @@ void fragment() {
 	c = mix(c, ad.rgb, ad.a);
 	vec4 nb = livery_number(lp, ln);
 	c = mix(c, nb.rgb, nb.a);
+	float wear = clamp((COLOR.r - COLOR.g) * 1.15, 0.0, 1.0), bare = 0.0;
+	if (wear > 0.02) {
+		vec2 wq = abs(ln.x) > 0.6 ? lp.zy : (abs(ln.y) > 0.6 ? lp.zx : lp.xy);
+		bare = smoothstep(0.80 - wear * 0.62, 0.86 - wear * 0.58, lv_n(wq * vec2(9.0, 70.0)) * 0.6 + lv_n(wq * vec2(37.0, 26.0)) * 0.4);
+		c = mix(c, vec3(0.22), bare);
+	}
 	ALBEDO = mix(c, vec3(0.16, 0.13, 0.10), dirt * low) * (0.4 + 0.6 * ao);
-	METALLIC = metallic * 0.6 * (1.0 - 0.75 * ar.a);
-	ROUGHNESS = 0.22;
+	METALLIC = metallic * 0.6 * (1.0 - 0.75 * ar.a) * (1.0 - bare);
+	ROUGHNESS = mix(0.22, 0.8, bare);
 }

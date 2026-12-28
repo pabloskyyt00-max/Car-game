@@ -8,7 +8,7 @@ signal ended                                      ## el anfitrión devuelve a to
 signal state(id: int, data: PackedByteArray, at: int)
 signal game_msg(from: int, kind: int, data: Dictionary)
 
-enum { STATE, HELLO, WELCOME, REFUSE, LIST, ROOM, ME, START, READY, GO, PING, PONG, FINISH, FIN, RESULTS, KICK, END, AWAY, LAP, VOTE }      ## tipos de mensaje
+enum { STATE, HELLO, WELCOME, REFUSE, LIST, ROOM, ME, START, READY, GO, PING, PONG, FINISH, FIN, RESULTS, KICK, END, AWAY, LAP, VOTE, DENT }      ## tipos de mensaje
 enum Play { ROAM, RACE, FREE, STAGE }            ## paseo por el mundo abierto, carrera, entrenamiento libre y tramo de rally
 enum Phase { OFF, CONNECTING, LOBBY }
 const MAX := 8
@@ -55,6 +55,7 @@ var _bye: Array = []
 var _url := SERVER
 var _go := {}
 var votes := {}                                   ## el coche más votado en una quedada: quién -> a quién
+var _dents := {}                                  ## golpes que lleva cada coche en esta partida, en el anfitrión
 var _laps := {}                                   ## mejores vueltas de un entrenamiento, en el anfitrión
 var _times := {}                                  ## llegadas que ha recibido el anfitrión
 var _end_at := INF
@@ -517,12 +518,14 @@ func _host_got(from: int, kind: int, d: Dictionary) -> void:
 			else: _send(from, GO, _go)
 			for id in _laps: _send(from, LAP, _laps[id])
 			if votes.size(): _send(from, VOTE, {"votes": votes})
+			for id in _dents: _send(from, DENT, {"id": id, "all": _dents[id]})
 		AWAY:
 			if d.has("bye"): _drop(from)
 			else: _mark(from, 0)
 		FINISH: _arrival(from, d)
 		LAP: _lap_in(from, d)
 		VOTE: _vote_in(from, d)
+		DENT: _dent_in(from, d)
 
 
 func _guest_got(kind: int, d: Dictionary) -> void:
@@ -550,7 +553,7 @@ func _guest_got(kind: int, d: Dictionary) -> void:
 			cfg = _clean_cfg(_room_cfg(d))
 			running = true
 			if cfg.order.has(me): started.emit(cfg)
-		GO, FIN, RESULTS, LAP: game_msg.emit(1, kind, d)
+		GO, FIN, RESULTS, LAP, DENT: game_msg.emit(1, kind, d)
 		VOTE:
 			votes = _clean_votes(d.get("votes"))
 			game_msg.emit(1, VOTE, {})
@@ -668,6 +671,7 @@ func my_ride() -> Dictionary:
 
 
 func _mark(id: int, n: int) -> void:
+	if n == 0: _dents.erase(id)
 	if not players.has(id) or int(players[id].game) == n: return
 	players[id].game = n
 	if n == 0:
@@ -689,6 +693,7 @@ func start_game() -> void:
 	if cfg.play == Play.STAGE: cfg.stage = String(room.stage)
 	_loaded.clear()
 	_laps.clear()
+	_dents.clear()
 	votes.clear()
 	_times.clear()
 	_go = {}
@@ -755,6 +760,28 @@ func send_lap(t: float) -> void:
 func send_vote(to: int) -> void:
 	if is_host(): _vote_in(1, {"to": to})
 	else: _send(1, VOTE, {"to": to})
+
+
+## Un golpe en mi coche, para que los demás lo vean igual. Sin golpe: lo acabo de reparar.
+func send_dent(h: Array) -> void:
+	if is_host(): _dent_in(1, {"h": h})
+	else: _send(1, DENT, {"h": h})
+
+
+func _dent_in(id: int, d: Dictionary) -> void:
+	if not running or not in_game(id) or not d.get("h") is Array: return
+	var o := {"id": id}
+	if (d.h as Array).is_empty():
+		_dents[id] = []
+		o.all = []
+	else:
+		var l := Crash.checked([d.h])
+		if l.is_empty(): return
+		if not _dents.has(id): _dents[id] = Look.of(ride(id).look).hits.duplicate(true)
+		Crash.add(_dents[id], l[0].duplicate())
+		o.h = l[0]
+	_send(0, DENT, o)
+	game_msg.emit(1, DENT, o)
 
 
 func _vote_in(id: int, d: Dictionary) -> void:

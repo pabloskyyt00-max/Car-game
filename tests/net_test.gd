@@ -526,3 +526,50 @@ func _andar() -> void:
 	g.foot.toggle()
 	ok(await until(func() -> bool: return g.foot.state == OnFoot.CAR, 6.0), "arriba")
 	await until(func() -> bool: return not Net.active(), 20.0)
+
+
+## Uno se pega un golpe, otro llega más tarde y todos ven el mismo coche abollado; al repararlo, todos lo ven entero
+func _golpes() -> void:
+	var tag := "golpe"
+	if arg.has("tarde"):
+		ok(await until(func() -> bool: return Net.running, 10.0), "hay un paseo en marcha")
+		for i in 4: await get_tree().process_frame
+		_press("Entrar en el paseo")
+	elif Net.is_host():
+		Net.set_room("mode", 0)
+		Net.set_room("start", 1)
+		_press("Empezar")
+	ok(await until(func() -> bool: return m.game != null and m.game.ready_to_run, 60.0), "paseo cargado")
+	var g: Roam = m.game
+	if g == null: return
+	if arg.has("pega"):
+		await until(func() -> bool: return g.mates.size() >= 1, 30.0)
+		await get_tree().create_timer(3.0).timeout
+		var sp := g.player.spec
+		var pan := ZoneMap.panels(sp.id)
+		for v in [6.0, 7.0]:
+			g.player.dent(Crash.make(Vector3(0.1, 0.5, float(pan.bz[0]) + 0.05), Vector3(0, 0, 1), 0.5, v, 2.0))
+			await get_tree().create_timer(1.0).timeout
+		g.player.dent(Crash.make(Vector3(-0.85, 0.6, -0.1), Vector3(1, 0, 0), 0.2, 5.0, 2.0))
+		ok(g.player.hits().size() == 2, "llevo %d golpes" % g.player.hits().size())
+		await until(func() -> bool: return g.mates.size() >= int(arg.gente) - 1, 50.0)
+		await get_tree().create_timer(12.0).timeout
+		g.player.repair()
+		ok(g.player.hits().is_empty(), "reparado")
+		await until(func() -> bool: return not Net.active(), 25.0)
+		return
+	# los demás buscan al del golpe
+	var who := [null]
+	ok(await until(func() -> bool:
+		for c: RemoteCar in g.mates.values(): if c.hits().size() == 2: who[0] = c
+		return who[0] != null, 70.0), "veo el coche abollado (%s)" % tag)
+	if who[0] == null: return
+	var c: RemoteCar = who[0]
+	ok(await until(func() -> bool: return int(c.visual.crash.state.front) == 2, 8.0), "sin el parachoques: %s" % c.visual.crash.state)
+	ok(await until(func() -> bool: return int(c.visual.crash.state.pane[2]) == 2, 8.0), "y sin la ventanilla")
+	ok(await until(func() -> bool: return c.hits().is_empty(), 60.0), "y luego, reparado")
+	ok(c.visual.crash.sheets.is_empty(), "sin rastro")
+	if Net.is_host():
+		await get_tree().create_timer(3.0).timeout
+		Net.leave()
+	else: await until(func() -> bool: return not Net.active(), 20.0)

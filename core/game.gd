@@ -38,7 +38,7 @@ var held := false            ## menú abierto en una partida en red: el mundo si
 var mates := {}              ## id -> coche de otra persona
 var _seen := {}
 var _send_n := 0
-var _more := {"toots": 0, "hits": 0}      ## lo que se cuenta de mí a los demás, además del coche
+var _more := {"toots": 0}      ## lo que se cuenta de mí a los demás, además del coche
 var _toot_t := 0.0
 var mirror: LiveMirror
 var replay: Replay           ## graba la partida y la vuelve a poner
@@ -189,6 +189,7 @@ func build(c: Dictionary) -> void:
 		talker.setup(session)
 	_set_lights(atmo.night > 0.3 or atmo.rain > 0.3)
 	_make_replay()
+	if CrashVisual.on(): CrashVisual.of(player.visual).warm()
 	loading.emit("Compilando sombreadores", 0.97)
 	for i in 3: await get_tree().process_frame
 	ready_to_run = true
@@ -253,11 +254,40 @@ func _net_begin() -> void:
 	if not online: return
 	Net.state.connect(_on_state_in)
 	Net.changed.connect(_net_sync)
+	Net.game_msg.connect(_on_dent)
+	player.dented.connect(Net.send_dent)
+	player.mended.connect(func() -> void: Net.send_dent([]))
 	_net_sync()
 
 
 func _on_state_in(id: int, b: PackedByteArray, at: int) -> void:
 	if mates.has(id): mates[id].push(b, at)
+
+
+## Golpes de los demás: los cuenta el dueño de cada coche
+func _on_dent(_from: int, kind: int, d: Dictionary) -> void:
+	if kind != Net.DENT or not CrashVisual.on(): return
+	var id := int(d.get("id", 0))
+	var c: RemoteCar = mates.get(id)
+	if d.has("all"):
+		if c: CrashVisual.of(c.visual).restore(Crash.checked(d.all))
+		else: _owed[id] = Crash.checked(d.all)
+		return
+	for h in Crash.checked([d.get("h")]):
+		if c: CrashVisual.of(c.visual).strike(h)
+		elif _owed.has(id): Crash.add(_owed[id], h)
+		elif Net.players.has(id):
+			_owed[id] = Look.of(Net.ride(id).look).hits.duplicate(true)
+			Crash.add(_owed[id], h)
+
+
+var _owed := {}      ## golpes de quien todavía no ha terminado de aparecer
+
+
+func _pay_dents(id: int) -> void:
+	if not _owed.has(id): return
+	CrashVisual.of(mates[id].visual).restore(_owed[id])
+	_owed.erase(id)
 
 
 ## Quién sigue en la partida. En carrera los coches salen de la parrilla; en el mundo abierto se entra y se sale cuando se quiere.
@@ -286,10 +316,12 @@ func _net_enter(id: int) -> void:
 	cars.append(c)
 	add_child(c)
 	fx.add_car(c)
+	_pay_dents(id)
 
 
 func _net_drop(id: int) -> void:
 	var c: RemoteCar = mates[id]
+	_owed.erase(id)
 	if session: session.call("drop", id)
 	mates.erase(id)
 	cars.erase(c)
@@ -382,6 +414,7 @@ func _pick_rivals(me: VehicleSpec, n: int, rng: RandomNumberGenerator) -> Array:
 
 
 func _exit_tree() -> void:
+	Crumple.forget()
 	SaveGame.data.stats.time = float(SaveGame.data.stats.time) + _secs
 	if ready_to_run and not cfg.trial:
 		if cfg.has("same"): Career.add_km(int(cfg.uid), _km)      # las ruedas y los golpes los paga la organización

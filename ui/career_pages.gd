@@ -158,6 +158,7 @@ func page_rewards() -> void:
 		var now: Car = m.game.player
 		var tmp := car.duplicate(true)
 		tmp.dmg = now.damage.duplicate()
+		if now is Car and CrashVisual.on(): tmp.hits = (now as Car).hits().duplicate(true)
 		tmp.dmg.wheels = now.wheels.map(func(w: WheelState) -> float: return w.damage)
 		var cost := Career.repair_cost(tmp) if now.damage_enabled else 0
 		if cost > 0: m._fact(c, "Reparar el coche costaría", Career.fmt(cost), Color(1.0, 0.72, 0.2))

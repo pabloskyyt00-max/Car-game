@@ -14,6 +14,7 @@ var open := 0.0
 var target := 0.0
 var _was: Array = []            ## [malla, superficie, material] de antes
 var _far := 0.0
+var bare := false               ## se ha caído la tapa: solo queda el vano con su motor
 
 
 # --- Medidas (también las usa el taller) ------------------------------------------------------------------------------------
@@ -60,6 +61,7 @@ static func cannot(id: String, l: Dictionary) -> String:
 	var s := VehicleSpec.peek(id)
 	var pn := ZoneMap.panels(id)
 	if NONE.has(id): return NONE[id]
+	if zone_of(s) == 3 and int(Crash.state(l.get("hits", []), id).hood) > 0: return "El capó está destrozado" if CrashVisual.on() else ""
 	if pn.is_empty(): return "No tiene capó"
 	if zone_of(s) == 3:
 		if not pn.get("h"): return "No tiene capó"
@@ -99,10 +101,30 @@ static func raise(v: CarVisual, s: VehicleSpec, up: bool, now := false) -> HoodK
 		k = HoodKit.new()
 		v.add_child(k)
 		k.fit(v, s)
+	if k.bare: return k
 	k.target = 1.0 if up else 0.0
 	if now: k.open = k.target
 	k._pose()
 	k.set_process(not now)
+	return k
+
+
+## El vano a la vista de un coche que ha perdido el capó en un golpe
+static func lay(v: CarVisual, s: VehicleSpec) -> HoodKit:
+	var k := HoodKit.new()
+	k.bare = true
+	v.add_child(k)
+	k.vis = v
+	k.sp = s
+	k.p = {"id": s.id, "old_paint": int(v.look.paint), "parts": {}}
+	k.pan = ZoneMap.panels(s.id)
+	k.zone = 3
+	k._far = 0.0 if v.far == null else CarVisual.far_dist()
+	k._build_bay()
+	for b in k.beams: b.visible = false
+	if engine_at(s, k.pan) < 0.0 and packs(s.id, v.look).all(Packs.has): k._motor()
+	k.set_process(false)
+	k.tree_exiting.connect(func() -> void: for n in [k.bay, k.rig]: if n: n.queue_free())
 	return k
 
 
@@ -125,7 +147,7 @@ func fit(v: CarVisual, s: VehicleSpec) -> void:
 	var sc: Node3D = vis.get_child(1 if vis.far else 0)
 	for m: MeshInstance3D in sc.find_children("*", "MeshInstance3D", true, false):
 		if m.get_parent() in vis.spins or m.is_queued_for_deletion() or not m.is_visible_in_tree(): continue
-		if String(m.name) in ["Interior", "SteeringWheel", "PedalAccel", "PedalBrake", "Wipers"]: continue
+		if String(m.get_meta("part", m.name)) in ["Interior", "SteeringWheel", "PedalAccel", "PedalBrake", "Wipers"]: continue
 		var tr := _to_car(m, vis)
 		if not _near(tr * m.mesh.get_aabb()): continue
 		for i in m.mesh.get_surface_count():

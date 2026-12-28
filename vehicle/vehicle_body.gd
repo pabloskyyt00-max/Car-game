@@ -12,6 +12,8 @@ signal gear_changed(gear: int)
 signal landed(dv: float)      ## caída de un salto: velocidad con la que toca el suelo
 var asleep := false          ## aparcado, sin nadie dentro: motor parado
 signal collided(strength: float, local_pos: Vector3)
+signal rubbed(local_pos: Vector3, v: float)      ## roza contra algo: a qué velocidad
+signal mended                                    ## recién reparado
 
 const SUB := 4
 const MF_C := 1.45
@@ -172,6 +174,7 @@ func repair() -> void:
 	for k in damage: damage[k] = 0.0
 	strain = 0.0
 	for w in wheels: w.damage = 0.0
+	mended.emit()
 
 
 func fit_new_tyres() -> void:
@@ -782,17 +785,41 @@ func _apply_aero(xf: Transform3D, vel: Vector3, fwd: Vector3, up: Vector3) -> vo
 	apply_force(-up * qf * spec.cla_rear * (1.0 - 0.35 * da), xf.basis * Vector3(0, 0.3, spec.rear_z))
 
 
+## Del último golpe: hacia dónde ha empujado (en coordenadas del coche), cuánto abarcaba y a qué velocidad rozaba
+var hit_push := Vector3.ZERO
+var hit_wide := 0.0
+var hit_rub := 0.0
+var _rub_t := 0.0
+
+
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
-	if state.get_contact_count() == 0: return
+	var m := state.get_contact_count()
+	if m == 0: return
 	var total := 0.0
 	var at := Vector3.ZERO
-	for i in state.get_contact_count():
-		var imp := state.get_contact_impulse(i).length()
+	var push := Vector3.ZERO
+	var pts := PackedVector3Array()
+	for i in m:
+		var j := state.get_contact_impulse(i)
+		var imp := j.length()
+		var p := to_local(state.get_contact_local_position(i))
 		total += imp
-		at += to_local(state.get_contact_local_position(i)) * imp
+		at += p * imp
+		push += j
+		if imp > 0.0: pts.append(p)
 	if total <= 0.0: return
 	at /= total
 	var dv := total / mass
+	hit_push = (push * global_basis).normalized() if push.length_squared() > 0.01 else -at.normalized()
+	hit_wide = 0.0
+	for p in pts: hit_wide = maxf(hit_wide, Vector2(p.x - at.x, p.z - at.z).length())
+	var rel := state.get_velocity_at_local_position(state.get_contact_local_position(0) - state.transform.origin) - state.get_contact_collider_velocity_at_position(0)
+	var out := state.get_contact_local_normal(0)
+	hit_rub = (rel - out * rel.dot(out)).length()
+	_rub_t -= state.step
+	if hit_rub > 6.0 and dv > 0.01 and _rub_t <= 0.0:
+		_rub_t = 0.05
+		rubbed.emit(at, hit_rub)
 	if dv > 0.35 and _hit_cooldown <= 0.0:
 		_hit_cooldown = 0.12
 		collided.emit(dv, at)

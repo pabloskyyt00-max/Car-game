@@ -69,6 +69,9 @@ var rims: Array[MeshInstance3D] = []
 var kit: Node3D
 var _carbon: ShaderMaterial
 var _mats := {}
+var model: Node3D          ## la escena del coche completo
+var crash: CrashVisual     ## golpes de la carrocería, si tiene
+var _lamp_out := [0, 0, 0, 0]
 var _rim0 := {}            ## llanta de serie: malla y materiales
 
 
@@ -91,11 +94,13 @@ func setup(car: VehicleBody, look_: Variant, player: bool) -> void:
 	if solid_far:
 		_build_contact()
 		_build_lights()
+		_worn()
 		return
 	_gen = vis.gen
 	_column = Vector3(vis.column[0], vis.column[1], vis.column[2])
 	var sc: Node3D = (load(car.spec.scene_path) as PackedScene).instantiate()
 	add_child(sc)
+	model = sc
 	var mats := _materials()
 	_mats = mats
 	for m in sc.find_children("*", "MeshInstance3D", true, false):
@@ -144,6 +149,18 @@ func setup(car: VehicleBody, look_: Variant, player: bool) -> void:
 		dash = CarDash.new()
 		add_child(dash)
 		dash.setup(self)
+	_worn()
+
+
+## Los golpes con los que sale del garaje
+func _worn() -> void:
+	if look.hits.size() > 0 and CrashVisual.on(): CrashVisual.of(self).restore(look.hits)
+
+
+## Faros y pilotos rotos: [delantero izq., dcho., trasero izq., dcho.]
+func dim(l: Array) -> void:
+	_lamp_out = l
+	set_lights(lights_on)
 
 
 ## De cerca se ve el modelo completo y de lejos el de dos mallas
@@ -174,6 +191,7 @@ func set_look(l: Dictionary, first := false) -> void:
 	var old := look
 	look = l
 	var sp := body.spec
+	var kit0 := kit
 	if far: far.set_look(sp, l)
 	if solid_far: return
 	Look.apply(paint_mat, l, sp)
@@ -205,6 +223,9 @@ func set_look(l: Dictionary, first := false) -> void:
 			add_child(kit)
 	if (first and not l.rally.is_empty()) or (not first and old.rally != l.rally): _fit_rally()
 	if first or old.plate != l.plate: _write_plate(l.plate)
+	if not first and CrashVisual.on():
+		if old.hits != l.hits: CrashVisual.of(self).restore(l.hits)
+		elif crash and crash.hits.size() > 0 and (kit != kit0 or old.rally != l.rally): crash.refit()
 
 
 ## Coches que ya traen su jaula en el modelo
@@ -545,7 +566,7 @@ var beams := true
 func set_beams(v: bool) -> void:
 	if beams == v: return
 	beams = v
-	for l in headlights: l.visible = lights_on and beams and not solid_far
+	for i in headlights.size(): headlights[i].visible = lights_on and beams and not solid_far and not _broken(i)
 	if pod_light: pod_light.visible = lights_on and beams
 
 
@@ -556,10 +577,15 @@ func set_beam_shadows(v: bool) -> void:
 		l.shadow_caster_mask = 0xFFFFFFFF & ~(LiveMirror.OWN | 2) if v else 0xFFFFFFFF
 
 
+## Los rivales llevan un solo foco: se apaga cuando no les queda ninguno
+func _broken(i: int) -> bool: return _lamp_out[i] == 1 if headlights.size() > 1 else _lamp_out[0] + _lamp_out[1] == 2
+
+
 func set_lights(v: bool) -> void:
 	lights_on = v
-	for l in headlights:
-		l.visible = v and beams and not solid_far
+	for i in headlights.size():
+		var l := headlights[i]
+		l.visible = v and beams and not solid_far and not _broken(i)
 		l.light_energy = (34.0 if _is_player else 20.0) * (1.5 if RenderingServer.get_current_rendering_method() == "gl_compatibility" else 1.0)      # WebGL: menos luces, algo más fuertes
 	if head_mat: head_mat.emission_energy_multiplier = 9.0 if v else 0.6
 	if pod_mat: pod_mat.emission_energy_multiplier = 11.0 if v else 0.25
@@ -581,7 +607,7 @@ func _physics_process(dt: float) -> void:
 	for i in 4:
 		var w := body.wheels[i]
 		hubs[i].position.y = w.anchor.y + w.compression
-		hubs[i].rotation.y = -w.steer
+		hubs[i].rotation = Vector3(0, -w.steer, signf(w.anchor.x) * w.damage * (0.15 + 0.035 * sin(w.angle)) if w.damage > 0.02 else 0.0)      # doblada, se cae hacia dentro y cabecea
 		spins[i].rotation.x = -w.angle
 		if w.contact and w.surface in [Surfaces.GRASS, Surfaces.GRAVEL, Surfaces.DIRT]: grit += absf(body.speed) * (0.35 if w.surface == Surfaces.DIRT else 1.0)
 	# Plano que pasa por la base de las cuatro ruedas

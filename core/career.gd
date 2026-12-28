@@ -218,6 +218,14 @@ static func price_scale(sp: VehicleSpec) -> float:
 	return clampf(0.85 + sp.price / 250000.0, 0.85, 2.2)
 
 
+## Cuánto le falta a una parte, de 0 a 1. La carrocería cuenta también las abolladuras y los arañazos.
+static func part_level(c: Dictionary, part: String) -> float:
+	var d := 0.0
+	if part == "wheels": for w in c.dmg.wheels: d = maxf(d, float(w))
+	else: d = absf(float(c.dmg[part]))
+	return maxf(d, Crash.level(Crash.checked(c.get("hits", [])))) if part == "aero" else d
+
+
 static func part_cost(c: Dictionary, part: String) -> int:
 	var sp := VehicleSpec.load_id(c.id)
 	if part == "wheels":
@@ -225,7 +233,7 @@ static func part_cost(c: Dictionary, part: String) -> int:
 		for w in c.dmg.wheels: t += (150.0 + sp.price * 0.008) * float(w)
 		return int(ceilf(t / 5.0) * 5.0)
 	for p in PARTS:
-		if p[0] == part: return int(ceilf((p[2] + (Engines.worth(c) if part == "engine" else float(sp.price)) * p[3]) * absf(float(c.dmg[part])) / 5.0) * 5.0)
+		if p[0] == part: return int(ceilf((p[2] + (Engines.worth(c) if part == "engine" else float(sp.price)) * p[3]) * part_level(c, part) / 5.0) * 5.0)
 	return 0
 
 
@@ -237,8 +245,7 @@ static func repair_cost(c: Dictionary) -> int:
 
 static func damage_level(c: Dictionary) -> float:
 	var m := 0.0
-	for p in PARTS: m = maxf(m, absf(float(c.dmg[p[0]])))
-	for w in c.dmg.wheels: m = maxf(m, float(w))
+	for p in PARTS + [["wheels"]]: m = maxf(m, part_level(c, p[0]))
 	return m
 
 
@@ -250,6 +257,7 @@ static func repair(uid: int, part := "all") -> bool:
 	if n <= 0 or not spend(n, "Reparación: " + VehicleSpec.peek(c.id).model): return false
 	for p in PARTS:
 		if part in ["all", p[0]]: c.dmg[p[0]] = 0.0
+	if part in ["all", "aero"]: c.erase("hits")
 	if part in ["all", "wheels"]: c.dmg.wheels = [0.0, 0.0, 0.0, 0.0]
 	SaveGame.save_game()
 	return true
@@ -369,12 +377,15 @@ static func store_condition(uid: int, v: VehicleBody, km: float) -> void:
 	if v.damage_enabled:
 		for k in v.damage: c.dmg[k] = snappedf(float(v.damage[k]), 0.001)
 		c.dmg.wheels = v.wheels.map(func(w: WheelState) -> float: return snappedf(w.damage, 0.001))
+		if v is Car and CrashVisual.on():
+			if (v as Car).hits().size(): c.hits = (v as Car).hits().duplicate(true)
+			else: c.erase("hits")
 	if v.wear_enabled or v.rough: c.sets[c.compound] = v.wheels.map(func(w: WheelState) -> float: return 1.0 if w.flat else snappedf(w.wear, 0.001))
 
 
 ## Coste de una parada en boxes: juego nuevo del mismo compuesto y reparación
 static func pit_cost(v: VehicleBody) -> int:
-	var tmp := {"id": v.spec.id, "dmg": v.damage.duplicate()}
+	var tmp := {"id": v.spec.id, "dmg": v.damage.duplicate(), "hits": (v as Car).hits() if v is Car and v.damage_enabled else []}
 	tmp.dmg.wheels = v.wheels.map(func(w: WheelState) -> float: return w.damage)
 	return repair_cost(tmp) + tyre_price(v.spec, v.spec.compound)
 

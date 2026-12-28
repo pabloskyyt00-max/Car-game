@@ -41,6 +41,13 @@ void fragment() {
 	vec4 nb = livery_number(lp, ln);
 	c = mix(c, nb.rgb, nb.a);
 	float ao = mix(COLOR.r, texture(ao_tex, UV2).r, ao_uv2);
+	float wear = clamp((COLOR.r - COLOR.g) * 1.15, 0.0, 1.0), bare = 0.0;      // arañazos: van en el color de los vértices de la chapa golpeada
+	if (wear > 0.02) {
+		vec2 wq = abs(ln.x) > 0.6 ? lp.zy : (abs(ln.y) > 0.6 ? lp.zx : lp.xy);
+		float wa = texture(noise, wq * vec2(0.55, 5.0)).g * 0.6 + texture(noise, wq * vec2(2.3, 1.7)).r * 0.4;
+		bare = smoothstep(0.80 - wear * 0.62, 0.86 - wear * 0.58, wa);
+		c = mix(c, mix(vec3(0.30, 0.30, 0.29), vec3(0.055), smoothstep(0.45, 0.9, wear) * step(0.5, wa)), bare);
+	}
 	float grime = dirt * smoothstep(0.75, 0.12, lp.y) * (0.5 + 0.7 * texture(noise, lp.zy * 0.7).g);
 	c = mix(c, vec3(0.16, 0.13, 0.10), clamp(grime, 0.0, 0.85));
 #ifdef LID
@@ -48,8 +55,8 @@ void fragment() {
 	if (under) c = vec3(0.028) * (0.7 + 0.6 * texture(noise, cp.xz * 5.0).g);
 #endif
 	ALBEDO = c;
-	METALLIC = metallic * (1.0 - grime) * (1.0 - nb.a) * (1.0 - 0.75 * ar.a);
-	ROUGHNESS = mix(roughness, 0.85, clamp(grime, 0.0, 1.0));
+	METALLIC = metallic * (1.0 - grime) * (1.0 - nb.a) * (1.0 - 0.75 * ar.a) * (1.0 - bare);
+	ROUGHNESS = mix(roughness, 0.85, clamp(max(grime, bare * 0.8), 0.0, 1.0));
 	SPECULAR = 0.5;
 	vec2 nn = (fl.xy - 0.5) * flake * near;
 	float cc_r = 0.025;
@@ -62,7 +69,7 @@ void fragment() {
 	}
 	NORMAL_MAP = vec3(nn + 0.5, 1.0);
 	NORMAL_MAP_DEPTH = 1.0;
-	CLEARCOAT = clearcoat * (1.0 - grime);
+	CLEARCOAT = clearcoat * (1.0 - grime) * (1.0 - bare);
 	CLEARCOAT_ROUGHNESS = cc_r;
 #ifdef LID
 	if (under) { METALLIC = 0.0; ROUGHNESS = 0.9; CLEARCOAT = 0.0; ao = 0.8; }

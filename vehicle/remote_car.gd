@@ -2,7 +2,7 @@ class_name RemoteCar
 extends Car
 ## Coche de otra persona. No simula motor ni neumáticos: sigue los datos que manda su dueño, adelantados lo que ha tardado en
 ## llegar el aviso. Al chocar se comporta un instante como un cuerpo con su masa, y luego vuelve a donde dice su dueño.
-const BYTES := 68
+const BYTES := 63
 var id := 0
 var solid := true            ## se puede chocar con él
 var lap := 0
@@ -23,7 +23,6 @@ var _tag: Label3D
 var walker: MultiMeshInstance3D      ## su cuerpo, cuando se ha bajado del coche
 var on_foot := false
 var toots := -1                      ## bocinazos que lleva dados
-var hits := -1                       ## golpes que lleva dados
 var _me := {}
 var _fp := Vector3.ZERO
 var _fv := Vector3.ZERO
@@ -34,10 +33,9 @@ var _ft := 0.0
 var _posture := 0
 var _stand := 1.0
 signal tooted
-signal struck(at: Vector3, strength: float)
 
 
-## more: {foot: Walker (si va a pie), toots, hits, at, hard (el último golpe)}
+## more: {foot: Walker (si va a pie), toots}
 static func pack(c: VehicleBody, t: float, more := {}) -> PackedByteArray:
 	var b := PackedByteArray()
 	b.resize(BYTES)
@@ -70,11 +68,12 @@ static func pack(c: VehicleBody, t: float, more := {}) -> PackedByteArray:
 		b.encode_u8(60, int(clampf(f.gait, 0.0, 2.0) * 100.0))
 		b.encode_u8(61, f.pose)
 		b.encode_u8(62, int(f.stand * 255.0))
-	b.encode_u8(63, int(more.get("hits", 0)) & 255)
-	var h: Vector3 = more.get("at", Vector3.ZERO)
-	for i in 3: b.encode_s8(64 + i, clampi(roundi(h[i] * 40.0), -127, 127))
-	b.encode_u8(67, clampi(roundi(float(more.get("hard", 0.0)) * 8.0), 0, 255))
 	return b
+
+
+## Los golpes de verdad los cuenta su dueño: los de aquí serían a destiempo
+func _crumple(_dv: float, _at: Vector3) -> void: pass
+func _scrape(_at: Vector3, _v: float) -> void: pass
 
 
 static func make(info: Dictionary, contact_: bool) -> RemoteCar:
@@ -138,9 +137,6 @@ func push(b: PackedByteArray, at: int) -> void:
 	var n := (x >> 1) & 15
 	if toots >= 0 and n != toots: tooted.emit()
 	toots = n
-	n = b.decode_u8(at + 63)
-	if hits >= 0 and n != hits: struck.emit(Vector3(b.decode_s8(at + 64), b.decode_s8(at + 65), b.decode_s8(at + 66)) / 40.0, b.decode_u8(at + 67) / 8.0)
-	hits = n
 	_take_foot(b, at, bool(x & 1), t)
 
 

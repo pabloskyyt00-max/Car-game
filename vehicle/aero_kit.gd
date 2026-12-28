@@ -23,6 +23,7 @@ static func build(sp: VehicleSpec, l: Dictionary, body_mat: Material, carbon: Ma
 	if not sp.takes_kit(): return root
 	var m := mount(sp.id)
 	if l.wing > 0 and not m.stock_wing: _wing(root, sp, m, l.wing, body_mat if l.wingm == 1 else carbon)
+	for w in root.get_children(): w.set_meta("wing", true)
 	if l.split > 0 and fits(sp.id, "split"): _add(root, _splitter(m, l.split), carbon)
 	if l.skirt > 0: _add(root, _skirts(m), carbon)
 	if l.diff > 0 and fits(sp.id, "diff"): _add(root, _diffuser(m), carbon)
