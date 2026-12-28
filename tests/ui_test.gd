@@ -46,6 +46,7 @@ func _ready() -> void:
 	elif "calle" in a: await _street_flow()
 	elif "semana" in a: await _week_flow(a[a.find("semana") + 1] if a.size() > a.find("semana") + 1 and "/" in a[a.find("semana") + 1] else "")
 	elif "quedada" in a: await _meet_flow(a[a.find("quedada") + 1])
+	elif "charla" in a: await _talk_flow(a[a.find("charla") + 1])
 	elif "policia" in a: await _police_flow()
 	elif "ilegales" in a: await _outlaw_flow(a[a.find("ilegales") + 1] if a.size() > a.find("ilegales") + 1 and "/" in a[a.find("ilegales") + 1] else "")
 	elif "pasada" in a: await _drag_flow(a[a.find("pasada") + 1] if a.size() > a.find("pasada") + 1 and "/" in a[a.find("pasada") + 1] else "")
@@ -3927,3 +3928,185 @@ func _strip_run(g: Roam, late: float, shot: Callable) -> void:
 			seen.v = 1
 			await shot.call("lanzado" + ("_duelo" if s.foe else ""))
 	Input.action_release("gas")
+
+
+# --- Hablar con la gente ---------------------------------------------------------------------------------------------------
+## Partes: gente, cuentos (personajes), retos, recta (el reto de 402 metros entero) y fotos
+func _talk_flow(what: String) -> void:
+	SaveGame.new_game()
+	SaveGame.data.money = 90000
+	Career.buy("hoshiro_kanna", 5)
+	Settings.data.quality = 0 if what != "fotos" else 1
+	if what == "fotos": RenderingServer.render_loop_enabled = false      # hace falta --fixed-fps
+	m.stack = [m.page_home]
+	m._rebuild()
+	await _click("Mundo abierto")
+	await _click("Salir a la carretera")
+	var g := await _in_meet_game()
+	var s := g.street
+	var on_foot := func(p: Vector3) -> void:
+		if p.distance_to(g.me()) > 120.0:
+			g.foot.home()
+			await g.travel(Transform3D(Basis(), p + Vector3(6, 0.6, 5)))
+			g.player.input.handbrake = 1.0
+			for i in 70: await get_tree().physics_frame
+		if not g.foot.on:
+			g.player.linear_velocity = Vector3.ZERO
+			g.foot.toggle()
+			for i in 130: await get_tree().physics_frame
+		g.foot.body.place(s._ground(p + Vector3(1.6, 0, 0.6)), 0.0)
+		s.step(true)
+		for i in 20: await get_tree().physics_frame
+	var folk := func(want: String, n: int) -> People.Person:
+		var p := g.me() + Vector3(0, 0, -2.0)
+		var w := s._stand(Vector3(p.x, s._ground(p).y, p.z), 0.0, Avatar.random(g.people._rng))
+		w.block = 0
+		w.who = StreetTalk.person(n)
+		for i in 4000:
+			if StreetTalk.person(n + i).want == want:
+				w.who = StreetTalk.person(n + i)
+				break
+		return w
+	var pages := []
+	if what in ["gente", "fotos"]:
+		await on_foot.call(Vector3(60, g.people.ground_y(1019.0), 1019.0))
+		_ok("a pie en la acera", g.foot.state == OnFoot.WALK)
+		for want in ["reto", "correr", "perdido", "llevar", "foto", "consejo"]: pages.append([want, func() -> void:
+			s.drop()
+			if g.jobs.on(): g.jobs.fail("", true)
+			s._greet(folk.call(want, 5), {})])
+		pages.append(["quiosco", func() -> void:
+			var w: People.Person = folk.call("consejo", 9)
+			w.who = {"shop": true, "who": "Olalla"}
+			s._greet(w, {})])
+		pages.append(["banco", func() -> void:
+			g.foot.sit(g.foot.pos(), 0.0)
+			m.talk.enter({"kind": "bench"})])
+		var f: Dictionary = s.finds[0]
+		s._cover(f)
+		while f.node == null:
+			await get_tree().process_frame
+			s._cover(f)
+		pages.append(["hallazgo", func() -> void:
+			g.foot.begin_talk(g.me() + Vector3(0, 0.6, -4), true)
+			m.talk.enter({"kind": "find", "find": f})])
+		pages.append(["encargo", func() -> void:
+			var w: People.Person = folk.call("consejo", 11)
+			s._greet(w, g.jobs.offers.filter(func(o: Dictionary) -> bool: return o.kind == "viaje")[0])])
+	if what in ["cuentos", "fotos"]:
+		for c in StreetTalk.CAST:
+			for st in ["nuevo", "en marcha", "hecho", "fin"] if what == "cuentos" else ["nuevo"]: pages.append(["%s %s" % [c.id, st], func() -> void:
+				var q := StreetTalk.step_of(c.id)
+				q.step = 3 if st == "fin" else 0
+				q.on = st in ["en marcha", "hecho"]
+				q.base = 0
+				if st == "hecho":
+					for k in 6: StreetTalk.state().met["x%d" % k] = 1
+				var w: People.Person = folk.call("consejo", 3)
+				s._dress(w, c.look)
+				w.who = {"cast": c.id, "who": c.who}
+				s._greet(w, {})])
+	if what in ["retos", "recta", "fotos"]:
+		for k in ["meta", "sigue", "recta"]:
+			var f: Dictionary = s.foes.filter(func(q: Dictionary) -> bool: return q.kind == k)[0]
+			pages.append(["reto " + k, func() -> void:
+				var w: People.Person = folk.call("consejo", 4)
+				w.who = {"foe": f.i, "who": f.who}
+				s._greet(w, {})])
+		await on_foot.call(s.foes[0].pos)
+	if what == "recta":
+		var f: Dictionary = s.foes.filter(func(q: Dictionary) -> bool: return q.kind == "recta")[0]
+		pages[2][1].call()
+		await _wait(func() -> bool: return m.stack.size() > 0)
+		var stakes := StreetTalk.stakes(g.player.spec)
+		var before := Career.money()
+		await _click("Me juego %s" % Career.fmt(stakes[1]))
+		_ok("la apuesta se paga al aceptar", Career.money() == before - int(stakes[1]))
+		await _wait(func() -> bool: return m._loading == null and g.session is StreetDrag and g.ready_to_run, 40.0)
+		_ok("en la recta contra %s" % f.who, g.session is StreetDrag and g.cars.size() == 2 and g.foot.state == OnFoot.CAR)
+		var c := g.session as StreetDrag
+		c._give_ai(g.player, 1.0, 0.6, 0.95, 3)
+		c.ai[g.player].home_bias = c.road.lane_of(c.cars.find(g.player))
+		c.ai[c.cars[1 - c.cars.find(g.player)]].skill = 0.2
+		await _wait(func() -> bool: return m.stack.size() > 0, 90.0)
+		for i in 3: await get_tree().process_frame
+		_ok("sale el resultado: %s" % str(c.result), _top() == "page_results" and c.result.size() > 0)
+		_layout("resultado")
+		_clipped("resultado")
+		_ok("ese retador ya no está", StreetTalk.beaten(int(f.ed), int(f.i)))
+		await _click("Seguir conduciendo")
+		_ok("de vuelta en la carretera", g.session == null and m.stack.is_empty())
+		print("RESULTADO CHARLA recta: ", "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
+		return
+	var state := func() -> int: return hash([m.stack.map(func(c: Callable) -> String: return c.get_method()), m.talk._say, m.talk._fact.size(), m.talk.q.get("kind", ""), str(g.dest), s.bet.get("kind", ""), Career.money(), s.wake > 100.0, g.foot.state, roundi(g.atmo.hour * 4.0), g.held, g.jobs.phase, m.talk._busy, str(StreetTalk.state().cast)])
+	var reset := func(p: Array) -> void:
+		await _wait(func() -> bool: return not m.talk._busy and not m._loading, 10.0)
+		if g.session: g.end_race()
+		s.clear()
+		m.stack.clear()
+		m.talk.q = {}
+		g.held = false
+		get_tree().paused = false
+		for f in s.foes: f.beat = false
+		StreetTalk.state().beat = [-1, []]
+		if g.foot.state == OnFoot.CAR:
+			g.player.input.handbrake = 1.0
+			g.player.linear_velocity = Vector3.ZERO
+			g.foot.toggle()
+			await _wait(func() -> bool: return g.foot.state == OnFoot.WALK, 3.0)
+		if g.foot.state in [OnFoot.TALK, OnFoot.SIT]:
+			g.foot.end_talk()
+			g.foot.stand_up()
+		for w in g.people.folk.duplicate(): if w.tag == StreetLife.TAG or w.tag == 5: g.people.folk.erase(w)
+		for q in s.cast: q.who = null
+		p[1].call()
+		for i in 3: await get_tree().process_frame
+	if _only != "": pages = pages.filter(func(p: Array) -> bool: return _only in p[0])
+	for p in pages:
+		await reset.call(p)
+		if m.stack.is_empty():
+			_ok("no se abre " + p[0], false)
+			continue
+		_layout(p[0])
+		_clipped(p[0])
+		if what == "fotos":
+			for i in 50: await get_tree().process_frame
+			RenderingServer.render_loop_enabled = true
+			for i in 4: await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png("%s_%s.png" % [_pics, String(p[0]).replace(" ", "_")])
+			RenderingServer.render_loop_enabled = false
+			continue
+		var cnt := _controls(m.layer).size()
+		var off := 0
+		for i in cnt:
+			if i: await reset.call(p)
+			var cs := _controls(m.layer)
+			if i >= cs.size():
+				_ok("la página cambia de botones: " + p[0], false)
+				continue
+			var c: Control = cs[i]
+			var nm := _name(c)
+			if c.disabled:
+				off += 1
+				if nm == "": _ok("botón apagado sin motivo en " + p[0], false)
+				continue
+			var before: int = state.call()
+			c.pressed.emit()
+			for j in 3: await get_tree().process_frame
+			n += 1
+			if state.call() == before: _ok("sin efecto: %s / %s" % [p[0], nm], false)
+			elif m.stack.size():
+				_layout("%s / %s" % [p[0], nm])
+				_clipped("%s / %s" % [p[0], nm])
+				# lo que ofrece también se pulsa: aceptar cada apuesta
+				if m.talk._fact.size():
+					var more := _controls(m.layer).filter(func(z: Control) -> bool: return z is Button and not z.disabled and (z.text.begins_with("Me juego") or z.text.begins_with("Venga") or z.text.begins_with("Acepto")))
+					if more.is_empty(): _ok("nada que aceptar en %s" % p[0], false)
+					else:
+						more[-1].pressed.emit()
+						await _wait(func() -> bool: return not m.talk._busy and m.stack.is_empty(), 4.0)
+						for j in 6: await get_tree().process_frame
+						_ok("%s: en marcha «%s»" % [p[0], s.bet.get("kind", "encargo" if g.jobs.on() else "")], m.stack.is_empty() and not g.held and (s.bet.size() > 0 or g.jobs.on()) and g.foot.state != OnFoot.TALK)
+		print("%-18s %d controles, %d apagados con su motivo" % [p[0], cnt, off])
+	print("RESULTADO CHARLA %s: " % what, "TODO CORRECTO, %d botones" % n if fails == 0 else "%d FALLOS" % fails)

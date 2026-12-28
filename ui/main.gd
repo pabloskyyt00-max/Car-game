@@ -44,6 +44,7 @@ var practice := PracticePages.new(self)
 var photo := PhotoPage.new(self)
 var replays := ReplayPage.new(self)
 var meets := MeetPages.new(self)
+var talk := TalkPages.new(self)
 var jobs := JobPages.new(self)
 var pad: PadNav
 var _focus := {}                 ## página -> qué botón tenía elegido, para volver a él
@@ -737,6 +738,7 @@ func _process(dt: float) -> void:
 	photo.tick(dt)
 	replays.tick(dt)
 	meets.tick(dt)
+	talk.tick()
 	roam.tick()
 	vinyls.tick(dt)
 	times.tick()
@@ -1472,6 +1474,7 @@ func start(cfg: Dictionary) -> void:
 			pause()
 			stack.clear()
 			go(jobs.page_done.bind(q)))
+		(game as Roam).talk_wanted.connect(func(q: Dictionary) -> void: if not game.stopped() and stack.is_empty(): talk.enter(q))
 		(game as Roam).meet_wanted.connect(func(x: Meet) -> void: if not game.stopped() and stack.is_empty(): meets.enter(x))
 	game.results_ready.connect(func(r: Array) -> void:
 		_results = r
@@ -1654,7 +1657,7 @@ func _loaded() -> void:
 
 ## En la primera página de la pausa o de una quedada: atrás es volver a conducir
 func _at_root() -> bool:
-	return game != null and stack.size() == 1 and (stack[0] == page_pause or stack[0] == meets.page_list)
+	return game != null and stack.size() == 1 and (stack[0] == page_pause or stack[0] == meets.page_list or talk.root())
 
 
 func resume() -> void:
@@ -1667,6 +1670,9 @@ func resume() -> void:
 
 func restart() -> void:
 	if game is Roam:
+		if game.session is StreetDrag:
+			talk.again()
+			return
 		if game.session is MeetDrag:
 			meets.again()
 			return
@@ -1777,6 +1783,9 @@ func _dim() -> void:
 func page_results() -> void:
 	if game.session is DragSession:
 		drag.page_slip()
+		return
+	if game.session is StreetDrag:
+		talk.page_drag_end()
 		return
 	if game.session is MeetDrag:
 		meets.page_duel_end()

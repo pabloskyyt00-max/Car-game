@@ -4,6 +4,7 @@ extends Node3D
 ## y carreteras por descubrir. Lo conseguido se guarda en la partida.
 signal message(text: String, kind: String)
 signal paid(text: String, credits: int)
+signal scored(kind: String, name_: String, value: float)      ## una marca hecha, sea la que sea
 signal race_asked(rid: String)      ## el jugador se ha parado en el círculo de una carrera
 
 const KIND := {"radar": "Radar", "zone": "Velocidad media", "drift": "Derrape", "route": "Ruta", "race": "Carrera", "outlaw": "Ilegal", "meet": "Quedada", "job": "Encargo", "drag": "Aceleración"}
@@ -49,6 +50,10 @@ static var _copy: Variant = null
 ## Con amigos los retos se juegan sobre una copia: ni pagan ni se apuntan
 static func sandbox(on: bool) -> void:
 	_copy = SaveGame.data.world.duplicate(true) if on else null
+
+
+## Falso con amigos: ni se paga ni se apunta
+static func real() -> bool: return _copy == null
 
 
 static func state() -> Dictionary:
@@ -408,6 +413,7 @@ func _score(kind: String, name_: String, v: float, goal: Array) -> void:
 		message.emit(txt + ("  ·  tu mejor marca" if better and old > 0.0 else ""), "record" if better and old > 0.0 else "info")
 		if better: SaveGame.save_game()
 	weekly(kind, name_, m)
+	scored.emit(kind, name_, v)
 
 
 ## Lo que acabas de hacer, por si completa un reto de la semana

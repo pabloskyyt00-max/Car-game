@@ -18,6 +18,7 @@ signal race_wanted(rid: String)
 signal arrested(info: Dictionary)      ## la policía te ha detenido
 signal shaken(info: Dictionary)        ## has escapado de la policía después de una carrera ilegal
 signal meet_wanted(m: Meet)
+signal talk_wanted(q: Dictionary)       ## alguien se para a hablar contigo
 signal job_wanted(o: Dictionary)
 signal loan_ended(info: Dictionary)      ## se acabó un traslado: el coche ya no es tuyo
 var race := {}                      ## carrera urbana en marcha
@@ -25,6 +26,7 @@ var race_level := 0
 var drag := {}                      ## la pasada en la pista de aceleración que se corre (ver start_drag)
 var props: StreetProps
 var foot: OnFoot                    ## a pie por el mundo
+var street: StreetLife               ## la vida de la calle: gente con la que hablar, retos, bancos y tesoros
 var bet := {}                       ## apuesta de la carrera ilegal que se corre, o que ya ha acabado con la policía detrás
 var _ghosts := {}                   ## lo que queda de una carrera que se ha deshecho: {s, way, props, t}
 var _hour0 := -1.0                  ## hora que hacía antes de un evento nocturno
@@ -134,6 +136,11 @@ func build(c: Dictionary) -> void:
 		jobs.setup(self)
 		jobs.asked.connect(func(o: Dictionary) -> void: job_wanted.emit(o))
 		jobs.ended.connect(func(q: Dictionary) -> void: if q.job.kind == "traslado": loan_ended.emit(q))
+	street = StreetLife.new()
+	add_child(street)
+	street.setup(self)
+	street.talk.connect(func(q: Dictionary) -> void: talk_wanted.emit(q))
+	street.step(true)
 	ui = CanvasLayer.new()
 	add_child(ui)
 	hud = RoamHud.new()
@@ -241,6 +248,7 @@ func travel(xf: Transform3D) -> void:
 
 func _go_to(xf: Transform3D) -> void:
 	foot.home()
+	if street: street.clear()
 	goals.abort_route()
 	if jobs: jobs.clear()
 	if police: police.clear()
@@ -256,6 +264,7 @@ func _go_to(xf: Transform3D) -> void:
 	rig.follow_reset()
 	traffic.fill()
 	people.fill()
+	if street: street.step(true)
 	if meets:
 		await meets.fetch(xf.origin, _bar("Descargando la quedada"))
 		meets.fill()
@@ -361,6 +370,7 @@ func _keep() -> void:
 ## La policía te ha cogido
 func _nabbed(q: Dictionary) -> void:
 	if jobs: jobs.fail("Te han detenido con el encargo a medias")
+	if street: street.drop()
 	if bet.size():
 		_seize(int(q.level), q)
 		if not q.seized: q.fine = police.fine(int(q.level))
@@ -400,6 +410,14 @@ func start_duel(o: Dictionary, w: Dictionary) -> void:
 	s.rival = w
 	s.prize = Meets.duel_prize(w, player.spec)
 	await _run_race(MeetDrag.card(w), MeetDrag.LEVEL, 0, s, [{"id": w.car.id, "look": Look.of_car(w.car), "name": String(w.who), "tune": Meets.tune_of(w.car)}])
+
+
+## Un reto de carretera a 402 metros
+func start_street_drag(f: Dictionary, stake: int) -> void:
+	var s := StreetDrag.new()
+	s.foe = f
+	s.stake = stake
+	await _run_race(StreetDrag.card(f), MeetDrag.LEVEL, 0, s, [{"id": f.car, "look": f.look, "name": String(f.who), "tune": f.tune}])
 
 
 ## Arcos, vallas y público de una carrera, sin rivales: el decorado para ver una repetición guardada
@@ -445,6 +463,8 @@ func snowy() -> bool: return atmo.season == Season.WINTER and (atmo.road_snow > 
 func _run_race(def: Dictionary, lv: int, seed_: int, s: StreetSession, guests: Array = []) -> void:
 	var rid: String = def.id
 	if session: _clear_race()
+	foot.home()      # antes de parar los retos del mundo: al subir al coche se reanudan
+	if street: street.clear()
 	_bury()
 	set_dest(null)
 	race = def
@@ -850,6 +870,7 @@ func mate_dots() -> Array:
 	if session: return _race_dots()
 	var l := police.dots() if police else []
 	if jobs: l += jobs.dots()
+	if street: l += street.dots()
 	for id in mates:
 		var c: RemoteCar = mates[id]
 		if c.fresh < 6.0: l.append([Vector2(c.global_position.x, c.global_position.z), Color(0.35, 0.85, 1.0), c.driver_name])
@@ -904,7 +925,7 @@ func wanted() -> bool: return police != null and police.busy()
 
 ## Lo que tienes entre manos y no deja hacer otra cosa ("" si nada)
 func engaged() -> String:
-	return "Te persigue la policía" if wanted() else "Termina antes el encargo" if jobs and jobs.on() else ""
+	return "Te persigue la policía" if wanted() else "Termina antes el encargo" if jobs and jobs.on() else "Termina antes el reto" if street and street.busy() else ""
 
 
 func flats() -> int: return player.wheels.filter(func(w: WheelState) -> bool: return w.flat).size()

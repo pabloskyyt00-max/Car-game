@@ -33,6 +33,9 @@ var _idle := 0.0
 var _mouse := Vector2.ZERO
 var _seat_bench := {}
 var _lamp_on := false
+var _glass: Node3D                     ## el catalejo por el que se mira
+var zoom := 14.0
+var _wide := false
 var _bob := 0.0
 var walked := 0.0                      ## segundos a pie en esta salida (para la ayuda)
 
@@ -252,7 +255,10 @@ func _physics_process(dt: float) -> void:
 		IN: _get_in(dt)
 		WALK: _walk(dt)
 		SIT:
-			if _wish().length() > 0.4 or body.hop or pilot.get("hop", false): stand_up()
+			if _glass:
+				zoom = clampf(zoom + _wish().rotated(yaw).y * dt * 14.0, 5.0, 26.0)
+				if body.hop or pilot.get("hop", false): stand_up()
+			elif _wish().length() > 0.4 or body.hop or pilot.get("hop", false): stand_up()
 		TALK: body.still = true
 	if state == CAR: return
 	_scan -= dt
@@ -345,6 +351,7 @@ func _dodge() -> void:
 
 # --- Lo que hay cerca --------------------------------------------------------------------------------------------------------
 func _look_for() -> void:
+	if state == SIT: return
 	spot = {}
 	if state != WALK or roam.stopped(): return
 	var p := body.global_position
@@ -366,15 +373,12 @@ func _look_for() -> void:
 
 func use() -> void:
 	if roam.stopped(): return
-	if state == SIT:
-		stand_up()
-		return
-	if state != WALK or spot.is_empty(): return
+	if not state in [WALK, SIT] or spot.is_empty(): return
 	var act: Callable = spot.act
 	act.call()
 
 
-func sit(at: Vector3, face: float) -> void:
+func sit(at: Vector3, face: float, act := Callable()) -> void:
 	state = SIT
 	_seat_bench = {"back": body.global_position}
 	body.still = true
@@ -382,11 +386,25 @@ func sit(at: Vector3, face: float) -> void:
 	body.place(at, face)
 	yaw = face + 2.6
 	pitch = -0.12
-	spot = {"at": at, "r": 5.0, "text": "Levantarte", "act": stand_up}
+	spot = {"at": at, "r": 5.0, "text": "Levantarte" if not act.is_valid() else "Esperar un rato", "act": act if act.is_valid() else stand_up}
+
+
+## Mirar por un catalejo: la cámara se acerca; adelante y atrás cambian el aumento
+func scope(n: Node3D) -> void:
+	state = SIT
+	_glass = n
+	zoom = 14.0
+	_seat_bench = {"back": body.global_position}
+	body.still = true
+	body.pose = 0
+	yaw = n.global_rotation.y + PI
+	pitch = 0.0
+	spot = {"at": n.global_position, "r": 5.0, "text": "Dejar de mirar", "act": stand_up}
 
 
 func stand_up() -> void:
 	if state != SIT: return
+	_glass = null
 	state = WALK
 	pilot.erase("hop")
 	body.hop = false
@@ -396,8 +414,9 @@ func stand_up() -> void:
 
 
 ## Se pone a hablar: la cámara encuadra a la otra persona. at es su cabeza.
-func begin_talk(at: Vector3) -> void:
+func begin_talk(at: Vector3, wide := false) -> void:
 	state = TALK
+	_wide = wide
 	spot = {}
 	chat = {"at": at}
 	body.still = true
@@ -460,7 +479,7 @@ func _process(dt: float) -> void:
 		lamp.visible = _lamp_on and state != TALK
 		if lamp.visible: lamp.global_transform = Transform3D(Basis.from_euler(Vector3(pitch - 0.02, yaw, 0)), body.get_global_transform_interpolated().origin + Vector3(0, 1.45, 0) + Vector3(-sin(yaw), 0, -cos(yaw)) * 0.3)
 	if roam.stopped(): return
-	var s := float(Settings.data.foot_sens)
+	var s := float(Settings.data.foot_sens) * (1.0 if _glass == null else zoom / 60.0)
 	var look := _mouse * 0.0023 * s
 	_mouse = Vector2.ZERO
 	if PlayerInput.last_device == "mando":
@@ -513,14 +532,18 @@ func view(cam: Camera3D, dt: float) -> void:
 	var xf := Transform3D()
 	var fov: float = Settings.data.fov
 	var show_me := true
-	if state == TALK:
+	if _glass:
+		xf = Transform3D(Basis.from_euler(Vector3(pitch, yaw, 0)), _glass.global_position + Vector3(0, 1.42, 0) + Vector3(-sin(yaw), 0, -cos(yaw)) * 0.46)
+		show_me = false
+		fov = zoom
+	elif state == TALK:
 		var to: Vector3 = chat.at - eye
 		var f := Vector3(to.x, 0, to.z).normalized()
 		var r := f.cross(Vector3.UP)
-		var from := eye - f * 0.62 + r * 0.42 + Vector3(0, 0.05, 0)
+		var from := eye - f * 0.62 - r * 0.42 + Vector3(0, 0.05, 0)
 		from = _clear(eye, from, 0.12)
-		xf = Transform3D(Basis(), from).looking_at((chat.at as Vector3) + r * 0.16 + Vector3(0, -0.05, 0))
-		fov = 44.0
+		xf = Transform3D(Basis(), from).looking_at((chat.at as Vector3) - r * from.distance_to(chat.at) * (0.28 if not _wide else 0.34) + Vector3(0, -0.05, 0))
+		fov = 44.0 if not _wide else 62.0
 		show_me = from.distance_to(eye) > 0.5
 	else:
 		var b := Basis.from_euler(Vector3(pitch, yaw, 0))
@@ -546,7 +569,7 @@ func view(cam: Camera3D, dt: float) -> void:
 		xf = Transform3D(Basis(_from.basis.get_rotation_quaternion().slerp(xf.basis.get_rotation_quaternion(), k)), _from.origin.lerp(xf.origin, k))
 	_fov = lerpf(_fov, fov, 1.0 - exp(-dt * 7.0))
 	cam.global_transform = xf
-	cam.fov = clampf(_fov, 30.0, 100.0)
+	cam.fov = clampf(_fov, 5.0, 100.0)
 
 
 ## Hasta dónde puede ir la cámara sin meterse en nada

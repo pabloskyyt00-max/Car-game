@@ -170,6 +170,56 @@ func _around(b: Rect2, s: float, inset: float) -> Array:
 	return [Vector2(r.position.x, lerpf(r.end.y, r.position.y, s / ref.size.y)), Vector2(0, -1)]
 
 
+## Manzana en cuya acera está un punto (o la más cercana), o -1
+func block_at(p: Vector3, whole := false) -> int:
+	var best := -1
+	var bd := 60.0
+	for i in blocks.size():
+		if whole and blocks[i][1]: continue
+		var r: Rect2 = blocks[i][0]
+		var c := r.grow(-LINE)
+		var q := Vector2(p.x, p.z)
+		var d := absf(maxf(maxf(c.position.x - q.x, q.x - c.end.x), maxf(c.position.y - q.y, q.y - c.end.y)))
+		if d < bd:
+			bd = d
+			best = i
+	return best
+
+
+## Avance por el contorno de una manzana del punto más cercano a otro
+func along(b: int, p: Vector3) -> float:
+	var r: Rect2 = (blocks[b][0] as Rect2).grow(-LINE)
+	var x := clampf(p.x - r.position.x, 0.0, r.size.x)
+	var z := clampf(p.z - r.position.y, 0.0, r.size.y)
+	var d := [z, r.size.x - x, r.size.y - z, x]
+	match d.find(d.min()):
+		0: return x
+		1: return r.size.x + z
+		2: return r.size.x + r.size.y + r.size.x - x
+	return 2.0 * r.size.x + r.size.y + r.size.y - z
+
+
+## Alguien se queda esperando donde está, y luego sigue su camino
+func pin(w: Person) -> void:
+	if w.fixed: return
+	w.fixed = true
+	w.home = w.pos
+	w.base = w.pos.y
+	w.face = w.yaw
+	w.state = STAND
+	w.tag = 5
+
+
+func unpin(w: Person) -> void:
+	if w.tag != 5: return
+	w.fixed = false
+	w.tag = 0
+	w.state = WALK
+	w.off = Vector3.ZERO
+	w.inset = LINE
+	if w.block >= 0: w.s = along(w.block, w.pos)
+
+
 func center() -> Vector3: return me.global_position if me else player.global_position
 
 

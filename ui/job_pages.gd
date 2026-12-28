@@ -86,7 +86,7 @@ func drop() -> void:
 	g.jobs.fail("Has dejado el encargo")
 
 
-func page_job(o: Dictionary) -> void:
+func page_job(o: Dictionary, leave := Callable()) -> void:
 	var g := roam()
 	m._dim()
 	var v: VBoxContainer = m._panel(minf(720.0, m.size.x - 2.0 * m.margin() - 2.0 * m._safe()), o.name, "%s para %s" % [Jobs.KIND[o.kind], o.who] if o.kind != "captura" else "Aviso de la emisora")
@@ -109,7 +109,7 @@ func page_job(o: Dictionary) -> void:
 	var why := Jobs.cannot(o, g.player.spec)
 	if why == "": why = g.engaged()
 	v.add_child(Kit.guarded("Aceptar", why, take.bind(o), 30))
-	v.add_child(Kit.button("Volver", m.back))
+	v.add_child(Kit.button("Volver", leave if leave.is_valid() else (func() -> void: m.resume()) if m.stack.size() == 1 else m.back))
 
 
 func take(o: Dictionary) -> void:

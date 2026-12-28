@@ -27,6 +27,7 @@ var _up := {}                   ## capós que has levantado tú
 var _res := {}                  ## lo ganado en el concurso
 var _bought := 0
 var _wait := false
+var _far := false               ## has venido andando y tu coche no está aquí
 
 
 func _init(main: Control) -> void:
@@ -57,11 +58,12 @@ func button(x: Meet, size := 32) -> Button:
 
 
 # --- Entrar y salir --------------------------------------------------------------------------------------------------------
-func enter(x: Meet) -> void:
+func enter(x: Meet, i := -1) -> void:
 	var g := roam()
 	if g == null or g.session or not is_instance_valid(x): return
 	meet = x
-	sel = -1
+	sel = i
+	_far = g.foot.on and g.player.global_position.distance_to(x.global_position) > float(x.place.r) + 45.0
 	mate = 0
 	_say = ""
 	_res = {}
@@ -84,7 +86,10 @@ func enter(x: Meet) -> void:
 	_spin = true
 	_front()
 	m.stack.clear()
-	m.go(page_list)
+	if i >= 0:      # andando se va derecho a ese coche
+		m.stack = [page_list, page_car]
+		m._rebuild()
+	else: m.go(page_list)
 
 
 ## Se llama sola en cuanto la quedada deja de estar en pantalla
@@ -338,13 +343,15 @@ func page_list() -> void:
 	else:
 		_fame(c)
 		var me := mine()
-		if me.is_empty(): c.add_child(Kit.flow(Kit.label("Has venido con un coche prestado. Para concursar, vender o cambiar trae uno tuyo.", 20, Kit.DIM)))
+		if _far: c.add_child(Kit.flow(Kit.label("Has venido andando. Para concursar o vender, trae tu coche hasta aquí.", 20, Kit.DIM)))
+		elif me.is_empty(): c.add_child(Kit.flow(Kit.label("Has venido con un coche prestado. Para concursar, vender o cambiar trae uno tuyo.", 20, Kit.DIM)))
 		else:
 			var s := Meets.score(me, o.theme)
 			var q := Meets.suitor(o, me)
 			_entry(c, "Tu %s" % g.player.spec.model, "%d puntos de estilo%s" % [roundi(s.total), "  ·  %s te da %s" % [q.who, Career.fmt(int(q.offer))] if not q.is_empty() else ""], g.player.spec.index, m.go.bind(page_mine))
 		var last: Dictionary = Meets.st().get("last", {})
-		if Meets.done(o, "concurso"): c.add_child(Kit.button("Concurso de estilo: quedaste %dº" % (int(last.get("pos", 0)) + 1), m.go.bind(page_contest), 25))
+		if _far: pass
+		elif Meets.done(o, "concurso"): c.add_child(Kit.button("Concurso de estilo: quedaste %dº" % (int(last.get("pos", 0)) + 1), m.go.bind(page_contest), 25))
 		else: c.add_child(Kit.button("Concurso de estilo  ·  %s al ganador" % Career.fmt(_prize(0)), m.go.bind(page_contest), 25, true))
 	_head(c, "Coches de la quedada")
 	for i in meet.guests.size():
@@ -441,7 +448,7 @@ func page_car() -> void:
 		_buttons(c, [_hood_button(meet.cars[sel], Look.of_car(w.car)), Kit.button("Que lo haga sonar", start_rev, 24)])
 		if not g.online:
 			if w.sells: c.add_child(Kit.button("Hablar del precio  ·  %s" % Career.fmt(Meets.price(w, o)), m.go.bind(page_deal), 26, true))
-			if w.swaps: c.add_child(Kit.guarded("Ofrecer mi coche a cambio", "Para cambiar, trae un coche tuyo" if mine().is_empty() else "", m.go.bind(page_swap), 26, false))
+			if w.swaps: c.add_child(Kit.guarded("Ofrecer mi coche a cambio", "Para cambiar, trae un coche tuyo" if mine().is_empty() or _far else "", m.go.bind(page_swap), 26, false))
 			if w.races: c.add_child(Kit.button("Picarse en la recta" if Meets.done(o, "pique%d" % w.seed) else "Picarse en la recta  ·  %s" % Career.fmt(Meets.duel_prize(w, g.player.spec)), m.go.bind(page_duel), 26))
 	var t := Perf.tuned(w.car.id, Meets.tune_of(w.car))
 	m._fact(c, "Potencia", "%d CV" % roundi(t.peak_power().x))

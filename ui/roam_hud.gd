@@ -33,11 +33,20 @@ func setup(g: Game) -> void:
 			_voice = who.to_upper()
 			_radio = t
 			_radio_t = 4.5)
+	roam.street.message.connect(show_message)
+	roam.street.paid.connect(func(t: String, n: int) -> void: _pops.append([t, n, 4.5]))
+	roam.street.said.connect(say)
 	roam.shaken.connect(func(q: Dictionary) -> void:
 		show_message("¡Has escapado con el bote!" if int(q.pay.win) > int(q.put) else ("¡Has escapado, y con tu apuesta!" if int(q.pay.win) > 0 else "Sin bote, pero con el coche"), "record" if int(q.pay.win) > 0 else "go")
 		if int(q.pay.win) > 0: _pops.append(["%dº · %s" % [int(q.pos), q.race], int(q.pay.win), 8.0])
 		for n in q.pay.done: _pops.append([n[0], int(n[1]), 8.0]))
 	if roam.police: link_police()
+
+
+func say(who: String, t: String) -> void:
+	_voice = who.to_upper()
+	_radio = t
+	_radio_t = 4.5
 
 
 func link_police() -> void:
@@ -431,9 +440,31 @@ func _draw_turn(o: Vector2) -> void:
 	_t(o + Vector2(-34, 6), "%d m" % (maxi(1, roundi(d / 10.0)) * 10), 32, Color.WHITE, _fk)
 
 
+## El reto que tienes entre manos: contra quién, cómo vas y lo que falta
+func _draw_card(o: Vector2) -> void:
+	var a: Dictionary = roam.street.card()
+	if a.is_empty(): return
+	var big: bool = String(a.text).length() < 2
+	var w := 560.0
+	_plate(Rect2(o.x - w * 0.5, o.y, w, 104), 0.62)
+	_t(Vector2(o.x - w * 0.5, o.y + 28), a.title, 20 if String(a.title).length() < 48 else 17, SUB, _fb, HORIZONTAL_ALIGNMENT_CENTER, w)
+	_t(Vector2(o.x - w * 0.5, o.y + (72 if big else 66)), a.text, 46 if big else 32 if String(a.text).length() < 26 else 25, Color(1.0, 0.62, 0.45) if a.get("bad", false) else Color.WHITE, _fk, HORIZONTAL_ALIGNMENT_CENTER, w)
+	var r := Rect2(o.x - w * 0.5 + 20, o.y + 84, w - 40, 6)
+	draw_rect(r, Color(1, 1, 1, 0.16))
+	draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(float(a.get("frac", 0.0)), 0.0, 1.0), 6)), Kit.ACC)
+	if a.has("breath"):
+		var b := Rect2(o.x - 130, o.y + 118, 260, 12)
+		_plate(b.grow(7.0), 0.5)
+		_t(Vector2(b.position.x - 84, b.position.y + 13), "Aliento", 18, SUB, _fm)
+		draw_rect(b, Color(1, 1, 1, 0.16))
+		draw_rect(Rect2(b.position, Vector2(b.size.x * float(a.breath), 12)), Color(0.35, 0.85, 1.0) if float(a.breath) > 0.3 else Color(1.0, 0.45, 0.3))
+
+
 func _draw_goal(o: Vector2) -> void:
 	var a: Dictionary = roam.goals.active
-	if a.is_empty(): return
+	if a.is_empty():
+		_draw_card(o)
+		return
 	var w := 460.0
 	_plate(Rect2(o.x - w * 0.5, o.y, w, 104), 0.62)
 	_t(Vector2(o.x - w * 0.5, o.y + 28), "%s · %s" % [String(Goals.KIND[a.kind]).to_upper(), a.name], 19, SUB, _fb, HORIZONTAL_ALIGNMENT_CENTER, w)

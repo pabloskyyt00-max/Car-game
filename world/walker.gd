@@ -21,6 +21,10 @@ var push := Vector3.ZERO      ## apartón cuando se te echa un coche encima
 var look := {}
 var fig: MultiMeshInstance3D
 var surface := 0
+var pep := 1.0                ## con un café se corre un poco más
+var race := false             ## corriendo contra alguien: ritmo de carrera y esprint con aliento
+var breath := 1.0
+var _gasp := false
 var _air := 0.0
 var _foot := 0
 var _steps: Array[AudioStreamPlayer3D] = []
@@ -78,7 +82,14 @@ func _physics_process(dt: float) -> void:
 		velocity = Vector3.ZERO
 		_animate(dt, 0.0)
 		return
-	var goal := want.limit_length(1.0) * (RUN if fast else WALK)
+	var top := (RUN if fast else WALK) * pep
+	if race:
+		if breath <= 0.0: _gasp = true
+		elif breath > 0.3: _gasp = false
+		var burst := fast and not _gasp
+		breath = clampf(breath + dt * (-0.11 if burst else 0.055), 0.0, 1.0)
+		top = (6.7 if burst else 4.95) * pep
+	var goal := want.limit_length(1.0) * top
 	var v := Vector2(velocity.x, velocity.z)
 	var floor_ := is_on_floor()
 	v = v.move_toward(goal, dt * ((26.0 if goal.length() > v.length() else 34.0) if floor_ else 7.0))
