@@ -8,7 +8,7 @@ const PATH := "user://ajustes.cfg"
 enum Q { LOW, MEDIUM, ULTRA }
 const Q_NAMES := ["Baja", "Media", "Ultra"]
 const Q_ABOUT := [
-	"Para móviles y ordenadores flojos. Coches y árboles sencillos, sin sombras y como mucho 3 rivales.",
+	"Para móviles y ordenadores flojos. Coches y árboles sencillos, sin sombras y 3 rivales de entrada.",
 	"Equilibrada. Coches completos, sombras, vegetación y público, con el detalle justo para ir fluida.",
 	"Los mejores gráficos. Reflejos del entorno en la pintura, sombras largas y suaves, sombreado de contacto y todo el detalle a la vista.",
 ]
