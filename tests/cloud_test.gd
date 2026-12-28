@@ -26,11 +26,12 @@ func frames(n := 5) -> void:
 
 
 func press(t: String) -> void:
-	for b in m.layer.find_children("*", "Button", true, false):
-		if b.text.begins_with(t) and b.is_visible_in_tree():
-			b.pressed.emit()
-			await frames()
-			return
+	var l: Array = m.layer.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text.begins_with(t) and b.is_visible_in_tree())
+	l.sort_custom(func(a: Button, b: Button) -> bool: return a.text.length() < b.text.length())      # si uno se llama justo así, ese
+	if l.size():
+		l[0].pressed.emit()
+		await frames()
+		return
 	ok(false, "no hay botón «%s»" % t)
 
 
@@ -223,6 +224,103 @@ func _a_huerfano() -> void:
 	ok(int(SaveGame.data.money) == int(share("dinero_a")) and not Cloud.on(), "y conserva su partida")
 	await _page()
 	ok(says("ya no existe"), "lo explica")
+
+
+# --- Entrar con Google ----------------------------------------------------------------------------------------------------
+var opened := ""
+
+
+## Lo que hace la página del navegador cuando quien juega pulsa el botón de Google
+func _page_does(sub: String) -> int:
+	var h := HTTPRequest.new()
+	add_child(h)
+	h.request("%s/token?sub=%s&nonce=%s" % [arg.google, sub, opened.get_slice("#", 1)])
+	var t: Array = await h.request_completed
+	h.request(Cloud.url + "/google/entrega", ["Content-Type: application/json"], HTTPClient.METHOD_POST, JSON.stringify({"token": (t[3] as PackedByteArray).get_string_from_utf8(), "vale": opened.get_slice("#", 1)}))
+	var r: Array = await h.request_completed
+	h.queue_free()
+	return r[1]
+
+
+func _to_google(first := "Entrar con Google") -> void:
+	GoogleLogin.opener = func(u: String) -> void: opened = u
+	ok(await until(func() -> bool: return Cloud.google != "" and Cloud.state in [Cloud.OFF, Cloud.IDLE]), "el servicio dice que se puede entrar con Google")
+	await _page()
+	opened = ""
+	await press(first)
+	ok(opened.begins_with(GoogleLogin.PAGE + "?api=http%3A%2F%2F127.0.0.1") and opened.get_slice("#", 1).length() == 64 and says(m.saves.goo.code()), "abre la página y enseña el código %s" % m.saves.goo.code())
+	ok(not m.saves.goo._secret in opened, "sin el secreto en la dirección")
+
+
+func _g_nueva() -> void:
+	SaveGame.new_game()
+	SaveGame.data.money = 500000
+	Career.buy("hoshiro_mame", 1)
+	await _to_google()
+	await press("Cancelar")
+	ok(m.saves.goo.state == GoogleLogin.OFF and m.stack[-1] == m.saves.page_saves and not Cloud.on(), "se puede dejar")
+	ok(await _page_does("777001") == 200, "si se entra después de cancelar")
+	await get_tree().create_timer(4.0).timeout
+	ok(not Cloud.on(), "no pasa nada")
+	await press("Entrar con Google")
+	m.saves.goo._left = 0.01
+	await frames(10)
+	ok(says("Ha pasado demasiado tiempo"), "si se deja pasar el plazo, lo dice")
+	await press("Volver a empezar")
+	ok(await _page_does("777001") == 200, "Google confirma")
+	ok(await until(func() -> bool: return Cloud.on() and idle() and Cloud.rev == 1, 15.0), "cuenta creada y partida subida")
+	await frames()
+	ok(Cloud.linked and m.stack[-1] == m.saves.page_cloud and says("Partida al día") and says("Unida a tu cuenta de Google"), "la pantalla lo dice")
+	await press("Enseñar")
+	ok(says(Cloud.pretty(Cloud.key)), "y la clave también existe")
+	share("g_clave", Cloud.key)
+	share("g_dinero", SaveGame.data.money)
+
+
+func _h_entra() -> void:
+	await _to_google()
+	ok(await _page_does("777001") == 200, "Google confirma")
+	ok(await until(func() -> bool: return idle() and got != "", 15.0), "en otro dispositivo trae la partida")
+	ok(Cloud.key == share("g_clave") and int(SaveGame.data.money) == int(share("g_dinero")) and Career.owns("hoshiro_mame") and Cloud.linked, "la misma, con la misma clave")
+
+
+## Un dispositivo con cuenta de clave: la une, la separa y luego elige la partida que ya tenía Google
+func _i_une() -> void:
+	SaveGame.new_game()
+	SaveGame.data.money = 400000
+	Career.buy("solenne_pico", 1)
+	await _page()
+	await press("Crear una cuenta")
+	ok(await until(idle), "cuenta con clave")
+	await frames()
+	ok(not Cloud.linked and says("Únela a tu cuenta de Google"), "ofrece unirla")
+	var mine := Cloud.key
+	await _to_google("Unir a mi cuenta")
+	ok(await _page_does("777002") == 200, "Google confirma")
+	ok(await until(func() -> bool: return Cloud.linked and m.stack[-1] != m.saves.page_google, 15.0) and Cloud.key == mine, "unida, con la misma clave")
+	await frames()
+	ok(says("Unida a tu cuenta de Google"), "y lo dice")
+	await press("Separar de Google")
+	ok(says(Cloud.pretty(mine)), "antes de separarla enseña la clave")
+	await press("Separar de Google")
+	ok(await until(func() -> bool: return not Cloud.linked, 5.0) and Cloud.key == mine, "separada: sigue dentro con su clave")
+	await _to_google("Unir a mi cuenta")
+	ok(await _page_does("777001") == 200, "Google confirma con la cuenta del otro")
+	ok(await until(func() -> bool: return m.saves.goo.state == GoogleLogin.OTHER, 15.0), "esa ya guarda otra partida: pregunta")
+	await frames()
+	ok(says("ya guarda otra partida") and says(Cloud.pretty(mine)) and Cloud.key == mine, "enseña la clave de la de aquí y no ha cambiado nada")
+	await press("Quedarme como estoy")
+	ok(Cloud.key == mine and idle(), "se puede quedar")
+	await press("Unir a mi cuenta")
+	await _page_does("777001")
+	await until(func() -> bool: return m.saves.goo.state == GoogleLogin.OTHER, 15.0)
+	await frames()
+	await press("Entrar en la partida de Google")
+	ok(await until(func() -> bool: return Cloud.state == Cloud.CONFLICT, 15.0) and Cloud.key == share("g_clave"), "entra en la otra y pregunta con qué partida seguir")
+	await until(func() -> bool: return m.stack[-1] == m.saves.page_cloud, 3.0)
+	await frames()
+	await press("Seguir con la de la nube")
+	ok(await until(idle) and int(SaveGame.data.money) == int(share("g_dinero")) and Cloud.linked, "y sigue con ella")
 
 
 # --- El dispositivo ha perdido su copia, pero no la cuenta ---------------------------------------

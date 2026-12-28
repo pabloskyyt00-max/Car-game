@@ -25,6 +25,10 @@ button[hidden]{display:none}
 #estado{margin:0}
 dl{margin:0;display:flex;flex-wrap:wrap;gap:6px 22px;color:var(--dim);font-size:15px}
 dl div{display:flex;gap:7px}dt{color:var(--ink);font-weight:700}dd{margin:0}
+#google{position:fixed;inset:0;display:grid;place-content:center;padding:18px;background:#0b0c0fd9;overflow:auto;touch-action:auto}
+#google>div{width:min(420px,100vw - 36px);display:grid;gap:14px;padding:24px;border-radius:10px;background:#16181d}
+#google h2,#google p{margin:0}#google h2{font-weight:900;font-size:26px;line-height:1.15}#google .dim{color:var(--dim);font-size:15px}#google a{color:var(--ink)}
+#gcaja{min-height:44px;color-scheme:light}#google[hidden]{display:none}#gaviso.mal{color:#ffb4a2;font-weight:700}#gaviso:empty{display:none}
 #gira{display:none;position:fixed;inset:0;place-content:center;text-align:center;padding:24px;background:var(--bg);font-weight:700;font-size:22px}
 @media (orientation:portrait) and (pointer:coarse){body.jugando #gira{display:grid}}
 @media (max-height:480px){main{gap:10px;padding:12px 18px}h1{font-size:40px}dl{font-size:13px}}
@@ -41,6 +45,13 @@ dl div{display:flex;gap:7px}dt{color:var(--ink);font-weight:700}dd{margin:0}
 <div><dt>W S</dt><dd>acelerar y frenar</dd></div><div><dt>A D</dt><dd>girar</dd></div><div><dt>Espacio</dt><dd>freno de mano</dd></div><div><dt>E Q</dt><dd>subir y bajar marcha</dd></div><div><dt>C</dt><dd>cámara</dd></div><div><dt>R</dt><dd>volver a pista</dd></div><div><dt>M</dt><dd>mapa del mundo abierto</dd></div><div><dt>P</dt><dd>pausa</dd></div>
 </dl>
 </main></div>
+<div id="google" role="dialog" aria-modal="true" aria-labelledby="gtit" hidden><div>
+<h2 id="gtit">Entrar con Google</h2>
+<div id="gcaja"></div>
+<p id="gaviso" role="status"></p>
+<p class="dim">Vértice no guarda tu nombre ni tu correo, solo una huella que no se puede leer para reconocerte la próxima vez. <a href="privacidad.html" target="_blank" rel="noopener">Qué se guarda</a>.</p>
+<div class="fila"><button id="gfuera">Cancelar</button></div>
+</div></div>
 <div id="gira">Gira el móvil para conducir en horizontal</div>
 <!--MOTOR-->
 <script>
@@ -141,6 +152,21 @@ async function arranca(full) {
 				reloj = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),40)'])));
 				reloj.onmessage = () => { if (document.hidden) for (const g of [...cola.values()]) g(performance.now()); };
 			} else if (!si && reloj) { reloj.terminate(); reloj = null; }
+		}, gestado: '', async google(api, vale) {
+			// Entrar con Google: el botón oficial va encima del juego. Lo que pase aquí lo lee el juego en «gestado».
+			this.gestado = 'abierto';
+			$('google').hidden = false; $('gcaja').replaceChildren();
+			const di = (t, c) => { $('gaviso').textContent = c === 'hecho' ? 'Hecho. Abriendo tu partida…' : t; $('gaviso').className = c === 'mal' ? 'mal' : ''; if (c === 'hecho') { this.gestado = 'hecho'; $('gcaja').replaceChildren(); } };
+			di('Cargando el botón de Google…', '');
+			$('gfuera').onclick = () => { this.cierra(); this.gestado = 'cerrado'; };
+			$('google').onkeydown = e => { if (e.key === 'Escape') $('gfuera').click(); };
+			$('gfuera').focus();
+			if (!window.botonGoogle) await new Promise(r => { const s = document.createElement('script'); s.src = 'google.js'; s.onload = s.onerror = r; document.head.append(s); });
+			if (!window.botonGoogle) return di('No se ha podido cargar. Comprueba la conexión.', 'mal');
+			if (await botonGoogle($('gcaja'), api, vale, di) && this.gestado === 'abierto') di('', '');
+		}, cierra() {
+			if ($('google').hidden) return;
+			$('google').hidden = true; this.gestado = ''; $('canvas').focus();
 		}, j: {}, estado() { return JSON.stringify(this.j); }, async get(k, u, p) {
 			const J = this.j[k] = { n: 0, s: 0 };
 			for (let t = 0; t < 5; t++) {

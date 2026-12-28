@@ -1,50 +1,30 @@
 // VÉRTICE · guardado en la nube. Un Worker de Cloudflare con una base D1. También lleva los equipos de rally.
 // La cuenta es una clave aleatoria de 78 bits que genera el servidor: no se pide nombre, correo ni contraseña, y solo se guarda su huella.
 //   POST   /cuenta            → crea una cuenta: {clave}
-//   GET    /estado            → {rev, fecha, equipo, bytes}
+//   GET    /                  → {version, google}: el identificador de cliente de Google, o vacío si no se puede entrar con él
+//   GET    /estado            → {rev, fecha, equipo, bytes, google}
 //   GET    /partida           → lo mismo más {datos, suma}
 //   PUT    /partida           ← {base, datos, suma, equipo}; 409 si otro equipo ha guardado después de «base»
 //   DELETE /cuenta            → borra la cuenta, su partida y su sitio en un equipo
+//   /google                   → entrar con Google, en google.js
 //   /equipo                   → equipos de rally, más abajo
 // Todo menos crear lleva «Authorization: Bearer <clave>».
-const ABC = '23456789ABCDEFGHJKMNPQRSTVWXYZ', LEN = 16;      // sin 0/O, 1/I/L ni U; 30^16 > 2^78
-const MAX = 1_400_000;                                        // letras de base64: algo más de 1 MB comprimido
-const PER_DAY = 1500;                                         // cuentas nuevas al día entre todos: el espacio es limitado
-const HEAD = {
-  'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,PUT,POST,DELETE,OPTIONS',
-  'access-control-allow-headers': 'authorization,content-type', 'access-control-max-age': '86400',
-  'cache-control': 'no-store', 'content-type': 'application/json; charset=utf-8', 'x-content-type-options': 'nosniff',
-};
-const out = (code, body) => new Response(JSON.stringify(body), { status: code, headers: HEAD });
-const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
-const sha = async t => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)));
+import { HEAD, out, sha, clean, newKey, who, limited, body, no, strip, plain, rude } from './base.js';
+import * as google from './google.js';
 
-export function newKey() {
-  let s = '';
-  while (s.length < LEN) for (const x of crypto.getRandomValues(new Uint8Array(32))) if (x < 240 && s.length < LEN) s += ABC[x % 30];      // 240 = 8·30: sin sesgo
-  return s;
-}
-const clean = t => String(t || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+const MAX = 1_400_000;                                        // letras de base64: algo más de 1 MB comprimido
+const PER_DAY = 1500;                                  // cuentas nuevas al día entre todos: el espacio es limitado
 const row = r => ({ rev: r.rev, fecha: r.saved, equipo: r.device, bytes: r.size });
 
-async function who(req, env) {
-  const k = clean((req.headers.get('authorization') || '').replace(/^Bearer\s+/i, ''));
-  if (k.length !== LEN) return null;
-  return env.DB.prepare('SELECT id, rev, saved, device, size FROM account WHERE id = ?').bind(await sha('vertice:' + k)).first();
-}
-
-async function limited(req, env, what) {
-  const l = env[what];
-  if (!l) return false;
-  return !(await l.limit({ key: req.headers.get('cf-connecting-ip') || 'x' })).success;
+async function full(env) {
+  const now = Math.floor(Date.now() / 1000);
+  return await env.DB.prepare('SELECT COUNT(*) AS n FROM account WHERE made >= ?').bind(now - now % 86400).first('n') >= PER_DAY;
 }
 
 async function create(req, env) {
   if (await limited(req, env, 'NEW')) return out(429, { error: 'Demasiadas cuentas seguidas desde esta conexión. Espera un minuto.' });
-  const now = Math.floor(Date.now() / 1000), day = now - now % 86400;
-  const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM account WHERE made >= ?').bind(day).first('n');
-  if (n >= PER_DAY) return out(503, { error: 'Hoy no se pueden crear más cuentas. Prueba mañana.' });
-  const k = newKey();
+  if (await full(env)) return out(503, { error: 'Hoy no se pueden crear más cuentas. Prueba mañana.' });
+  const now = Math.floor(Date.now() / 1000), k = newKey();
   await env.DB.prepare('INSERT INTO account (id, made, rev, saved, device, size) VALUES (?, ?, 0, 0, \'\', 0)').bind(await sha('vertice:' + k), now).run();
   return out(201, { clave: k });
 }
@@ -107,15 +87,6 @@ export function plan(n) {
   return { n, fin: (n + 1) * WEEK + DAY0, coche: CARS[n % CARS.length], tramos: stages };
 }
 
-const BAD = ['puta', 'puto', 'putas', 'polla', 'coño', 'cono', 'zorra', 'verga', 'nazi', 'kkk', 'shit', 'cunt', 'rape', 'dick', 'cock', 'pene', 'sexo', 'fuck', 'whore', 'bitch', 'pussy'];      // palabras enteras
-const BAD_IN = ['mierda', 'follar', 'follad', 'maricon', 'subnormal', 'retrasad', 'gilipoll', 'cabron', 'pendej', 'chinga', 'culiao', 'hitler', 'nigg', 'negrata', 'fagg', 'violad', 'fuck', 'bitch', 'porn', 'pedof', 'vagina', 'suicid'];      // también dentro de otra
-const strip = t => String(t || '').normalize('NFKC').replace(/[^\p{L}\p{N} .'\-]/gu, '').replace(/\s+/g, ' ').trim();
-const plain = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
-const unleet = t => plain(t).replace(/[013457]/g, x => ({ 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't' })[x]);
-export const rude = t => {
-  const words = t.split(/[ .'\-]+/).map(unleet), loose = words.map(w => w.length < 3 ? w : ' ').join('').split(' ');      // y las letras sueltas, juntas
-  return [...words, ...loose].some(w => BAD.includes(w) || BAD.includes(w.replace(/s$/, '')) || BAD_IN.some(b => w.includes(b)));
-};
 const colour = v => Number.isInteger(v) && v >= 0 && v < 20 ? v : 0;
 
 async function board(env, n) {
@@ -166,7 +137,6 @@ const quit = (env, id, tid) => [
   env.DB.prepare('DELETE FROM team_time WHERE team_id = ?1 AND NOT EXISTS (SELECT 1 FROM team_member WHERE team_id = ?1)').bind(tid),
   env.DB.prepare('DELETE FROM team WHERE id = ?1 AND NOT EXISTS (SELECT 1 FROM team_member WHERE team_id = ?1)').bind(tid),
 ];
-const no = (code, error) => out(code, { error });
 
 async function act(env, me, d) {
   const now = Math.floor(Date.now() / 1000), op = String(d.op || ''), alias = strip(d.apodo).slice(0, 14) || 'Piloto', name = strip(d.nombre).slice(0, 22);
@@ -252,24 +222,22 @@ async function time(env, me, d) {
   return out(200, await view(env, me));
 }
 
-async function body(req) {
-  if (Number(req.headers.get('content-length') || 0) > 2000) return null;
-  const t = await req.text();
-  try { const d = t.length <= 2000 ? JSON.parse(t) : null; return d && typeof d === 'object' && !Array.isArray(d) ? d : null; } catch { return null; }
-}
-
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: HEAD });
     const what = req.method + ' ' + new URL(req.url).pathname.replace(/\/+$/, '');
     try {
-      if (what === 'GET ') return out(200, { servicio: 'VÉRTICE · guardado en la nube', version: 2 });
+      if (what === 'GET ') return out(200, { servicio: 'VÉRTICE · guardado en la nube', version: 3, google: google.ready(env) ? env.GOOGLE : '' });
       if (what === 'POST /cuenta') return await create(req, env);
-      if (!['GET /estado', 'GET /partida', 'PUT /partida', 'DELETE /cuenta', 'GET /equipo', 'POST /equipo', 'PUT /equipo/tiempo'].includes(what)) return out(404, { error: 'No existe.' });
+      if (!['GET /estado', 'GET /partida', 'PUT /partida', 'DELETE /cuenta', 'GET /equipo', 'POST /equipo', 'PUT /equipo/tiempo', 'POST /google/entrega', 'POST /google', 'DELETE /google'].includes(what)) return out(404, { error: 'No existe.' });
       if (await limited(req, env, 'USE')) return out(429, { error: 'Demasiadas peticiones seguidas. Espera un minuto.' });
+      if (what.includes('/google') && !google.ready(env)) return no(503, 'Entrar con Google no está disponible ahora mismo.');
+      if (what === 'POST /google/entrega') return await google.deliver(req, env);
       const me = await who(req, env);
+      if (what === 'POST /google' && (me || !req.headers.get('authorization'))) return await google.collect(req, env, me, () => full(env));
       if (!me) return out(401, { error: 'Esa clave no corresponde a ninguna cuenta.' });
-      if (what === 'GET /estado') return out(200, row(me));
+      if (what === 'GET /estado') return out(200, { ...row(me), google: await google.linked(env, me.id) });
+      if (what === 'DELETE /google') { await google.unlink(env, me.id).run(); return out(200, { separada: true }); }
       if (what === 'PUT /partida') return await save(req, env, me);
       if (what === 'GET /partida') {
         const s = await env.DB.prepare('SELECT a.rev, a.saved, a.device, a.size, s.data, s.sum FROM account a JOIN save s ON s.id = a.id AND s.rev = a.rev WHERE a.id = ?').bind(me.id).first();
@@ -281,7 +249,7 @@ export default {
         return !d ? no(400, 'Petición ilegible.') : what === 'POST /equipo' ? await act(env, me, d) : await time(env, me, d);
       }
       const t = await env.DB.prepare('SELECT team_id FROM team_member WHERE id = ?').bind(me.id).first('team_id');
-      await env.DB.batch([...(t ? quit(env, me.id, t) : []), env.DB.prepare('DELETE FROM team_time WHERE id = ?').bind(me.id), env.DB.prepare('DELETE FROM team_op WHERE id = ?').bind(me.id), env.DB.prepare('DELETE FROM save WHERE id = ?').bind(me.id), env.DB.prepare('DELETE FROM account WHERE id = ?').bind(me.id)]);
+      await env.DB.batch([...(t ? quit(env, me.id, t) : []), env.DB.prepare('DELETE FROM team_time WHERE id = ?').bind(me.id), env.DB.prepare('DELETE FROM team_op WHERE id = ?').bind(me.id), google.unlink(env, me.id), env.DB.prepare('DELETE FROM save WHERE id = ?').bind(me.id), env.DB.prepare('DELETE FROM account WHERE id = ?').bind(me.id)]);
       return out(200, { borrada: true });
     } catch (e) {
       console.error(what, e && e.message);

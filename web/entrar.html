@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Vértice · Entrar con Google</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<style>
+/*LETRA*/
+:root{color-scheme:dark;--bg:#0b0c0f;--ink:#f3f4f6;--dim:#b3b8c2;--go:#ff6b1a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:500 18px/1.5 Inter,system-ui,sans-serif;display:grid;place-content:center;padding:24px}
+main{width:min(460px,100vw - 48px);display:grid;gap:18px}
+h1{margin:0;font-weight:900;font-size:34px;line-height:1.1;letter-spacing:-.02em}
+p{margin:0}.dim{color:var(--dim);font-size:16px}
+#codigo{font-weight:900;font-size:56px;line-height:1.1;color:var(--go);letter-spacing:.02em}
+.fila{display:flex;flex-wrap:wrap;gap:12px}
+button{font:700 18px/1 Inter,system-ui,sans-serif;min-height:52px;padding:0 26px;border:0;border-radius:6px;background:#ffffff24;color:var(--ink);cursor:pointer}
+button.go{background:var(--go);color:#17100b}
+button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+a{color:var(--ink)}
+section{display:grid;gap:18px}[hidden]{display:none!important}
+#caja{min-height:44px;color-scheme:light}
+#aviso.mal{color:#ffb4a2;font-weight:700}
+</style>
+</head>
+<body><main>
+<h1 id="titulo">Entrar en Vértice</h1>
+<section id="uno" hidden>
+<p>¿Es este el código que ves ahora mismo en el juego?</p>
+<p id="codigo"></p>
+<div class="fila"><button id="si" class="go">Sí, es ese</button><button id="no">No</button></div>
+<p class="dim">Si alguien te ha enviado este enlace, pulsa «No»: entraría en tu partida.</p>
+</section>
+<section id="dos" hidden>
+<p>Entra con Google para guardar tu partida y seguirla en cualquier dispositivo.</p>
+<div id="caja"></div>
+<p class="dim">Vértice no guarda tu nombre ni tu correo, solo una huella que no se puede leer para reconocerte la próxima vez. <a href="privacidad.html">Qué se guarda</a>.</p>
+</section>
+<p id="aviso" role="status"></p>
+</main>
+<script src="google.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), ABC = '/*ABECEDARIO*/';
+const pide = new URLSearchParams(location.search).get('api') || '', API = /^http:\/\/127\.0\.0\.1:\d+$/.test(pide) ? pide : '/*NUBE*/';      // el servicio local es para las pruebas
+const vale = location.hash.slice(1);
+const di = (t, c) => {
+	$('aviso').textContent = t; $('aviso').className = c === 'mal' ? 'mal' : '';
+	if (c !== 'hecho') return;
+	$('titulo').textContent = 'Hecho'; $('dos').hidden = true; $('aviso').textContent = 'Ya puedes volver al juego y cerrar esta página.';
+};
+if (!/^[0-9a-f]{64}$/.test(vale)) di('Esta página se abre desde el juego: «Guardar en la nube» y «Entrar con Google».', '');
+else {
+	let c = ''; for (let i = 0; i < 6; i++) c += ABC[parseInt(vale.substr(i * 2, 2), 16) % ABC.length];
+	$('codigo').textContent = c.slice(0, 3) + ' ' + c.slice(3);
+	$('uno').hidden = false;
+	$('si').onclick = () => { $('uno').hidden = true; $('dos').hidden = false; botonGoogle($('caja'), API, vale, di); };
+	$('no').onclick = () => { $('uno').hidden = true; $('titulo').textContent = 'No has entrado'; di('No se ha hecho nada. Cierra esta página.', ''); };
+}
+}
+</script>
+</body></html>

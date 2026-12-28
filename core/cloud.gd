@@ -24,6 +24,9 @@ var when := 0
 var device := ""
 var theirs := {}                            ## en un conflicto, la partida de la nube
 var their := {}                             ## y su revisión, fecha y dispositivo
+var google := ""                            ## identificador de Google con el que se puede entrar; vacío: el servicio no lo ofrece
+var linked := false                         ## la cuenta está unida a una de Google
+var _asked := -1e9                          ## cuándo se preguntó por él
 var free := func() -> bool: return true     ## si se puede cambiar la partida ahora mismo (no a mitad de carrera)
 var calm := func() -> bool: return true     ## si se puede parar un instante a guardar (también en pausa)
 var _wait := -1.0
@@ -49,6 +52,7 @@ func _ready() -> void:
 		mark = str(d.get("mark", ""))
 		when = int(d.get("when", 0))
 		device = str(d.get("device", ""))
+		linked = bool(d.get("google", false))
 		state = IDLE
 		renew()
 		_wait = 0.2
@@ -58,6 +62,7 @@ func _ready() -> void:
 			rev = 0
 			mark = ""
 			_lost = print_of(SaveGame.data)
+	look.call_deferred()
 	SaveGame.changed.connect(func() -> void: if on() and state != CONFLICT: _wait = maxf(_wait, 6.0) if _wait < 0.0 else _wait)
 
 
@@ -165,6 +170,18 @@ func untouched() -> bool:
 	return d.garage.is_empty() and d.ledger.is_empty() and d.records.is_empty() and int(d.money) == Career.START_MONEY
 
 
+## Pregunta al servicio si se puede entrar con Google. Así el botón solo existe cuando funciona.
+func look() -> void:
+	if not exists() or google != "" or Time.get_ticks_msec() - _asked < 60000.0: return
+	_asked = Time.get_ticks_msec()
+	var r := await _ask(HTTPClient.METHOD_GET, "/")
+	if r.code != 200:
+		_asked = -1e9
+		return
+	google = str(r.body.get("google", "")).left(120)
+	if google != "": changed.emit()
+
+
 # --- Cuenta -------------------------------------------------------------------------------------
 func create() -> void:
 	_go(BUSY, "Creando la cuenta…")
@@ -194,6 +211,7 @@ func enter(k: String) -> void:
 		return
 	rev = 0
 	mark = ""
+	linked = bool(r.body.get("google", false))
 	_store()
 	if int(r.body.get("rev", 0)) == 0: await _push(0)
 	elif untouched(): await _pull()      # recién instalado: no hay nada que decidir
@@ -205,6 +223,7 @@ func leave() -> void:
 	key = ""
 	rev = 0
 	mark = ""
+	linked = false
 	theirs = {}
 	_wait = -1.0
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH)) if not Settings.is_web() else DirAccess.open("user://").remove(PATH.get_file())
@@ -220,6 +239,16 @@ func erase() -> void:
 	else: _go(IDLE, _why(r))
 
 
+## Separa la cuenta de Google. La clave sigue valiendo.
+func unlink() -> void:
+	var r := await _ask(HTTPClient.METHOD_DELETE, "/google")
+	if r.code == 200:
+		linked = false
+		_store()
+	else: note = _why(r)
+	changed.emit()
+
+
 # --- Sincronizar --------------------------------------------------------------------------------
 func sync() -> void:
 	if not on() or state == BUSY or state == CONFLICT: return
@@ -230,6 +259,7 @@ func sync() -> void:
 	if r.code != 200:
 		_fail(r)
 		return
+	linked = bool(r.body.get("google", false))
 	var there := int(r.body.get("rev", 0))
 	if there > rev:
 		if mark != "" and not pending(): await _pull()
@@ -372,7 +402,7 @@ func _why(r: Dictionary) -> String:
 func _store() -> void:
 	var f := FileAccess.open(PATH, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"key": key, "rev": rev, "mark": mark, "when": when, "device": device, "at": int(SaveGame.data.updated)}))
+		f.store_string(JSON.stringify({"key": key, "rev": rev, "mark": mark, "when": when, "device": device, "google": linked, "at": int(SaveGame.data.updated)}))
 		f.close()
 
 

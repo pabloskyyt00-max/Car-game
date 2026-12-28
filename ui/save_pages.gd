@@ -10,6 +10,8 @@ var _cloud_dirty := false
 var _ask_later := false            ## hay dos partidas distintas: se pregunta al estar en el inicio
 var _key := ""
 var _show := false                 ## enseñar la clave
+var goo: GoogleLogin
+var _goo_dirty := false
 
 
 func _init(main: Control) -> void:
@@ -28,6 +30,10 @@ func tick() -> void:
 		_cloud_dirty = false
 		if m.stack.size() and m.stack[-1] in [page_cloud, page_saves, m.page_home] and m.game == null: m._rebuild()
 	if m.stack.size() == 1 and m.stack[-1] == m.page_home and _ask_now(): m.go(page_ask)
+	if goo and m.stack.size():
+		if m.stack[-1] == page_google:
+			if _goo_dirty: _goo_step()
+		elif goo.state != GoogleLogin.OFF: goo.stop()      # al salir de la pantalla se deja
 	if tr == null: return
 	if tr.state != Transfer.OFF and not m.stack[-1] in [page_give, page_take]:      # al salir de la pantalla se corta
 		tr.stop()
@@ -62,7 +68,7 @@ func page_saves() -> void:
 	var v: VBoxContainer = m._panel(820, "Guardar y cargar", "")
 	var c: VBoxContainer = m._scroll(v)
 	var new_: bool = Cloud.untouched() and SaveGame.data.garage.is_empty()
-	if new_: c.add_child(Kit.flow(Kit.label("¿Ya jugabas en otro dispositivo? Entra con tu clave y sigues donde lo dejaste.", 25, Kit.TXT, "Bold")))
+	if new_: c.add_child(Kit.flow(Kit.label("¿Ya jugabas? Entra y sigues donde lo dejaste.", 25, Kit.TXT, "Bold")))
 	else:
 		c.add_child(Kit.flow(Kit.label(SaveGame.summary(SaveGame.data), 26, Kit.TXT, "Bold")))
 		c.add_child(home_line())
@@ -76,7 +82,8 @@ func page_saves() -> void:
 		if Cloud.state == Cloud.BUSY: c.add_child(Kit.flow(Kit.label(Cloud.note, 26, Kit.TXT, "Bold")))
 		elif Cloud.on() or Cloud.state == Cloud.CONFLICT:
 			c.add_child(Kit.label("En la nube", 28, Kit.TXT, "Black"))
-			c.add_child(Kit.flow(Kit.label("Esta partida te sigue a cualquier PC, móvil o navegador en el que entres con tu clave.", 22, Kit.DIM)))
+			c.add_child(Kit.flow(Kit.label("Esta partida te sigue a cualquier PC, móvil o navegador en el que entres con %s." % ("Google o con tu clave" if Cloud.linked else "tu clave"), 22, Kit.DIM)))
+			if Cloud.google != "" and Cloud.on() and not Cloud.linked: c.add_child(Kit.button("Unir a mi cuenta de Google", _google, 26))
 			c.add_child(Kit.button("Ver mi clave, el enlace y el QR", m.go.bind(page_cloud), 26))
 		else:
 			c.add_child(Kit.label("En la nube", 28, Kit.TXT, "Black"))
@@ -94,13 +101,16 @@ func page_ask() -> void:
 	Settings.setv("cloud_asked", true)
 	var v: VBoxContainer = m._panel(760, "¿Guardamos tu partida en la nube?", "")
 	v.add_child(Kit.flow(Kit.label("Ahora mismo solo está en este dispositivo. Con una cuenta sigues la misma partida en el PC, el móvil y el navegador, y no la pierdes si cambias de aparato.", 25)))
-	v.add_child(Kit.flow(Kit.label("No pide correo ni contraseña: te da una clave y ya está.", 22, Kit.DIM)))
+	v.add_child(Kit.flow(Kit.label("Entra con Google o crea una clave, sin correo ni contraseña." if Cloud.google != "" else "No pide correo ni contraseña: te da una clave y ya está.", 22, Kit.DIM)))
 	m._gap(v)
-	v.add_child(Kit.button("Guardar en la nube", func() -> void:
+	if Cloud.google != "": v.add_child(Kit.button("Entrar con Google", func() -> void:
+		m.stack = [m.page_home, page_saves]
+		_google(), 30, true))
+	v.add_child(Kit.button("Crear una clave" if Cloud.google != "" else "Guardar en la nube", func() -> void:
 		_show = true
 		m.stack = [m.page_home, page_saves, page_cloud]
 		Cloud.create()
-		m._rebuild(), 30, true))
+		m._rebuild(), 30, Cloud.google == ""))
 	v.add_child(Kit.button("Ahora no", m.back, 28))
 
 
@@ -318,10 +328,15 @@ func page_cloud() -> void:
 func _cloud_off(c: Container) -> void:
 	if Cloud.note != "": c.add_child(Kit.flow(Kit.label(Cloud.note, 25, Kit.ACC, "Bold")))
 	c.add_child(Kit.flow(Kit.label("La misma partida en el PC, el móvil y el navegador. Se guarda sola en la nube y la encuentras al abrir el juego en cualquiera de ellos.", 24)))
-	c.add_child(Kit.button("Crear una cuenta", func() -> void:
+	if Cloud.google != "":
+		c.add_child(Kit.button("Entrar con Google", _google, 28, true))
+		c.add_child(Kit.flow(Kit.label("Si esa cuenta ya guarda una partida, se abre aquí; si no, se guarda esta. El juego no recibe tu nombre ni tu correo.", 20, Kit.DIM)))
+		m._gap(c, 8)
+		c.add_child(Kit.label("Sin Google", 25, Kit.TXT, "Black"))
+	c.add_child(Kit.button("Crear una cuenta con clave" if Cloud.google != "" else "Crear una cuenta", func() -> void:
 		_show = true
 		_to_cloud()
-		Cloud.create(), 28, true))
+		Cloud.create(), 28, Cloud.google == ""))
 	c.add_child(Kit.flow(Kit.label("No hace falta correo ni contraseña: se crea una clave y con ella entras en los demás dispositivos.", 20, Kit.DIM)))
 	m._gap(c, 8)
 	c.add_child(Kit.label("Ya tengo una clave", 25, Kit.TXT, "Black"))
@@ -368,8 +383,18 @@ func _cloud_on(c: Container) -> void:
 	h2.add_child(Kit.button("Copiar el enlace", _copy_link, 24))
 	h2.add_child(Kit.button("Código QR", m.go.bind(page_qr), 24))
 	c.add_child(h2)
-	c.add_child(Kit.flow(Kit.label("Apúntala y no la enseñes: quien la tenga puede entrar en tu partida, y si la pierdes nadie puede recuperarla.", 20, Kit.DIM)))
+	c.add_child(Kit.flow(Kit.label("Apúntala y no la enseñes: quien la tenga puede entrar en tu partida" + (". Si la pierdes, entra con Google y vuelves a verla aquí." if Cloud.linked else ", y si la pierdes nadie puede recuperarla."), 20, Kit.DIM)))
 	m._gap(c, 8)
+	if Cloud.linked:
+		c.add_child(Kit.label("Google", 25, Kit.TXT, "Black"))
+		c.add_child(Kit.flow(Kit.label("Unida a tu cuenta de Google: con ella entras en cualquier dispositivo, sin escribir la clave.", 22, Kit.OK)))
+		c.add_child(Kit.button("Separar de Google", m.go.bind(page_google_off), 24))
+		m._gap(c, 8)
+	elif Cloud.google != "":
+		c.add_child(Kit.label("Google", 25, Kit.TXT, "Black"))
+		c.add_child(Kit.flow(Kit.label("Únela a tu cuenta de Google para entrar con ella en vez de con la clave, y para no perderla.", 22, Kit.DIM)))
+		c.add_child(Kit.button("Unir a mi cuenta de Google", _google, 26))
+		m._gap(c, 8)
 	c.add_child(Kit.button("Salir de la cuenta en este dispositivo", m.go.bind(page_cloud_leave), 24))
 	c.add_child(Kit.button("Borrar la cuenta de la nube", m.go.bind(page_cloud_erase), 24))
 
@@ -385,9 +410,77 @@ func _cloud_choose(c: Container) -> void:
 	c.add_child(Kit.button("Seguir con la de aquí", Cloud.choose.bind(false), 27))
 
 
+# --- Entrar con Google --------------------------------------------------------------------------
+func _google() -> void:
+	if goo == null:
+		goo = GoogleLogin.new()
+		goo.changed.connect(func() -> void: _goo_dirty = true)
+		m.add_child(goo)
+	_show = false
+	m.go(page_google)
+	goo.start()
+
+
+## Lo que ha pasado en la otra ventana
+func _goo_step() -> void:
+	_goo_dirty = false
+	if goo.state == GoogleLogin.OFF:      # cancelado en la ventana de Google
+		m.back()
+		return
+	if goo.state == GoogleLogin.DONE:
+		var was_on: bool = Cloud.linked and Cloud.state == Cloud.IDLE
+		goo.state = GoogleLogin.OFF
+		m.stack.pop_back()
+		if m.stack[-1] == page_saves and not was_on: m.stack.append(page_cloud)      # ahí se ve cómo entra y, si hace falta, se elige partida
+		if was_on: m.toast("Partida unida a tu cuenta de Google")
+	m._rebuild()
+
+
+func page_google() -> void:
+	var v: VBoxContainer = m._panel(760, "Entrar con Google", "")
+	match goo.state:
+		GoogleLogin.WAITING:
+			if GoogleLogin.inside(): v.add_child(Kit.flow(Kit.label("Pulsa el botón de Google que ha salido encima del juego.", 25)))
+			else:
+				v.add_child(Kit.flow(Kit.label("Se ha abierto una página en tu navegador. Comprueba que enseña este código, entra con Google y vuelve aquí.", 25)))
+				var k := Kit.label(goo.code(), 72, Kit.ACC, "Black")
+				k.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				v.add_child(k)
+				v.add_child(Kit.button("Abrir la página otra vez", goo.open, 26))
+				v.add_child(Kit.button("Copiar la dirección", func() -> void:
+					DisplayServer.clipboard_set(goo.link())
+					m.toast("Dirección copiada: pégala en un navegador"), 26))
+				v.add_child(Kit.flow(Kit.label("Vale diez minutos. No cierres esta pantalla.", 21, Kit.DIM)))
+		GoogleLogin.OTHER:
+			if goo.note != "": v.add_child(Kit.flow(Kit.label(goo.note, 25, Kit.ACC, "Bold")))
+			v.add_child(Kit.flow(Kit.label("Esa cuenta de Google ya guarda otra partida.", 28, Kit.TXT, "Bold")))
+			v.add_child(Kit.flow(Kit.label("Si entras en ella, este dispositivo deja la cuenta en la que está ahora. Apunta antes su clave: sin ella no podrás volver.", 23)))
+			v.add_child(Kit.label(Cloud.pretty(Cloud.key), 40, Kit.ACC, "Black"))
+			v.add_child(Kit.button("Copiar la clave", _copy, 24))
+			v.add_child(Kit.button("Entrar en la partida de Google", goo.switch_over, 27))
+		GoogleLogin.BUSY: v.add_child(Kit.flow(Kit.label(goo.note, 27, Kit.TXT, "Bold")))
+		GoogleLogin.FAILED:
+			v.add_child(Kit.flow(Kit.label(goo.note, 27, Kit.BAD, "Bold")))
+			v.add_child(Kit.button("Volver a empezar", goo.start, 27, true))
+	m._gap(v)
+	v.add_child(Kit.button("Quedarme como estoy" if goo.state == GoogleLogin.OTHER else "Cancelar" if goo.state == GoogleLogin.WAITING else "Volver", m.back, 28))
+
+
+func page_google_off() -> void:
+	var v: VBoxContainer = m._panel(720, "Separar de Google", "")
+	v.add_child(Kit.flow(Kit.label("La partida sigue en la nube, pero solo podrás entrar con su clave. Apúntala antes: si la pierdes nadie puede recuperarla.", 25)))
+	v.add_child(Kit.label(Cloud.pretty(Cloud.key), 40, Kit.ACC, "Black"))
+	v.add_child(Kit.button("Copiar la clave", _copy, 24))
+	m._gap(v)
+	v.add_child(Kit.button("Volver sin cambiar nada", m.back, 28, true))
+	v.add_child(Kit.button("Separar de Google", func() -> void:
+		Cloud.unlink()
+		m.back(), 28))
+
+
 func page_cloud_leave() -> void:
 	var v: VBoxContainer = m._panel(720, "Salir de la cuenta")
-	v.add_child(Kit.flow(Kit.label("La partida se queda en este dispositivo y en la nube, pero dejarán de ir juntas. Para volver a entrar necesitas la clave.", 25)))
+	v.add_child(Kit.flow(Kit.label("La partida se queda en este dispositivo y en la nube, pero dejarán de ir juntas. Para volver a entrar necesitas %s." % ("Google o la clave" if Cloud.linked else "la clave"), 25)))
 	m._gap(v)
 	v.add_child(Kit.button("Volver", m.back, 28, true))
 	v.add_child(Kit.button("Salir de la cuenta", func() -> void:
