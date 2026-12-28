@@ -50,6 +50,9 @@ static func fill(c: Car, vehicle_id: String, look: Variant, player: bool, dname:
 	c.audio = CarAudio.new()
 	c.add_child(c.audio)
 	c.audio.setup(c, player)
+	var ef := EngineFx.new()
+	c.add_child(ef)
+	ef.setup(c)
 	return c
 
 
@@ -70,6 +73,7 @@ func apply_condition(tune: Dictionary) -> void:
 		for i in 4: wheels[i].damage = float(dw[i])
 	if tune.has("wear"):
 		for i in 4: wheels[i].wear = float(tune.wear[i])
+	nos = float(tune.get("nos", 1.0))
 
 
 ## Dos envolventes convexas (carrocería y habitáculo) con las medidas de cada modelo

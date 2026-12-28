@@ -149,7 +149,7 @@ func page_engine(uid: int, e: String, from := -1) -> void:
 	var t := Career.tune_of(c)
 	t.eng = e
 	var up: Dictionary = (t.get("up", {}) as Dictionary).duplicate()
-	for k in ["engine", "turbo"]: up.erase(k)
+	for k in VehicleSpec.IN_ENGINE: up.erase(k)
 	var used: Dictionary = Engines.store()[from] if from >= 0 else {}
 	up.merge(used.get("up", {}), true)
 	t.up = up

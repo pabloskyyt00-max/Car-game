@@ -2,7 +2,7 @@
 
 Juego nativo hecho con **Godot 4.8** (GDScript, Vulkan/Metal, Jolt Physics). El mismo proyecto genera las tres versiones.
 
-## Estado: versión 0.19.0
+## Estado: versión 0.20.0
 
 | Fase | Contenido | Estado |
 |---|---|---|
@@ -27,6 +27,8 @@ Juego nativo hecho con **Godot 4.8** (GDScript, Vulkan/Metal, Jolt Physics). El 
 | 5 | Encargos por la ciudad: repartos, viajeros, traslados de coches y capturas | Hecha |
 | 6 | Subastas de coches con sala, público, subastador y rivales con su tope; también se vende en ellas | Hecha |
 | 9 | Pruebas de derrape: nueve trazados con cadena, multiplicador, zonas pintadas y juez | Hecha |
+| 9 | Aceleración: pista propia con semáforo, 201 y 402 metros, torneos por categorías de tiempo, reacción y salidas en rojo | Hecha |
+| 8 | Nitro, neumáticos de aceleración, centralita programable, banco de potencia con gráfica y motores que se rompen si se fuerzan | Hecha |
 | — | Mandos: todo el juego, menús incluidos, con botones reasignables, zona muerta y vibración | Hecha |
 | 8 | Cambio de motor: 37 motores (de 2 cilindros a V12, con V4, 5 en línea, bóxer y rotativo) que se montan en los coches donde caben | Hecha |
 | — | Desguace y taller de restauración: coches rotos que se compran, se traen en grúa y se arreglan pieza a pieza | Hecha |
@@ -288,6 +290,7 @@ La partida se guarda en el navegador. Para llevarla a otro dispositivo: Ajustes,
 | Acelerar / frenar | W / S o flechas | RT / LT |
 | Girar | A / D o flechas | Stick izquierdo |
 | Freno de mano | Espacio | B |
+| Nitro | N o Tab | RB |
 | Subir / bajar marcha | E / Q o Mayús / Ctrl | A / X |
 | Cámara | C | Y |
 | Mirar atrás | V | LB |

@@ -47,6 +47,10 @@ func begin(d: Dictionary, lv: int, t: Track, a: Atmosphere, list: Array, pl: Car
 	(timers[pl] as StreetTimer).gate_passed.connect(func(k: int) -> void: if k < road.gates.size() - 1: message.emit("", "gate"))
 
 
+## Lo que pisa el jugador, antes de llegar al coche (ver DragSession)
+func filter_input(_inp: DriverInput) -> void: pass
+
+
 func _new_timer() -> LapTimer:
 	return StreetTimer.new(track.data)
 

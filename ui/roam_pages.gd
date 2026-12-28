@@ -77,7 +77,11 @@ func page_pause() -> void:
 	if g.session == null and g.jobs: l.append(Kit.button("Encargo en marcha" if g.jobs.on() else "Encargos", m.go.bind(m.jobs.page_board), 32))
 	if g.wanted(): l.append(Kit.button("Entregarte a la policía", surrender, 32))
 	if g.session == null and g.meets.here() and not g.wanted(): l.append(m.meets.button(g.meets.here()))
-	if g.session:
+	if g.session is DragSession:
+		var d := g.session as DragSession
+		if not d.match_: l.append(Kit.button("Repetir la pasada", m.restart, 32))
+		l.append(Kit.button("Abandonar y perder la eliminatoria" if d.at_stake() else "Salir de la pista", keep_driving, 32))
+	elif g.session:
 		if not g.session is OutlawSession: l.append(Kit.button("Volver a empezar la carrera", m.restart, 32))
 		l.append(Kit.button("Abandonar la carrera" if g.bet.is_empty() else "Abandonar y perder la apuesta", keep_driving, 32))
 	if not g.goals.route.is_empty(): l.append(Kit.button("Abandonar la ruta", func() -> void:
@@ -332,6 +336,10 @@ func _detail() -> void:
 		_info.add_child(Kit.label("Ilegal · %.1f km · %s" % [r.km, "cara a cara" if Outlaw.duel(r) else "%d rivales" % int(r.rivals)], 20, RoadMap.ICON.outlaw, "Bold"))
 		var won := int(Outlaw.data().best.get(_sel.id, 0))
 		_info.add_child(Kit.label("Ganada apostando %s" % Career.fmt(int(Outlaw.STAKES[won - 1][0])) if won > 0 else "Sin ganar  ·  desde %s" % Career.fmt(int(Outlaw.STAKES[0][0])), 19))
+	elif kind == "drag":
+		_info.add_child(Kit.flow(Kit.label("Pasadas de 201, 402 y 805 metros con semáforo, y torneos por categorías.", 20, Kit.DIM)))
+		var t := Drag.best_of(Career.car(int(g.cfg.uid)), 4) if not g.cfg.trial else []
+		_info.add_child(Kit.label("Tu coche, en 402 m: %.3f s" % float(t[0]) if t.size() else "Este coche no ha corrido todavía", 19))
 	elif kind == "job":
 		_info.add_child(Kit.label("%s  ·  %s" % [Jobs.KIND[_sel.o.kind], Career.fmt(Jobs.pay(_sel.o))], 20, JobPages.tint(_sel.o.kind), "Bold"))
 		_info.add_child(Kit.flow(Kit.label(JobPages.place(_sel.o), 19, Kit.DIM)))
@@ -341,18 +349,22 @@ func _detail() -> void:
 	elif kind != "travel" and kind != "point":
 		_info.add_child(Kit.label({"radar": "Pasa por el radar lo más rápido que puedas", "zone": "Mantén la media entre los dos puntos", "drift": "Derrapa sin parar dentro de la zona"}[kind], 19, Kit.DIM))
 		_info.add_child(Kit.label("Oro %d  ·  Plata %d  ·  Bronce %d%s" % [int(_sel.goal[2]), int(_sel.goal[1]), int(_sel.goal[0]), " puntos" if kind == "drift" else " km/h"], 19))
-	if not kind in ["travel", "point", "meet", "job", "outlaw"]:
+	if not kind in ["travel", "point", "meet", "job", "outlaw", "drag"]:
 		var b := Goals.best(kind, _sel.name)
 		_info.add_child(Kit.label(("Tu marca: %s · %s" % [Goals.show_value(kind, b), Goals.MEDAL[Goals.medal(kind, _sel.name)] if kind != "race" else ["sin ganar", "nivel Aficionados", "nivel Expertos", "nivel Leyendas"][Goals.medal(kind, _sel.name)]]) if b > 0.0 else "Sin marca todavía", 19, Kit.BEST if b > 0.0 else Kit.DIM))
 	var h := HBoxContainer.new()
 	_info.add_child(h)
 	var a := Kit.button("Guiarme", func() -> void:
 		g.set_dest(_sel.pos)
-		m.resume(), 24, not kind in ["travel", "route", "race", "meet", "job", "outlaw"])
+		m.resume(), 24, not kind in ["travel", "route", "race", "meet", "job", "outlaw", "drag"])
 	a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(a)
 	if kind in ["race", "outlaw"]:
 		var t := Kit.guarded("Ver carrera", g.engaged(), m.go.bind((page_race if kind == "race" else m.outlaw.page_race).bind(String(_sel.id))), 24, true)
+		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(t)
+	if kind == "drag":
+		var t := Kit.guarded("Entrar", g.engaged(), m.go.bind(m.drag.page_strip), 24, true)
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(t)
 	if kind == "job":

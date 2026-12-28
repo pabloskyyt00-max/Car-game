@@ -52,6 +52,10 @@ func remove_car(c: Car) -> void:
 
 
 func _puffs(kind: int, player: bool) -> GPUParticles3D:
+	return puffs(kind, [Color(0.86, 0.87, 0.89), dust, Color(0.80, 0.84, 0.88)][kind], [0.30, 0.42, 0.16][kind], 70 if player else 34)
+
+
+static func puffs(kind: int, col: Color, al: float, n: int) -> GPUParticles3D:
 	var p := GPUParticles3D.new()
 	var pm := ParticleProcessMaterial.new()
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
@@ -74,8 +78,6 @@ func _puffs(kind: int, player: bool) -> GPUParticles3D:
 	ct.curve = c
 	pm.scale_curve = ct
 	var g := Gradient.new()
-	var col: Color = [Color(0.86, 0.87, 0.89), dust, Color(0.80, 0.84, 0.88)][kind]
-	var al: float = [0.30, 0.42, 0.16][kind]
 	g.set_color(0, Color(col, 0.0))
 	g.add_point(0.08, Color(col, al))
 	g.set_color(g.get_point_count() - 1, Color(col, 0.0))
@@ -102,7 +104,7 @@ func _puffs(kind: int, player: bool) -> GPUParticles3D:
 	q.material = m
 	p.draw_pass_1 = q
 	p.lifetime = [1.7, 1.3, 0.8][kind]
-	p.amount = maxi(8, int((70 if player else 34) * float(Settings.gfx("particles"))))
+	p.amount = maxi(8, int(n * float(Settings.gfx("particles"))))
 	p.emitting = false
 	p.visibility_aabb = AABB(Vector3(-40, -5, -40), Vector3(80, 25, 80))
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

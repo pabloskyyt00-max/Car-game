@@ -11,7 +11,7 @@ signal photo_pressed
 signal device_changed(kind: String)              ## "teclado", "mando" o "tactil"
 signal pad_plugged(name: String, on: bool)
 
-var touch := {"active": false, "steer": 0.0, "throttle": 0.0, "brake": 0.0, "handbrake": 0.0}
+var touch := {"active": false, "steer": 0.0, "throttle": 0.0, "brake": 0.0, "handbrake": 0.0, "nitro": false}
 var look_back := false
 var look := Vector2.ZERO                         ## palanca derecha: mirar alrededor mientras se conduce
 var last_device := "teclado"
@@ -26,6 +26,7 @@ const ACTIONS := [
 	["izq", "Girar a la izquierda", [KEY_A, KEY_LEFT], ["a", JOY_AXIS_LEFT_X, 0.0, -1.0]],
 	["der", "Girar a la derecha", [KEY_D, KEY_RIGHT], ["a", JOY_AXIS_LEFT_X, 0.0, 1.0]],
 	["freno_mano", "Freno de mano", [KEY_SPACE], ["b", JOY_BUTTON_B]],
+	["nitro", "Nitro", [KEY_N, KEY_TAB], ["b", JOY_BUTTON_RIGHT_SHOULDER]],
 	["subir_marcha", "Subir marcha", [KEY_E, KEY_SHIFT], ["b", JOY_BUTTON_A]],
 	["bajar_marcha", "Bajar marcha", [KEY_Q, KEY_CTRL], ["b", JOY_BUTTON_X]],
 	["camara", "Cambiar de cámara", [KEY_C], ["b", JOY_BUTTON_Y]],
@@ -247,6 +248,7 @@ func fill(inp: DriverInput) -> void:
 		inp.throttle = dead(inp.throttle, td)
 		inp.brake = dead(inp.brake, td)
 	inp.handbrake = strength("freno_mano")
+	inp.nitro = Input.is_action_pressed("nitro") or touch.active and touch.nitro
 	look_back = Input.is_action_pressed("mirar_atras")
 	if Input.is_action_just_pressed("subir_marcha"): inp.shift_up = true
 	if Input.is_action_just_pressed("bajar_marcha"): inp.shift_down = true

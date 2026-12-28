@@ -8,9 +8,10 @@ const DEF := {
 	"gas": [Vector2(0.925, 0.70), 112.0, "GAS"], "brake": [Vector2(0.805, 0.80), 98.0, "FRENO"], "hand": [Vector2(0.725, 0.62), 62.0, "F. MANO"],
 	"up": [Vector2(0.945, 0.40), 60.0, "+"], "down": [Vector2(0.865, 0.45), 60.0, "−"],
 	"cam": [Vector2(0.33, 0.085), 46.0, "CÁM"], "reset": [Vector2(0.395, 0.085), 46.0, "PISTA"], "pause": [Vector2(0.965, 0.075), 46.0, "II"],
-	"light": [Vector2(0.27, 0.085), 46.0, "LUZ"],
+	"light": [Vector2(0.27, 0.085), 46.0, "LUZ"], "nos": [Vector2(0.785, 0.50), 58.0, "NITRO"],
 }
 var editing := false
+var nitro := false          ## el coche lleva botella y aquí se puede usar
 var selected := ""
 var _fing := {}          # dedo -> mando
 var _wheel_a := 0.0
@@ -33,6 +34,7 @@ func keys() -> Array:
 		"wheel": k.append("wheel")
 		"buttons": k.append_array(["left", "right"])
 	if not Settings.data.auto_gears: k.append_array(["up", "down"])
+	if nitro or editing: k.append("nos")
 	return k
 
 
@@ -117,6 +119,7 @@ func _commit() -> void:
 	t.throttle = _val.get("gas", 1.0) if "gas" in held else 0.0
 	t.brake = _val.get("brake", 1.0) if "brake" in held else 0.0
 	t.handbrake = 1.0 if "hand" in held else 0.0
+	t.nitro = "nos" in held
 	var sens := float(Settings.data.touch_sens)
 	match str(Settings.data.touch_mode):
 		"wheel": t.steer = clampf(_wheel_a / 1.75 * sens, -1.0, 1.0)
@@ -141,6 +144,7 @@ func release_all() -> void:
 	t.throttle = 0.0
 	t.brake = 0.0
 	t.handbrake = 0.0
+	t.nitro = false
 
 
 func _notification(w: int) -> void:

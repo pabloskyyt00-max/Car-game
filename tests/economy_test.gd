@@ -142,7 +142,7 @@ func _custom() -> void:
 			if t > last + 0.02: up_ok = false
 			last = t
 		var s1 := Career.spec_of(c)
-		var phys: bool = {"engine": s1.peak_power().x > s0.peak_power().x * 1.2, "turbo": s1.peak_torque().x > s0.peak_torque().x * 1.3 and s1.turbo_lag > 0.0, "gear": s1.shift_time < s0.shift_time * 0.5, "weight": s1.mass < s0.mass * 0.9,
+		var phys: bool = {"engine": s1.peak_power().x > s0.peak_power().x * 1.2, "turbo": s1.peak_torque().x > s0.peak_torque().x * 1.3 and s1.turbo_lag > 0.0, "gear": s1.shift_time < s0.shift_time * 0.5, "weight": s1.mass < s0.mass * 0.9, "forged": s1.forge > s0.forge * 1.3, "nitro": s1.nos_cv >= 100.0 and s0.nos_cv == 0.0, "ecu": Perf.tuned(c.id, {"up": {"ecu": 1}, "map": {"s": 3}}).peak_power().x > s0.peak_power().x * 1.03,
 			"brakes": s1.brake_torque > s0.brake_torque * 1.3 and s1.brake_cool > 1.5, "susp": s1.cg_height < s0.cg_height and s1.freq_front > s0.freq_front, "lsd": s1.diff_power > s0.diff_power, "width": s1.grip_front > s0.grip_front}[k]
 		_ok("mejora «%s»: vuelta calculada %s s" % [q[1], line], up_ok and phys)
 		m = Career.money()

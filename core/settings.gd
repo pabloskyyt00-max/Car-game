@@ -42,7 +42,7 @@ var data := {
 	"racing_line": true, "damage": true, "wear": true,
 	"fov": 62.0, "camera": 0, "units": "kmh", "ghost": true, "codriver": true, "notes_hud": true,
 	"steer_device": "auto", "steer_sens": 1.0, "deadzone": 0.08, "trig_dead": 0.04, "steer_curve": 1.55, "rumble": 1.0, "pad_look": true, "pad_icons": 0, "bind_keys": {}, "bind_pad": {}, "cloud_asked": false,
-	"touch_mode": "wheel", "touch_sens": 1.0, "tilt_sens": 1.0, "touch_opacity": 0.55, "touch_force": false,
+	"drag_pedal": 0, "touch_mode": "wheel", "touch_sens": 1.0, "tilt_sens": 1.0, "touch_opacity": 0.55, "touch_force": false,
 	"touch_layout": {}, "track": "valdoria", "difficulty": 1, "rivals": 7, "rival_kind": 0, "laps": 3, "weather": 0, "hour": 17.2, "free_start": -1, "free_traffic": 2, "free_police": 2, "free_clock": 2, "net_name": "",
 }
 

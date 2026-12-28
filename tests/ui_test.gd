@@ -44,6 +44,7 @@ func _ready() -> void:
 	elif "quedada" in a: await _meet_flow(a[a.find("quedada") + 1])
 	elif "policia" in a: await _police_flow()
 	elif "ilegales" in a: await _outlaw_flow(a[a.find("ilegales") + 1] if a.size() > a.find("ilegales") + 1 and "/" in a[a.find("ilegales") + 1] else "")
+	elif "pasada" in a: await _drag_flow(a[a.find("pasada") + 1] if a.size() > a.find("pasada") + 1 and "/" in a[a.find("pasada") + 1] else "")
 	elif "encargos" in a: await _jobs_flow()
 	elif "subasta" in a: await _auction_flow()
 	elif "derrape" in a: await _drift_flow()
@@ -357,6 +358,9 @@ func _page(title: String, open: Callable) -> void:
 		elif c is HSlider: c.value = c.min_value if c.value > (c.min_value + c.max_value) * 0.5 else c.max_value
 		else: c.pressed.emit()
 		await get_tree().process_frame
+		if nm.begins_with("Entrar"):      # sortear el cuadro de un torneo de aceleración lleva un momento
+			while m.drag._busy: await get_tree().process_frame
+			await get_tree().process_frame
 		if nm == "Echar": await get_tree().create_timer(0.4).timeout      # antes de cortar espera a que le llegue el aviso
 		n += 1
 		if _state() == before:
@@ -481,7 +485,8 @@ func _tight(id: String) -> String:
 
 ## Páginas de rally y de patrocinios en todos sus estados
 const SCENES := ["rally sin licencia", "rally con licencia", "rally temporada nueva", "rally temporada", "rally inscripción", "rally sin coche", "rally asistencia 0", "rally asistencia 1", "rally final", "rally podio", "rally sueltos", "tramo", "tramo sin jaula", "tramo coche no válido",
-	"taller rally completo", "taller rally no", "taller cerrado", "patrocinios", "patrocinios vacío", "patrocinio oferta", "patrocinio romper", "depósito", "depósito sin dinero", "depósito con deuda", "depósito vacío", "garaje con depósito", "patrocinios incautado"]
+	"taller rally completo", "taller rally no", "taller cerrado", "patrocinios", "patrocinios vacío", "patrocinio oferta", "patrocinio romper", "depósito", "depósito sin dinero", "depósito con deuda", "depósito vacío", "garaje con depósito", "patrocinios incautado",
+	"aceleración", "aceleración torneo", "aceleración otro coche", "aceleración pobre", "banco", "banco preparado", "banco eléctrico"]
 func _scene(k: String) -> Callable:
 	return func() -> void:
 		seed(7)
@@ -555,6 +560,26 @@ func _scene(k: String) -> Callable:
 			if k == "depósito con deuda": Outlaw.data().debt = 31500
 			SaveGame.data.achievements = {}
 			p[k] = m.garage.page_garage if k == "garaje con depósito" else (m.sponsors.page_sponsors if k == "patrocinios incautado" else m.outlaw.page_depot)
+		if k.begins_with("aceleración") or k.begins_with("banco"):
+			var id: String = {"banco eléctrico": "kessin_e1"}.get(k, "kessin_340c")
+			var u := Career.buy(id, 4)
+			Career.select(u)
+			var car := Career.car(u)
+			if k in ["aceleración", "banco preparado"]:
+				for q in [["nitro", 2], ["ecu", 1], ["engine", 2]]: Career.set_upgrade(u, q[0], q[1])
+				Drag.set_map(u, "a", 2)
+				car.nos = 0.4
+				car.drag = {"2": [8.412, 141.2], "4": [12.934, 176.9]}
+				var r := DynoGraph.pull(Career.spec_of(car))
+				r.merge({"et": 12.71, "kmh": 178.0})
+				DynoGraph.last[u] = [r, r.merged({"p": r.p.map(func(x: float) -> float: return x * 0.86), "cv": r.cv * 0.86}, true)]
+			if k in ["aceleración torneo", "aceleración otro coche"]:
+				Drag.enter(5, u, 11)
+				Drag.cup_result(true)
+				if k == "aceleración otro coche": Career.select(uid)
+			if k == "aceleración pobre": SaveGame.data.money = 500
+			SaveGame.data.achievements = {}
+			p[k] = m.drag.page_dyno.bind(u) if k.begins_with("banco") else m.drag.page_strip
 		if k == "patrocinio romper": p[k] = m.sponsors._ask_break.bind(Sponsors.active()[0])
 		_open(p.get(k, m.rally.page_rally)).call()
 
@@ -2442,7 +2467,7 @@ func _outlaw_flow(pics: String) -> void:
 	m.go(m.roam.page_map)
 	for i in 3: await get_tree().process_frame
 	var l := Goals.outlaws()
-	_ok("las diez están en el mapa", l.size() == 10 and m.roam._map.icons.size() >= Goals.list(g.net).size() + 10)
+	_ok("las diez y la pista de aceleración están en el mapa", l.size() == 11 and m.roam._map.icons.size() >= Goals.list(g.net).size() + 10)
 	var q: Dictionary = l.filter(func(x: Dictionary) -> bool: return x.id == "naves")[0]
 	m.roam.pick(q, true)
 	for i in 3: await get_tree().process_frame
@@ -2820,3 +2845,172 @@ func _meet_duel(g: Roam, x: Meet) -> void:
 	for k in 3: await get_tree().process_frame
 	g = await _in_meet_game()
 	_ok("de vuelta en la quedada, sin carrera", g.session == null and g.meets.live.has(o.key) and g.meets.here(120.0) != null and m.stack.is_empty())
+
+
+## La pista de aceleración por los menús: banco, pasada desde Competiciones, papel, torneo, abandonar y el círculo del mapa
+func _drag_flow(pics: String) -> void:
+	RenderingServer.render_loop_enabled = false
+	var shot := func(nm: String) -> void:
+		if pics == "": return
+		RenderingServer.render_loop_enabled = true
+		await _snap(pics, "drag_" + nm, 6)
+		RenderingServer.render_loop_enabled = false
+	var has := func(t: String) -> bool: return _controls(m.layer).any(func(c: Control) -> bool: return c is Button and c.text.begins_with(t)) or m.find_children("*", "Label", true, false).any(func(x: Label) -> bool: return x.is_visible_in_tree() and x.text.begins_with(t))
+	SaveGame.new_game()
+	Settings.data.cloud_asked = true
+	Settings.data.quality = 0 if pics == "" else 1
+	Settings.data.drag_pedal = 0
+	Settings.data.free_police = 0
+	SaveGame.data.money = 300000
+	var uid := Career.buy("kessin_340c", 5)
+	m.stack = [m.page_home]
+	m._rebuild()
+	# banco de potencia, desde el taller
+	m.garage.tab = 1
+	m.go(m.garage.page_workshop.bind(uid))
+	await _click("Banco de potencia")
+	_ok("se abre el banco", _top() == "page_dyno")
+	await _click("Medir en los rodillos")
+	for i in 200: await get_tree().process_frame
+	await shot.call("midiendo")
+	_ok("mientras mide, gira y dibuja", m.drag._busy and m.drag._spin > 10.0)
+	for i in 260: await get_tree().process_frame
+	_ok("resultado en pantalla", not m.drag._busy and has.call("Llega a las ruedas") and DynoGraph.last.has(uid))
+	var had := Career.money()
+	await _click("Montar centralita programable")
+	for i in 3: await get_tree().process_frame
+	_ok("centralita pagada y con mandos", Career.money() < had and has.call("CENTRALITA") and Career.upgrade_level(Career.car(uid), "ecu") == 1)
+	Career.set_upgrade(uid, "nitro", 2)
+	for q in VehicleSpec.MAP: Drag.set_map(uid, q[0], int(q[2]))
+	m._rebuild()
+	for i in 3: await get_tree().process_frame
+	_ok("avisa de que va pasado de rosca", has.call("Pasado de rosca"))
+	await _click("Medir en los rodillos")
+	for i in 440: await get_tree().process_frame
+	_layout("banco con dos mediciones")
+	await shot.call("banco")
+	_ok("se compara con la anterior", DynoGraph.last[uid].size() == 2 and DynoGraph.last[uid][0].cv > DynoGraph.last[uid][1].cv + 3.0)
+	Career.car(uid).map = {}
+	# desde Competiciones
+	m.stack = [m.page_home]
+	m._rebuild()
+	await _click("Competiciones")
+	await _click("Aceleración")
+	for i in 3: await get_tree().process_frame
+	_layout("competiciones, aceleración")
+	await shot.call("competiciones")
+	await _click("201 metros")
+	var g := await _in_meet_game()
+	while not g.ready_to_run or m._loading: await get_tree().process_frame
+	var s := g.session as DragSession
+	_ok("en la pista, sin rival y con cronómetro", s != null and s.to == 2 and s.foe == null and m.stack.is_empty() and not get_tree().paused)
+	for i in 100: await get_tree().physics_frame
+	Input.action_press("gas")
+	for i in 50: await get_tree().physics_frame
+	await shot.call("quemando")
+	m.pause()
+	for i in 2: await get_tree().process_frame
+	_ok("la pausa deja repetir y salir", has.call("Repetir la pasada") and has.call("Salir de la pista"))
+	_layout("pausa en la pista")
+	m.resume()
+	await _strip_run(g, 0.0, shot)
+	for i in 5: await get_tree().process_frame
+	_ok("sale el papel con los tiempos", _top() == "page_results" and has.call("Reacción") and has.call("Otra pasada"))
+	_layout("papel de una pasada")
+	await shot.call("papel")
+	_ok("y la marca se apunta", Drag.best_of(Career.car(uid), 2).size() == 2 and int(Drag.data().runs) == 1)
+	await _click("Otra pasada")
+	for i in 5: await get_tree().process_frame
+	while not g.ready_to_run or m._loading: await get_tree().process_frame
+	_ok("otra pasada, otra vez en la zona de ruedas", g.session is DragSession and g.session != s and (g.session as DragSession).step == DragSession.Step.BURN and not get_tree().paused)
+	m.pause()
+	await _click("Salir de la pista")
+	for i in 5: await get_tree().process_frame
+	_ok("salir deja el coche en la calle", g.session == null and not get_tree().paused)
+	# torneo
+	m.pause()
+	m.go(m.drag.page_strip)
+	for i in 3: await get_tree().process_frame
+	_layout("pista, desde el mundo abierto")
+	had = Career.money()
+	var k := Drag.class_for(Drag.guess(Career.car(uid)))
+	await _click("Entrar\n" + Career.fmt(int(Drag.CLASSES[k][2])))
+	var ms := Time.get_ticks_msec()
+	while Drag.cup().is_empty() and Time.get_ticks_msec() - ms < 20000: await get_tree().process_frame
+	print("     cuadro en %d ms, ocupado %s" % [Time.get_ticks_msec() - ms, m.drag._busy])
+	for i in 3: await get_tree().process_frame
+	_ok("inscrito y con cuadro", not Drag.cup().is_empty() and Career.money() == had - int(Drag.CLASSES[k][2]) and has.call("Correr: cuartos"))
+	_layout("torneo en marcha")
+	await shot.call("torneo")
+	await _click("Correr: cuartos")
+	for i in 5: await get_tree().process_frame
+	while not g.ready_to_run or m._loading: await get_tree().process_frame
+	s = g.session as DragSession
+	_ok("contra su rival", s.foe != null and s.match_ and s.foe.driver_name == Drag.foe().name)
+	await _strip_run(g, 0.0, shot)
+	for i in 5: await get_tree().process_frame
+	_ok("papel del duelo: %s" % s.why, _top() == "page_results" and has.call("Gana" if not s.victory else "¡Has ganado!"))
+	_layout("papel de un duelo")
+	await shot.call("duelo")
+	# en marcha otra eliminatoria: si se abandona con el semáforo puesto, se pierde
+	if Drag.cup().is_empty(): Drag.enter(k, uid, 5)
+	m.go(m.drag.page_strip)
+	for i in 2: await get_tree().process_frame
+	await _click("Correr: %s" % Drag.ROUNDS[int(Drag.cup().round)].to_lower())
+	for i in 5: await get_tree().process_frame
+	while not g.ready_to_run or m._loading: await get_tree().process_frame
+	s = g.session as DragSession
+	m.pause()
+	for i in 2: await get_tree().process_frame
+	_ok("antes del semáforo se puede salir sin perder", has.call("Salir de la pista") and not has.call("Repetir la pasada"))
+	m.resume()
+	Input.action_press("gas")
+	while s.step < DragSession.Step.TREE and s.clock < 60.0:
+		await get_tree().physics_frame
+		if s.step != DragSession.Step.BURN: Input.action_release("gas")
+	m.pause()
+	for i in 2: await get_tree().process_frame
+	_ok("con el semáforo, avisa", has.call("Abandonar y perder la eliminatoria"))
+	await _click("Abandonar y perder la eliminatoria")
+	for i in 5: await get_tree().process_frame
+	_ok("abandonar es perderla", Drag.cup().is_empty() and g.session == null)
+	# el mapa y el círculo
+	m.pause()
+	m.go(m.roam.page_map)
+	for i in 3: await get_tree().process_frame
+	m.roam.pick(Drag.place(), true)
+	for i in 3: await get_tree().process_frame
+	_layout("mapa, pista de aceleración")
+	await shot.call("mapa")
+	_ok("está en el mapa", has.call("Entrar"))
+	m.stack.clear()
+	m.resume()
+	var away: Transform3D = g._lane_pose(g.net.edges[210], 900.0)
+	for x: Transform3D in [away, Drag.spot().translated(Vector3(0, 0.2, 0))]:
+		m.roam_travel(x)
+		for i in 3: await get_tree().process_frame
+		while not g.ready_to_run or m._loading: await get_tree().process_frame
+	for i in 240:
+		await get_tree().process_frame
+		if get_tree().paused: break
+	_ok("pararse en el círculo abre la pista", get_tree().paused and _top() == "page_strip")
+	print("RESULTADO PASADA: ", "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
+
+
+## Lleva una pasada con el pedal del gas, como un jugador: quema ruedas, espera y sale «late» segundos después del verde
+func _strip_run(g: Roam, late: float, shot: Callable) -> void:
+	var s := g.session as DragSession
+	var t := 0.0
+	var seen := {}
+	while s.state != RaceSession.State.FINISHED and s.clock < 90.0:
+		await get_tree().physics_frame
+		if s.step >= DragSession.Step.TREE and s.green: t += 1.0 / Engine.physics_ticks_per_second
+		if s.step == DragSession.Step.BURN or (s.step >= DragSession.Step.TREE and s.green and t >= late): Input.action_press("gas")
+		else: Input.action_release("gas")
+		if s.amber == 2 and not seen.has("a"):
+			seen.a = 1
+			await shot.call("arbol" + ("_duelo" if s.foe else ""))
+		if g.player.speed > 30.0 and not seen.has("v"):
+			seen.v = 1
+			await shot.call("lanzado" + ("_duelo" if s.foe else ""))
+	Input.action_release("gas")

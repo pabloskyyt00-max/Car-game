@@ -100,6 +100,10 @@ var wet_factor := 1.0      ## comportamiento del compuesto en mojado
 var stock_compound := ""
 var default_paint := 0     ## color de catálogo
 var tech := {}
+var forge := 1.15          ## cuánto se puede apretar el motor sobre lo que da montado antes de que empiece a sufrir
+var map_load := 1.0        ## lo que aprieta la centralita
+var nos_cv := 0.0          ## caballos que añade el nitro mientras sopla
+var nos_secs := 1.0        ## segundos que dura la botella
 var swapped := ""          ## motor cambiado (core/engines.gd); vacío si lleva el suyo
 var vis := {}              ## datos del modelo 3D: posición de faros, cuadro, volante, colores...
 
@@ -113,6 +117,7 @@ const TYRES := {
 	"Semislick": [1.38, 1.34, 0.10, 6.6, 86, 1.5, 0.82],
 	"Slick": [1.56, 1.52, 0.09, 6.0, 90, 1.7, 0.60],
 	"Lluvia": [1.10, 1.06, 0.12, 8.0, 55, 1.8, 1.34],
+	"Drag": [1.92, 1.02, 0.12, 9.6, 98, 2.6, 0.50],
 }
 ## Neumáticos de rally: se compran al preparar el coche. Mismas columnas que TYRES.
 const RALLY_TYRES := {
@@ -124,7 +129,7 @@ const RALLY_TYRES := {
 ## Agarre lateral de cada compuesto en lo suelto: tierra seca, barro y nieve
 const LOOSE := {
 	"Económico": [0.66, 0.48, 0.26], "Clásico": [0.64, 0.47, 0.27], "Todoterreno": [0.82, 0.68, 0.40], "Deportivo": [0.63, 0.44, 0.22],
-	"Altas prestaciones": [0.60, 0.41, 0.20], "Semislick": [0.54, 0.34, 0.16], "Slick": [0.44, 0.25, 0.12], "Lluvia": [0.68, 0.54, 0.26],
+	"Altas prestaciones": [0.60, 0.41, 0.20], "Semislick": [0.54, 0.34, 0.16], "Slick": [0.44, 0.25, 0.12], "Lluvia": [0.68, 0.54, 0.26], "Drag": [0.46, 0.25, 0.12],
 	"Rally asfalto": [0.60, 0.42, 0.19], "Tierra blanda": [0.93, 0.86, 0.44], "Tierra dura": [0.97, 0.76, 0.38], "Nieve con clavos": [0.76, 0.64, 0.84],
 }
 ## Mejoras mecánicas: clave, nombre, niveles [nombre, precio fijo, parte del precio del coche], qué hace
@@ -137,6 +142,18 @@ const UPGRADES := [
 	["susp", "Suspensión", [["Muelles cortos", 650, 0.03], ["Regulable", 2100, 0.06], ["De competición", 5000, 0.12]], "Más baja y firme: menos balanceo y más apoyo"],
 	["lsd", "Diferencial", [["Autoblocante", 1600, 0.05]], "Reparte la fuerza cuando una rueda patina"],
 	["width", "Vías y llantas", [["Un punto más ancha", 1500, 0.05], ["Dos puntos más", 3600, 0.10]], "Más goma en el suelo"],
+	["forged", "Interiores forjados", [["Bielas reforzadas", 1500, 0.04], ["Pistones forjados", 3900, 0.09], ["Motor de drag", 8800, 0.16]], "Aguanta más: lo que hace falta para apretar la centralita o usar nitro"],
+	["ecu", "Centralita", [["Programable", 1800, 0.03]], "Deja tocar turbo, encendido y tope de vueltas en el banco de potencia"],
+	["nitro", "Nitro", [["Kit de 40 CV", 1100, 0.02], ["Kit de 75 CV", 2600, 0.04], ["Kit de 150 CV", 6400, 0.08]], "Un empujón de caballos mientras dura la botella"],
+]
+const ELECTRIC_NO := ["turbo", "gear", "forged", "ecu", "nitro"]
+const IN_ENGINE := ["engine", "turbo", "forged"]      ## las mejoras que se van con el motor cuando se cambia
+const NOS := [[0.0, 1.0], [40.0, 22.0], [75.0, 14.0], [150.0, 9.0]]      ## [CV, segundos de botella] de cada kit
+## Lo que toca la centralita: clave, nombre, pasos, qué hace
+const MAP := [
+	["b", "Presión del turbo", 4, "Cada paso, un 5 % más de fuerza"],
+	["s", "Avance de encendido", 4, "Cada paso, un 2 % más de fuerza"],
+	["r", "Tope de vueltas", 4, "Cada paso, 150 rpm más"],
 ]
 ## Reglajes que se pueden tocar en el taller: clave, nombre, mínimo, máximo, paso, unidad, qué hace.
 const SETUP := [
@@ -323,7 +340,7 @@ func upgrades() -> Array:
 	if not is_electric(): return UPGRADES
 	var r := []
 	for u in UPGRADES:
-		if u[0] in ["turbo", "gear"]: continue
+		if u[0] in ELECTRIC_NO: continue
 		if u[0] == "engine":
 			r.append(["engine", "Motor eléctrico", [["Inversor revisado", 1200, 0.05], ["Batería de alta descarga", 3200, 0.10], ["Bobinado especial", 7500, 0.19]], "Más par en toda la gama y más régimen"])
 		else: r.append(u)
@@ -389,6 +406,30 @@ func apply_upgrades(u: Dictionary) -> void:
 	var wd: int = lv.call("width")
 	grip_front *= 1.0 + 0.018 * wd
 	grip_rear *= 1.0 + 0.018 * wd
+	forge = [1.15, 1.32, 1.52, 1.85][lv.call("forged")]
+	var nk: int = lv.call("nitro")
+	if nk > 0 and not is_electric():
+		nos_cv = NOS[nk][0]
+		nos_secs = NOS[nk][1]
+		clutch_torque *= 1.0 + 0.8 * nos_cv / maxf(40.0, peak_power().x)
+
+
+## Centralita: más presión, más avance y más vueltas a cambio de que el motor trabaje más cerca del límite
+func apply_map(m: Dictionary) -> void:
+	if is_electric(): return
+	var b := clampi(int(m.get("b", 0)), 0, 4) if turbo_share > 0.0 else 0
+	var s := clampi(int(m.get("s", 0)), 0, 4)
+	var r := clampi(int(m.get("r", 0)), 0, 4)
+	var f := (1.0 + 0.05 * b) * (1.0 + 0.02 * s)
+	map_load = f * (1.0 + 0.015 * r)
+	if b + s + r == 0: return
+	var up := 1.0 + 150.0 * r / redline
+	var c := []
+	for q in torque_curve: c.append([float(q[0]) * (up if float(q[0]) > redline * 0.6 else 1.0), float(q[1]) * f])
+	torque_curve = c
+	redline *= up
+	limiter *= up
+	clutch_torque *= f
 
 
 ## Carga y resistencia de alerones, labios y difusores montados
@@ -403,6 +444,7 @@ func apply_look(l: Dictionary) -> void:
 func apply_tune(t: Dictionary) -> void:
 	if t.has("eng"): Engines.apply(self, t.eng)
 	if t.has("up"): apply_upgrades(t.up)
+	if t.has("map") and int(t.get("up", {}).get("ecu", 0)) > 0: apply_map(t.map)
 	if t.has("look"): apply_look(t.look)
 	if t.has("rally"): RallyKit.apply(self, t.rally)
 	if t.has("compound"): fit_compound(t.compound)

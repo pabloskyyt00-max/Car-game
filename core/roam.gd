@@ -22,6 +22,7 @@ signal job_wanted(o: Dictionary)
 signal loan_ended(info: Dictionary)      ## se acabó un traslado: el coche ya no es tuyo
 var race := {}                      ## carrera urbana en marcha
 var race_level := 0
+var drag := {}                      ## la pasada en la pista de aceleración que se corre (ver start_drag)
 var props: StreetProps
 var bet := {}                       ## apuesta de la carrera ilegal que se corre, o que ya ha acabado con la policía detrás
 var _ghosts := {}                   ## lo que queda de una carrera que se ha deshecho: {s, way, props, t}
@@ -80,6 +81,8 @@ func build(c: Dictionary) -> void:
 	cars = [player]
 	add_child(player)
 	fx.add_car(player)
+	player.nos_ok = true
+	player.engine_blown.connect(func() -> void: if not session is DragSession: hud.show_message("¡Motor roto! Llévalo al taller", "warn"))
 	apply_settings()
 	await get_tree().physics_frame
 	await get_tree().physics_frame
@@ -382,6 +385,29 @@ func start_duel(o: Dictionary, w: Dictionary) -> void:
 	await _run_race(MeetDrag.card(w), MeetDrag.LEVEL, 0, s, [{"id": w.car.id, "look": Look.of_car(w.car), "name": String(w.who), "tune": Meets.tune_of(w.car)}])
 
 
+## Una pasada en la pista de aceleración. o: {"to": distancia, "k": categoría del torneo o -1, "foe": rival o vacío}
+func start_drag(o: Dictionary) -> void:
+	var s := DragSession.new()
+	var foe: Dictionary = o.get("foe", {})
+	var k := int(o.get("k", -1))
+	s.to = int(o.get("to", 4))
+	s.match_ = k >= 0
+	if k >= 0:
+		s.index = float(Drag.CLASSES[k][1])
+		s.pro = s.index == 0.0
+	if not foe.is_empty(): s.plan(float(foe.t))
+	drag = o
+	var def := StreetData.find("cuarto").duplicate(true)
+	def.name = "Pista de aceleración"
+	def.night = 0
+	def.traffic = 0
+	def.rivals = 0 if foe.is_empty() else 1
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(foe.get("seed", 1))
+	await _run_race(def, 1, 0, s, [] if foe.is_empty() else [{"id": foe.id, "look": _rival_look(rng, 0), "name": foe.name, "tune": foe.tune, "skill": foe.skill}])
+	if not foe.is_empty() and s.foe: s.ai[s.foe].skill = float(foe.skill)
+
+
 func _run_race(def: Dictionary, lv: int, seed_: int, s: StreetSession, guests: Array = []) -> void:
 	var rid: String = def.id
 	if session: _clear_race()
@@ -410,7 +436,7 @@ func _run_race(def: Dictionary, lv: int, seed_: int, s: StreetSession, guests: A
 	rng.seed = seed_ if seed_ != 0 else randi()
 	cfg.kind = GridBuilder.Kind.BALANCED
 	_used_paints.clear()
-	var rivals: Array = guests if guests.size() else await _pick_rivals(Perf.tuned(cfg.vehicle, {} if cfg.trial else Career.tune_of(Career.car(int(cfg.uid)))), n, rng)
+	var rivals: Array = guests if guests.size() or n == 0 else await _pick_rivals(Perf.tuned(cfg.vehicle, {} if cfg.trial else Career.tune_of(Career.car(int(cfg.uid)))), n, rng)
 	var ids := rivals.map(func(r: Dictionary) -> String: return r.id)
 	await Packs.fetch(Packs.need(ids), 60.0, _bar("Descargando los coches rivales"))
 	if not Lite.on(): await Packs.fetch(Packs.need(ids, true), 20.0, _bar("Descargando los coches rivales"))
@@ -437,6 +463,7 @@ func _run_race(def: Dictionary, lv: int, seed_: int, s: StreetSession, guests: A
 	traffic.racing = true
 	if police: police.off = not s is OutlawSession
 	session = s
+	player.nos_ok = s is OutlawSession or s is DragSession      # en las carreras legales, el nitro no se abre
 	s.official = not cfg.trial
 	s.uid = int(cfg.uid)
 	s.gap = _gap
@@ -445,7 +472,7 @@ func _run_race(def: Dictionary, lv: int, seed_: int, s: StreetSession, guests: A
 	s.finished.connect(_on_finished)
 	s.state_changed.connect(_on_state)
 	s.lights.connect(func(q: int) -> void: _beep("light_on" if q > 0 else "light_go"))
-	props = OutlawProps.new() if s is OutlawSession else StreetProps.new()
+	props = OutlawProps.new() if s is OutlawSession else (DragProps.new() if s is DragSession else StreetProps.new())
 	add_child(props)
 	props.setup(s)
 	if s is OutlawSession: (props as OutlawProps).invite(self, rng)
@@ -464,6 +491,7 @@ func _run_race(def: Dictionary, lv: int, seed_: int, s: StreetSession, guests: A
 
 
 func _clear_race() -> void:
+	if session is DragSession: forfeit()
 	(hud as RoamHud).race_off()
 	people.clear_crowd()
 	for c: Car in session.cars: if c != player: _remove_car(c)
@@ -477,6 +505,8 @@ func _clear_race() -> void:
 	track = null
 	bet = {}
 	traffic.racing = wanted()
+	player.launch = 0
+	player.nos_ok = true
 	player.frozen_controls = false
 	player.slipstream = 0.0
 	player.input = DriverInput.new()
@@ -484,6 +514,11 @@ func _clear_race() -> void:
 	gps = PackedVector3Array()
 	turn = {}
 	_path = gps
+
+
+## Dejar a medias una eliminatoria de aceleración es perderla
+func forfeit() -> void:
+	if session is DragSession and (session as DragSession).abandon(): notices.append(["Eliminatoria abandonada: la gana tu rival", 0])
 
 
 ## Se acabó la carrera, corrida o abandonada: la ciudad vuelve a lo suyo
@@ -567,7 +602,9 @@ func _physics_process(dt: float) -> void:
 	elif held:
 		_hands_off()
 		if blip > 0.0: player.input.throttle = blip      # en punto muerto, para que lo oigan
-	else: PlayerInput.fill(player.input)
+	else:
+		PlayerInput.fill(player.input)
+		if session: session.filter_input(player.input)
 	if online: _net_step()
 	_km += absf(player.speed) * dt / 1000.0
 	_secs += dt
@@ -577,6 +614,7 @@ func _physics_process(dt: float) -> void:
 		_held = hold
 		player.freeze = hold
 	if Engine.get_physics_frames() % 12 == 0:
+		if touch: touch.nitro = player.nos_ok and player.spec.nos_cv > 0.0
 		player.wetness = atmo.wetness * (1.0 - atmo.shelter)
 		player.ambient_temp = atmo.ambient_temp()
 		_watch()

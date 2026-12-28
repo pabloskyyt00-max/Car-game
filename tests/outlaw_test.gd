@@ -239,7 +239,10 @@ func _huida() -> void:
 	ok(g.police != null and g.traffic.cars.filter(func(c: TrafficCar) -> bool: return c.patrol).size() == 0, "sin patrullas en la calle, la policía está lista igual")
 	var got := []
 	g.shaken.connect(func(q: Dictionary) -> void: got.append(q))
-	g.arrested.connect(func(_q: Dictionary) -> void: got.append({"mal": true}))
+	var put := int(g.bet.put)
+	g.arrested.connect(func(q: Dictionary) -> void:
+		got.append({"mal": true, "fine": q.fine, "seized": q.seized})
+		print("     detenido en %s a %.1f m/s · unidades %s" % [g.player.global_position.snapped(Vector3.ONE), g.player.speed, g.police.units.map(func(u: PoliceUnit) -> String: return "%.0f m %s" % [u.dist, u.sees])]))
 	var extra := []
 	g.police.away.connect(func(q: Dictionary) -> void: extra.append_array([["", q.money]] + q.notes))
 	var most := 0
@@ -249,7 +252,7 @@ func _huida() -> void:
 	var alive := 0.0
 	var end := []
 	s.finished.connect(func(r: Array) -> void: end.append(r))
-	while g.session and s.clock < 400.0 and end.is_empty():
+	while g.session and s.clock < 400.0 and end.is_empty() and got.is_empty():
 		await step()
 		if g.police.busy():
 			chased += 1.0 / 120.0
@@ -257,6 +260,11 @@ func _huida() -> void:
 			for u in g.police.units:
 				near = minf(near, u.dist)
 				if u.sees: sight += 1.0 / 120.0 / g.police.units.size()
+	if got.size() and got[0].has("mal"):      # al piloto lo han parado en plena carrera: también vale, si queda bien cerrado
+		ok(g.bet.is_empty() and int(Outlaw.data().runs) == 0, "te cogen antes de la meta: ni fuga ni apuesta pendiente")
+		ok(Career.money() == m0 - put - int(got[0].fine), "se pierde la apuesta y, si no se llevan el coche, se paga la multa (%s, coche %s)" % [Career.fmt(Career.money() - m0), "incautado" if got[0].seized else "contigo"])
+		g.end_race()
+		return
 	ok(most > 0, "aparecen %d coches; el más cercano, a %.0f m; te ven %.0f s de %.0f" % [most, near, sight, chased])
 	var fin: Dictionary = g.bet.get("fin", {})
 	print("     acabada: ", fin, " dinero ", Career.money() - m0)
@@ -268,6 +276,9 @@ func _huida() -> void:
 		await step(360)
 		alive = g._ghosts.s.cars.size() if g._ghosts.size() else 0
 		print("     tres segundos después quedan %d rivales a la vista, de %d coches; fase %d, retenido %.2f" % [alive, n0, g.police.phase, g.police.hold])
+		for u: PoliceUnit in g.police.units:      # lo último que vieron no vale: el salto no existe en el juego
+			u.sees = false
+			u.dist = 1e6
 		g.police._chase(4.0, 1e9)      # nadie te ve
 		g.police._spawn_t = 99.0
 		var far := g._lane_pose(g.net.edges[210], 900.0)      # de golpe a tres kilómetros: lo que se prueba aquí es lo que viene después

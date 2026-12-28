@@ -15,7 +15,7 @@ const DIFF_FACTOR := [0.70, 1.0, 1.35, 1.75]
 const LICENCES := {"D": [0, 1], "C": [0, 1], "B": [4000, 3], "A": [10000, 6], "S": [35000, 12], "R": [90000, 18]}
 ## medalla: nombre, tiempo máximo respecto a la vuelta de referencia calculada para tu coche, premio en vueltas de premio
 const MEDALS := [["Bronce", 1.26, 1.0], ["Plata", 1.16, 2.0], ["Oro", 1.09, 4.0]]
-const TYRE_PRICE := {"Económico": 320, "Clásico": 420, "Todoterreno": 480, "Deportivo": 640, "Altas prestaciones": 980, "Semislick": 1500, "Slick": 2600, "Lluvia": 1200, "Rally asfalto": 1450, "Tierra blanda": 1150, "Tierra dura": 1250, "Nieve con clavos": 1350}
+const TYRE_PRICE := {"Económico": 320, "Clásico": 420, "Todoterreno": 480, "Deportivo": 640, "Altas prestaciones": 980, "Semislick": 1500, "Slick": 2600, "Lluvia": 1200, "Drag": 2900, "Rally asfalto": 1450, "Tierra blanda": 1150, "Tierra dura": 1250, "Nieve con clavos": 1350}
 const PARTS := [["engine", "Motor", 900, 0.10], ["gearbox", "Cambio", 600, 0.06], ["aero", "Carrocería", 400, 0.05], ["suspension", "Dirección y suspensión", 350, 0.035]]
 
 
@@ -123,6 +123,8 @@ static func tune_of(c: Dictionary, rally := false) -> Dictionary:
 	if Engines.mounted(c) != "": t.eng = c.eng
 	if not c.get("up", {}).is_empty(): t.up = c.up
 	if not c.get("look", {}).is_empty(): t.look = c.look
+	if not c.get("map", {}).is_empty(): t.map = c.map
+	if c.has("nos"): t.nos = c.nos
 	if int(c.setup) >= 0: t.setup = c.setups[int(c.setup)]
 	if RallyKit.has_kit(c) and (rally or bool(c.rally.get("on", false))): t.rally = RallyKit.worn(c)
 	return t
@@ -280,7 +282,7 @@ static func upgrade_level(c: Dictionary, k: String) -> int:
 
 ## Precio del siguiente nivel (o de uno concreto, sumando los que faltan)
 static func upgrade_price(c: Dictionary, k: String, to := -1) -> int:
-	var worth: float = Engines.worth(c) if k in ["engine", "turbo"] else float(VehicleSpec.peek(c.id).price)
+	var worth: float = Engines.worth(c) if k in VehicleSpec.IN_ENGINE else float(VehicleSpec.peek(c.id).price)
 	var ls: Array = VehicleSpec.upgrade(k)[2]
 	var from := upgrade_level(c, k)
 	var t := 0.0
@@ -363,6 +365,7 @@ static func store_condition(uid: int, v: VehicleBody, km: float) -> void:
 	var c := car(uid)
 	if c.is_empty(): return
 	c.km = float(c.km) + km
+	if v.spec.nos_cv > 0.0: c.nos = snappedf(v.nos, 0.001)
 	if v.damage_enabled:
 		for k in v.damage: c.dmg[k] = snappedf(float(v.damage[k]), 0.001)
 		c.dmg.wheels = v.wheels.map(func(w: WheelState) -> float: return snappedf(w.damage, 0.001))
@@ -555,6 +558,7 @@ static func achievements() -> Array:
 	var ou := Outlaw.data()
 	var jo := Jobs.state()
 	var au := Auction.state()
+	var dr := Drag.data()
 	var brands := {}
 	var top := 0
 	for c in garage():
@@ -620,6 +624,10 @@ static func achievements() -> Array:
 		["fugitivo", "Humo", "Escapa de la policía", 1, 2500, po.away],
 		["escurridizo", "Escurridizo", "Escapa de la policía 10 veces", 10, 15000, po.away],
 		["enemigo", "Enemigo público", "Escapa de una persecución de nivel 5", 5, 25000, po.best],
+		["recta", "Línea recta", "Haz una pasada en la pista de aceleración", 1, 1500, dr.runs],
+		["doce", "Bajo los doce", "Baja de 12 segundos en 402 metros", 1, 12000, 1 if dr.best.has("4") and float(dr.best["4"][0]) < 12.0 else 0],
+		["arbol", "El rey del semáforo", "Gana un torneo de aceleración", 1, 8000, dr.wins.size()],
+		["categorias", "En todas las clases", "Gana el torneo de las nueve categorías de aceleración", Drag.CLASSES.size(), 120000, dr.wins.size()],
 		["clandestino", "Fuera de la ley", "Gana una carrera ilegal", 1, 3000, ou.wins],
 		["clandestino20", "El dueño de la noche", "Gana 20 carreras ilegales", 20, 40000, ou.wins],
 		["rutas", "De memoria", "Gana en todas las rutas ilegales", Outlaw.index().size(), 60000, ou.best.size()],

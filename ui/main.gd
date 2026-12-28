@@ -23,6 +23,7 @@ var career := CareerPages.new(self)
 var circuits := CircuitPages.new(self)
 var roam := RoamPages.new(self)
 var outlaw := OutlawPages.new(self)
+var drag := DragPages.new(self)
 var net := NetPages.new(self)
 var saves := SavePages.new(self)
 var cups := CupPages.new(self)
@@ -273,6 +274,9 @@ func _self_test_world() -> void:
 		if arg.begins_with("carrera="):
 			await _self_test_street(g, arg.get_slice("=", 1), secs)
 			return
+		if arg.begins_with("pasada="):
+			await _self_test_drag(g, int(arg.get_slice("=", 1)))
+			return
 		if arg.begins_with("ilegal="):
 			await _self_test_outlaw(g, arg.get_slice("=", 1), secs)
 			return
@@ -311,6 +315,25 @@ func _self_test_world() -> void:
 			print("TRAZA %2d s · %s · %.1f km/h · arriba %.2f · suelo %d · marcha %d · gas %.2f freno %.2f giro %.2f · carril %s · coche más cerca %.1f m" % [last, c.global_position.snapped(Vector3.ONE * 0.1), c.speed * 3.6, c.global_basis.y.y, c.on_track_wheels, c.gear, c.input.throttle, c.input.brake, c.input.steer, "sí" if not g.goals.here.is_empty() else "NO", near])
 	var ok := g._km - km > secs * 0.008 and g.traffic.cars.size() > 3 and g.world.solid_at(g.player.global_position)
 	print("AUTOPRUEBA MUNDO %s · %s · %.0f m · %d coches · %s · %d FPS de media · %d dibujos" % ["CORRECTA" if ok else "FALLIDA", OS.get_name(), (g._km - km) * 1000.0, g.traffic.cars.size(), g.place, sum / maxf(1, n), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])
+	if not Settings.is_web(): get_tree().quit(0 if ok else 1)
+
+
+## Pasada en la pista de aceleración: pasada=<2, 4 o 5>. Suelta un poco después del verde
+func _self_test_drag(g: Roam, to: int) -> void:
+	await drag.race({"to": to})
+	var s := g.session as DragSession
+	while s.state != RaceSession.State.FINISHED and s.clock < 90.0:
+		await get_tree().process_frame
+		if s.step == DragSession.Step.BURN or (s.step >= DragSession.Step.TREE and s.green): Input.action_press("gas")
+		else: Input.action_release("gas")
+		if s.finish_order.has(g.player):      # tras la meta, a frenar
+			Input.action_release("gas")
+			Input.action_press("freno")
+	Input.action_release("gas")
+	Input.action_release("freno")
+	var me: Dictionary = s.slips[g.player]
+	var ok: bool = me.t.size() > to and not me.foul
+	print("AUTOPRUEBA PASADA %s · %s · %s" % ["CORRECTA" if ok else "FALLIDA", OS.get_name(), "%.3f s a %d km/h, reacción %.3f" % [me.t[to], roundi(me.v[to]), me.rt] if ok else str(me)])
 	if not Settings.is_web(): get_tree().quit(0 if ok else 1)
 
 
@@ -549,6 +572,7 @@ func _process(dt: float) -> void:
 	photo.tick(dt)
 	meets.tick(dt)
 	roam.tick()
+	drag.tick(dt)
 	if game == null and stack.size() and stack[-1].get_object() is WorkPages: stack[-1].get_object().tick(dt)
 	if _save_t < 0.0: return
 	_save_t -= dt
@@ -1249,7 +1273,8 @@ func start(cfg: Dictionary) -> void:
 		(game as Roam).race_wanted.connect(func(rid: String) -> void:
 			if game.stopped() or not stack.is_empty(): return
 			pause()
-			go((roam.page_race if Outlaw.find(rid).is_empty() else outlaw.page_race).bind(rid)))
+			if rid == "drag": go(drag.page_strip)
+			else: go((roam.page_race if Outlaw.find(rid).is_empty() else outlaw.page_race).bind(rid)))
 		(game as Roam).arrested.connect(func(q: Dictionary) -> void:
 			pause()
 			stack.clear()
@@ -1451,6 +1476,9 @@ func restart() -> void:
 		if game.session is MeetDrag:
 			meets.again()
 			return
+		if game.session is DragSession:
+			drag.again()
+			return
 		if game.session is OutlawSession:      # otra apuesta, no la misma
 			go(outlaw.page_race.bind((game as Roam).race.id))
 			return
@@ -1509,6 +1537,7 @@ func _tell(notes: Array) -> void:
 func _close_game() -> Array:
 	get_tree().paused = false
 	if game == null: return []
+	if game is Roam: (game as Roam).forfeit()
 	remove_child(game)
 	var notes := game.notices
 	game.queue_free()
@@ -1548,6 +1577,9 @@ func _dim() -> void:
 
 
 func page_results() -> void:
+	if game.session is DragSession:
+		drag.page_slip()
+		return
 	if game.session is MeetDrag:
 		meets.page_duel_end()
 		return

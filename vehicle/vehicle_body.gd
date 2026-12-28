@@ -7,6 +7,7 @@ extends RigidBody3D
 
 ## Ayuda de derrape: cuánto corrige el ángulo, cuánto lo frena y deslizamiento máximo que pide al tren delantero (tests/drift_pad.gd)
 const AID := [1.0, 0.5, 0.16]
+signal engine_blown
 signal gear_changed(gear: int)
 signal landed(dv: float)      ## caída de un salto: velocidad con la que toca el suelo
 signal collided(strength: float, local_pos: Vector3)
@@ -54,6 +55,14 @@ var fuel_cut := false
 var steer_state := 0.0     ## -1..1 tras el filtrado
 var tc_active := false
 var abs_active := false
+var nos := 1.0             ## lo que queda en la botella de nitro, 0..1
+var nos_on := false        ## soplando ahora mismo
+var nos_ok := false        ## dónde se corre deja usarlo
+var strain := 0.0          ## castigo del motor por apretarlo de más; al llegar a 1 revienta
+var launch := 0            ## 1: quemando rueda en parado; 2: en la línea, embragado mientras se pisa el freno
+var _guard := 0.0          ## con los daños apagados, segundos que la centralita recorta para no romper
+var _cv := 100.0
+var _ev := false
 var boost := 0.0           ## presión del turbo, 0..1
 
 # Estado general
@@ -83,6 +92,8 @@ var _esc_r := 0.0
 func setup(s: VehicleSpec) -> void:
 	spec = s
 	mass = s.mass
+	_cv = maxf(20.0, s.peak_power().x)
+	_ev = s.is_electric()
 	_cg = Vector3(0, s.cg_height, s.front_z * s.weight_front + s.rear_z * (1.0 - s.weight_front))
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 	center_of_mass = _cg
@@ -157,6 +168,7 @@ func place(xf: Transform3D, initial_speed := 0.0) -> void:
 
 func repair() -> void:
 	for k in damage: damage[k] = 0.0
+	strain = 0.0
 	for w in wheels: w.damage = 0.0
 
 
@@ -216,7 +228,7 @@ func _physics_process(dt: float) -> void:
 			thr = brk
 			brk = t
 			if input.throttle > 0.1 and speed > -0.8: gear = 1
-		elif input.brake > 0.5 and input.throttle < 0.1 and absf(speed) < 0.6 and hb < 0.5:
+		elif input.brake > 0.5 and input.throttle < 0.1 and absf(speed) < 0.6 and hb < 0.5 and launch == 0:
 			gear = -1
 
 	if not frozen_controls and thr < 0.02 and absf(speed) < 0.4: brk = maxf(brk, 0.35)  # retención en parado
@@ -293,6 +305,7 @@ func _physics_process(dt: float) -> void:
 		if wet > 0.55 and absf(w.vx) > 42.0:
 			aqua = 1.0 - minf(0.4, (wet - 0.55) * (absf(w.vx) - 42.0) * 0.03)
 		w.grip = surf * tg * aqua * (1.0 - 0.28 * w.wear * w.wear) * (1.0 - 0.35 * w.damage) * (0.52 if w.flat else 1.0) * (1.0 if loose else tyre_wet) * (spec.grip_front if w.front else spec.grip_rear)
+		if launch == 1 and (spec.drivetrain == "AWD" or w.front == (spec.drivetrain == "FWD")): w.grip *= 0.42      # el charco de la zona de quemado
 
 	_simulate_drivetrain(dt, thr, brk, hb)
 
@@ -400,7 +413,7 @@ func _simulate_drivetrain(dt: float, thr: float, brk: float, hb: float) -> void:
 	# Control de tracción: recorta par según el exceso de deslizamiento de las ruedas motrices.
 	tc_active = false
 	var tc := 1.0
-	if tc_level > 0.0 and gear != 0:
+	if tc_level > 0.0 and gear != 0 and launch != 1:
 		var worst := 0.0
 		for w in wheels:
 			if (w.front and share_f > 0.0) or (not w.front and share_r > 0.0):
@@ -434,7 +447,9 @@ func _simulate_drivetrain(dt: float, thr: float, brk: float, hb: float) -> void:
 
 	var target_thr := 0.0 if shifting else thr * tc
 	throttle_eff = move_toward(throttle_eff, target_thr, dt * 20.0)
-	var pwr := 1.0 - 0.6 * float(damage.engine)
+	var pwr := 1.0 - 0.6 * float(damage.engine) if not blown() else 0.15
+	var extra := _press_on(dt, thr)
+	if _guard > 0.0: pwr *= 0.75
 	if spec.turbo_share > 0.0:
 		# El turbo necesita gases: sopla con gas y vueltas, tarda en cargar y se vacía enseguida al levantar.
 		var gas := (throttle_eff if clutch_locked else maxf(throttle_eff, thr)) * smoothstep(spec.idle_rpm * 1.3, spec.idle_rpm * 1.3 + 1900.0, rpm())
@@ -451,10 +466,14 @@ func _simulate_drivetrain(dt: float, thr: float, brk: float, hb: float) -> void:
 	if gear == 0 or shifting or frozen_controls:
 		clutch = 0.0
 		clutch_locked = false
+	elif launch == 2 and brk > 0.1:      # en la línea: el motor espera a medio régimen, tanto como se pise
+		clutch = 0.0
+		clutch_locked = false
+		throttle_eff = move_toward(throttle_eff, clampf((lerpf(idle_om * 1.2, spec.redline * TAU / 60.0 * 0.62, thr) - engine_omega) * 0.02 + 0.10, 0.0, thr), dt * 40.0)
 	elif clutch_locked and sync_om > idle_om * 0.95:
 		clutch = move_toward(clutch, 1.0, dt * 22.0)
 		tcl = spec.clutch_torque * clutch
-	elif sync_om > idle_om * 1.15 and (engine_omega < sync_om * 1.12 or gear > 1):
+	elif sync_om > idle_om * 1.15 and (engine_omega < sync_om * 1.12 or gear > 1) and (launch != 2 or tc_level <= 0.0 or _bite(share_f, share_r) < 1.0):
 		clutch_locked = true
 		tcl = spec.clutch_torque * clutch
 	else:
@@ -469,7 +488,9 @@ func _simulate_drivetrain(dt: float, thr: float, brk: float, hb: float) -> void:
 				trac += w.load_n * spec.mu_long * w.grip * spec.wheel_radius
 				over = maxf(over, w.kappa * signf(ratio) / w.kp)
 		var want := trac / maxf(absf(ratio), 0.1) * clampf(thr * 1.1, 0.0, 1.0)
-		if tc_level > 0.0 and over > 1.2: want *= clampf(1.0 - (over - 1.2) * 0.5 * tc_level, 0.35, 1.0)
+		if launch == 1: want *= 2.4      # aquí se trata de que patinen
+		elif launch == 2 and tc_level > 0.0: want *= clampf(1.05 - _bite(share_f, share_r) * 0.4 * tc_level, 0.25, 1.05)      # control de salida
+		elif tc_level > 0.0 and over > 1.2: want *= clampf(1.0 - (over - 1.2) * 0.5 * tc_level, 0.35, 1.0)
 		var hold := lerpf(idle_om * 1.3, spec.redline * TAU / 60.0 * 0.5, thr)
 		# No calar el motor; con turbo, además, dejarlo subir de vueltas antes de soltar el embrague.
 		var tk := minf(1.0, spec.turbo_share * 1.7) * thr
@@ -495,7 +516,7 @@ func _simulate_drivetrain(dt: float, thr: float, brk: float, hb: float) -> void:
 		var thr_e := 0.0 if fuel_cut else throttle_eff
 		if engine_omega < idle_om: thr_e = maxf(thr_e, clampf((idle_om - engine_omega) / idle_om * 6.0 + 0.08, 0.0, 0.6))
 		var fric := spec.friction_base + spec.friction_rpm * erpm
-		var te := (spec.torque_at(erpm) * pwr + fric) * thr_e - fric
+		var te := (spec.torque_at(erpm) * pwr + fric + (extra / maxf(engine_omega, spec.redline * 0.047) if nos_on else 0.0)) * thr_e - fric
 		if thr_e > 0.0 and te > 0.0: te *= spec.efficiency
 		engine_omega = maxf(engine_omega + te / ie * h, idle_om * 0.55)
 
@@ -531,7 +552,9 @@ func _simulate_drivetrain(dt: float, thr: float, brk: float, hb: float) -> void:
 		# Frenos con ABS por rueda
 		for w in wheels:
 			var bt := bt_front if w.front else bt_rear
-			if brk > 0.0:
+			if launch == 1:      # solo frena el eje que no empuja
+				bt = 0.0 if (share_f if w.front else share_r) > 0.0 else spec.brake_torque * 0.5
+			elif brk > 0.0:
 				if abs_on and absf(w.vx) > 2.5 and w.contact:
 					var rel_s := -w.kappa * signf(w.vx) / w.kp
 					# Reparto en curva (EBD): si el neumático ya trabaja de lado, admite menos frenada, sobre todo detrás.
@@ -574,6 +597,46 @@ func _simulate_drivetrain(dt: float, thr: float, brk: float, hb: float) -> void:
 		brake_temp[w.idx] = bt_c - (bt_c - ambient_temp) * dt * (0.02 + 0.0016 * absf(speed)) * spec.brake_cool
 	if engine_omega > max_rpm_om * 1.12 and damage_enabled:  # reducción excesiva: pasada de vueltas
 		damage.engine = minf(1.0, float(damage.engine) + dt * 0.12)
+
+
+## Lo que patina de más (m/s) la rueda motriz más suelta, descontando lo que le hace falta para tirar
+func _bite(share_f: float, share_r: float) -> float:
+	var m := 0.0
+	for w in wheels: if (share_f if w.front else share_r) > 0.0 and w.contact: m = maxf(m, w.omega * spec.wheel_radius - w.vx * (1.0 + 1.1 * w.kp) - 0.35)
+	return m
+
+
+func blown() -> bool:
+	return float(damage.engine) > 0.995
+
+
+## Nitro y castigo del motor: devuelve la potencia de más (W) mientras sopla la botella
+func _press_on(dt: float, thr: float) -> float:
+	if _ev or frozen_controls:
+		nos_on = false
+		return 0.0
+	var k := rpm() / spec.redline
+	var hard := throttle_eff > 0.6 and thr > 0.7 and k > 0.33
+	nos_on = nos_ok and input.nitro and spec.nos_cv > 0.0 and nos > 0.0 and gear > 0 and clutch > 0.6 and hard and _guard <= 0.0 and not blown()
+	var out := 0.0
+	var press := spec.map_load
+	if nos_on:
+		out = spec.nos_cv * 735.5 * lerpf(0.35, 1.0, smoothstep(0.0, 0.12, nos))      # con la botella en las últimas pierde presión
+		nos = maxf(0.0, nos - dt / spec.nos_secs)
+		press *= 1.0 + spec.nos_cv / _cv
+	_guard = maxf(0.0, _guard - dt)
+	var over := press / spec.forge - 1.0
+	if over > 0.0 and hard and not blown(): strain += over * 2.2 * k * dt
+	else: strain = maxf(0.0, strain - 0.10 * dt)
+	if strain >= 1.0:
+		if damage_enabled:
+			damage.engine = 1.0
+			strain = 0.0
+			engine_blown.emit()
+		else:
+			_guard = 6.0
+			strain = 0.4
+	return out
 
 
 func _lock_axle(a: WheelState, c: WheelState, jmax: float) -> void:
@@ -696,6 +759,7 @@ func _heat_and_wear(w: WheelState, dt: float) -> void:
 	var pw := absf(w.fx * svx) + absf(w.fy * w.vy)
 	var flex := w.load_n * absf(w.vx) * 0.0095  # histéresis de la carcasa
 	var cool := (w.temp - ambient_temp - 8.0) * (24.0 + 3.1 * absf(w.vx)) * (1.0 + 2.2 * wetness)
+	if launch == 1: pw *= 3.0      # quieto sobre su propio charco de goma, el calor no se va a ningún sitio
 	w.temp = clampf(w.temp + (pw * 0.62 + flex - cool) / 13500.0 * dt, ambient_temp, 190.0)
 	if wear_enabled:
 		var hot := 1.0 + maxf(0.0, w.temp - spec.temp_opt - 25.0) * 0.04
@@ -738,10 +802,10 @@ func _apply_damage(dv: float, at: Vector3) -> void:
 	var front_engine: bool = float(spec.vis.engine_z) < 0.0
 	if at.z < spec.front_z * 0.7:
 		damage.aero = minf(1.0, float(damage.aero) + a * 1.4)
-		if front_engine: damage.engine = minf(1.0, float(damage.engine) + a * 0.5)
+		if front_engine and not blown(): damage.engine = minf(0.95, float(damage.engine) + a * 0.5)
 		damage.suspension = clampf(float(damage.suspension) + a * 0.6 * signf(at.x + 0.001), -1.0, 1.0)
 	elif at.z > spec.rear_z * 0.8:
-		if not front_engine: damage.engine = minf(1.0, float(damage.engine) + a * 0.7)
+		if not front_engine and not blown(): damage.engine = minf(0.95, float(damage.engine) + a * 0.7)
 		damage.gearbox = minf(1.0, float(damage.gearbox) + a * 0.8)
 	else:
 		damage.suspension = clampf(float(damage.suspension) + a * 0.7 * signf(at.x + 0.001), -1.0, 1.0)

@@ -14,6 +14,8 @@ var gravel: AudioStreamPlayer3D
 var shot: AudioStreamPlayer3D
 var hit: AudioStreamPlayer3D
 var turbo: AudioStreamPlayer3D
+var nitro: AudioStreamPlayer3D
+var _blew := false
 var _boost_prev := 0.0
 var _load := 0.0
 var _thr_prev := 0.0
@@ -116,6 +118,8 @@ func setup(car: VehicleBody, is_player: bool) -> void:
 	shot = _mk(null, "Efectos", 9.0)
 	hit = _mk(null, "Efectos", 14.0)
 	car.collided.connect(_on_hit)
+	if car.spec.nos_cv > 0.0: nitro = _loop("nitro")
+	car.engine_blown.connect(func() -> void: _one("motor_roto", 3.0))
 
 
 ## Los bucles del motor, uno por régimen; el tuyo, además, con carga y sin ella
@@ -170,6 +174,14 @@ func _process(dt: float) -> void:
 	var rpm := maxf(body.rpm(), 500.0)
 	var still := clampf((body.rpm() - 350.0) / 2500.0, 0.0, 1.0) if ev else 1.0      # un eléctrico parado no suena
 	var want := 0.0 if body.fuel_cut else body.throttle_eff
+	var sick := 1.0      # un motor roto cojea
+	if body.blown():
+		sick = 0.55
+		rpm *= 1.0 + 0.10 * sin(Time.get_ticks_msec() * 0.031) + randf_range(-0.05, 0.05)
+	if nitro:
+		if body.nos_on and not _blew: _one("purga", -8.0, 1.25)
+		_blew = body.nos_on
+		nitro.volume_db = lerpf(nitro.volume_db, _db(0.8 if body.nos_on else 0.0), 1.0 - exp(-dt * 26.0))
 	_load = lerpf(_load, want, 1.0 - exp(-dt * 22.0))
 	# mezcla a potencia constante entre los dos bucles vecinos
 	for l in layers:
@@ -179,7 +191,7 @@ func _process(dt: float) -> void:
 		if _player: ld = sqrt(_load) if l[2] else sqrt(1.0 - _load)
 		else: ld = 0.45 + 0.55 * _load
 		var p: AudioStreamPlayer3D = l[0]
-		p.volume_db = _db(w * ld * still * (0.85 if _player else 0.7))
+		p.volume_db = _db(w * ld * still * sick * (0.85 if _player else 0.7))
 		p.pitch_scale = clampf(rpm / r * body.spec.tone, 0.3, 2.6)
 	var slide := 0.0
 	var scr := 0.0

@@ -1,7 +1,7 @@
 class_name CupPages
 extends RefCounted
 ## Competiciones: campeonatos, resistencia, eventos especiales y pruebas de habilidad. Reglas y premios están en Cups y Skill.
-const TABS := [["champ", "Campeonatos"], ["group", "Por grupos"], ["endu", "Resistencia"], ["event", "Especiales"], ["skill", "Pruebas"], ["drift", "Derrape"]]
+const TABS := [["champ", "Campeonatos"], ["group", "Por grupos"], ["endu", "Resistencia"], ["event", "Especiales"], ["skill", "Pruebas"], ["drift", "Derrape"], ["drag", "Aceleración"]]
 const RULES := {Cups.ELIM: "Eliminación", Cups.CHASE: "Persecución", Cups.DUEL: "Duelo"}
 var m: Control
 var tab := 0
@@ -32,6 +32,7 @@ func page_cups() -> void:
 	if TABS[tab][0] == "skill": _skills(c, w)
 	elif TABS[tab][0] == "drift": _drifts(c, w)
 	elif TABS[tab][0] == "group": _groups(c, w)
+	elif TABS[tab][0] == "drag": m.drag.fill(c)
 	else:
 		var g := _grid(c, w)
 		if TABS[tab][0] == "event":

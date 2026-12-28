@@ -156,6 +156,10 @@ func _upgrades(v: VBoxContainer, c: Dictionary, _s: VehicleSpec) -> void:
 	var info := Kit.label("%d CV  ·  %d Nm  ·  %d kg" % [roundi(now.peak_power().x), roundi(now.peak_torque().x), roundi(now.mass)], 23, Kit.TXT, "Bold")
 	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	top.add_child(info)
+	var bench := Kit.button("Banco de potencia", m.go.bind(m.drag.page_dyno.bind(uid)), 21)
+	bench.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bench.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	top.add_child(bench)
 	var b: VBoxContainer = m._scroll(v)
 	var pend := []
 	for u in VehicleSpec.load_id(c.id).upgrades():

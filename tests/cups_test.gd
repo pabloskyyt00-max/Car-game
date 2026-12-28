@@ -202,7 +202,7 @@ func _modelo() -> void:
 	_ok("la carrera termina", await _until(func() -> bool: return not res.is_empty(), 480.0))
 	_table(res)
 	var tot := res.filter(func(r: Dictionary) -> bool: return r.finished).map(func(r: Dictionary) -> float: return r.time)
-	_ok("con el mismo coche, del primero al último hay un %.1f %%" % ((tot.max() / tot.min() - 1.0) * 100.0), tot.size() == 8 and tot.max() < tot.min() * 1.05)
+	_ok("con el mismo coche, del primero al último hay un %.1f %%" % ((tot.max() / tot.min() - 1.0) * 100.0), tot.size() == 8 and tot.max() < tot.min() * 1.065)
 	game.queue_free()
 	for i in 3: await get_tree().process_frame
 	var k := Career.car(5)

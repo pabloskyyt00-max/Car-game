@@ -218,7 +218,7 @@ static func used_price(q: Dictionary) -> int:
 ## Lo que hay metido en mejoras del motor
 static func prep(c: Dictionary) -> int:
 	var t := 0
-	for k in ["engine", "turbo"]:
+	for k in VehicleSpec.IN_ENGINE:
 		var lv := int(c.get("up", {}).get(k, 0))
 		if lv > 0: t += Career.upgrade_price({"id": c.id, "eng": c.get("eng", "")}, k, lv)
 	return t
@@ -267,7 +267,7 @@ static func fit(uid: int, e: String, from := -1) -> bool:
 	var old := {"up": {}, "dmg": float(c.dmg.engine)}
 	var up: Dictionary = c.get("up", {})
 	var inv := prep(c)
-	for k in ["engine", "turbo"]:
+	for k in VehicleSpec.IN_ENGINE:
 		if up.has(k): old.up[k] = up[k]
 		up.erase(k)
 	var new: Dictionary = {}

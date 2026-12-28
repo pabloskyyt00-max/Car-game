@@ -6,7 +6,7 @@ signal message(text: String, kind: String)
 signal paid(text: String, credits: int)
 signal race_asked(rid: String)      ## el jugador se ha parado en el círculo de una carrera
 
-const KIND := {"radar": "Radar", "zone": "Velocidad media", "drift": "Derrape", "route": "Ruta", "race": "Carrera", "outlaw": "Ilegal", "meet": "Quedada", "job": "Encargo"}
+const KIND := {"radar": "Radar", "zone": "Velocidad media", "drift": "Derrape", "route": "Ruta", "race": "Carrera", "outlaw": "Ilegal", "meet": "Quedada", "job": "Encargo", "drag": "Aceleración"}
 const PRIZE := {"radar": [400, 900, 2000], "zone": [500, 1200, 2600], "drift": [500, 1200, 2600], "route": [1200, 2800, 6500]}
 const XP := [40, 90, 180]
 const MEDAL := ["Sin medalla", "Bronce", "Plata", "Oro"]
@@ -71,6 +71,7 @@ func setup(n: RoadNet, p: VehicleBody) -> void:
 	for r in net.meta.routes: _rings.append(_ring(net.via_trace(r.via, 60.0)[0], Color(1.0, 0.42, 0.10)))
 	for r in StreetData.index(): _races.append(_ring(Vector3(r.pos[0], r.pos[1], r.pos[2]), Color(1.0, 0.12, 0.16)))
 	for r in Outlaw.index(): _races.append(_ring(Vector3(r.pos[0], r.pos[1], r.pos[2]), RoadMap.ICON.outlaw))
+	_races.append(_ring(Drag.spot().origin, RoadMap.ICON.drag))
 	_prize_snd = AudioStreamPlayer.new()
 	_prize_snd.stream = load("res://assets/audio/prize.wav")
 	_prize_snd.bus = "Efectos"
@@ -90,9 +91,9 @@ static func list(net_: RoadNet) -> Array:
 	return o
 
 
-## Las carreras ilegales van aparte: no dan medallas
+## Las carreras ilegales y la pista de aceleración van aparte: no dan medallas
 static func outlaws() -> Array:
-	return Outlaw.index().map(func(r: Dictionary) -> Dictionary: return {"kind": "outlaw", "name": r.name, "id": r.id, "pos": Vector3(r.pos[0], r.pos[1], r.pos[2])})
+	return Outlaw.index().map(func(r: Dictionary) -> Dictionary: return {"kind": "outlaw", "name": r.name, "id": r.id, "pos": Vector3(r.pos[0], r.pos[1], r.pos[2])}) + [Drag.place()]
 
 
 ## Carreras urbanas ganadas en el nivel que se diga o en uno superior
@@ -283,7 +284,7 @@ func _starts(p: Vector3, dt: float) -> void:
 ## Círculos de las carreras: parado dentro, se abre su ficha
 func _near_race(p: Vector3, dt: float) -> bool:
 	var at := {}
-	var l := StreetData.index() + Outlaw.index()
+	var l := StreetData.index() + Outlaw.index() + [Drag.place()]
 	for i in _races.size():
 		var d := _races[i].position.distance_to(p)
 		_races[i].visible = d < 500.0 and races_on
@@ -294,7 +295,7 @@ func _near_race(p: Vector3, dt: float) -> bool:
 	if _asked == at.id: return false
 	var slow := absf(player.speed) < 1.5
 	_arm = _arm + dt if slow else 0.001
-	active = {"kind": "race" if Outlaw.find(at.id).is_empty() else "outlaw", "name": at.name, "text": "Preparado…" if slow else "Detente en el círculo para verla", "value": 0.0, "frac": clampf(_arm / 0.8, 0.0, 1.0)}
+	active = {"kind": "drag" if at.id == "drag" else ("race" if Outlaw.find(at.id).is_empty() else "outlaw"), "name": at.name, "text": "Preparado…" if slow else "Detente en el círculo para verla", "value": 0.0, "frac": clampf(_arm / 0.8, 0.0, 1.0)}
 	if _arm > 0.8:
 		_arm = 0.0
 		_asked = at.id

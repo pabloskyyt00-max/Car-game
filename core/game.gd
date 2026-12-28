@@ -154,6 +154,7 @@ func build(c: Dictionary) -> void:
 	session.state_changed.connect(_on_state)
 	session.lights.connect(func(k: int) -> void: _beep("light_on" if k > 0 else "light_go"))
 	player.collided.connect(func(dv: float, _p: Vector3) -> void: PlayerInput.rumble(dv / 4.0, dv / 6.0, 0.18))
+	player.engine_blown.connect(func() -> void: hud.show_message("¡Motor roto! Tendrás que repararlo en el taller", "warn"))
 	rig = CameraRig.new()
 	add_child(rig)
 	rig.follow(player, track)

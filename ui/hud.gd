@@ -431,6 +431,27 @@ func _draw_cluster(o: Vector2, c: Car) -> void:
 	draw_rect(Rect2(o + Vector2(-rad - 40, 70 - 120.0 * c.throttle_eff), Vector2(9, 120.0 * c.throttle_eff)), Kit.OK)
 	draw_rect(Rect2(o + Vector2(-rad - 56, 70), Vector2(9, -120)), Color(1, 1, 1, 0.12))
 	draw_rect(Rect2(o + Vector2(-rad - 56, 70 - 120.0 * clampf(c.input.brake, 0, 1)), Vector2(9, 120.0 * clampf(c.input.brake, 0, 1))), Kit.BAD)
+	_draw_press(o + Vector2(0, -rad - 22.0), c)
+
+
+## Botella de nitro y lo cerca que está el motor de romperse. Solo sale si hay algo que contar.
+func _draw_press(o: Vector2, c: Car) -> void:
+	var kit := c.spec.nos_cv > 0.0 and c.nos_ok
+	if not kit and c.strain < 0.03: return
+	var h := 34.0 * (int(kit) + int(c.strain >= 0.03))
+	_plate(Rect2(o + Vector2(-122, -h - 4.0), Vector2(244, h + 6.0)), 0.5)
+	var y := -h + 20.0
+	if kit:
+		_t(o + Vector2(-110, y), "NITRO", 18, Color(0.55, 0.80, 1.0) if c.nos_on else Color(1, 1, 1, 0.8), _fb)
+		draw_rect(Rect2(o + Vector2(-36, y - 11.0), Vector2(146, 10)), Color(1, 1, 1, 0.14))
+		draw_rect(Rect2(o + Vector2(-36, y - 11.0), Vector2(146.0 * c.nos, 10)), Color(0.30, 0.62, 1.0) if c.nos_on else Color(0.35, 0.55, 0.85, 0.85))
+		y += 34.0
+	if c.strain >= 0.03:
+		var col := Color(1.0, 0.75, 0.15).lerp(Kit.BAD, clampf(c.strain * 1.6 - 0.5, 0.0, 1.0))
+		if c.strain > 0.6 and fmod(Time.get_ticks_msec() * 0.001, 0.24) < 0.12: col = Color.WHITE
+		_t(o + Vector2(-110, y), "MOTOR", 18, col, _fb)
+		draw_rect(Rect2(o + Vector2(-36, y - 11.0), Vector2(146, 10)), Color(1, 1, 1, 0.14))
+		draw_rect(Rect2(o + Vector2(-36, y - 11.0), Vector2(146.0 * clampf(c.strain, 0.0, 1.0), 10)), col)
 
 
 func _map_pt(r: Rect2, p: Vector2) -> Vector2:

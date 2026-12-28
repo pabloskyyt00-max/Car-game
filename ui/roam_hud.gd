@@ -150,9 +150,11 @@ func _draw() -> void:
 	if roam.gps.size() > 0 and roam.goals.route.is_empty() and roam.session == null:
 		_t(Vector2(mr.position.x - 60, y + 32), ("%.1f km" % (roam.gps_left / 1000.0)) if roam.gps_left > 950.0 else "%d m" % (roundi(roam.gps_left / 10.0) * 10), 21, Color(0.55, 0.82, 1.0), _fb, HORIZONTAL_ALIGNMENT_RIGHT, mr.size.x + 60)
 	_draw_turn(Vector2(W * 0.5, 66.0))
-	if roam.session: _draw_race(W, H, L)
+	if roam.session is DragSession: _draw_drag(W, H, L)
+	elif roam.session: _draw_race(W, H, L)
 	else: _draw_free(W, L)
 	var inside := game.rig.is_inside()
+	if inside and not touch: _draw_press(Vector2(R - 170.0, H - 40.0), c)
 	if not inside or touch: _draw_cluster(Vector2(W * 0.5 if touch else R - 170.0, H - (124.0 if touch else 150.0)), c)
 	_draw_car_state(Vector2(L, H - 190.0) if not touch else Vector2(W * 0.5 + 176, H - 178), c, touch)
 	if _msg_t > 0.0:
@@ -205,6 +207,70 @@ func _draw_race(W: float, H: float, L: float) -> void:
 		_t(Vector2(W * 0.5 - 150, ty + 96), "En juego: %s" % Career.fmt(int((ses as OutlawSession).bet.pot)), 21, RoadMap.ICON.outlaw, _fb, HORIZONTAL_ALIGNMENT_CENTER, 300)
 	_draw_radio(W)
 	_draw_pops(L, y + 145.0 + 38.0 * mini(5, ses.cars.size()))
+
+
+const BULB := {"pre": Color(1.0, 0.86, 0.55), "amber": Color(1.0, 0.55, 0.06), "green": Color(0.10, 1.0, 0.28), "red": Color(1.0, 0.10, 0.06)}
+
+
+## Pista de aceleración: el árbol, la temperatura de las ruedas, tu cronómetro y lo que marca cada célula
+func _draw_drag(W: float, H: float, L: float) -> void:
+	var d := roam.session as DragSession
+	var me: Dictionary = d.slips[d.player]
+	var y := 34.0
+	var title := "%d METROS" % roundi(float(Drag.MARKS[d.to]))
+	var sub := "Pasada de prueba"
+	if d.match_:
+		title = String(Drag.CLASSES[int(roam.drag.k)][0]).to_upper()
+		sub = Drag.ROUNDS[int(roam.drag.round)]
+	_plate(Rect2(L - 14, y, 360, 74 if d.foe == null else 104), 0.5)
+	_t(Vector2(L, y + 34), title, 32, Color.WHITE, _fk)
+	_t(Vector2(L, y + 62), sub, 21, SUB, _fb)
+	if d.foe: _t(Vector2(L, y + 92), "%s  ·  %s" % [d.foe.driver_name, d.foe.spec.model], 20, Color.WHITE, _fm, HORIZONTAL_ALIGNMENT_LEFT, 336)
+	y += 88.0 if d.foe == null else 118.0
+	if float(me.go) >= 0.0:
+		_plate(Rect2(L - 14, y, 360, 34.0 * (1 + mini(me.t.size(), d.to + 1)) + 10.0), 0.42)
+		_t(Vector2(L, y + 28), "Reacción", 20, SUB, _fb)
+		_t(Vector2(L, y + 28), "%.3f s" % float(me.rt), 22, Kit.BAD if me.foul else (Kit.BEST if float(me.rt) < 0.12 else Color.WHITE), _fb, HORIZONTAL_ALIGNMENT_RIGHT, 332)
+		for k in mini(me.t.size(), d.to + 1):
+			var yy := y + 28.0 + 34.0 * (k + 1)
+			_t(Vector2(L, yy), Drag.NAMES[k], 20, SUB, _fb)
+			_t(Vector2(L + 90, yy), "%.3f s" % float(me.t[k]), 22, Color.WHITE, _fb, HORIZONTAL_ALIGNMENT_RIGHT, 120)
+			_t(Vector2(L + 90, yy), "%d km/h" % roundi(float(me.v[k])), 20, SUB, _fm, HORIZONTAL_ALIGNMENT_RIGHT, 242)
+	var since := d._now - d._go
+	if d.step < DragSession.Step.RUN or since < 1.6 and not d.finish_order.has(d.player): _draw_tree(Vector2(W * 0.5, 30.0), d)
+	elif not d.finish_order.has(d.player):
+		_plate(Rect2(W * 0.5 - 150, 34, 300, 60 if d.index == 0.0 or me.t.size() < 2 else 94), 0.62)
+		_t(Vector2(W * 0.5 - 150, 76), "%.2f" % maxf(0.0, d._now - float(me.go)) if float(me.go) >= 0.0 else "0.00", 42, Color.WHITE, _fk, HORIZONTAL_ALIGNMENT_CENTER, 300)
+		if d.index > 0.0 and me.t.size() >= 2:
+			var f := d.forecast(d.player)
+			_t(Vector2(W * 0.5 - 150, 116), "Vas a %.2f  ·  límite %.2f" % [f, d.index], 20, Kit.BAD if f < d.index else Kit.OK, _fb, HORIZONTAL_ALIGNMENT_CENTER, 300)
+	if d.hint != "" and _msg_t <= 0.0:
+		var tw := _fb.get_string_size(d.hint, 0, -1, 28).x + 60.0
+		_plate(Rect2(W * 0.5 - tw * 0.5, H * 0.36, tw, 58), 0.6)
+		_t(Vector2(W * 0.5 - tw * 0.5, H * 0.36 + 39), d.hint, 28, Color.WHITE, _fb, HORIZONTAL_ALIGNMENT_CENTER, tw)
+	if d.step == DragSession.Step.BURN:
+		var r := Rect2(W * 0.5 - 180, H * 0.36 + 98, 360, 16)
+		_plate(Rect2(r.position + Vector2(-20, -38), Vector2(400, 66)), 0.6)
+		_t(r.position + Vector2(0, -12), "Temperatura de las ruedas", 20, SUB, _fb)
+		var hot := d.warm > 1.35
+		_t(r.position + Vector2(0, -12), "Fría" if d.warm < 0.75 else ("Se pasa" if hot else "En su punto"), 20, Color(0.45, 0.70, 1.0) if d.warm < 0.75 else (Kit.BAD if hot else Kit.OK), _fb, HORIZONTAL_ALIGNMENT_RIGHT, 360)
+		draw_rect(r, Color(1, 1, 1, 0.14))
+		draw_rect(Rect2(r.position + Vector2(r.size.x * 0.375, 0), Vector2(r.size.x * 0.30, r.size.y)), Color(Kit.OK, 0.35))
+		draw_rect(Rect2(r.position + Vector2(r.size.x * clampf(d.warm * 0.5, 0.0, 1.0) - 3.0, -4), Vector2(6, r.size.y + 8)), Color.WHITE)
+
+
+func _draw_tree(o: Vector2, d: DragSession) -> void:
+	_plate(Rect2(o + Vector2(-78, 0), Vector2(156, 232)), 0.66)
+	for i in 2:
+		var c: Car = d.cars[i] if i < d.cars.size() else null
+		var s: Dictionary = d.slips[c] if c else {"stage": 0, "foul": false}
+		var x := -38.0 if i == 0 else 38.0
+		var off := Color(1, 1, 1, 0.12)
+		var before := d.step < DragSession.Step.RUN
+		for k in 2: draw_circle(o + Vector2(x, 20.0 + 18.0 * k), 6.5, BULB.pre if before and c and (int(s.stage) > 0 if k == 0 else s.has("set")) else off, true, -1.0, true)
+		for k in 3: draw_circle(o + Vector2(x, 70.0 + 34.0 * k), 14.0, BULB.amber if c and not s.foul and (d.amber == 3 if d.pro else d.amber == k + 1) else off, true, -1.0, true)
+		draw_circle(o + Vector2(x, 172), 14.0, BULB.green if c and d.green and not s.foul else off, true, -1.0, true)
+		draw_circle(o + Vector2(x, 206), 14.0, BULB.red if c and s.foul else off, true, -1.0, true)
 
 
 ## Lo que se acaba de cobrar
