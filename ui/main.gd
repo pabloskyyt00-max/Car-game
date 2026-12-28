@@ -38,6 +38,7 @@ var sponsors := SponsorPages.new(self)
 var team := TeamPages.new(self)
 var practice := PracticePages.new(self)
 var photo := PhotoPage.new(self)
+var replays := ReplayPage.new(self)
 var meets := MeetPages.new(self)
 var jobs := JobPages.new(self)
 var pad: PadNav
@@ -128,6 +129,9 @@ func _self_test() -> void:
 		print("AUTOPRUEBA SUBASTA CORRECTA · %s · sala montada, %d lotes" % [OS.get_name(), Auction.lots().size()])
 		if not Settings.is_web(): get_tree().quit(0)
 		return
+	if "repeticion" in OS.get_cmdline_user_args():
+		await _self_test_replay()
+		return
 	if "negocio" in OS.get_cmdline_user_args():
 		await _self_test_business()
 		return
@@ -157,6 +161,53 @@ func _self_test() -> void:
 	var ok := game.player.track_s > 0.0 and game.player.speed > 5.0 and game.cars.size() == int(cfg.rivals) + 1
 	print("AUTOPRUEBA %s · %s · %s · %.0f km/h · %d FPS" % ["CORRECTA" if ok else "FALLIDA", OS.get_name(), RenderingServer.get_video_adapter_name(), game.player.speed * 3.6, Engine.get_frames_per_second()])
 	get_tree().quit(0 if ok else 1)
+
+
+## Corre un trozo, lo vuelve a ver comparándolo con lo que pasó, lo guarda, lo abre y lo borra
+func _self_test_replay() -> void:
+	var cfg := Game.default_config()
+	cfg.merge({"mode": RaceSession.Mode.RACE, "laps": 1, "rivals": 3, "difficulty": 2, "weather": 0, "hour": 17.0, "trial": true, "uid": 0}, true)
+	await start(cfg)
+	game.session._give_ai(game.player, 0.9, 0.5, 1.0, 3)
+	var seen := []
+	while game.session.clock < 21.0:      # la última muestra, a los 20: la cinta tiene que pasar de ahí
+		await get_tree().physics_frame
+		if game.session.clock > 4.0 * (seen.size() + 1) and seen.size() < 5: seen.append([game.replay.clock + 1.0 / Engine.physics_ticks_per_second, game.cars.map(func(c: Car) -> Vector3: return c.global_position)])
+	pause()
+	replays.show("todo")
+	await get_tree().process_frame
+	var r := game.replay
+	var off := 0.0
+	r.play(false)
+	for q in seen:
+		r.seek(q[0])
+		for i in game.cars.size(): off = maxf(off, game.cars[i].global_position.distance_to(q[1][i]))
+	r.seek(r.a + 8.0)
+	r.play(true)
+	await get_tree().create_timer(4.0).timeout
+	var ran := r.t - r.a - 8.0
+	r.set_speed(0.25)
+	var t0 := r.t
+	var ms := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - ms < 2000: await get_tree().process_frame
+	var slow := (r.t - t0) / 2.0
+	r.set_speed(1.0)
+	var before := ReplayStore.list().map(func(q: Array) -> String: return q[0])
+	replays._keep()
+	var made := ReplayStore.list().map(func(q: Array) -> String: return q[0]).filter(func(f: String) -> bool: return not f in before)
+	var ok := off < 0.08 and ran > 2.0 and absf(slow - 0.25) < 0.08 and made.size() == 1
+	leave_game([page_home, replays.page_list])
+	for i in 3: await get_tree().process_frame
+	if made.size():
+		replays.open_file(made[0])
+		var w := 0
+		while not replays.up() and w < 60 * 60:
+			w += 1
+			await get_tree().process_frame
+		ok = ok and replays.up() and game.replay._nodes.size() == 4
+		ReplayStore.erase(made[0])
+	print("AUTOPRUEBA REPETICION %s · %s · a %.1f cm de lo que pasó · cámara lenta x%.2f · %d coches" % ["CORRECTA" if ok else "FALLIDA", OS.get_name(), off * 100.0, slow, game.replay._nodes.size() if game else 0])
+	if not Settings.is_web(): get_tree().quit(0 if ok else 1)
 
 
 ## Un encargo entero en el taller: abrir, aceptar, que lo arregle un mecánico y entregarlo. Solo con la partida vacía.
@@ -484,6 +535,9 @@ func back() -> void:
 		photo.close()
 		resume()
 		return
+	if game and game.replay and game.replay.alone and stack[-1] == replays.page:      # era una guardada: se vuelve a la lista
+		leave_game([page_home, replays.page_list])
+		return
 	_flush()
 	stack.pop_back()
 	_rebuild()
@@ -624,6 +678,7 @@ func _process(dt: float) -> void:
 	saves.tick()
 	team.tick()
 	photo.tick(dt)
+	replays.tick(dt)
 	meets.tick(dt)
 	roam.tick()
 	drag.tick(dt)
@@ -905,10 +960,16 @@ func page_home() -> void:
 	else:
 		l += [["Carrera", go.bind(page_setup.bind(RaceSession.Mode.RACE)), true], ["Competiciones", go.bind(cups.page_cups), false], ["Mundo abierto", go.bind(roam.page_setup), false], [_net_name(), _open_net, false], ["Contrarreloj", go.bind(page_setup.bind(RaceSession.Mode.TIME_TRIAL)), false], ["Entrenamiento", go.bind(practice.page_practice), false], ["Rally", go.bind(rally.page_rally), false],
 			["Garaje", go.bind(garage.page_garage), false], ["Concesionario", go.bind(dealer.page_dealer), false], ["Desguace", go.bind(yard.page_yard), false], ["Clientes" + (" (%d)" % Business.cars().size() if Business.cars().size() else ""), go.bind(business.page_desk), false], ["Mi taller", go.bind(shop.page_shop), false], ["Subastas", go.bind(auction.page_hall), false], ["Patrocinios", go.bind(sponsors.page_sponsors), false], ["Progreso", go.bind(career.page_progress), false]]
+		l.append([replays.home_name(), go.bind(replays.page_list), false])
 		l.append([saves.home_name(), go.bind(saves.page_saves), false])
 	l += [["Edición " + Settings.Q_NAMES[int(Settings.data.quality)], go.bind(page_editions), false], ["Ajustes", go.bind(page_settings), false], ["Créditos", go.bind(page_credits), false]]
-	if not (OS.has_feature("ios") or Settings.is_web()): l.append(["Salir", func() -> void:
-		quit(), false])
+	if not (OS.has_feature("ios") or Settings.is_web()):
+		if Kit.big():      # en el teléfono, arriba: así la rejilla son cinco filas justas
+			var fill := Control.new()
+			fill.size_flags_horizontal = SIZE_EXPAND_FILL
+			top.add_child(fill)
+			top.add_child(Kit.button("Salir", quit, 22))
+		else: l.append(["Salir", func() -> void: quit(), false])
 	for q in l:
 		var b := Kit.button(q[0], q[1], 36 if q[2] and not Kit.big() else 25, q[2])
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -1405,6 +1466,15 @@ func _net_closed(why: String) -> void:
 		if why != "": toast(why))
 
 
+## Una repetición guardada: se monta el sitio y se abre directamente
+func watch(cfg: Dictionary) -> void:
+	await start(cfg)
+	if game == null or not game.ready_to_run: return
+	if cfg.has("show_race"): await (game as Roam).dress_race(cfg.show_race)
+	stack = [page_home, replays.page]
+	_rebuild()
+
+
 ## Cierra la partida y abre los menús por la página indicada
 func leave_game(pages: Array) -> void:
 	var notes := _close_game()
@@ -1621,6 +1691,7 @@ func page_pause() -> void:
 	_gap(v)
 	v.add_child(Kit.button("Continuar", resume, 32, true))
 	v.add_child(Kit.button("Volver a empezar", restart, 32))
+	v.add_child(replays.button(32, "todo"))
 	v.add_child(photo.button(32))
 	v.add_child(Kit.button("Ajustes", go.bind(page_settings), 32))
 	v.add_child(Kit.button(("Volver al taller" if trial_from.begins_with("#") else "Volver al concesionario") if game.cfg.trial and trial_from != "" else "Salir al menú", quit_to_menu, 32))
@@ -1669,10 +1740,11 @@ func page_results() -> void:
 			h.add_child(l)
 	if game.online: v.add_child(Kit.label("Con amigos se corre por gusto: aquí no hay premios ni gastos.", 20, Kit.DIM))
 	if not game.session.reward.is_empty():
+		v.add_child(replays.button(24))
 		v.add_child(Kit.button("Ver premios · %s" % Career.fmt(int(game.session.reward.total)), go.bind(career.page_rewards), 28, true))
 		return
 	var h2 := HBoxContainer.new()
 	v.add_child(h2)
-	for b in [Kit.button("Volver a la sala", net.back_to_room, 28, true)] if game.online else [Kit.button("Repetir la carrera", restart, 28), Kit.button("Seguir conduciendo", roam.keep_driving, 28, true)] if game is Roam else [Kit.button("Repetir la carrera", restart, 28, true), Kit.button("Salir al menú", quit_to_menu, 28)]:
+	for b in [replays.button(28), Kit.button("Volver a la sala", net.back_to_room, 28, true)] if game.online else [replays.button(28), Kit.button("Repetir la carrera", restart, 28), Kit.button("Seguir conduciendo", roam.keep_driving, 28, true)] if game is Roam else [replays.button(28), Kit.button("Repetir la carrera", restart, 28, true), Kit.button("Salir al menú", quit_to_menu, 28)]:
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
 		h2.add_child(b)

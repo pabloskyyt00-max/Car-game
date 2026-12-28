@@ -941,6 +941,7 @@ func _stand(cr: PackedInt32Array) -> void:
 		if not cells.has(key): cells[key] = [[], [], []]
 		var sz := rng.randf_range(0.93, 1.05)
 		cells[key][0].append(Transform3D(Basis(Vector3.UP, cr[i * 4 + 3] * 0.001 + PI + rng.randf_range(-0.3, 0.3)).scaled(Vector3.ONE * sz), p))
+		cover.add(Transform3D(Basis(), p), AABB(Vector3(-0.35, 0, -0.35), Vector3(0.7, 1.8, 0.7)))
 		var c: Color = People.TOPS[rng.randi() % People.TOPS.size()]
 		c.a = rng.randf()
 		cells[key][1].append(c)

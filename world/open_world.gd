@@ -40,6 +40,7 @@ class Chunk:
 	var cols: Array = []
 	var lamps := PackedVector3Array()
 	var inst: Array = []               # [tipo, MultiMeshInstance3D]
+	var cover := Cover.new()           # sus árboles
 	var ready := false
 
 
@@ -311,6 +312,12 @@ func update(p: Vector3) -> void:
 		_queue.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return fx.call(a) < fx.call(b))
 
 
+## ¿Hay un árbol en medio?
+func covered(from: Vector3, to: Vector3, margin := 0.0) -> bool:
+	for k in chunks: if (chunks[k].cover as Cover).blocks(from, to, margin): return true
+	return false
+
+
 func _drop(k: Vector2i) -> void:
 	chunks[k].node.queue_free()
 	chunks.erase(k)
@@ -363,6 +370,7 @@ func _plant(c: Chunk, q: Array) -> void:
 		c.node.add_child(mi)
 		c.inst.append([l[0], mi])
 		_tune(l[0], mi)
+	if kind.begins_with("tree"): c.cover.add_buffer(q[3], int(q[1]), int(q[2]), at, (_meshes[kind] as Mesh).get_aabb())
 	if kind == "lamp":
 		var b: PackedFloat32Array = q[3]
 		for i in int(q[1]):

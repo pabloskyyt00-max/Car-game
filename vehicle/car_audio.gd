@@ -69,6 +69,10 @@ static func set_echo(v: float) -> void:
 
 
 ## Dentro del habitáculo el motor llega amortiguado por el mamparo y los cristales.
+static var slow := 1.0       ## tono de todo a cámara lenta (repeticiones)
+var _cry := 0.9
+
+
 static func set_inside(v: bool) -> void:
 	var b := AudioServer.get_bus_index("Motor")
 	if b < 0: return
@@ -144,7 +148,7 @@ func _loop(n: String) -> AudioStreamPlayer3D:
 func _one(n: String, db: float, pitch := 1.0) -> void:
 	shot.stream = load(D + n + ".wav")
 	shot.volume_db = db
-	shot.pitch_scale = pitch
+	shot.pitch_scale = pitch * slow
 	shot.play()
 
 
@@ -152,7 +156,7 @@ func _on_hit(dv: float, at: Vector3) -> void:
 	hit.stream = load(D + ("impact_hard" if dv > 2.5 else "impact_soft") + ".wav")
 	hit.position = at
 	hit.volume_db = clampf(linear_to_db(dv / 6.0), -22.0, 4.0)
-	hit.pitch_scale = randf_range(0.88, 1.1)
+	hit.pitch_scale = randf_range(0.88, 1.1) * slow
 	hit.play()
 
 
@@ -192,7 +196,7 @@ func _process(dt: float) -> void:
 		else: ld = 0.45 + 0.55 * _load
 		var p: AudioStreamPlayer3D = l[0]
 		p.volume_db = _db(w * ld * still * sick * (0.85 if _player else 0.7))
-		p.pitch_scale = clampf(rpm / r * body.spec.tone, 0.3, 2.6)
+		p.pitch_scale = clampf(rpm / r * body.spec.tone, 0.3, 2.6) * slow
 	var slide := 0.0
 	var scr := 0.0
 	var on_kerb := 0.0
@@ -210,20 +214,21 @@ func _process(dt: float) -> void:
 		if w.surface == Surfaces.SNOW: on_grav = maxf(on_grav, 0.34)
 	var dry := 1.0 - 0.75 * body.wetness
 	squeal.volume_db = lerpf(squeal.volume_db, _db(slide * 0.75 * dry), 1.0 - exp(-dt * 16.0))
-	squeal.pitch_scale = lerpf(squeal.pitch_scale, 0.86 + 0.22 * slide + clampf(absf(body.speed) / 250.0, 0.0, 0.2), 0.12)
+	_cry = lerpf(_cry, 0.86 + 0.22 * slide + clampf(absf(body.speed) / 250.0, 0.0, 0.2), 0.12)
+	squeal.pitch_scale = _cry * slow
 	if not _player: return
 	var v := absf(body.speed)
 	scrub.volume_db = lerpf(scrub.volume_db, _db(scr * 0.6), 0.2)
 	road.volume_db = _db(clampf(v / 60.0, 0.0, 1.0) * 0.5 * (1.0 + 0.5 * body.wetness))
-	road.pitch_scale = 0.7 + v / 90.0
+	road.pitch_scale = (0.7 + v / 90.0) * slow
 	wind.volume_db = _db(pow(clampf(v / 90.0, 0.0, 1.0), 1.7) * 0.85)
-	wind.pitch_scale = 0.8 + v / 160.0
+	wind.pitch_scale = (0.8 + v / 160.0) * slow
 	kerb.volume_db = lerpf(kerb.volume_db, _db(on_kerb * clampf(v / 25.0, 0.0, 1.0) * 0.85), 0.35)
-	kerb.pitch_scale = clampf(v / 34.0, 0.4, 2.2)
+	kerb.pitch_scale = clampf(v / 34.0, 0.4, 2.2) * slow
 	gravel.volume_db = lerpf(gravel.volume_db, _db(on_grav * clampf(v / 18.0, 0.0, 1.0)), 0.25)
 	if turbo:
 		turbo.volume_db = _db(pow(body.boost, 1.6) * 0.42)
-		turbo.pitch_scale = 0.45 + 0.75 * body.boost
+		turbo.pitch_scale = (0.45 + 0.75 * body.boost) * slow
 		if _boost_prev > 0.7 and body.boost < _boost_prev - 0.06 and body.throttle_eff < 0.3:
 			_one("blowoff", -8.0, randf_range(0.92, 1.08))
 			_boost_prev = 0.0

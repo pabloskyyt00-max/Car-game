@@ -39,6 +39,7 @@ var _flash := 0.0
 func setup(sp: VehicleSpec, look: Dictionary, n: RoadNet) -> void:
 	spec = sp
 	net = n
+	set_meta("look", look)
 	view = CarLite.new()
 	add_child(view)
 	var r := sp.wheel_radius

@@ -175,6 +175,7 @@ func page_pause() -> void:
 	c.add_child(Kit.button("Continuar", m.resume, 30, true))
 	c.add_child(Kit.button("Volver a empezar", m.restart, 30))
 	c.add_child(fix_button())
+	c.add_child(m.replays.button(30, "todo"))
 	c.add_child(m.photo.button(30))
 	board(c)
 	c.add_child(Kit.button("Ajustes", m.go.bind(m.page_settings), 30))

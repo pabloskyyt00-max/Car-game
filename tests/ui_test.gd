@@ -32,6 +32,7 @@ func _ready() -> void:
 			_parts = 4
 	print("ventana ", get_window().size, " lienzo ", m.size)
 	if "foto" in a: await _photos(a[a.find("foto") + 1], a)
+	elif "repeticion" in a: await _replay_flow(a[a.find("repeticion") + 1])
 	elif "partida" in a: await _play()
 	elif "compra" in a: await _buy_flow()
 	elif "mando" in a: await _pad_flow()
@@ -63,7 +64,7 @@ func _ready() -> void:
 
 
 func _state() -> int:
-	return hash([var_to_str([SaveGame.data.rally, SaveGame.data.sponsors, SaveGame.data.team, SaveGame.data.engines, SaveGame.data.business, m.business.tab]), m.engines.fam, m.engines.in_car, _demo(), [m.rally.tab, m.rally.diff, m.rally.weather, m.rally.hour, m.rally.back_way, m.sponsors.slot, m.practice.o, m.roam._meet, m.practice.place, m.practice.track, m.practice.back_way, m.practice.now, m.team._c1, m.team._c2, m.team._gift, Team.busy, Team.seen, Net.phase, m.show3d.shown if m.show3d else "", Net.pick], PlayerInput.capture.is_valid(), Cloud.state, Cloud.note, var_to_str(Settings.data), var_to_str([SaveGame.data.money, SaveGame.data.garage, SaveGame.data.current, SaveGame.data.slots, SaveGame.data.challenges, SaveGame.data.licences, SaveGame.data.id, SaveGame.data.cups]), m.cups.tab, m.cups.level, m.garage.sel, m.garage.tab, m.custom.tab, var_to_str(m.custom.draft), m.career.tab, m.dealer.sel, m.dealer.paint, m.dealer.sort, var_to_str([m.dealer.flt, m.dealer.cmp]), m.show3d.visual.paint_mat.get_shader_parameter("color") if m.show3d else null, m.stack.map(func(c: Callable) -> String: return str(c.get_method(), c.get_bound_arguments())), m._tab, var_to_str(m._last_cfg), m.game != null, get_tree().paused, Net.phase, var_to_str([Net.room, Net.running, Net.players.keys()]), m._toast.get_instance_id() if is_instance_valid(m._toast) else 0, _work_state()])
+	return hash([m.replays._ask, ReplayStore.count(), var_to_str([SaveGame.data.rally, SaveGame.data.sponsors, SaveGame.data.team, SaveGame.data.engines, SaveGame.data.business, m.business.tab]), m.engines.fam, m.engines.in_car, _demo(), [m.rally.tab, m.rally.diff, m.rally.weather, m.rally.hour, m.rally.back_way, m.sponsors.slot, m.practice.o, m.roam._meet, m.practice.place, m.practice.track, m.practice.back_way, m.practice.now, m.team._c1, m.team._c2, m.team._gift, Team.busy, Team.seen, Net.phase, m.show3d.shown if m.show3d else "", Net.pick], PlayerInput.capture.is_valid(), Cloud.state, Cloud.note, var_to_str(Settings.data), var_to_str([SaveGame.data.money, SaveGame.data.garage, SaveGame.data.current, SaveGame.data.slots, SaveGame.data.challenges, SaveGame.data.licences, SaveGame.data.id, SaveGame.data.cups]), m.cups.tab, m.cups.level, m.garage.sel, m.garage.tab, m.custom.tab, var_to_str(m.custom.draft), m.career.tab, m.dealer.sel, m.dealer.paint, m.dealer.sort, var_to_str([m.dealer.flt, m.dealer.cmp]), m.show3d.visual.paint_mat.get_shader_parameter("color") if m.show3d else null, m.stack.map(func(c: Callable) -> String: return str(c.get_method(), c.get_bound_arguments())), m._tab, var_to_str(m._last_cfg), m.game != null, get_tree().paused, Net.phase, var_to_str([Net.room, Net.running, Net.players.keys()]), m._toast.get_instance_id() if is_instance_valid(m._toast) else 0, _work_state()])
 
 
 ## El acelerón de muestra que esté sonando
@@ -792,6 +793,13 @@ func _press_all() -> void:
 	await _page("nube, pregunta", _open(m.saves.page_ask))
 	await _page("nube, enlace", _open(m.saves.page_link))
 	await _page("créditos", _open(m.page_credits))
+	await _page("repeticiones", func() -> void:
+		for q in ReplayStore.list(): ReplayStore.erase(q[0])
+		var t := Tape.new()
+		t.chunks = [{"t": 0.0, "ids": PackedInt32Array(), "d": PackedByteArray(), "x": PackedByteArray(), "xi": PackedInt32Array(), "sky": []}]
+		for k in 3: ReplayStore.save(t, {"title": "Circuito de Valdoria", "car": "Kessin 340 C", "pos": k, "of": 8})
+		m.replays._ask = ReplayStore.list()[1][0]
+		_open(m.replays.page_list).call())
 	print("Total: %d acciones, %d sin efecto" % [n, fails])
 	print("RESULTADO MENÚS: ", "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
 
@@ -1304,6 +1312,170 @@ func _street_flow() -> void:
 	await get_tree().process_frame
 	await _click("Salir al menú")
 	print("RESULTADO CALLE: ", "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
+
+
+## Repeticiones por la interfaz. que: circuito, calle o tramo
+func _replay_flow(que: String) -> void:
+	SaveGame.new_game()
+	SaveGame.data.money = 90000
+	Career.buy("kessin_340c", 5)
+	Settings.data.quality = int(Settings.data.quality) if _pics != "" else 0
+	for q in ReplayStore.list(): ReplayStore.erase(q[0])
+	m.stack = [m.page_home, m.replays.page_list]
+	m._rebuild()
+	await get_tree().process_frame
+	_layout("repeticiones vacía")
+	_ok("sin ninguna, la lista explica cómo se guardan", _has("Aquí se guardan"))
+	var cfg: Dictionary = Game.default_config()
+	if que == "calle":
+		cfg = Roam.default_roam()
+		cfg.traffic = 0.6
+	elif que == "tramo":
+		Career.buy("hoshiro_kanna", 5)
+		cfg = Rally.loose_cfg("cortijo", 0, 12.0, Career.garage()[-1])
+	else: cfg.merge({"track": "valdoria", "rivals": 3, "laps": 1, "weather": 0}, true)
+	m.start(cfg)
+	await get_tree().process_frame
+	await _wait_game()
+	var g: Game = m.game
+	if que == "calle":
+		(g as Roam).start_race("cuarto", 0)
+		await _wait_game()
+		var s: StreetSession = g.session
+		s._give_ai(g.player, 1.0, 0.6, 0.95, 3)
+		s.ai[g.player].home_bias = s.road.lane_of(s.cars.find(g.player))
+	elif que == "tramo": await _near_end(120.0)
+	else:
+		g.session._give_ai(g.player, 0.97, 0.4, 1.0, 3)
+		await _run(12.0)
+		m.pause()
+		for i in 3: await get_tree().process_frame
+		_layout("pausa")
+		var at := g.player.global_transform
+		_ok("desde la pausa también se puede ver", await _click("Ver la repetición") and m.replays.up() and not get_tree().paused)
+		_layout("repetición desde la pausa")
+		for i in 40: await get_tree().process_frame
+		await _click("Salir")
+		for i in 3: await get_tree().process_frame
+		_ok("y al volver sigue la pausa, con el coche en su sitio", not m.replays.up() and get_tree().paused and m.stack[-1].get_method() == "page_pause" and g.player.global_transform.is_equal_approx(at) and not g.ui.visible)
+		await _click("Continuar")
+		_ok("y se sigue conduciendo", not get_tree().paused and g.ui.visible and g.rig.cam.current)
+	_ok("acaba la carrera", await _results_up("page_results"))
+	_layout("resultados")
+	if que != "tramo" and _controls(m.layer).any(func(c: Control) -> bool: return c is Button and c.text.begins_with("Ver premios")):
+		_ok("se puede ver antes que los premios", _controls(m.layer).any(func(c: Control) -> bool: return c is Button and c.text == "Ver la repetición" and not c.disabled))
+	_ok("se abre desde los resultados", await _click("Ver la repetición") and m.replays.up() and m.stack[-1].get_method() == "page")
+	for i in 3: await get_tree().process_frame
+	_layout("repetición")
+	await _replay_controls(g)
+	_ok("se guarda", await _click("Guardar") and ReplayStore.count() == 1 and _has("Guardada"))
+	await _click("Salir")
+	for i in 3: await get_tree().process_frame
+	_ok("salir vuelve a los resultados", m.stack[-1].get_method() == "page_results" and not m.replays.up() and not g.ui.visible)
+	m.leave_game([m.page_home, m.replays.page_list])
+	for i in 4: await get_tree().process_frame
+	_layout("repeticiones")
+	var h: Dictionary = ReplayStore.list()[0][1]
+	_ok("en la lista con su sitio, coche y duración: %s, %s, %.0f s, %d KB" % [h.title, h.car, float(h.secs), FileAccess.open(ReplayStore.DIR + ReplayStore.list()[0][0], FileAccess.READ).get_length() / 1024], _has(h.title) and _has(h.car))
+	_ok("se abre la guardada", await _row(h.title))
+	while not m.replays.up():
+		await get_tree().process_frame
+	g = m.game
+	for i in 30: await get_tree().process_frame
+	_layout("repetición guardada")
+	_ok("con su coche y %d más" % (g.replay._nodes.size() - 1), g.replay.alone and g.replay._nodes.size() == g.replay.tape.actors.size() and g.replay.car_of(g.replay.who) == g.player and g.player.visible)
+	_ok("ya no ofrece guardarla", not _controls(m.layer).any(func(c: Control) -> bool: return c is Button and c.text == "Guardar"))
+	if que == "calle": _ok("con el decorado de la carrera", (g as Roam).props != null)
+	await _replay_controls(g)
+	var money := Career.money()
+	await _click("Salir")
+	for i in 5: await get_tree().process_frame
+	_ok("salir vuelve a la lista, sin cobrar nada", m.game == null and m.stack[-1].get_method() == "page_list" and Career.money() == money and Engine.time_scale == 1.0)
+	await _click("Borrar")
+	_ok("borrar pide confirmación", ReplayStore.count() == 1 and await _click("¿Borrar?") and ReplayStore.count() == 0)
+	print("RESULTADO REPETICION %s: %s" % [que, "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails])
+
+
+func _replay_controls(g: Game) -> void:
+	var r := g.replay
+	var p: ReplayPage = m.replays
+	r.seek(lerpf(r.a, r.b, 0.4))
+	if r.rate == 0.0: r.play(true)
+	var t0 := r.t
+	for i in 30: await get_tree().process_frame
+	_ok("se mueve (%.2f s) y la línea la sigue" % (r.t - t0), r.t > t0 + 0.4 and absf(p._line.value - r.t) < 0.1)
+	await _click("Pausa")
+	t0 = r.t
+	for i in 10: await get_tree().process_frame
+	_ok("pausa", r.t == t0 and p._play.text == "Reproducir")
+	p._line.value = lerpf(r.a, r.b, 0.6)
+	await get_tree().process_frame
+	_ok("arrastrar la línea salta a ese momento", absf(r.t - lerpf(r.a, r.b, 0.6)) < 0.05)
+	for i in ReplayCam.NAMES.size():
+		p._cam.selected = i
+		p._cam.item_selected.emit(i)
+		for k in 2: await get_tree().process_frame
+		if r.cam.mode != i or not r.cam.cam.current: _ok("cámara %s" % ReplayCam.NAMES[i], false)
+	for i in ReplayPage.SPEEDS.size():
+		p._speed.item_selected.emit(i)
+		if r.speed != Replay.RATES[i]: _ok("velocidad", false)
+	p._speed.item_selected.emit(3)
+	if p._cars:
+		var other := (p._cars.selected + 1) % p._cars.item_count
+		p._cars.item_selected.emit(other)
+		await get_tree().process_frame
+		_ok("se sigue a otro coche: %s" % p._tag.text, r.who == p._ids[other])
+		p._cars.item_selected.emit(p._ids.find(r._ids[g.player]) if r._ids.has(g.player) else 0)
+	await _click("Reproducir")
+	await _click("Rebobinar")
+	t0 = r.t
+	for i in 20: await get_tree().process_frame
+	_ok("rebobina", r.t < t0 and p._back.text == "Adelante")
+	await _click("Adelante")
+	_ok("y sigue adelante", r.rate > 0.0)
+	await _click("Mejores momentos")
+	_ok("mejores momentos: %d" % r.reel.size(), r.reel.size() > 0 and r.rate > 0.0)
+	# girar con el dedo o el ratón pasa a la cámara libre; tocar quita la barra
+	r.cam.set_mode(ReplayCam.CHASE)
+	for i in 3: await get_tree().process_frame
+	var at := Vector2(m.size.x * 0.5, m.size.y * 0.4)
+	for k in 2:
+		if touch:
+			for q in [[true, 0.0], [false, 0.0]] if k == 1 else [[true, 0.0], [null, 60.0], [null, 60.0], [false, 120.0]]:
+				var e: InputEvent
+				if q[0] == null:
+					e = InputEventScreenDrag.new()
+					e.relative = Vector2(q[1], 0)
+				else:
+					e = InputEventScreenTouch.new()
+					e.pressed = q[0]
+				e.position = at + Vector2(q[1], 0)
+				p._input(e)
+		elif k == 0:
+			var e := InputEventMouseMotion.new()
+			e.relative = Vector2(80, 0)
+			e.button_mask = MOUSE_BUTTON_MASK_LEFT
+			p._input(e)
+		for i in 2: await get_tree().process_frame
+		if k == 0: _ok("arrastrar gira la cámara", r.cam.mode == ReplayCam.FREE and p._bar.visible)
+		elif touch: _ok("tocar quita la barra", not p._bar.visible)
+	p._wake()
+	r.play(true)
+	r.seek(r.a)
+	for i in 60 * 5: await get_tree().process_frame
+	_ok("quieta, la barra se aparta sola", not p._bar.visible)
+	_joy(JOY_BUTTON_Y, 2)
+	for i in 4: await get_tree().process_frame
+	p._wake()
+	_ok("y vuelve", p._bar.visible)
+	await _click("Foto")
+	for i in 3: await get_tree().process_frame
+	_layout("foto en repetición")
+	_ok("modo foto sobre la repetición", m.photo.cam != null and m.photo.cam.current and r.on and r.rate == 0.0)
+	var before := r.t
+	await _click("Volver")
+	for i in 3: await get_tree().process_frame
+	_ok("y vuelve al mismo instante", r.on and r.t == before and r.cam.cam.current and m.photo.cam == null)
 
 
 func _play() -> void:

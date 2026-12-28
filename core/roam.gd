@@ -137,6 +137,7 @@ func build(c: Dictionary) -> void:
 	PlayerInput.lights_pressed.connect(_on_lights)
 	Settings.changed.connect(apply_settings)
 	_set_lights(atmo.night > 0.3 or atmo.rain > 0.3)
+	_make_replay()
 	loading.emit("Compilando sombreadores", 0.97)
 	for i in 3: await get_tree().process_frame
 	ready_to_run = true
@@ -385,6 +386,19 @@ func start_duel(o: Dictionary, w: Dictionary) -> void:
 	await _run_race(MeetDrag.card(w), MeetDrag.LEVEL, 0, s, [{"id": w.car.id, "look": Look.of_car(w.car), "name": String(w.who), "tune": Meets.tune_of(w.car)}])
 
 
+## Arcos, vallas y público de una carrera, sin rivales: el decorado para ver una repetición guardada
+func dress_race(q: Array) -> void:
+	if q[0] == "drag":
+		await start_drag({})
+		return
+	var out: bool = q[0] == "ilegal"
+	var def: Dictionary = (Outlaw.find(q[1]) if out else StreetData.find(q[1])).duplicate(true)
+	if def.is_empty(): return
+	def.rivals = 0
+	def.traffic = 0
+	await _run_race(def, 1, 1, OutlawSession.new() if out else StreetSession.new())
+
+
 ## Una pasada en la pista de aceleración. o: {"to": distancia, "k": categoría del torneo o -1, "foe": rival o vacío}
 func start_drag(o: Dictionary) -> void:
 	var s := DragSession.new()
@@ -595,8 +609,17 @@ func apply_settings() -> void:
 	if touch: touch.visible = _touch_on()
 
 
+func _watch_world(c: Car, cam: Camera3D) -> void:
+	world.wet = atmo.wetness
+	var roof := net.shelter(cam.global_position)
+	atmo.shelter = roof
+	world.set_night(atmo.night)
+	world.update_lamps(c.global_position, -cam.global_basis.z)
+	world.update(c.global_position + c.linear_velocity * (0.8 if replay.rate > 0.0 else 0.0))
+
+
 func _physics_process(dt: float) -> void:
-	if not ready_to_run: return
+	if not ready_to_run or replay.on: return
 	if session and session.ai.has(player): pass
 	elif pilot and session == null: _autopilot()
 	elif held:
@@ -681,6 +704,9 @@ func _lane_pose(e: RoadNet.Edge, s: float) -> Transform3D:
 
 func _process(dt: float) -> void:
 	if not ready_to_run: return
+	if replay.on:
+		_watching(dt)
+		return
 	var p := player.global_position
 	var cam := rig.cam
 	atmo.follow(cam.global_position, player.linear_velocity, rig.is_inside(), p.y)

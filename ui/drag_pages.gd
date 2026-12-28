@@ -274,6 +274,7 @@ func page_slip() -> void:
 	if s.match_ and not Drag.cup().is_empty(): f.add_child(Kit.button("Siguiente: %s" % Drag.ROUNDS[int(Drag.cup().round)].to_lower(), m.go.bind(page_strip), 26, true))
 	elif not s.match_: f.add_child(Kit.button("Otra pasada", again, 26, true))
 	if not s.match_ or Drag.cup().is_empty(): f.add_child(Kit.button("Volver a la pista", m.go.bind(page_strip), 26, s.match_))
+	f.add_child(m.replays.button(26))
 	f.add_child(Kit.button("Seguir conduciendo", m.roam.keep_driving, 26))
 	f.add_child(Kit.button("Salir al menú", m.quit_to_menu, 26))
 	for q in f.get_children(): q.size_flags_horizontal = Control.SIZE_EXPAND_FILL

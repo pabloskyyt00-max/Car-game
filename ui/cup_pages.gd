@@ -412,7 +412,7 @@ func page_skill_result() -> void:
 	for l in r.get("lines", []): m._fact(c, l[0], "+" + Career.fmt(int(l[1])) if int(l[1]) > 0 else "", Kit.OK)
 	var h := HBoxContainer.new()
 	v.add_child(h)
-	for b in [Kit.button("Otra vez", again, 28, k < 3), Kit.button("Más pruebas", func() -> void: m.leave_game(pages(r.id)), 28, k == 3)]:
+	for b in [m.replays.button(28, "carrera", "Ver repetición"), Kit.button("Otra vez", again, 28, k < 3), Kit.button("Más pruebas", func() -> void: m.leave_game(pages(r.id)), 28, k == 3)]:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(b)
 

@@ -405,7 +405,7 @@ func page_result() -> void:
 			for i in [2, 1, 0]: m._fact(c, "Tiempo de %s" % Career.MEDALS[i][0].to_lower(), LapTimer.fmt(ses.ref_lap * Career.MEDALS[i][1]).left(-4))
 			if int(ses.reward.get("total", 0)) > 0: m._fact(c, "Has ganado", "+" + Career.fmt(int(ses.reward.total)), Kit.OK)
 			c.add_child(CareerPages.level_bar(" (+%d de experiencia)" % int(ses.reward.get("xp", 0))))
-		_two(v, [Kit.button("Repetir el tramo", m.restart, 27), Kit.button("Salir", m.quit_to_menu, 27, true)])
+		_two(v, [m.replays.button(27), Kit.button("Repetir el tramo", m.restart, 27), Kit.button("Salir", m.quit_to_menu, 27, true)])
 		return
 	var R: Dictionary = ses.reward
 	var v: VBoxContainer = m._panel(w, "¡Tramo ganado!" if pos == 1 else "%dº en el tramo" % pos, info.name)
@@ -420,7 +420,7 @@ func page_result() -> void:
 		_line(c, [[str(i + 1), 40, "Black", Kit.TXT], [r.name, 260, "Bold", Kit.TXT], [r.model, 0, "Medium", Kit.DIM], [note, 170, "Medium", WARN], ["Retirado" if not r.finished else LapTimer.fmt(float(r.time)) if i == 0 else "+%.1f" % (float(r.time) - lead), 150, "Bold", Kit.TXT]], r.player)
 	m._gap(c, 6)
 	_money(c, R)
-	v.add_child(Kit.button("Continuar", _leave, 28, true))
+	_two(v, [m.replays.button(28), Kit.button("Continuar", _leave, 28, true)])
 
 
 func _my_facts(c: Container, ses: RallySession, me: Dictionary) -> void:
@@ -491,6 +491,7 @@ func page_pause() -> void:
 	m._gap(v)
 	v.add_child(Kit.button("Continuar", m.resume, 32, true))
 	if not m.game.cfg.get("rally", false): v.add_child(Kit.button("Volver a empezar", m.restart, 32))
+	v.add_child(m.replays.button(32, "todo"))
 	v.add_child(m.photo.button(32))
 	v.add_child(Kit.button("Ajustes", m.go.bind(m.page_settings), 32))
 	if m.game.cfg.get("rally", false): v.add_child(Kit.button("Abandonar el tramo", m.go.bind(_ask_retire), 32))

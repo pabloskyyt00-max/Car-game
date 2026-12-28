@@ -13,6 +13,7 @@ var _lamp_mat: StandardMaterial3D
 var _garage_mat: StandardMaterial3D
 var _lamps: Array = []
 var _lamp_pool: Array[SpotLight3D] = []
+var cover := Cover.new()      ## árboles, arbustos y gente
 var _trees: Array[MultiMeshInstance3D] = []
 var _tree_far: Array[MultiMeshInstance3D] = []
 var _grass: Array[MultiMeshInstance3D] = []
@@ -349,7 +350,9 @@ func _mm(mesh: Mesh, xs: Array[Transform3D], custom := PackedColorArray()) -> Mu
 	mm.use_custom_data = custom.size() > 0
 	mm.mesh = mesh
 	mm.instance_count = xs.size()
+	var box := mesh.get_aabb()
 	for i in xs.size():
+		cover.add(xs[i], box)
 		mm.set_instance_transform(i, Transform3D(xs[i].basis, xs[i].origin - c))
 		if custom.size() > 0: mm.set_instance_custom_data(i, custom[i])
 	var mi := MultiMeshInstance3D.new()

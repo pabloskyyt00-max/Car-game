@@ -113,6 +113,23 @@ static func puffs(kind: int, col: Color, al: float, n: int) -> GPUParticles3D:
 	return p
 
 
+## Deja de echar humo, polvo y agua
+func quiet() -> void:
+	for c in _emit: for pr in _emit[c]: for p: GPUParticles3D in pr: p.emitting = false
+
+
+## Marcas que deja un coche en el suelo tal como están ahora sus ruedas
+func trace(c: Car) -> void:
+	for i in 4:
+		var w := c.wheels[i]
+		var hard: bool = w.contact and w.surface in [Surfaces.ASPHALT, Surfaces.RUNOFF, Surfaces.CONCRETE]
+		var strength := clampf((w.slip - 1.02) * 0.55, 0.0, 1.0) * clampf(w.slide_v / 3.0, 0.0, 1.0) if hard else 0.0
+		var soft: bool = w.contact and (w.surface in [Surfaces.GRASS, Surfaces.GRAVEL] or Surfaces.loose(w.surface)) and absf(c.speed) > 2.0
+		if soft: strength = 0.55 if not Surfaces.loose(w.surface) else clampf(0.22 + w.slip * 0.30, 0.0, 0.8)
+		strength *= 1.0 - 0.75 * c.wetness if hard else 1.0
+		_mark(c.get_instance_id() * 4 + i, w, strength, soft)
+
+
 func _physics_process(_dt: float) -> void:
 	for c: Car in cars:
 		if not is_instance_valid(c): continue
@@ -131,11 +148,7 @@ func _physics_process(_dt: float) -> void:
 				_drive(em[1][k], (road and ds > 0.06) or (w.contact and w.surface in [Surfaces.GRASS, Surfaces.GRAVEL] and v > 3.0), ds * (0.45 if w.surface == Surfaces.GRASS else 1.0), w.point, c.linear_velocity * 0.3)
 				var wa := clampf((v - 8.0) / 35.0, 0.0, 1.0) * clampf(c.wetness * 1.4 - 0.2, 0.0, 1.0)
 				_drive(em[2][k], w.contact and wa > 0.04, wa, w.point, c.linear_velocity * 0.55)
-			var strength := clampf((w.slip - 1.02) * 0.55, 0.0, 1.0) * clampf(w.slide_v / 3.0, 0.0, 1.0) if hard else 0.0
-			var soft: bool = w.contact and (w.surface in [Surfaces.GRASS, Surfaces.GRAVEL] or Surfaces.loose(w.surface)) and v > 2.0
-			if soft: strength = 0.55 if not Surfaces.loose(w.surface) else clampf(0.22 + w.slip * 0.30, 0.0, 0.8)
-			strength *= 1.0 - 0.75 * c.wetness if hard else 1.0
-			_mark(c.get_instance_id() * 4 + i, w, strength, soft)
+		trace(c)
 
 
 func _drive(p: GPUParticles3D, on: bool, amt: float, pos: Vector3, vel: Vector3) -> void:

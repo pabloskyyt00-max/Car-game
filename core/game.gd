@@ -39,6 +39,7 @@ var mates := {}              ## id -> coche de otra persona
 var _seen := {}
 var _send_n := 0
 var mirror: LiveMirror
+var replay: Replay           ## graba la partida y la vuelve a poner
 var talker: Codriver         ## voz del copiloto en los tramos de rally
 var skill: Skill             ## prueba de habilidad en marcha
 signal skill_ended(res: Dictionary)
@@ -183,11 +184,40 @@ func build(c: Dictionary) -> void:
 		add_child(talker)
 		talker.setup(session)
 	_set_lights(atmo.night > 0.3 or atmo.rain > 0.3)
+	_make_replay()
 	loading.emit("Compilando sombreadores", 0.97)
 	for i in 3: await get_tree().process_frame
 	ready_to_run = true
 	loading.emit("", 1.0)
 	_net_begin()
+
+
+func _make_replay() -> void:
+	replay = Replay.new()
+	add_child(replay)
+	replay.setup(self)
+	if cfg.has("tape"):
+		replay.alone = true
+		replay.tape = cfg.tape
+
+
+## Mientras se ve una repetición: el cielo, el mundo y los reflejos siguen a su cámara
+func _watching(dt: float) -> void:
+	var c := replay.car_of(replay.who)
+	var cam := replay.cam.cam
+	atmo.follow(cam.global_position, c.linear_velocity if replay.rate > 0.0 else Vector3.ZERO, false, c.global_position.y)
+	_slow_tick += dt / maxf(Engine.time_scale, 0.01)
+	if _slow_tick > 0.1:
+		_slow_tick = 0.0
+		_watch_world(c, cam)
+		if _few_lights and atmo.night > 0.05: _limit_beams(cam.global_position)
+	if mirror: mirror.follow(c.global_position, dt)
+
+
+func _watch_world(c: Car, _cam: Camera3D) -> void:
+	track.set_night(atmo.night)
+	track.update_lamps(track.data.project(c.global_position).x)
+	if track is Stage: (track as Stage).cheer(c.global_position)
 
 
 # --- Partida en red --------------------------------------------------------------------------------------------------------
@@ -283,7 +313,7 @@ func _hands_off() -> void:
 
 
 func stopped() -> bool:
-	return held or get_tree().paused
+	return held or get_tree().paused or replay != null and replay.on
 
 
 ## Aspecto de cada rival: ninguno repite el color del jugador ni el de otro
@@ -424,7 +454,7 @@ func _build_ghost() -> void:
 
 
 func _physics_process(dt: float) -> void:
-	if not ready_to_run: return
+	if not ready_to_run or replay.on: return
 	if session.ai.has(player) or (skill and skill.pilot.is_valid()): pass
 	elif held: _hands_off()
 	else: PlayerInput.fill(player.input)
@@ -459,6 +489,10 @@ func _pad_feedback() -> void:
 
 func _process(dt: float) -> void:
 	if not ready_to_run: return
+	if replay.on:
+		_watching(dt)
+		return
+	if replay.alone: return
 	var cam := rig.cam
 	atmo.follow(cam.global_position, player.linear_velocity, rig.is_inside(), player.global_position.y)
 	_slow_tick += dt
@@ -562,10 +596,12 @@ func _beep(n: String) -> void:
 
 
 func _on_state(st: int) -> void:
+	if st == RaceSession.State.RUNNING and replay: replay.mark("salida", "Salida")
 	if st == RaceSession.State.RUNNING: PlayerInput.rumble(0.3, 0.5, 0.2)
 
 
 func _on_finished(res: Array) -> void:
+	replay.mark("meta", "Llegada")
 	results_ready.emit(res)
 
 

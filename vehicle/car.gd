@@ -42,6 +42,7 @@ static func fill(c: Car, vehicle_id: String, look: Variant, player: bool, dname:
 	sp.apply_tune(tune)
 	c.setup(sp)
 	c.apply_condition(tune)
+	c.set_meta("tune", tune)
 	c._build_collider()
 	c.visual = CarVisual.new()
 	c.add_child(c.visual)

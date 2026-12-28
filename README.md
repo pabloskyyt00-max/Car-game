@@ -2,7 +2,7 @@
 
 Juego nativo hecho con **Godot 4.8** (GDScript, Vulkan/Metal, Jolt Physics). El mismo proyecto genera las tres versiones.
 
-## Estado: versión 0.21.0
+## Estado: versión 0.22.0
 
 | Fase | Contenido | Estado |
 |---|---|---|
@@ -30,6 +30,7 @@ Juego nativo hecho con **Godot 4.8** (GDScript, Vulkan/Metal, Jolt Physics). El 
 | 9 | Aceleración: pista propia con semáforo, 201 y 402 metros, torneos por categorías de tiempo, reacción y salidas en rojo | Hecha |
 | 8 | Nitro, neumáticos de aceleración, centralita programable, banco de potencia con gráfica y motores que se rompen si se fuerzan | Hecha |
 | 6 | Taller propio como negocio: clientes con averías, revisiones, golpes y preparaciones, reseñas y fama, cuatro locales y mecánicos que trabajan mientras corres | Hecha |
+| 7 | Repeticiones: cámaras de televisión con realización automática, cámara lenta, rebobinado, mejores momentos, seguir a cualquier coche, modo foto y guardarlas para verlas otro día | Hecha |
 | — | Mandos: todo el juego, menús incluidos, con botones reasignables, zona muerta y vibración | Hecha |
 | 8 | Cambio de motor: 37 motores (de 2 cilindros a V12, con V4, 5 en línea, bóxer y rotativo) que se montan en los coches donde caben | Hecha |
 | — | Desguace y taller de restauración: coches rotos que se compran, se traen en grúa y se arreglan pieza a pieza | Hecha |

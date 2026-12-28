@@ -61,6 +61,7 @@ func key() -> void:
 
 func cars() -> Array:
 	var g: Game = m.game
+	if g.replay.on: return ([g.replay.who] + g.replay.cast().filter(func(n: int) -> bool: return n != g.replay.who)).map(func(n: int) -> Node3D: return g.replay.car_of(n)).slice(0, 12)
 	var l: Array = [g.player]
 	var near: Array = (g.session.cars.duplicate() if g.session else []) + (g.mates.values() if "mates" in g else [])
 	near = near.filter(func(c: Node3D) -> bool: return c != g.player and is_instance_valid(c) and c.visible and c.global_position.distance_to(g.player.global_position) < 250.0)
@@ -78,7 +79,8 @@ func _open() -> void:
 	cam.attributes = _attr
 	m.add_child(cam)
 	cam.make_current()
-	_inside = g.rig.is_inside()
+	_inside = g.rig.is_inside() and not g.replay.on
+	if g.replay.on: g.replay.cam.away = true
 	if _inside:
 		g.player.visual.set_inside(false)
 	who = 0
@@ -96,6 +98,7 @@ func close() -> void:
 	cam = null
 	_fingers.clear()
 	direct = false
+	if m.game and m.game.replay and m.game.replay.on: return      # la cámara vuelve a la repetición, que se rehace sola
 	if m.game and is_instance_valid(m.game.rig):
 		m.game.rig.cam.make_current()
 		if _inside: m.game.player.visual.set_inside(true)

@@ -91,6 +91,7 @@ func page_pause() -> void:
 	if cost > 0: l.append(Kit.guarded("Reparar el coche · %s" % Career.fmt(cost), "Con la policía detrás no puedes reparar" if g.wanted() else "" if Career.money() >= cost else "Te faltan %s" % Career.fmt(cost - Career.money()), func() -> void:
 		if g.repair(): m.toast("Coche reparado")
 		m._rebuild(), 32, false))
+	l.append(m.replays.button(32, "todo"))
 	l.append(m.photo.button(32))
 	l.append(Kit.button("Ajustes", m.go.bind(m.page_settings), 32))
 	l.append(Kit.button("Salir al menú", m.quit_to_menu, 32))
@@ -126,6 +127,7 @@ func page_caught(q: Dictionary) -> void:
 	m._fact(c, "Velocidad máxima", "%d %s" % [roundi(float(q.top) * (2.23694 if Settings.data.units == "mph" else 3.6)), "mph" if Settings.data.units == "mph" else "km/h"])
 	if int(q.rammed) > 0: m._fact(c, "Golpes a la policía", str(int(q.rammed)))
 	if not q.get("seized", false): m._fact(c, "Multa", "-" + Career.fmt(int(q.fine)) if int(q.fine) > 0 else "Sin multa", Kit.BAD if int(q.fine) > 0 else Kit.OK)
+	c.add_child(m.replays.button(24, "todo", "Ver la persecución"))
 	if q.has("seized") and m.outlaw.caught(c, v, q): return
 	if int(q.fine) < Police.FINE[int(q.level)] and not m.game.cfg.trial: c.add_child(Kit.flow(Kit.label("Te han rebajado la multa: no te dejan sin dinero para seguir.", 20, Kit.DIM)))
 	v.add_child(Kit.button("Seguir conduciendo", func() -> void:

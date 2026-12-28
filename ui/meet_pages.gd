@@ -688,7 +688,7 @@ func page_duel_end() -> void:
 		m._fact(c, "Fama", "+%d" % int(q.fame), Meet.COL.lightened(0.35))
 		for n in q.notes: m._fact(c, n[0], "+" + Career.fmt(int(n[1])), Kit.OK)
 	_buttons(v, [Kit.button("Revancha", again, 27), Kit.button("Volver a la quedada", back_to.bind(s.meet), 27, true)])
-	v.add_child(Kit.button("Seguir conduciendo", m.roam.keep_driving, 25))
+	_buttons(v, [m.replays.button(25), Kit.button("Seguir conduciendo", m.roam.keep_driving, 25)])
 
 
 ## De la recta a la puerta de la quedada, si sigue abierta

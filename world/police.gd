@@ -27,6 +27,15 @@ var why := ""
 var units: Array[PoliceUnit] = []
 var crumbs := PackedVector3Array()      ## tu rastro, un punto cada tres metros
 var sirens: Array[AudioStream] = []
+
+
+static func siren_of(k: int) -> AudioStreamWAV:
+	var w: AudioStreamWAV = (load(PoliceKit.PATH + "sirena_%s.wav" % ["larga", "bitono", "corta"][k % 3]) as AudioStreamWAV).duplicate()
+	w.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	w.loop_end = w.data.size() / (2 if w.format == AudioStreamWAV.FORMAT_16_BITS else 1)
+	return w
+
+
 var grip := 1.0                  ## agarre del suelo según el agua
 var time := 0.0                  ## lo que dura la persecución
 var hold := 0.0                  ## 0..1: cuánto falta para que te detengan
@@ -501,12 +510,7 @@ func _add(id: String, xf: Transform3D, v: float) -> PoliceUnit:
 	var used := units.map(func(q: PoliceUnit) -> int: return q.ix)
 	u.ix = 0
 	while u.ix in used: u.ix += 1
-	if sirens.is_empty():
-		for f in ["larga", "bitono", "corta"]:
-			var w: AudioStreamWAV = (load(PoliceKit.PATH + "sirena_%s.wav" % f) as AudioStreamWAV).duplicate()
-			w.loop_mode = AudioStreamWAV.LOOP_FORWARD
-			w.loop_end = w.data.size() / (2 if w.format == AudioStreamWAV.FORMAT_16_BITS else 1)
-			sirens.append(w)
+	if sirens.is_empty(): for k in 3: sirens.append(siren_of(k))
 	roam.add_child(u.car)
 	u.car.global_transform = xf
 	u.place(xf, v)
