@@ -18,6 +18,8 @@ var _shake := 0.0
 var _ready_cam := false
 var _fov := 62.0
 var _look := Vector2.ZERO
+var aim := Vector3.INF       ## desde arriba, el sitio donde hay que meterse: la cámara encuadra a los dos
+var high := false            ## desde arriba, para maniobrar marcha atrás; el botón de cámara la quita
 
 
 func _ready() -> void:
@@ -49,18 +51,29 @@ func set_mode(m: int) -> void:
 	mode = posmod(m, NAMES.size())
 	_ready_cam = false
 	_tv_s = -1e9
-	if car: car.visual.set_inside(mode == COCKPIT)
-	CarAudio.set_inside(mode == COCKPIT)
+	if car: car.visual.set_inside(mode == COCKPIT and not high)
+	CarAudio.set_inside(mode == COCKPIT and not high)
+
+
+## Desde lo alto, con el morro hacia arriba: se ve a la vez el coche y dónde se mete
+func from_above(on: bool, at := Vector3.INF) -> void:
+	high = on
+	aim = at
+	_g = Vector3.ZERO
+	set_mode(mode)
 
 
 func next() -> void:
+	if high:
+		from_above(false)
+		return
 	set_mode(mode + 1)
 	Settings.data.camera = mode
 	Settings.save_settings()
 
 
 func is_inside() -> bool:
-	return mode == COCKPIT and not (foot and foot.on)
+	return mode == COCKPIT and not high and not (foot and foot.on)
 
 
 func _process(dt: float) -> void:
@@ -83,7 +96,27 @@ func _process(dt: float) -> void:
 	var jit := Vector3(sin(tm * 41.0) + sin(tm * 67.0), sin(tm * 53.0) + sin(tm * 79.0), 0.0) * 0.010 * sh
 	var back := PlayerInput.look_back and mode != TV
 	_look = _look.lerp(PlayerInput.look if mode != TV else Vector2.ZERO, 1.0 - exp(-dt * 9.0))
-	match mode:
+	match mode if not high else -1:
+		-1:
+			var fw := -b.z
+			fw.y = 0.0
+			fw = fw.normalized()
+			var to := xf.origin - fw * 5.0
+			var up_m := 15.5
+			if aim.is_finite():
+				to = xf.origin.lerp(aim, 0.5)
+				up_m = clampf(xf.origin.distance_to(aim) * 1.05 + 9.0, 15.5, 32.0)
+				if Kit.big():      # abajo van los mandos táctiles: todo más pequeño y hacia arriba
+					up_m *= 1.35
+					to -= fw * up_m * 0.13
+			_g.y = up_m if not _ready_cam else lerpf(_g.y, up_m, 1.0 - exp(-dt * 2.0))
+			_pos = to if not _ready_cam else _pos.lerp(to, 1.0 - exp(-dt * 5.0))
+			_yaw = atan2(-fw.x, -fw.z) if not _ready_cam else lerp_angle(_yaw, atan2(-fw.x, -fw.z), 1.0 - exp(-dt * 3.0))
+			_ready_cam = true
+			var up := Basis(Vector3.UP, _yaw) * Vector3.FORWARD
+			cam.global_position = _pos + Vector3(0, _g.y, 0) - up * _g.y * 0.22
+			cam.look_at(_pos, up)
+			_fov = lerpf(_fov, 52.0, 0.2)
 		COCKPIT, HOOD:
 			# La cabeza del piloto se desplaza con la inercia.
 			var g := Vector3(clampf(-car.g_lat, -1.6, 1.6) * 0.020, 0.0, clampf(car.g_long, -1.4, 1.4) * 0.022)

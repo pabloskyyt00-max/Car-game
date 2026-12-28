@@ -22,7 +22,7 @@ const LIST := [
 	{"id": "e_mojado", "g": 2, "kind": "mojado", "name": "Con lluvia", "how": "Curvas enlazadas bajo el agua. Cuenta más ir suave que ir deprisa.", "car": "hoshiro_tenzan", "track": "kurohane", "s": 860.0, "d": 760.0, "v": 26.0, "ref": 38.0, "hour": 14.0, "weather": 3},
 	{"id": "e_rebufo", "g": 2, "kind": "rebufo", "name": "Rebufo y adelantar", "how": "Aprovecha el hueco de aire del coche de delante y pásalo sin rozarlo.", "car": "kessin_340c", "track": "desierto", "s": 1400.0, "d": 3000.0, "v": 52.0, "hour": 19.0, "weather": 0, "rivals": ["dunmore_stallard"], "gap": 45.0, "weaker": 150},
 	{"id": "e_derrape", "g": 2, "kind": "derrape", "name": "De lado a propósito", "how": "Provoca el derrape y aguántalo. Sin prisa: cuenta el tiempo que lo mantienes.", "car": "hoshiro_shiden", "track": "kurohane", "s": 1440.0, "d": 1010.0, "v": 20.0, "hour": 18.5, "weather": 0},
-	{"id": "e_examen", "g": 2, "kind": "examen", "name": "Examen final", "how": "Una vuelta entera a Valdoria con el instructor callado. Limpia, por el sitio y a buen ritmo.", "car": "brennard_lark", "track": "valdoria", "s": 200.0, "d": 4600.0, "v": 36.0, "ref": 145.0, "hour": 17.5, "weather": 0},
+	{"id": "e_examen", "g": 2, "kind": "examen", "name": "Examen final", "how": "Una vuelta entera a Valdoria con la instructora callada. Limpia, por el sitio y a buen ritmo.", "car": "brennard_lark", "track": "valdoria", "s": 200.0, "d": 4600.0, "v": 36.0, "ref": 145.0, "hour": 17.5, "weather": 0},
 ]
 
 

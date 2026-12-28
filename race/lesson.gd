@@ -15,6 +15,7 @@ const BOX_AT := -26.0                      ## marcha atrás: centro del hueco, c
 const MARKS := [[600.0, "entrada"], [694.0, "vértice"], [770.0, "salida"], [838.0, "vértice"], [908.0, "salida"], [1036.0, "vértice"], [1218.0, "entrada"], [1324.0, "vértice"], [1412.0, "salida"]]
 
 var demo := false                ## conduce la instructora
+var button := ""                 ## acción cuyo botón de mando se dibuja delante de la línea de ayuda
 var said := ""                   ## lo último que ha dicho, para el letrero
 var said_t := 0.0
 var spoken: Array = []           ## claves dichas en este intento
@@ -111,7 +112,9 @@ func restart() -> void:
 	if not demo: _flags_seen = true
 	_wait = clampf(_talk + 0.5, 3.0, 11.0)
 	if _wait > 3.0: text = ""
-	if demo: hint = "Demostración: conduce la instructora"
+	if demo: hint = ask("recolocar", "coger tú el volante")
+	button = "recolocar" if demo else ""
+	if def.kind == "marcha" and game.rig: game.rig.from_above(true, _data().frame(float(def.s) + BOX_AT, float(def.side), 0.0).origin)
 	_up = true
 
 
@@ -247,6 +250,7 @@ func _run(dt: float, p: Car) -> void:
 	_acc = lerpf(_acc, p.g_long, minf(1.0, dt * 5.0))
 	value = clock
 	text = ""
+	button = ""
 	var hw := _data().sample(_data().half_width, p.track_s)
 	var off := p.on_track_wheels == 0 and absf(p.track_lat) > hw + 0.4
 	if off and not _out:
@@ -431,14 +435,16 @@ func _do_cambio(dt: float, p: Car) -> void:
 	_rpm = rpm
 	if not down:
 		if p.gear >= 1 and p.gear < p.spec.ratios.size() and rpm > red * 0.93: say("sube", 2)
-		hint = "%s para subir de marcha" % key("subir_marcha")
+		hint = ask("subir_marcha", "subir de marcha")
+		button = "subir_marcha"
 	else:
 		if not _flags.has("top"):
 			_flags.top = maxi(2, p.gear)
 			_flags.vtop = p.speed
 			say("ahora_baja", 2)
 		if _got("ups") < 1.0: return _finish(false, "No has cambiado de marcha")
-		hint = "Frena por debajo de 60 y baja a segunda (%s)" % key("bajar_marcha")
+		hint = ask("bajar_marcha", "bajar de marcha. Acaba en segunda y a menos de 60")
+		button = "bajar_marcha"
 		# motor vivo al frenar: ni ahogado ni en punto muerto
 		if p.input.brake > 0.1 and p.speed > 8.0:
 			_count("bt", dt)
@@ -639,11 +645,14 @@ func _do_examen(dt: float, p: Car) -> void:
 		_finish(true)
 
 
-## La tecla, el botón o el sitio de la pantalla con que se hace algo, según con qué se juegue
+## Lo que hay que pulsar para algo, según con qué se juegue. Con mando, el dibujo del botón lo pone delante el HUD
+static func ask(a: String, what: String) -> String:
+	return what.left(1).to_upper() + what.substr(1) if PlayerInput.last_device == "mando" else "%s: %s" % [key(a), what]
+
+
 static func key(a: String) -> String:
-	if PlayerInput.last_device == "tactil": return {"subir_marcha": "botón +", "bajar_marcha": "botón −"}.get(a, "")
-	if PlayerInput.last_device == "mando": return "botón"      # el dibujo del botón lo pone el HUD
-	return "tecla " + ControlPages.key_name(PlayerInput.keys_of(a)[0])
+	if Settings.data.touch_force or Settings.is_mobile() or PlayerInput.last_device == "tactil": return {"subir_marcha": "Botón +", "bajar_marcha": "Botón −", "recolocar": "Botón PISTA"}.get(a, "")
+	return "Tecla " + ControlPages.key_name(PlayerInput.keys_of(a)[0])
 
 
 # --- Nota ----------------------------------------------------------------------------------------------------------------

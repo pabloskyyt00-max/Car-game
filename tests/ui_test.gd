@@ -56,6 +56,7 @@ func _ready() -> void:
 	elif "rally" in a: await _rally_flow()
 	elif "tramo" in a: await _stage_flow()
 	elif "entreno" in a: await _drill_flow()
+	elif "escuela" in a: await _school_flow(a)
 	elif "motores" in a: await _swap_flow()
 	elif "prueba" in a: await _skill_flow()
 	elif "desguace" in a: await _yard_flow()
@@ -774,6 +775,92 @@ func _drill_flow() -> void:
 	print("RESULTADO ENTRENO: ", "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
 
 
+## Autoescuela de principio a fin: ficha, lección, nota, siguiente, demostración y vuelta al menú. Con «fotos=», las guarda
+func _school_flow(a: PackedStringArray) -> void:
+	_seed()
+	if _pics != "":
+		_dark = true
+		RenderingServer.render_loop_enabled = false
+	if "tactil" in a: Settings.data.touch_force = true
+	SaveGame.data.licences = ["D", "C"]
+	m.stack = [m.page_home]
+	m._rebuild()
+	var ids: Array = a[a.find("escuela") + 1].split(",") if a.size() > a.find("escuela") + 1 and a[a.find("escuela") + 1].begins_with("e_") else ["e_pedales"]
+	_ok("se entra desde el inicio", await _click("Autoescuela") and _top() == "page_school")
+	await get_tree().process_frame
+	var sc := m.layer.find_children("*", "ScrollContainer", true, false)[0] as ScrollContainer
+	print("  foco: ", get_viewport().gui_get_focus_owner(), " desplazado ", sc.scroll_vertical)
+	_ok("la lista se abre por el principio", sc.scroll_vertical == 0)
+	var id: String = ids[0]
+	_ok("cada lección abre su ficha", await _click_tile(School.by_id(id).name) and _top() == "page_lesson" and _has("QUÉ PUNTÚA"))
+	await _click("Empezar")
+	await _wait_game()
+	var g: Game = m.game
+	var le := g.skill as Lesson
+	_ok("coche prestado, instructora hablando y cuenta atrás", le != null and g.player.spec.id == le.def.car and le.state == Skill.READY and le.said != "")
+	if _pics != "": await _snap(_pics, "esc_%s_0" % id, 60)
+	var money: int = SaveGame.data.money
+	le.pilot = le._teacher
+	await _lesson_run(le, id)
+	_ok("al acabar sale la nota con sus partes", _top() == "page_result" and _has(School.GRADES[3]) and _has("Frenar con suavidad" if id == "e_pedales" else String(le.parts[0][0])))
+	_ok("y el premio", SaveGame.data.money - money == 1700 if id == "e_pedales" else SaveGame.data.money > money)
+	if _pics != "": await _snap(_pics, "esc_%s_nota" % id, 6)
+	_ok("«Otra vez» no vuelve a cargar", await _click("Otra vez") and m.game == g and le.state == Skill.READY and not le.pilot.is_valid() and m.stack.is_empty())
+	m.pause()
+	await get_tree().process_frame
+	_ok("la pausa tiene «Volver a empezar»", await _click("Volver a empezar") and m.game == g and not get_tree().paused)
+	m.pause()
+	await get_tree().process_frame
+	_ok("y al salir se vuelve a la ficha de la lección", await _click("Salir al menú") and m.game == null and _top() == "page_lesson" and _has("Tu mejor nota"))
+	await _click("Ver cómo lo hace la instructora")
+	await _wait_game()
+	le = m.game.skill as Lesson
+	_ok("la demostración empieza sola", le.demo and le.pilot.is_valid())
+	m.game._on_reset()
+	_ok("y se le puede quitar el volante", not le.demo and not le.pilot.is_valid())
+	le._finish(false, "Prueba")
+	_ok("si no vale, ofrece ver cómo se hace", await _results_up("page_result") and _has("No vale") and _button("Ver cómo se hace"))
+	await _click("Salir")
+	_ok("de vuelta a la lista, con lo aprobado apuntado", _top() == "page_school" and _has("Has aprobado 1 de 12") if id == "e_pedales" else _top() == "page_school")
+	for x: String in ids.slice(1):
+		m.play(School.config(x))
+		await get_tree().process_frame
+		await _wait_game()
+		le = m.game.skill as Lesson
+		if _pics != "": await _snap(_pics, "esc_%s_0" % x, 40)
+		le.pilot = le._teacher
+		await _lesson_run(le, x)
+		if _pics != "": await _snap(_pics, "esc_%s_nota" % x, 6)
+	print("RESULTADO ESCUELA: ", "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
+
+
+func _button(t: String) -> bool:
+	return _controls(m.layer).any(func(c: Control) -> bool: return c is Button and c.text.begins_with(t))
+
+
+## Pulsa la tarjeta que lleva ese título dentro
+func _click_tile(t: String) -> bool:
+	for l: Label in m.layer.find_children("*", "Label", true, false):
+		if l.text != t: continue
+		var p: Node = l
+		while p and not p is Button: p = p.get_parent()
+		if p == null: continue
+		(p as Button).pressed.emit()
+		await get_tree().process_frame
+		return true
+	return false
+
+
+func _lesson_run(le: Lesson, id: String) -> void:
+	var at := {"e_pedales": [70.0, 335.0], "e_marcha": [-9.0, -23.0], "e_umbral": [70.0, 130.0], "e_trazada": [85.0, 700.0], "e_cambio": [150.0, 660.0], "e_lanzada": [6.0], "e_salida": [430.0], "e_trompo": [100.0, 141.0], "e_mojado": [140.0], "e_rebufo": [700.0], "e_derrape": [105.0, 330.0], "e_examen": [420.0]}
+	var l: Array = at.get(id, [100.0]).duplicate()
+	for i in 60 * 300:
+		await get_tree().process_frame
+		if _pics != "" and l.size() and le.state == Skill.RUN and (le.gone >= l[0] if l[0] > 0.0 else le.gone <= l[0]):
+			await _snap(_pics, "esc_%s_%d" % [id, int(absf(l.pop_front()))], 1)
+		if _top() == "page_result": break
+
+
 ## Sala de mentira, sin conexión, para ver y accionar sus páginas
 func _room(kind: String) -> Callable:
 	return func() -> void:
@@ -817,6 +904,8 @@ func _press_all() -> void:
 	await _page("circuitos", _open(m.circuits.page))
 	await _page("mundo abierto", _open(m.roam.page_setup))
 	await _page("personaje", _open(m.avatar.page))
+	await _page("autoescuela", _open(m.school.page_school))
+	for k in ["e_pedales", "e_cambio", "e_examen"]: await _page("lección " + k.substr(2), _open(m.school.page_lesson.bind(k)))
 	await _page("multijugador", _room("red"))
 	for k in ["conectando", "sala", "salapaseo", "salainvitado", "salaenmarcha", "salatramo", "salaentreno", "salaentrenando"]: await _page(k, _room(k))
 	Net.leave()
@@ -1860,9 +1949,17 @@ func _net_photo(dir: String, free: bool) -> void:
 		await _snap(dir, "ui_redmapa", 3)
 
 
+func _dim_later() -> void:
+	(func() -> void: RenderingServer.render_loop_enabled = false).call_deferred()
+
+
+var _dark := false      ## sin dibujar mientras se juega: solo los últimos fotogramas antes de cada foto (necesita --fixed-fps)
 func _snap(dir: String, nm: String, frames := 5) -> void:
-	for i in frames: await get_tree().process_frame
+	for i in frames - 6: await get_tree().process_frame
+	RenderingServer.render_loop_enabled = true
+	for i in maxi(mini(frames, 6), 4 if _dark else 0): await get_tree().process_frame
 	await RenderingServer.frame_post_draw
+	if _dark: _dim_later()
 	var im := get_viewport().get_texture().get_image()
 	im.save_png("%s/%s.png" % [dir, nm])
 	# Mitad inferior central, sin el HUD: ahí van el suelo y los coches. Casi toda negra o blanca delata un fallo de iluminación.
@@ -1889,7 +1986,7 @@ func _photos(dir: String, a: PackedStringArray) -> void:
 		var k := a.find("menus")
 		var want := a[k + 1].split(",") if a.size() > k + 1 and not a[k + 1].begins_with("-") else PackedStringArray()
 		_seed()
-		var pages := {"nuevo": m.page_home, "inicio": m.page_home, "carrera": m.page_setup.bind(RaceSession.Mode.RACE), "crono": m.page_setup.bind(RaceSession.Mode.TIME_TRIAL), "mundo": m.roam.page_setup, "personaje": m.avatar.page, "ajustes": m.page_settings, "ediciones": m.page_editions, "estreno": m.page_editions, "circuitos": m.circuits.page,
+		var pages := {"nuevo": m.page_home, "inicio": m.page_home, "carrera": m.page_setup.bind(RaceSession.Mode.RACE), "crono": m.page_setup.bind(RaceSession.Mode.TIME_TRIAL), "mundo": m.roam.page_setup, "personaje": m.avatar.page, "escuela": m.school.page_school, "leccion": m.school.page_lesson.bind("e_umbral"), "ajustes": m.page_settings, "ediciones": m.page_editions, "estreno": m.page_editions, "circuitos": m.circuits.page,
 			"concesionario": m.dealer.page_dealer, "filtros": m.dealer.page_filters, "ficha": m.dealer.page_car.bind("kessin_540"), "comparador": m.dealer.page_compare, "compra": m.dealer.page_buy.bind("hoshiro_kanna"),
 			"garaje": m.garage.page_garage, "taller0": m.garage.page_workshop.bind(1), "taller1": m.garage.page_workshop.bind(1), "taller2": m.garage.page_workshop.bind(1), "taller3": m.garage.page_workshop.bind(1), "taller4": m.garage.page_workshop.bind(1), "color0": m.custom.page.bind(1), "color1": m.custom.page.bind(1), "color2": m.custom.page.bind(1), "color3": m.custom.page.bind(1), "color4": m.custom.page.bind(1), "venta": m.garage.page_sell.bind(1),
 			"progreso0": m.career.page_progress, "progreso1": m.career.page_progress, "progreso2": m.career.page_progress, "progreso4": m.career.page_progress,
@@ -1904,6 +2001,7 @@ func _photos(dir: String, a: PackedStringArray) -> void:
 			if p == "nuevo": SaveGame.data = SaveGame._defaults()
 			else: _seed()
 			if p == "estreno": Settings.data.edition_seen = false
+			if p in ["escuela", "leccion", "inicio"]: SaveGame.data.school = {"e_pedales": 96.0, "e_marcha": 78.0, "e_umbral": 61.5}
 			Cloud.key = "ABCDEFGHJKLMNPQR" if p in ["qr", "clave"] else ""
 			Cloud.state = Cloud.IDLE if p in ["qr", "clave"] else Cloud.OFF
 			if "conmando" in a: PlayerInput.last_device = "mando"
