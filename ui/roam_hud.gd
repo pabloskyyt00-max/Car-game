@@ -26,23 +26,30 @@ func setup(g: Game) -> void:
 	add_child(map)
 	roam.goals.message.connect(show_message)
 	roam.goals.paid.connect(func(t: String, n: int) -> void: _pops.append([t, n, 4.5]))
-	_icons = Goals.list(roam.net)
+	_icons = Goals.list(roam.net) + ([] if roam.online else Goals.outlaws())
 	if roam.jobs:
 		roam.jobs.message.connect(show_message)
 		roam.jobs.said.connect(func(who: String, t: String) -> void:
 			_voice = who.to_upper()
 			_radio = t
 			_radio_t = 4.5)
-	if roam.police:
-		roam.police.message.connect(show_message)
-		roam.police.radio.connect(func(t: String) -> void:
-			_voice = "RADIO"
-			_radio = t
-			_radio_t = 4.2)
-		roam.police.away.connect(func(q: Dictionary) -> void:
-			show_message("¡Has escapado!", "record")
-			if int(q.money) > 0: _pops.append(["Fuga de nivel %d" % int(q.level), int(q.money), 6.0])
-			for n in q.notes: _pops.append([n[0], int(n[1]), 6.0]))
+	roam.shaken.connect(func(q: Dictionary) -> void:
+		show_message("¡Has escapado con el bote!" if int(q.pay.win) > int(q.put) else ("¡Has escapado, y con tu apuesta!" if int(q.pay.win) > 0 else "Sin bote, pero con el coche"), "record" if int(q.pay.win) > 0 else "go")
+		if int(q.pay.win) > 0: _pops.append(["%dº · %s" % [int(q.pos), q.race], int(q.pay.win), 8.0])
+		for n in q.pay.done: _pops.append([n[0], int(n[1]), 8.0]))
+	if roam.police: link_police()
+
+
+func link_police() -> void:
+	roam.police.message.connect(show_message)
+	roam.police.radio.connect(func(t: String) -> void:
+		_voice = "RADIO"
+		_radio = t
+		_radio_t = 4.2)
+	roam.police.away.connect(func(q: Dictionary) -> void:
+		show_message("¡Has escapado!", "record")
+		if int(q.money) > 0: _pops.append(["Fuga de nivel %d" % int(q.level), int(q.money), 6.0])
+		for n in q.notes: _pops.append([n[0], int(n[1]), 6.0]))
 
 
 func race_on(s: StreetSession) -> void:
@@ -192,29 +199,43 @@ func _draw_race(W: float, H: float, L: float) -> void:
 			_t(Vector2(W * 0.5 - 330, H * 0.36 + 78), "Vuelve atrás o recoloca el coche", 24, Color.WHITE, _fb, HORIZONTAL_ALIGNMENT_CENTER, 660)
 		elif lt.wrong_way > 1.2: _t(Vector2(0, H * 0.42), "SENTIDO CONTRARIO", 64, Kit.BAD, _fk, HORIZONTAL_ALIGNMENT_CENTER, W)
 	if _lights >= 0 and _lights_t > 0.0: _draw_lights(W)
+	if roam.wanted(): _draw_police(Vector2(W * 0.5, ty + 78.0))
+	elif ses is OutlawSession:
+		_plate(Rect2(W * 0.5 - 150, ty + 72, 300, 34), 0.50)
+		_t(Vector2(W * 0.5 - 150, ty + 96), "En juego: %s" % Career.fmt(int((ses as OutlawSession).bet.pot)), 21, RoadMap.ICON.outlaw, _fb, HORIZONTAL_ALIGNMENT_CENTER, 300)
+	_draw_radio(W)
+	_draw_pops(L, y + 145.0 + 38.0 * mini(5, ses.cars.size()))
+
+
+## Lo que se acaba de cobrar
+func _draw_pops(L: float, py: float) -> void:
+	for q in _pops:
+		var a := clampf(float(q[2]) * 2.0, 0.0, 1.0)
+		_t(Vector2(L, py), "+%s" % Career.fmt(int(q[1])), 26, Color(Kit.OK, a), _fk)
+		_t(Vector2(L + 150, py), q[0], 20, Color(1, 1, 1, a), _fm)
+		py += 34.0
+
+
+func _draw_radio(W: float) -> void:
+	if _radio_t <= 0.0 or _radio.is_empty(): return
+	var a := clampf(_radio_t * 2.0, 0.0, 1.0)
+	var vw := _fb.get_string_size(_voice, 0, -1, 18).x + 14.0
+	var tw := _fm.get_string_size(_radio, 0, -1, 22).x + vw + 32.0
+	var o := Vector2(W * 0.5 - tw * 0.5, size.y * 0.235 + 92.0)
+	_plate(Rect2(o, Vector2(tw, 42)), 0.5 * a)
+	_t(o + Vector2(16, 28), _voice, 18, Color(0.45, 0.70, 1.0, a), _fb)
+	_t(o + Vector2(16.0 + vw, 28), _radio, 22, Color(1, 1, 1, a), _fm)
 
 
 ## Conducción libre: dinero, hora y reto en marcha
 func _draw_free(W: float, L: float) -> void:
 	_t(Vector2(L, 62), Career.fmt(Career.money()), 34, Color.WHITE, _fk)
 	_t(Vector2(L, 92), "%s   ·   Carreteras %d%%   ·   Carteles %d/%d" % [Kit.hhmm(roam.atmo.hour), roundi(roam.goals.road_share() * 100.0), roam.net.meta.boards.size() - roam.goals.boards_left(), roam.net.meta.boards.size()], 20, SUB, _fm)
-	var py := 126.0
-	for q in _pops:
-		var a := clampf(float(q[2]) * 2.0, 0.0, 1.0)
-		_t(Vector2(L, py), "+%s" % Career.fmt(int(q[1])), 26, Color(Kit.OK, a), _fk)
-		_t(Vector2(L + 150, py), q[0], 20, Color(1, 1, 1, a), _fm)
-		py += 34.0
+	_draw_pops(L, 126.0)
 	if roam.police and roam.police.busy(): _draw_police(Vector2(W * 0.5, 34.0 if roam.turn.is_empty() else 110.0))
 	elif roam.jobs and roam.jobs.on(): _draw_job(Vector2(W * 0.5, 34.0 if roam.turn.is_empty() else 110.0))
 	else: _draw_goal(Vector2(W * 0.5, 34.0 if roam.turn.is_empty() else 110.0))
-	if _radio_t > 0.0 and not _radio.is_empty():
-		var a := clampf(_radio_t * 2.0, 0.0, 1.0)
-		var vw := _fb.get_string_size(_voice, 0, -1, 18).x + 14.0
-		var tw := _fm.get_string_size(_radio, 0, -1, 22).x + vw + 32.0
-		var o := Vector2(W * 0.5 - tw * 0.5, size.y * 0.235 + 92.0)
-		_plate(Rect2(o, Vector2(tw, 42)), 0.5 * a)
-		_t(o + Vector2(16, 28), _voice, 18, Color(0.45, 0.70, 1.0, a), _fb)
-		_t(o + Vector2(16.0 + vw, 28), _radio, 22, Color(1, 1, 1, a), _fm)
+	_draw_radio(W)
 
 
 ## Encargo en marcha: adónde, cuánto queda y cómo va la carga, el viajero o el fugitivo

@@ -32,6 +32,14 @@ def bore(r,key,s,p,rr,hw):                                        # túnel: arce
         for sd in (-1,1): c=[np.interp(q,s,(p+rr*(sd*5.3))[:,k]) for k in range(3)]; fw=[np.interp(q,s,f[:,k]) for k in range(3)]; rt=[np.interp(q,s,rr[:,k]) for k in range(3)]; NEAR[key]['garagelight'].box(np.array(c)+UP*(CEIL-.12),(.45,.12,4.2),rt,(0,1,0),-np.array(fw),skip=('+y',))
 def cover(x,z,o,w,y): return np.maximum(tri_h(x,z,U)[0],y+CEIL+1.1-np.maximum(0,np.abs(o)-w-1.5)*.7)      # altura del cerro sobre el túnel
 MOUTH={}
+_ax=np.concatenate([r['p'] for r in ROADS]); _ah=np.concatenate([r['hw'] for r in ROADS]); _ai=np.concatenate([np.full(len(r['p']),i) for i,r in enumerate(ROADS)]); _at=cKDTree(_ax[:,[0,2]])
+def crosses(i,Q):                                                 # ¿pisa la valla de la carretera i el paso de otra?
+    out=np.zeros(len(Q),bool)
+    for j,l in enumerate(_at.query_ball_point(Q[:,[0,2]],14.)):
+        l=np.array(l,int); l=l[_ai[l]!=i]
+        out[j]=len(l)>0 and np.any((np.hypot(*(_ax[l][:,[0,2]]-Q[j,[0,2]]).T)<_ah[l]+2.2)&(np.abs(_ax[l][:,1]-Q[j,1])<4.))
+    return out
+RAILS=[0,0]
 def portal(r,s0,way):                                             # boca: muro que tapa la zanja, con el hueco de la calzada
     p,rr,hw,_=at(r,[s0]); p,rr,w=p[0],rr[0],hw[0]+1.; f=np.array([rr[2],0,-rr[0]])*way; o=np.unique(np.r_[np.arange(-72,72.1,1.5),-w-.01,-w,-w+2.2,w-2.2,w,w+.01]); P=p+rr*o[:,None]; top=cover(P[:,0],P[:,2],o,w,p[1])+.7; low_=tri_h(P[:,0],P[:,2])[0]-.8
     hole=np.interp(np.abs(o),[0,w-2.2,w,w+.001],[CEIL,CEIL,4.5,-99])+p[1]; bot=np.where(np.abs(o)<=w,hole,np.minimum(low_,p[1]-.8) if 0 else low_); c=len(o)//2; ok=((top-bot>2.3)&(np.abs(o)<=26))|(np.abs(o)<=w+4); a=c
@@ -42,7 +50,7 @@ def portal(r,s0,way):                                             # boca: muro q
     MOUTH[s0]=(o[a],o[b]); q=(np.abs(o)<=w); E=A[q]; strip(key,'concrete',E-g,E+g*.2,-UP)
     for sd in (-1,1): e=p+rr*sd*w; strip(key,'concrete',np.array([e-g-UP,e+g*.2-UP]),np.array([e-g+UP*4.5,e+g*.2+UP*4.5]),-rr*sd)
     m=NEAR[key]['garagelight']; m.box(p-g*1.05+UP*(CEIL+.55),(2*w*.7,.14,.1),rr,(0,1,0),-f)
-for r in ROADS:
+for ri_,r in enumerate(ROADS):
     L=r['s'][-1]; c0,c1=cutat(r['a']),L-cutat(r['b']); 
     if r['b']=='apron': c1=float(np.interp(-311.,-r['p'][:,2],r['s']))
     ends=[c0]; typ=r['type']; plain=[]
@@ -67,7 +75,7 @@ for r in ROADS:
     # quitamiedos: donde el terreno cae o la curva es cerrada
     for sd in (-1,1):
         q=r['p'][:,[0,2]]+r['r']*(sd*(r['hw']+13))[:,None]; drop=r['p'][:,1]-tri_h(q[:,0],q[:,1])[0]; out=np.sign(r['k'])*-sd>0
-        need=(drop>3.2)|((drop>1.1)&out&(np.abs(r['k'])>1/90))|((r['type']==HIGH)&out&(np.abs(r['k'])>1/900)&(drop>-.5)); need&=(r['s']>c0+22)&(r['s']<c1-22)
+        need=(drop>3.2)|((drop>1.1)&out&(np.abs(r['k'])>1/90))|((r['type']==HIGH)&out&(np.abs(r['k'])>1/900)&(drop>-.5)); need&=(r['s']>c0+(50 if r['a'] in RB else 22))&(r['s']<c1-(50 if r['b'] in RB else 22))      # antes de una glorieta la calzada se abre
         side_=np.full(len(r['s']),.95)
         for k_,s0,s1 in work:                                     # la valla entra en el pretil sin dejar un canto de frente; si no venía de antes, se abre hacia fuera
             lip=.68 if k_=='bridge' else .97
@@ -75,11 +83,21 @@ for r in ROADS:
                 near_=(d_>=-4.2)&(d_<30); far_=need[(d_>=30)&(d_<42)]; u_=np.clip(d_/30,0,1)
                 side_=np.where(near_,lip+((.95-lip)*u_ if len(far_) and far_.all() else 2.6*u_**2),side_); need|=near_
             need&=(r['s']<=s0+4.2)|(r['s']>=s1-4.2)
+        cut_=crosses(ri_,r['p']+np.stack([r['r'][:,0],0*side_,r['r'][:,1]],-1)*(sd*(r['hw']+side_))[:,None]); RAILS[1]+=int((cut_&need).sum()); drop_=np.zeros(len(side_))
         for a_,b_ in tidy(need,2,6):
+            for k_ in np.flatnonzero(cut_[a_:b_])+a_: need[k_]=False
+        grown=np.zeros(len(side_),bool)
+        for a_,b_ in tidy(need,2,6): grown[a_:b_]=True
+        grown&=~cut_; runs=[(a_,b_) for a_,b_ in tidy(grown,0,4)]
+        for a_,b_ in runs:                                        # las puntas sueltas se abren y bajan hacia la cuneta: nadie se encuentra el canto de frente
+            for e_,way in ((a_,1),(b_-1,-1)):
+                if any(min(abs(r['s'][e_]-s0),abs(r['s'][e_]-s1))<9. for k_,s0,s1 in work): continue
+                d_=np.abs(r['s']-r['s'][e_]); u_=np.clip(1-d_/18.,0,1)**2; u_[:a_]=0; u_[b_:]=0; side_=side_+2.7*u_; drop_=np.maximum(drop_,.45*u_); RAILS[0]+=1
+        for a_,b_ in runs:
             for q0 in range(a_,b_-1,8):
                 ix=np.arange(q0,min(q0+9,b_)); 
                 if len(ix)<2: continue
-                Q=r['p'][ix]+np.stack([r['r'][ix,0],0*ix,r['r'][ix,1]],-1)*(sd*(r['hw'][ix]+side_[ix]))[:,None]; key=ck(*Q[len(Q)//2][[0,2]]); wall(key,'armco',Q,.40,.78,surf=None); wall(key,None,Q,-.6,1.0,vis=False)
+                Q=r['p'][ix]+np.stack([r['r'][ix,0],0*ix,r['r'][ix,1]],-1)*(sd*(r['hw'][ix]+side_[ix]))[:,None]-UP*drop_[ix][:,None]; key=ck(*Q[len(Q)//2][[0,2]]); wall(key,'armco',Q,.40,.78,surf=None); wall(key,None,Q,-.6,1.0,vis=False)
                 for a in range(len(Q)-1):
                     for f in (0,.5): v=Q[a]*(1-f)+Q[a+1]*f; t=Q[a+1]-Q[a]; INS[ck(v[0],v[2])]['post'].append([v[0],v[1]-.45,v[2],np.arctan2(t[0],t[2])])
     if typ==HIGH:                                                 # mediana de hormigón
@@ -93,6 +111,7 @@ for r in ROADS:
                     if g_<0: I=I[:,[0,2,1]]
                     put(NEAR,key,'concrete',P,nn,np.concatenate([np.stack([s*.5,0*s],-1),np.stack([s*.5,0*s+.4],-1)]),I)
             ribbon(key,'concrete',p-rr*.10+UP*.86,p+rr*.10+UP*.86,0*s,0*s+.1,s*.5); wall(key,None,p,-.2,1.0,vis=False)
+print(f"quitamiedos: {RAILS[0]} puntas abiertas hacia la cuneta, {RAILS[1]} puntos quitados de los cruces")
 # ---- glorietas ----
 for k_,c in RB.items():
     y=rb_y[k_]; key=ck(*c); th=np.linspace(0,2*np.pi,73); ring=lambda R,h=0.: np.stack([c[0]+R*np.cos(th),np.full(73,y+h),c[1]+R*np.sin(th)],-1); hwr=(RO-RI)/2; u2=np.tile([10.,hwr],(146,1))

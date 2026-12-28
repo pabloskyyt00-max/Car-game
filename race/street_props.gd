@@ -17,12 +17,12 @@ var _t := 0.0
 func setup(s: StreetSession) -> void:
 	ses = s
 	road = s.road
-	for k in 2: _mat.append(_glow(Color(COL, 0.85 if k == 0 else 0.30)))
+	for k in 2: _mat.append(_glow(Color(_tint(), 0.85 if k == 0 else 0.30)))
 	for k in 2:
 		var pair := []
 		for i in 2:
 			var mi := MeshInstance3D.new()
-			mi.mesh = _column()
+			mi.mesh = _column(_tall())
 			mi.material_override = _mat[k]
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			mi.visible = false
@@ -53,11 +53,15 @@ static func _glow(c: Color) -> StandardMaterial3D:
 	return m
 
 
-static func _column() -> CylinderMesh:
+func _tint() -> Color: return COL
+func _tall() -> float: return 7.0
+
+
+static func _column(h: float) -> CylinderMesh:
 	var c := CylinderMesh.new()
 	c.top_radius = 0.42
 	c.bottom_radius = 0.42
-	c.height = 7.0
+	c.height = h
 	c.cap_top = false
 	c.cap_bottom = false
 	c.radial_segments = 14
@@ -247,7 +251,7 @@ func _mark(lt: StreetTimer) -> void:
 			mi.visible = ok
 			if not ok: continue
 			var s := road.gates[g]
-			mi.position = road.point(s, (road.sample(road.half_width, s) + 0.8) * (-1.0 if i == 0 else 1.0)) + Vector3(0, 3.4, 0)
+			mi.position = road.point(s, (road.sample(road.half_width, s) + 0.8) * (-1.0 if i == 0 else 1.0)) + Vector3(0, _tall() * 0.5 - 0.1, 0)
 
 
 ## Público a los dos lados de la meta y de la salida: [sitio, hacia dónde mira]

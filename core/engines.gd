@@ -20,7 +20,10 @@ static var _d := {}
 
 
 static func data() -> Dictionary:
-	if _d.is_empty(): _d = JSON.parse_string(FileAccess.get_file_as_string("res://data/motores.json"))
+	if _d.is_empty():
+		VehicleSpec.lock.lock()
+		if _d.is_empty(): _d = JSON.parse_string(FileAccess.get_file_as_string("res://data/motores.json"))
+		VehicleSpec.lock.unlock()
 	return _d
 
 
@@ -42,10 +45,13 @@ static var _b := {}
 static func base(car: String, e := "") -> VehicleSpec:
 	if not exists(e) or closed(car) != "": return VehicleSpec.peek(car)
 	var k := car + "+" + e
+	VehicleSpec.lock.lock()
 	if not _b.has(k):
 		_b[k] = VehicleSpec.load_id(car)
 		apply(_b[k], e)
-	return _b[k]
+	var s: VehicleSpec = _b[k]
+	VehicleSpec.lock.unlock()
+	return s
 
 
 static func base_of(c: Dictionary) -> VehicleSpec: return base(c.id, mounted(c))
@@ -304,7 +310,7 @@ static func sell(i: int) -> bool:
 static func clean(d: Dictionary) -> void:
 	if not d.get("engines") is Array: d.engines = []
 	d.engines = (d.engines as Array).filter(func(q: Variant) -> bool: return q is Dictionary and q.get("id") is String and exists(q.id)).slice(0, STORE)
-	for c in d.garage:
+	for c in d.garage + Outlaw.held().map(func(q: Dictionary) -> Dictionary: return q.car):
 		if not c.has("eng") or (c.eng is String and exists(c.eng) and closed(c.id) == ""): continue
 		c.erase("eng")
 		var s: Dictionary = c.get("stock", {})

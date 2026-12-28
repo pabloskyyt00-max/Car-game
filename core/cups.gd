@@ -390,7 +390,7 @@ static func round_done(id: String, order: Array, fast := -1, out := []) -> Dicti
 ## Coche de premio. Con el garaje lleno se cobra parte de su precio. Un coche regalado se revende por la cuarta parte.
 static func _give(car: String, from: String) -> Array:
 	var sp := VehicleSpec.load_id(car)
-	if Career.garage().size() >= int(SaveGame.data.slots):
+	if Career.full():
 		var n := int(roundf(sp.price * 0.2 / 100.0) * 100.0)
 		Career.earn(n, "Garaje lleno: valor del %s" % sp.model)
 		return [["Garaje lleno: en lugar del %s cobras" % sp.display_name(), n]]

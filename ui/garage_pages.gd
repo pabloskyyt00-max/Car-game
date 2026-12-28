@@ -15,7 +15,7 @@ func _init(main: Control) -> void:
 
 func page_garage() -> void:
 	var l := Career.garage()
-	var v: VBoxContainer = m._panel(600, "Garaje", "%d de %d plazas ocupadas" % [l.size(), int(SaveGame.data.slots)])
+	var v: VBoxContainer = m._panel(600, "Garaje", "%d de %d plazas ocupadas" % [Career.taken(), int(SaveGame.data.slots)])
 	if Career.car(sel).is_empty(): sel = int(SaveGame.data.current)
 	var c: VBoxContainer = m._scroll(v)
 	if l.is_empty(): c.add_child(Kit.flow(Kit.label("Todavía no tienes ningún coche.", 24, Kit.DIM)))
@@ -31,6 +31,7 @@ func page_garage() -> void:
 		var d := Career.damage_level(q)
 		DealerPages._row(lb[1], Engines.base_of(q), "En uso" if u == int(SaveGame.data.current) else "", Kit.ACC, "%.0f km%s" % [float(q.km), "  ·  daños %d %%" % roundi(d * 100.0) if d > 0.005 else ""])
 		c.add_child(lb[0])
+	if Outlaw.held().size() or Outlaw.debt() > 0: v.add_child(m.outlaw.button())
 	v.add_child(Kit.button("Ir al concesionario", m.go.bind(m.dealer.page_dealer), 25, l.is_empty()))
 	if int(SaveGame.data.slots) < Career.MAX_SLOTS and l.size(): v.add_child(Kit.guarded("Ampliar una plaza · %s" % Career.fmt(Career.slot_price()), "" if Career.money() >= Career.slot_price() else "Otra plaza cuesta %s" % Career.fmt(Career.slot_price()), func() -> void:
 		Career.buy_slot()

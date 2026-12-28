@@ -169,7 +169,10 @@ static func index(id: String, tune: Dictionary) -> int:
 static var _stock := {}
 ## Índices ya calculados con el equipo normal y cuatro niveles de preparación (data/rally/cars.json)
 static func table() -> Dictionary:
-	if _stock.is_empty(): _stock = JSON.parse_string(FileAccess.get_file_as_string("res://data/rally/cars.json"))
+	if _stock.is_empty():
+		VehicleSpec.lock.lock()
+		if _stock.is_empty(): _stock = JSON.parse_string(FileAccess.get_file_as_string("res://data/rally/cars.json"))
+		VehicleSpec.lock.unlock()
 	return _stock
 
 

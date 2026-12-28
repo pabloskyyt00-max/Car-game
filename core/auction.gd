@@ -182,7 +182,7 @@ static func report(o: Dictionary) -> Array:
 
 static func cannot_enter(o: Dictionary) -> String:
 	if gone(o.i).size(): return "Ya se ha vendido"
-	if Career.garage().size() >= int(SaveGame.data.slots): return "Garaje lleno"
+	if Career.full(): return "Garaje lleno"
 	if Career.money() < total(int(o.start)): return "Te faltan %s para la salida" % Career.fmt(total(int(o.start)) - Career.money())
 	return ""
 
@@ -195,7 +195,7 @@ static func lose(o: Dictionary, who: String, n: int) -> void:
 
 ## Es tuyo: se paga el martillo más la prima y pasa al garaje. Devuelve su número, o 0.
 static func win(o: Dictionary, n: int) -> int:
-	if gone(o.i).size() or Career.garage().size() >= int(SaveGame.data.slots): return 0
+	if gone(o.i).size() or Career.full(): return 0
 	var sp := VehicleSpec.peek(o.car.id)
 	if not Career.spend(total(n), "Subasta: " + sp.display_name()): return 0
 	var c: Dictionary = o.car.duplicate(true)

@@ -21,7 +21,7 @@ func _defaults() -> Dictionary:
 		"money": Career.START_MONEY, "xp": 0, "ledger": [],
 		"garage": [], "current": 0, "next_uid": 1, "slots": Career.START_SLOTS,
 		"licences": ["D", "C"], "medals": {}, "achievements": {}, "challenges": [], "challenge_n": 0,
-		"records": {}, "stats": _default_stats(), "world": {}, "cups": {}, "scrap": {}, "rally": {}, "sponsors": {}, "team": {}, "engines": [],
+		"records": {}, "stats": _default_stats(), "world": {}, "cups": {}, "scrap": {}, "rally": {}, "sponsors": {}, "team": {}, "engines": [], "outlaw": {},
 	}
 
 
@@ -131,19 +131,25 @@ func _from_v1(d: Dictionary) -> Dictionary:
 func _clean_garage() -> void:
 	var ids := VehicleSpec.list_ids()
 	var ok := []
-	for c in data.garage:
-		if typeof(c) != TYPE_DICTIONARY or not str(c.get("id", "")) in ids: continue
-		var base := Career.new_car(c.id, 0)
-		for k in base:
-			if not c.has(k): c[k] = base[k]
-		c.uid = int(c.uid)
-		if c.uid <= 0: c.uid = _next_free(ok)
-		ok.append(c)
+	for c in data.garage: if _whole(c, ids, ok): ok.append(c)
 	data.garage = ok
+	var away := []      # los del depósito municipal
+	for q in Outlaw.held(): if q is Dictionary and _whole(q.get("car"), ids, ok): away.append(q)
+	Outlaw.data().cars = away
 	Engines.clean(data)
-	for c in ok: data.next_uid = maxi(int(data.next_uid), int(c.uid) + 1)
+	for c in ok + away.map(func(q: Dictionary) -> Dictionary: return q.car): data.next_uid = maxi(int(data.next_uid), int(c.uid) + 1)
 	if ok.filter(func(c: Dictionary) -> bool: return int(c.uid) == int(data.current)).is_empty():
 		data.current = int(ok[0].uid) if ok.size() else 0
+
+
+func _whole(c: Variant, ids: Array, ok: Array) -> bool:
+	if typeof(c) != TYPE_DICTIONARY or not str(c.get("id", "")) in ids: return false
+	var base := Career.new_car(c.id, 0)
+	for k in base:
+		if not c.has(k): c[k] = base[k]
+	c.uid = int(c.uid)
+	if c.uid <= 0: c.uid = _next_free(ok)
+	return true
 
 
 func _next_free(l: Array) -> int:

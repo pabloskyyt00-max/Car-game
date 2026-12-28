@@ -142,7 +142,7 @@ func _glide(c: Car, dr: AIDriver, dt: float) -> void:
 	if c.frozen_controls: tv = 0.0
 	if dr.stop_at < INF: tv = minf(tv, sqrt(7.0 * maxf(0.0, dr.stop_at - s)))
 	for o: Car in cars:
-		if o == c: continue
+		if o == c or _skip(o): continue
 		var ds := wrapf((float(asleep[o].s) if asleep.has(o) else o.track_s) - s, -road.length * 0.5, road.length * 0.5)
 		if (ds > 0.0 or ds == 0.0 and cars.find(o) < cars.find(c)) and ds < 150.0: tv = minf(tv, maxf(0.0, o.speed) * (0.97 if ds < 9.0 else 1.0) + sqrt(9.0 * maxf(0.0, ds - 10.0)))
 	for h in haz:
@@ -172,6 +172,10 @@ func _glide(c: Car, dr: AIDriver, dt: float) -> void:
 	c.set_physics_process(true)
 	c.place(ground(c.global_transform), v)
 	dr.fresh()
+
+
+## Un coche apartado en el arcén, que no hace cola
+func _skip(_o: Car) -> bool: return false
 
 
 func _going_nowhere(c: Car, dt: float) -> bool:

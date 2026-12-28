@@ -193,7 +193,7 @@ static func _spot(net: RoadNet, g: RandomNumberGenerator, city: bool) -> Diction
 ## Cerca de una quedada, de una carrera o de una ruta no: los círculos se pisarían
 static func _busy(net: RoadNet, p: Vector3) -> bool:
 	for q in Meets.PLACES: if Vector2(q.bay[0] - p.x, q.bay[1] - p.z).length() < float(q.r) + 35.0: return true
-	for r in StreetData.index(): if Vector2(r.pos[0] - p.x, r.pos[2] - p.z).length() < 40.0: return true
+	for r in StreetData.index() + Outlaw.index(): if Vector2(r.pos[0] - p.x, r.pos[2] - p.z).length() < 40.0: return true
 	for r in net.meta.routes: if net.via_point(r.via[0]).distance_to(p) < 60.0: return true
 	return false
 

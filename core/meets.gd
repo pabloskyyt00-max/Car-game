@@ -442,7 +442,7 @@ static func haggle(w: Dictionary, o: Dictionary, cut: float) -> Dictionary:
 static func cannot_buy(w: Dictionary, o: Dictionary) -> String:
 	if done(o, "v%d" % w.seed): return "Ya es tuyo"
 	if not w.sells: return "No lo vende"
-	if Career.garage().size() >= int(SaveGame.data.slots): return "Garaje lleno"
+	if Career.full(): return "Garaje lleno"
 	if Career.money() < price(w, o): return "Te faltan %s" % Career.fmt(price(w, o) - Career.money())
 	return ""
 

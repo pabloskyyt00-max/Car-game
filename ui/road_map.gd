@@ -3,7 +3,7 @@ extends Control
 ## Plano del mundo abierto. Lo usan el minimapa (gira con el coche) y la página del mapa (se arrastra y se amplía).
 ## Las carreteras se dibujan una vez y después solo se mueve el dibujo.
 const W := {1: 11.0, 2: 19.0, 3: 24.0, 4: 13.0, 5: 12.0, 8: 34.0}
-const ICON := {"job": Color(0.10, 0.90, 0.62), "meet": Color(0.72, 0.38, 1.0), "radar": Color(0.35, 0.78, 1.0), "zone": Color(0.75, 0.55, 1.0), "drift": Color(1.0, 0.80, 0.25), "route": Color(1.0, 0.42, 0.10), "travel": Color(0.92, 0.95, 1.0), "board": Color(1.0, 0.30, 0.62), "race": Color(1.0, 0.16, 0.18)}
+const ICON := {"job": Color(0.10, 0.90, 0.62), "meet": Color(0.72, 0.38, 1.0), "radar": Color(0.35, 0.78, 1.0), "zone": Color(0.75, 0.55, 1.0), "drift": Color(1.0, 0.80, 0.25), "route": Color(1.0, 0.42, 0.10), "travel": Color(0.92, 0.95, 1.0), "board": Color(1.0, 0.30, 0.62), "race": Color(1.0, 0.16, 0.18), "outlaw": Color(0.74, 1.0, 0.05)}
 var net: RoadNet
 var at := Vector2.ZERO            ## punto del mundo en el centro
 var zoom := 0.3                   ## píxeles por metro

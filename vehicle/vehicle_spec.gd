@@ -172,20 +172,27 @@ static func load_id(vehicle_id: String) -> VehicleSpec:
 
 static var _ids := PackedStringArray()
 static var _seen := {}
+static var lock := Mutex.new()      ## los rivales se eligen en otro hilo mientras la calle sigue viva: las fichas compartidas, de uno en uno
 ## Coches que no pintan nada en una parrilla normal: solo corren entre ellos (o si los conduce el jugador).
 const ODD := ["Monoplaza", "Monoplaza clásico", "Clásico de preguerra", "Hot rod", "Camión de raid", "Servicio público"]
 
 
 static func list_ids() -> PackedStringArray:
+	lock.lock()
 	if _ids.is_empty():
 		for f in DirAccess.get_files_at("res://data/vehicles"): if f.ends_with(".json"): _ids.append(f.get_basename())
-	return _ids
+	var l := _ids
+	lock.unlock()
+	return l
 
 
 ## Ficha de serie compartida, solo para consultar: quien vaya a tocarla tiene que pedir la suya con load_id().
 static func peek(vehicle_id: String) -> VehicleSpec:
+	lock.lock()
 	if not _seen.has(vehicle_id): _seen[vehicle_id] = load_id(vehicle_id)
-	return _seen[vehicle_id]
+	var s: VehicleSpec = _seen[vehicle_id]
+	lock.unlock()
+	return s
 
 
 func odd() -> bool: return category in ODD

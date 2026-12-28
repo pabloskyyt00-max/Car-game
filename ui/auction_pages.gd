@@ -59,7 +59,7 @@ func page_hall() -> void:
 	_clock = Kit.label("Acaba en " + clock(Auction.left()), 23, Kit.ACC, "Bold")
 	_clock.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(_clock)
-	h.add_child(Kit.label("%d de %d plazas" % [Career.garage().size(), int(SaveGame.data.slots)], 20, Kit.DIM))
+	h.add_child(Kit.label("%d de %d plazas" % [Career.taken(), int(SaveGame.data.slots)], 20, Kit.DIM))
 	v.add_child(Kit.flow(Kit.label(sale[1], 20, Kit.DIM)))
 	var c: VBoxContainer = m._scroll(v)
 	var l := Auction.lots()

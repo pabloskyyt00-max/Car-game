@@ -61,6 +61,7 @@ func _row(brand: int, col := Color(1, 1, 1, 0.05)) -> Array:
 func _deal(a: Dictionary) -> Control:
 	var q := _row(int(a.brand), Color(Kit.OK, 0.07))
 	var car := Career.car(int(a.uid))
+	if car.is_empty(): car = Outlaw.held_car(int(a.uid)).get("car", {})
 	q[2].add_child(CircuitPages._fit(Kit.label("%s · %s" % [VehicleSpec.peek(car.id).display_name() if not car.is_empty() else "", Sponsors.SLOTS[Sponsors.slot_ix(a.slot)][1]], 22, Kit.TXT, "Bold")))
 	q[2].add_child(Kit.flow(Kit.label("%s por salida · %s" % [Career.fmt(int(a.per)), "quedan %d" % int(a.left)], 19, Kit.OK)))
 	q[2].add_child(Kit.flow(Kit.label("%s: %d de %d%s" % [Sponsors.goal_text(a), mini(int(a.have), int(a.n)), int(a.n), " · cobrado" if a.paid else " · prima %s" % Career.fmt(int(a.bonus))], 19, Kit.DIM)))

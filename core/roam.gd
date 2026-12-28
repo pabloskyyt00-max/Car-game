@@ -16,12 +16,15 @@ var limit := 0
 signal map_requested
 signal race_wanted(rid: String)
 signal arrested(info: Dictionary)      ## la policía te ha detenido
+signal shaken(info: Dictionary)        ## has escapado de la policía después de una carrera ilegal
 signal meet_wanted(m: Meet)
 signal job_wanted(o: Dictionary)
 signal loan_ended(info: Dictionary)      ## se acabó un traslado: el coche ya no es tuyo
 var race := {}                      ## carrera urbana en marcha
 var race_level := 0
 var props: StreetProps
+var bet := {}                       ## apuesta de la carrera ilegal que se corre, o que ya ha acabado con la policía detrás
+var _ghosts := {}                   ## lo que queda de una carrera que se ha deshecho: {s, way, props, t}
 var _hour0 := -1.0                  ## hora que hacía antes de un evento nocturno
 var _path := PackedVector3Array()
 var _lead: TrafficCar               ## su recorrido
@@ -36,6 +39,7 @@ var _last_ok := Transform3D()
 var _place_t := 0.0
 var _held := false
 var _music := 0.0
+var _kept := 0.0                    ## kilómetros de esta salida que el coche ya tiene apuntados
 
 
 static func default_roam() -> Dictionary:
@@ -106,10 +110,7 @@ func build(c: Dictionary) -> void:
 	meets.wanted.connect(func(m: Meet) -> void: if engaged() == "": meet_wanted.emit(m))
 	meets.fill()
 	if not online and int(cfg.get("police", 0)) > 0:
-		police = Police.new()
-		add_child(police)
-		police.setup(self, int(cfg.police))
-		police.caught.connect(func(q: Dictionary) -> void: arrested.emit(q))
+		_make_police(int(cfg.police))
 		traffic.fill()
 	if not online:
 		jobs = JobKeeper.new()
@@ -117,7 +118,6 @@ func build(c: Dictionary) -> void:
 		jobs.setup(self)
 		jobs.asked.connect(func(o: Dictionary) -> void: job_wanted.emit(o))
 		jobs.ended.connect(func(q: Dictionary) -> void: if q.job.kind == "traslado": loan_ended.emit(q))
-		if police: police.caught.connect(func(_q: Dictionary) -> void: jobs.fail("Te han detenido con el encargo a medias"))
 	ui = CanvasLayer.new()
 	add_child(ui)
 	hud = RoamHud.new()
@@ -139,6 +139,16 @@ func build(c: Dictionary) -> void:
 	ready_to_run = true
 	loading.emit("", 1.0)
 	_net_begin()
+
+
+## amount: patrullas entre el tráfico. Con 0 solo está para cuando haga falta en una carrera ilegal.
+func _make_police(amount: int) -> void:
+	police = Police.new()
+	add_child(police)
+	police.setup(self, amount)
+	police.caught.connect(_nabbed)
+	police.away.connect(_lost_them)
+	if hud: (hud as RoamHud).link_police()
 
 
 ## En red todos salen del mismo punto: cada uno, un hueco más atrás en el carril
@@ -238,6 +248,131 @@ func start_race(rid: String, lv: int, seed_ := 0) -> void:
 	await _run_race(StreetData.find(rid), lv, seed_, StreetSession.new())
 
 
+## Una carrera ilegal, con su apuesta. False si no se ha podido apostar.
+func start_outlaw(rid: String, k: int, seed_ := 0) -> bool:
+	if online or cfg.trial: return false
+	if police == null:
+		await Packs.fetch(Police.packs(), 60.0, _bar("Avisando a la gente"))
+		if Packs.has("policia"): _make_police(0)
+	if session: _clear_race()
+	_keep()
+	bet = Outlaw.enter(rid, k, int(cfg.uid))
+	if bet.is_empty(): return false
+	if police == null: bet.cop = ""
+	var s := OutlawSession.new()
+	s.bet = bet
+	s.roam = self
+	s.run.connect(_on_run)
+	await _run_race(Outlaw.find(rid), Outlaw.STAKES[k][1], seed_, s)
+	return true
+
+
+## Has cruzado la meta, o la carrera se ha acabado sin ti, con la policía detrás: el bote tendrá que esperar
+func _on_run(pos: int, time: float) -> void:
+	bet.fin = {"pos": pos, "time": time, "field": session.cars.size()}
+	(hud as RoamHud).show_message("Ganas, pero no cobras hasta que los pierdas" if pos == 1 else ("%dº. Ahora, a perderlos de vista" % pos if pos > 0 else "La carrera se acabó: que no te cojan"), "go" if pos == 1 else "warn")
+	_disband.call_deferred()
+
+
+## La carrera se deshace con la policía encima: cada rival tira por su lado y tú sigues huyendo por las calles
+func _disband() -> void:
+	if not session is OutlawSession: return
+	_bury()
+	var s := session as OutlawSession
+	_ghosts = {"s": s, "way": track, "props": props, "t": 0.0, "cop": s.stopped.get("cop")}
+	s.disband()
+	session = null
+	props = null
+	track = null
+	race = {}
+	(hud as RoamHud).race_off()
+	goals.pause(false)
+	traffic.density = float(cfg.traffic)
+	traffic.apply_quality()
+	_hour0 = -1.0      # se queda de noche: no va a amanecer en mitad de la huida
+	_path = PackedVector3Array()
+	gps = _path
+	turn = {}
+	player.slipstream = 0.0
+	player.frozen_controls = false
+
+
+## Los rivales que ya no se ven dejan de existir; al final, el resto de la carrera
+func _fade(dt: float) -> void:
+	_ghosts.t = float(_ghosts.t) + dt
+	var s: OutlawSession = _ghosts.s
+	var cam := get_viewport().get_camera_3d()
+	for c: Car in s.cars.duplicate():
+		var d := c.global_position.distance_to(player.global_position)
+		if d < 300.0 and (d < 45.0 or cam.is_position_in_frustum(c.global_position + Vector3.UP)) and float(_ghosts.t) < 45.0: continue
+		s.cars.erase(c)
+		s.order.erase(c)
+		_remove_car(c)
+	if s.cars.is_empty() and (float(_ghosts.t) > 45.0 or player.global_position.distance_to(s.road.center(s.road.finish if not s.road.loop else s.road.start_s)) > 260.0): _bury()
+
+
+func _bury() -> void:
+	if _ghosts.is_empty(): return
+	for c: Car in _ghosts.s.cars.duplicate(): _remove_car(c)
+	people.clear_crowd()
+	for q in [_ghosts.s, _ghosts.props, _ghosts.way, _ghosts.cop]:
+		if q == null or not is_instance_valid(q): continue
+		remove_child(q)
+		q.queue_free()
+	_ghosts = {}
+
+
+func _remove_car(c: Car) -> void:
+	cars.erase(c)
+	fx.remove_car(c)
+	traffic.others = traffic.others.filter(func(o: Variant) -> bool: return is_instance_valid(o) and o != c)
+	people.others = people.others.filter(func(o: Variant) -> bool: return is_instance_valid(o) and o != c)
+	remove_child(c)
+	c.queue_free()
+
+
+## Apunta en la partida cómo está el coche y los kilómetros que aún no se habían apuntado
+func _keep() -> void:
+	if cfg.trial: return
+	Career.store_condition(int(cfg.uid), player, _km - _kept)
+	_kept = _km
+
+
+## La policía te ha cogido
+func _nabbed(q: Dictionary) -> void:
+	if jobs: jobs.fail("Te han detenido con el encargo a medias")
+	if bet.size():
+		_seize(int(q.level), q)
+		if not q.seized: q.fine = police.fine(int(q.level))
+		bet = {}
+	arrested.emit(q)
+
+
+## Cierra la apuesta con la policía de por medio. El coche se guarda tal como está antes de que se lo lleven.
+func _seize(level: int, q: Dictionary) -> void:
+	_keep()
+	q.merge(Outlaw.nabbed(bet, level), true)
+
+
+## Los has perdido: si la carrera ya había acabado, se cobra ahora
+func _lost_them(q: Dictionary) -> void:
+	if bet.is_empty(): return
+	q.notes += Outlaw.shaken()
+	if session: return      # la carrera sigue
+	var f: Dictionary = bet.get("fin", {"pos": 0, "time": 0.0, "field": 5})
+	q.merge({"race": Outlaw.find(bet.id).name, "pos": int(f.pos), "put": int(bet.put), "pay": Outlaw.settle(bet, int(f.pos), float(f.time), int(f.field))}, true)
+	bet = {}
+	shaken.emit(q)
+
+
+## Abandona la carrera. Con la policía detrás no se acaba nada: sigues huyendo.
+func leave_race() -> void:
+	if bet.size() and wanted() and session:
+		_on_run(0, 0.0)
+		return
+	end_race()
+
+
 ## Un pique contra alguien de una quedada
 func start_duel(o: Dictionary, w: Dictionary) -> void:
 	var s := MeetDrag.new()
@@ -250,6 +385,7 @@ func start_duel(o: Dictionary, w: Dictionary) -> void:
 func _run_race(def: Dictionary, lv: int, seed_: int, s: StreetSession, guests: Array = []) -> void:
 	var rid: String = def.id
 	if session: _clear_race()
+	_bury()
 	set_dest(null)
 	race = def
 	race_level = lv
@@ -299,19 +435,20 @@ func _run_race(def: Dictionary, lv: int, seed_: int, s: StreetSession, guests: A
 		await get_tree().process_frame
 	traffic.others = cars.filter(func(c: Car) -> bool: return c != player)
 	traffic.racing = true
-	if police: police.off = true
+	if police: police.off = not s is OutlawSession
 	session = s
 	s.official = not cfg.trial
 	s.uid = int(cfg.uid)
 	s.gap = _gap
 	add_child(s)
-	s.begin(race, lv, way, atmo, cars, player, world, traffic, rng.randi())
+	s.begin(race, lv, way, atmo, cars.duplicate(), player, world, traffic, rng.randi())      # una copia: los coches de la policía no compiten
 	s.finished.connect(_on_finished)
 	s.state_changed.connect(_on_state)
 	s.lights.connect(func(q: int) -> void: _beep("light_on" if q > 0 else "light_go"))
-	props = StreetProps.new()
+	props = OutlawProps.new() if s is OutlawSession else StreetProps.new()
 	add_child(props)
 	props.setup(s)
+	if s is OutlawSession: (props as OutlawProps).invite(self, rng)
 	people.crowd(props.crowd_rows())
 	_path = d.path()
 	if d.loop: _path += d.path()
@@ -329,21 +466,17 @@ func _run_race(def: Dictionary, lv: int, seed_: int, s: StreetSession, guests: A
 func _clear_race() -> void:
 	(hud as RoamHud).race_off()
 	people.clear_crowd()
-	for q in [session, props, track]:
+	for c: Car in session.cars: if c != player: _remove_car(c)
+	var cop: Variant = (session as OutlawSession).stopped.get("cop") if session is OutlawSession else null
+	for q in [session, props, track, cop]:
+		if q == null: continue
 		remove_child(q)
 		q.queue_free()
 	session = null
 	props = null
 	track = null
-	for c in cars:
-		if c == player: continue
-		fx.remove_car(c)
-		remove_child(c)
-		c.queue_free()
-	cars = [player]
-	traffic.others = []
-	people.others = []
-	traffic.racing = false
+	bet = {}
+	traffic.racing = wanted()
 	player.frozen_controls = false
 	player.slipstream = 0.0
 	player.input = DriverInput.new()
@@ -370,9 +503,9 @@ func end_race() -> void:
 
 ## Los rivales sobre el minimapa: naranja el que va justo delante
 func _race_dots() -> Array:
-	var l := []
+	var l := police.dots() if police else []
 	var me := session.position_of(player)
-	for c: Car in cars:
+	for c: Car in session.cars:
 		if c != player: l.append([Vector2(c.global_position.x, c.global_position.z), Color(1.0, 0.55, 0.1) if session.position_of(c) == me - 1 else Color(1.0, 0.16, 0.18), ""])
 	return l
 
@@ -390,15 +523,25 @@ func _exit_tree() -> void:
 	Goals.sandbox(false)
 	SaveGame.data.stats.time = float(SaveGame.data.stats.time) + _secs
 	if player and ready_to_run:
-		if police: police.give_up(true)
+		if police: _quit_chased()
 		var p := player.position      # el coche ya ha salido del árbol: la partida está en el origen, así que vale la posición local
 		if p.y > 0.5 and not online: Goals.state().pos = [snappedf(p.x, 0.1), snappedf(p.y, 0.1), snappedf(p.z, 0.1), snappedf(player.rotation.y, 0.01)]
 		if not cfg.trial:
-			Career.store_condition(int(cfg.uid), player, _km)
-			notices = Career.drove(_km, player.spec)
+			_keep()
+			notices += Career.drove(_km, player.spec)
 	SaveGame.save_game()
 	Engine.max_fps = 0
 	Settings.apply_window()
+
+
+## Cierras la partida con la policía detrás: cuenta como si te hubieran cogido
+func _quit_chased() -> void:
+	if bet.size() and wanted():
+		var q := {}
+		_seize(police.level(), q)
+		if q.seized: notices.append(["Te han incautado el coche: %s" % q.car, 0])
+		else: police.fine(police.level())
+	police.give_up(true)
 
 
 func apply_settings() -> void:
@@ -529,6 +672,7 @@ func _process(dt: float) -> void:
 		_place_t = 0.4
 		place = net.place_name(p)
 		limit = roundi(goals.here[0].limit * 3.6) if goals.on_road else 0
+	if _ghosts.size(): _fade(dt)
 	_guide(dt)
 	_dynamic_resolution(dt)
 	_follow_mirror(dt)
@@ -659,7 +803,7 @@ func flats() -> int: return player.wheels.filter(func(w: WheelState) -> bool: re
 
 ## Precio de dejar el coche como nuevo sin volver al garaje
 func repair_price() -> int:
-	if cfg.trial: return 0
+	if cfg.trial or Career.car(int(cfg.uid)).is_empty(): return 0      # sin coche (en el depósito) no hay nada que reparar
 	Career.store_condition(int(cfg.uid), player, 0.0)
 	return Career.repair_cost(Career.car(int(cfg.uid))) + 120 * flats()
 

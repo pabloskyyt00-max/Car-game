@@ -78,8 +78,8 @@ func page_pause() -> void:
 	if g.wanted(): l.append(Kit.button("Entregarte a la policía", surrender, 32))
 	if g.session == null and g.meets.here() and not g.wanted(): l.append(m.meets.button(g.meets.here()))
 	if g.session:
-		l.append(Kit.button("Volver a empezar la carrera", m.restart, 32))
-		l.append(Kit.button("Abandonar la carrera", keep_driving, 32))
+		if not g.session is OutlawSession: l.append(Kit.button("Volver a empezar la carrera", m.restart, 32))
+		l.append(Kit.button("Abandonar la carrera" if g.bet.is_empty() else "Abandonar y perder la apuesta", keep_driving, 32))
 	if not g.goals.route.is_empty(): l.append(Kit.button("Abandonar la ruta", func() -> void:
 		g.goals.abort_route()
 		m.resume(), 32))
@@ -121,17 +121,19 @@ func page_caught(q: Dictionary) -> void:
 	m._fact(c, "Has aguantado", LapTimer.fmt(float(q.time)).get_slice(".", 0))
 	m._fact(c, "Velocidad máxima", "%d %s" % [roundi(float(q.top) * (2.23694 if Settings.data.units == "mph" else 3.6)), "mph" if Settings.data.units == "mph" else "km/h"])
 	if int(q.rammed) > 0: m._fact(c, "Golpes a la policía", str(int(q.rammed)))
-	m._fact(c, "Multa", "-" + Career.fmt(int(q.fine)) if int(q.fine) > 0 else "Sin multa", Kit.BAD if int(q.fine) > 0 else Kit.OK)
+	if not q.get("seized", false): m._fact(c, "Multa", "-" + Career.fmt(int(q.fine)) if int(q.fine) > 0 else "Sin multa", Kit.BAD if int(q.fine) > 0 else Kit.OK)
+	if q.has("seized") and m.outlaw.caught(c, v, q): return
 	if int(q.fine) < Police.FINE[int(q.level)] and not m.game.cfg.trial: c.add_child(Kit.flow(Kit.label("Te han rebajado la multa: no te dejan sin dinero para seguir.", 20, Kit.DIM)))
 	v.add_child(Kit.button("Seguir conduciendo", func() -> void:
 		var g: Roam = m.game
+		g.end_race()
 		m.resume()
 		g.police.release(), 28, true))
 
 
 ## Cierra la carrera y sigue conduciendo desde donde esté el coche
 func keep_driving() -> void:
-	(m.game as Roam).end_race()
+	(m.game as Roam).leave_race()
 	m.resume()
 
 
@@ -241,6 +243,7 @@ func page_map() -> void:
 	var c: VBoxContainer = m._scroll(v)
 	for q in g.meets.list() + _jobs(g): _entry(c, q)
 	for q in Goals.list(g.net): if q.kind == "race": _entry(c, q)
+	if not g.online: for q in Goals.outlaws(): _entry(c, q)
 	for t in g.net.meta.travel.size():
 		var q: Dictionary = g.net.meta.travel[t]
 		_entry(c, {"kind": "travel", "name": q.name, "pos": Vector3(q.pos[0], q.pos[1], q.pos[2]), "yaw": float(q.yaw)})
@@ -259,6 +262,9 @@ func tick() -> void:
 
 
 static func _jobs(g: Roam) -> Array: return g.jobs.list() if g.jobs else []
+
+
+static func _all(g: Roam) -> Array: return Goals.list(g.net) + ([] if g.online else Goals.outlaws()) + g.meets.list() + _jobs(g)
 
 
 func _entry(c: Container, q: Dictionary) -> void:
@@ -283,7 +289,7 @@ func _icons() -> void:
 	var g: Roam = m.game
 	var l := []
 	for t in g.net.meta.travel: l.append([Vector2(t.pos[0], t.pos[2]), "travel", 0, _sel.get("name", "") == t.name and _sel.kind == "travel"])
-	for q in Goals.list(g.net) + g.meets.list() + _jobs(g): l.append([Vector2(q.pos.x, q.pos.z), q.kind, Goals.medal(q.kind, q.name), _sel.get("name", "") == q.name and _sel.kind == q.kind])
+	for q in _all(g): l.append([Vector2(q.pos.x, q.pos.z), q.kind, Goals.medal(q.kind, q.name), _sel.get("name", "") == q.name and _sel.kind == q.kind])
 	_map.icons = l
 
 
@@ -321,6 +327,11 @@ func _detail() -> void:
 	elif kind == "race":
 		var r := StreetData.find(_sel.id)
 		_info.add_child(Kit.label("%s · %.1f km · %d rival%s%s" % [KINDS[r.kind], r.km, int(r.rivals), "" if int(r.rivals) == 1 else "es", " · de noche" if int(r.night) else ""], 20, Kit.DIM))
+	elif kind == "outlaw":
+		var r := Outlaw.find(_sel.id)
+		_info.add_child(Kit.label("Ilegal · %.1f km · %s" % [r.km, "cara a cara" if Outlaw.duel(r) else "%d rivales" % int(r.rivals)], 20, RoadMap.ICON.outlaw, "Bold"))
+		var won := int(Outlaw.data().best.get(_sel.id, 0))
+		_info.add_child(Kit.label("Ganada apostando %s" % Career.fmt(int(Outlaw.STAKES[won - 1][0])) if won > 0 else "Sin ganar  ·  desde %s" % Career.fmt(int(Outlaw.STAKES[0][0])), 19))
 	elif kind == "job":
 		_info.add_child(Kit.label("%s  ·  %s" % [Jobs.KIND[_sel.o.kind], Career.fmt(Jobs.pay(_sel.o))], 20, JobPages.tint(_sel.o.kind), "Bold"))
 		_info.add_child(Kit.flow(Kit.label(JobPages.place(_sel.o), 19, Kit.DIM)))
@@ -330,18 +341,18 @@ func _detail() -> void:
 	elif kind != "travel" and kind != "point":
 		_info.add_child(Kit.label({"radar": "Pasa por el radar lo más rápido que puedas", "zone": "Mantén la media entre los dos puntos", "drift": "Derrapa sin parar dentro de la zona"}[kind], 19, Kit.DIM))
 		_info.add_child(Kit.label("Oro %d  ·  Plata %d  ·  Bronce %d%s" % [int(_sel.goal[2]), int(_sel.goal[1]), int(_sel.goal[0]), " puntos" if kind == "drift" else " km/h"], 19))
-	if not kind in ["travel", "point", "meet", "job"]:
+	if not kind in ["travel", "point", "meet", "job", "outlaw"]:
 		var b := Goals.best(kind, _sel.name)
 		_info.add_child(Kit.label(("Tu marca: %s · %s" % [Goals.show_value(kind, b), Goals.MEDAL[Goals.medal(kind, _sel.name)] if kind != "race" else ["sin ganar", "nivel Aficionados", "nivel Expertos", "nivel Leyendas"][Goals.medal(kind, _sel.name)]]) if b > 0.0 else "Sin marca todavía", 19, Kit.BEST if b > 0.0 else Kit.DIM))
 	var h := HBoxContainer.new()
 	_info.add_child(h)
 	var a := Kit.button("Guiarme", func() -> void:
 		g.set_dest(_sel.pos)
-		m.resume(), 24, not kind in ["travel", "route", "race", "meet", "job"])
+		m.resume(), 24, not kind in ["travel", "route", "race", "meet", "job", "outlaw"])
 	a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(a)
-	if kind == "race":
-		var t := Kit.guarded("Ver carrera", g.engaged(), m.go.bind(page_race.bind(String(_sel.id))), 24, true)
+	if kind in ["race", "outlaw"]:
+		var t := Kit.guarded("Ver carrera", g.engaged(), m.go.bind((page_race if kind == "race" else m.outlaw.page_race).bind(String(_sel.id))), 24, true)
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(t)
 	if kind == "job":
@@ -406,7 +417,7 @@ func _tap(p: Vector2) -> void:
 		if d < bd:
 			bd = d
 			best = {"kind": "travel", "name": t.name, "pos": Vector3(t.pos[0], t.pos[1], t.pos[2]), "yaw": float(t.yaw)}
-	for q in Goals.list(g.net) + g.meets.list() + _jobs(g):
+	for q in _all(g):
 		var d := _map.to_screen(Vector2(q.pos.x, q.pos.z)).distance_to(p)
 		if d < bd:
 			bd = d

@@ -170,6 +170,7 @@ func page_rewards() -> void:
 
 func _street_buttons() -> Array:
 	var g: Roam = m.game
+	if g.session is OutlawSession: return [Kit.button("Apostar otra vez", m.restart, 27), Kit.button("Seguir conduciendo", m.roam.keep_driving, 27, true)]
 	var l := [Kit.button("Repetir la carrera", m.restart, 27)]
 	if (g.session as StreetSession).medal_now and g.race_level < 2:
 		l.append(Kit.button("Correr en nivel %s" % StreetSession.LEVELS[g.race_level + 1][0], m.street_race.bind(g.race.id, g.race_level + 1), 27))

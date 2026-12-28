@@ -29,6 +29,7 @@ static func earn(n: int, what: String) -> void:
 	SaveGame.data.money = money() + n
 	SaveGame.data.stats.earned = int(SaveGame.data.stats.earned) + n
 	_note(n, what)
+	Outlaw.garnish(n)
 
 
 ## Paga si hay saldo. No guarda: lo hace quien completa la operación, para que cobro y compra vayan juntos.
@@ -86,6 +87,15 @@ static func garage() -> Array:
 	return SaveGame.data.garage
 
 
+## Plazas ocupadas: un coche en el depósito municipal sigue teniendo la suya
+static func taken() -> int:
+	return garage().size() + Outlaw.held().size()
+
+
+static func full() -> bool:
+	return taken() >= int(SaveGame.data.slots)
+
+
 static func car(uid: int) -> Dictionary:
 	for c in garage():
 		if int(c.uid) == uid: return c
@@ -125,7 +135,7 @@ static func spec_of(c: Dictionary) -> VehicleSpec:
 ## Por qué no se puede comprar ahora mismo ("" si se puede)
 static func cannot_buy(id: String, extra := 0) -> String:
 	var sp := VehicleSpec.load_id(id)
-	if garage().size() >= int(SaveGame.data.slots): return "Garaje lleno"
+	if full(): return "Garaje lleno"
 	if money() < sp.price + extra: return "Te faltan %s" % fmt(sp.price + extra - money())
 	return ""
 
@@ -542,6 +552,7 @@ static func achievements() -> Array:
 	var sp0: Dictionary = Sponsors.data().stats
 	var me := Meets.st()
 	var po := Police.st()
+	var ou := Outlaw.data()
 	var jo := Jobs.state()
 	var au := Auction.state()
 	var brands := {}
@@ -609,6 +620,12 @@ static func achievements() -> Array:
 		["fugitivo", "Humo", "Escapa de la policía", 1, 2500, po.away],
 		["escurridizo", "Escurridizo", "Escapa de la policía 10 veces", 10, 15000, po.away],
 		["enemigo", "Enemigo público", "Escapa de una persecución de nivel 5", 5, 25000, po.best],
+		["clandestino", "Fuera de la ley", "Gana una carrera ilegal", 1, 3000, ou.wins],
+		["clandestino20", "El dueño de la noche", "Gana 20 carreras ilegales", 20, 40000, ou.wins],
+		["rutas", "De memoria", "Gana en todas las rutas ilegales", Outlaw.index().size(), 60000, ou.best.size()],
+		["sin_ley", "Sin ley", "Gana una carrera ilegal con la apuesta más alta", Outlaw.STAKES.size(), 30000, ou.best.values().reduce(func(a: Variant, b: Variant) -> int: return maxi(int(a), int(b)), 0)],
+		["esquinazo", "Por los pelos", "Escapa de la policía en una carrera ilegal", 1, 8000, ou.runs],
+		["deposito", "De vuelta a casa", "Saca un coche del depósito municipal", 1, 2000, ou.back],
 		["recadero", "Recadero", "Completa un encargo", 1, 1500, jo.done],
 		["incansable", "Incansable", "Completa 50 encargos", 50, 40000, jo.done],
 		["cinco", "Cinco estrellas", "Deja 10 encargos perfectos", 10, 15000, jo.five],

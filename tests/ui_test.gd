@@ -43,6 +43,7 @@ func _ready() -> void:
 	elif "calle" in a: await _street_flow()
 	elif "quedada" in a: await _meet_flow(a[a.find("quedada") + 1])
 	elif "policia" in a: await _police_flow()
+	elif "ilegales" in a: await _outlaw_flow(a[a.find("ilegales") + 1] if a.size() > a.find("ilegales") + 1 and "/" in a[a.find("ilegales") + 1] else "")
 	elif "encargos" in a: await _jobs_flow()
 	elif "subasta" in a: await _auction_flow()
 	elif "derrape" in a: await _drift_flow()
@@ -480,7 +481,7 @@ func _tight(id: String) -> String:
 
 ## Páginas de rally y de patrocinios en todos sus estados
 const SCENES := ["rally sin licencia", "rally con licencia", "rally temporada nueva", "rally temporada", "rally inscripción", "rally sin coche", "rally asistencia 0", "rally asistencia 1", "rally final", "rally podio", "rally sueltos", "tramo", "tramo sin jaula", "tramo coche no válido",
-	"taller rally completo", "taller rally no", "taller cerrado", "patrocinios", "patrocinios vacío", "patrocinio oferta", "patrocinio romper"]
+	"taller rally completo", "taller rally no", "taller cerrado", "patrocinios", "patrocinios vacío", "patrocinio oferta", "patrocinio romper", "depósito", "depósito sin dinero", "depósito con deuda", "depósito vacío", "garaje con depósito", "patrocinios incautado"]
 func _scene(k: String) -> Callable:
 	return func() -> void:
 		seed(7)
@@ -539,6 +540,21 @@ func _scene(k: String) -> Callable:
 		var p := {"rally temporada nueva": m.rally.page_new_season.bind(1), "rally inscripción": m.rally.page_enter, "rally sin coche": m.rally.page_enter, "rally asistencia 0": m.rally.page_event, "rally asistencia 1": m.rally.page_event, "rally podio": m.rally.page_podium,
 			"tramo": m.rally.page_stage.bind("cortijo"), "tramo sin jaula": m.rally.page_stage.bind("revueltas"), "tramo coche no válido": m.rally.page_stage.bind("lago"), "taller rally completo": m.garage.page_workshop.bind(uid), "taller rally no": m.garage.page_workshop.bind(uid),
 			"taller cerrado": m.garage.page_workshop.bind(uid), "patrocinios": m.sponsors.page_sponsors, "patrocinios vacío": m.sponsors.page_sponsors, "patrocinio oferta": m.sponsors.page_offer.bind(0)}
+		if k.begins_with("depósito") or k in ["garaje con depósito", "patrocinios incautado"]:
+			if k == "patrocinios incautado":
+				SaveGame.data.xp = 60000
+				Sponsors.refresh(true)
+				Sponsors.sign_deal(0, uid, Sponsors.free_slots(uid)[0])
+			var other := Career.buy("tarvos_vento", 3)
+			for u: int in [uid, other]:
+				if k == "depósito vacío" or k == "depósito con deuda" and u == other: continue
+				Outlaw.rig = {"cop": "me", "seize": 1.0}
+				Outlaw.nabbed(Outlaw.enter("callejones", 0, u), 3)
+			Outlaw.rig = {}
+			if k == "depósito sin dinero": SaveGame.data.money = 1200
+			if k == "depósito con deuda": Outlaw.data().debt = 31500
+			SaveGame.data.achievements = {}
+			p[k] = m.garage.page_garage if k == "garaje con depósito" else (m.sponsors.page_sponsors if k == "patrocinios incautado" else m.outlaw.page_depot)
 		if k == "patrocinio romper": p[k] = m.sponsors._ask_break.bind(Sponsors.active()[0])
 		_open(p.get(k, m.rally.page_rally)).call()
 
@@ -2395,6 +2411,155 @@ func _police_flow() -> void:
 	for i in 20: await get_tree().process_frame
 	_ok("salir con ella detrás cuesta la multa (%d)" % (had - Career.money()), had - Career.money() == Police.FINE[3])
 	print("RESULTADO POLICÍA: ", "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
+
+
+## Carreras ilegales por los menús: apostar, abandonar, que te cojan y las cuatro salidas con el coche en el depósito
+func _outlaw_flow(pics: String) -> void:
+	RenderingServer.render_loop_enabled = false      # solo se dibuja lo que se fotografía (con --fixed-fps)
+	var shot := func(nm: String) -> void:
+		if pics == "": return
+		RenderingServer.render_loop_enabled = true
+		await _snap(pics, "ile_" + nm, 6)
+		RenderingServer.render_loop_enabled = false
+	Outlaw.rng.seed = 4
+	Outlaw.rng.set_meta("on", true)
+	SaveGame.new_game()
+	Settings.data.cloud_asked = true
+	SaveGame.data.money = 190000
+	Career.buy("kessin_340c", 5)
+	Career.buy("solenne_pico", 2)
+	Career.select(1)
+	Settings.data.quality = 0 if pics == "" else 1
+	Settings.data.free_police = 0
+	Outlaw.data().rep = 40
+	m.stack = [m.page_home]
+	m._rebuild()
+	await _click("Mundo abierto")
+	await _click("Salir a la carretera")
+	var g := await _in_meet_game()
+	# el mapa
+	m.pause()
+	m.go(m.roam.page_map)
+	for i in 3: await get_tree().process_frame
+	var l := Goals.outlaws()
+	_ok("las diez están en el mapa", l.size() == 10 and m.roam._map.icons.size() >= Goals.list(g.net).size() + 10)
+	var q: Dictionary = l.filter(func(x: Dictionary) -> bool: return x.id == "naves")[0]
+	m.roam.pick(q, true)
+	for i in 3: await get_tree().process_frame
+	_layout("mapa, carrera ilegal")
+	await shot.call("mapa")
+	await _click("Ver carrera")
+	_ok("se abre la apuesta", _top() == "page_race" and m.stack[-1].get_object() == m.outlaw)
+	m.stack.clear()
+	m.resume()
+	# entrar en el círculo
+	m.roam_travel(Transform3D(Basis(Vector3.UP, 0.0), q.pos + Vector3(0, 0.3, 0)))
+	while not g.ready_to_run: await get_tree().process_frame
+	for i in 240:
+		await get_tree().process_frame
+		if get_tree().paused: break
+	_ok("pararse en el círculo abre la apuesta", get_tree().paused and _top() == "page_race" and m.stack[-1].get_object() == m.outlaw)
+	_layout("apuesta")
+	await shot.call("apuesta")
+	var b: Array = _controls(m.layer).filter(func(c: Control) -> bool: return c is Button)
+	_ok("las apuestas grandes piden respeto", b.filter(func(c: Button) -> bool: return c.disabled and c.text.begins_with("Hace falta")).size() == 2)
+	await _click("5.000 Cr")
+	_ok("se elige la de 5.000", _controls(m.layer).any(func(c: Control) -> bool: return c is Button and c.text == "Apostar 5.000 Cr y correr"))
+	# correr y abandonar
+	var had := Career.money()
+	Outlaw.rig = {"cop": ""}
+	await _click("Apostar 5.000 Cr y correr")
+	while not g.ready_to_run or m._loading: await get_tree().process_frame
+	for i in 5: await get_tree().process_frame
+	_ok("en la parrilla con la apuesta pagada: %d coches" % g.cars.size(), g.session is OutlawSession and g.cars.size() == 5 and Career.money() == had - 5000 and not get_tree().paused)
+	await shot.call("parrilla")
+	for i in 30: await get_tree().physics_frame
+	m.pause()
+	for i in 3: await get_tree().process_frame
+	_layout("pausa en una ilegal")
+	b = _controls(m.layer).filter(func(c: Control) -> bool: return c is Button)
+	_ok("no se puede volver a empezar gratis", not b.any(func(c: Button) -> bool: return c.text.begins_with("Volver a empezar")) and b.any(func(c: Button) -> bool: return c.text == "Abandonar y perder la apuesta"))
+	await shot.call("pausa")
+	await _click("Abandonar y perder la apuesta")
+	for i in 20: await get_tree().process_frame
+	_ok("abandonar: a la calle, sin la apuesta", g.session == null and g.bet.is_empty() and not get_tree().paused and Career.money() == had - 5000)
+	# que te cojan: las cuatro salidas
+	for way in ["Pagar", "Sacarlo a plazos", "Seguir con tu", "Dejarlo allí"]:
+		for c in Outlaw.held().duplicate(): Outlaw.held().erase(c); Career.garage().append(c.car)
+		Outlaw.data().debt = 0
+		SaveGame.data.money = 30000 if way == "Sacarlo a plazos" else 100000
+		Outlaw.rig = {"cop": "me", "at": 9.0, "seize": 1.0}
+		_ok("se puede apostar otra vez", Outlaw.cannot(0, int(g.cfg.uid)) == "")
+		m.pause()
+		m.outlaw._k = 0
+		m.go(m.outlaw.page_race.bind("callejones"))
+		await _click("Apostar 1.000 Cr y correr")
+		while not g.ready_to_run or m._loading: await get_tree().process_frame
+		for i in 30: await get_tree().physics_frame
+		g.police.hunt(2.3, "Carrera ilegal")
+		for i in 60: await get_tree().physics_frame
+		m.pause()
+		for i in 2: await get_tree().process_frame
+		if way == "Pagar":
+			_layout("pausa con la policía detrás")
+			await shot.call("pausa_policia")
+		had = Career.money()
+		await _click("Entregarte a la policía")
+		for i in 10: await get_tree().process_frame
+		_ok("ficha de la detención, sin coche", _top() == "page_caught" and Outlaw.held().size() == 1 and Career.garage().size() == 1)
+		_layout("incautado: " + way)
+		await shot.call("incautado" + ("_pobre" if way == "Sacarlo a plazos" else ""))
+		m.back()
+		await get_tree().process_frame
+		_ok("con «atrás» no se escapa", _top() == "page_caught" and get_tree().paused)
+		if way == "Sacarlo a plazos": _ok("sin dinero no se puede pagar", _controls(m.layer).any(func(c: Control) -> bool: return c is Button and c.disabled and c.text.begins_with("Te faltan")))
+		await _click(way)
+		if way == "Sacarlo a plazos":
+			_layout("a plazos")
+			await shot.call("plazos")
+			await _click("Volver")
+			_ok("«Volver» regresa a la ficha", _top() == "page_caught")
+			await _click(way)
+			await _click(way)
+		for i in 30: await get_tree().process_frame
+		match way:
+			"Pagar": _ok("pagado y conduciendo", Outlaw.held().is_empty() and Career.garage().size() == 2 and not get_tree().paused and g.session == null and not g.wanted() and Career.money() >= had - 50000 and Career.money() < had)
+			"Sacarlo a plazos": _ok("a plazos y conduciendo (debes %d)" % Outlaw.debt(), Outlaw.debt() > 45000 and Outlaw.held().is_empty() and not get_tree().paused and g.session == null and not g.wanted())
+			"Seguir con tu":
+				g = await _in_meet_game()
+				_ok("en la calle con el otro coche: %s" % g.player.spec.id, g.player.spec.id == "solenne_pico" and int(g.cfg.uid) == 2 and not get_tree().paused and Outlaw.held().size() == 1)
+			"Dejarlo allí":
+				_ok("en el menú", m.game == null and _top() == "page_home" and Outlaw.held().size() == 1)
+	# el depósito, desde el garaje
+	await _click("Garaje")
+	_layout("garaje con depósito")
+	await shot.call("garaje")
+	await _click("Depósito municipal")
+	_ok("se abre el depósito", _top() == "page_depot")
+	_layout("depósito")
+	await shot.call("deposito")
+	had = Career.money()
+	await _click("Sacar por 50.000 Cr")
+	for i in 3: await get_tree().process_frame
+	_ok("y sale", Outlaw.held().is_empty() and Career.garage().size() == 2 and Career.money() >= had - 50000 and _top() == "page_garage")
+	# cerrar con la policía detrás
+	m.stack = [m.page_home]
+	m._rebuild()
+	await _click("Mundo abierto")
+	await _click("Salir a la carretera")
+	g = await _in_meet_game()
+	m.pause()
+	m.go(m.outlaw.page_race.bind("callejones"))
+	await _click("Apostar 1.000 Cr y correr")
+	while not g.ready_to_run or m._loading: await get_tree().process_frame
+	g.police.hunt(2.3, "Carrera ilegal")
+	for i in 30: await get_tree().physics_frame
+	m.pause()
+	await _click("Salir al menú")
+	for i in 10: await get_tree().process_frame
+	_ok("salir con ellos detrás: incautado, y se avisa", Outlaw.held().size() == 1 and _controls(m.layer).size() > 0 and m.find_children("*", "Label", true, false).any(func(x: Label) -> bool: return x.text.begins_with("Te han incautado el coche")))
+	Outlaw.rig = {}
+	print("RESULTADO ILEGALES: ", "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
 
 
 func _top() -> String: return "" if m.stack.is_empty() else String(m.stack[-1].get_method())

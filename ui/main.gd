@@ -22,6 +22,7 @@ var custom := CustomPages.new(self)
 var career := CareerPages.new(self)
 var circuits := CircuitPages.new(self)
 var roam := RoamPages.new(self)
+var outlaw := OutlawPages.new(self)
 var net := NetPages.new(self)
 var saves := SavePages.new(self)
 var cups := CupPages.new(self)
@@ -255,6 +256,14 @@ func _self_test_world() -> void:
 		if arg.begins_with("inicio="): cfg.start = int(arg.get_slice("=", 1))
 		if arg.begins_with("semilla="): cfg.seed = int(arg.get_slice("=", 1))
 		if arg == "policia": cfg.police = 2
+		if arg.begins_with("ilegal="):
+			if Career.garage().size() > 0:      # apuesta dinero de verdad: solo con una partida sin estrenar
+				print("AUTOPRUEBA ILEGAL: hace falta una partida vacía")
+				if not Settings.is_web(): get_tree().quit(1)
+				return
+			SaveGame.data.money = 300000
+			cfg.merge({"vehicle": "kessin_340c", "uid": Career.buy("kessin_340c", 5), "trial": false}, true)
+			Outlaw.rig = {"cop": "me", "at": 0.05, "seize": 1.0}
 	await start(cfg)
 	if game == null:
 		print("AUTOPRUEBA sin partida: ha vuelto al menú")
@@ -263,6 +272,9 @@ func _self_test_world() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("carrera="):
 			await _self_test_street(g, arg.get_slice("=", 1), secs)
+			return
+		if arg.begins_with("ilegal="):
+			await _self_test_outlaw(g, arg.get_slice("=", 1), secs)
 			return
 	if "quedada" in OS.get_cmdline_user_args():
 		var o: Dictionary = g.meets.open[0]
@@ -319,6 +331,31 @@ func _self_test_street(g: Roam, rid: String, secs: float) -> void:
 	var lt: StreetTimer = s.timers[g.player]
 	var ok := s.finish_order.has(g.player) or lt.progress > secs * 8.0 and not lt.missed
 	print("AUTOPRUEBA CALLE %s · %s · %s · %d coches · %.0f m · %d controles · %s · %d FPS de media" % ["CORRECTA" if ok else "FALLIDA", OS.get_name(), s.def.name, g.cars.size(), lt.progress, lt.next, "terminada" if not done.is_empty() else "en marcha", sum / maxf(1, n)])
+	if not Settings.is_web(): get_tree().quit(0 if ok else 1)
+
+
+## Carrera ilegal: ilegal=<id>, con la policía viniendo a por ti; al acabar el tiempo te entregas y el coche va al depósito
+func _self_test_outlaw(g: Roam, rid: String, secs: float) -> void:
+	await outlaw_race(rid, 0)
+	var s := g.session as OutlawSession
+	if s == null:
+		print("AUTOPRUEBA ILEGAL FALLIDA: no se ha podido apostar")
+		return
+	s._give_ai(g.player, 0.95, 0.6, 0.9, 3)
+	var most := 0
+	var n := 0
+	var sum := 0.0
+	while g.session and s.clock < secs:
+		await get_tree().process_frame
+		n += 1
+		sum += Engine.get_frames_per_second()
+		if g.police: most = maxi(most, g.police.units.size())
+	var hunted := g.wanted()
+	var km: float = s.timers[g.player].progress
+	if hunted: g.police.give_up()
+	for i in 5: await get_tree().process_frame
+	var ok := hunted and most > 0 and Outlaw.held().size() == 1 and stack.size() > 0
+	print("AUTOPRUEBA ILEGAL %s · %s · %s · %.0f m · %d patrullas · coche en el depósito: %d · %d FPS de media" % ["CORRECTA" if ok else "FALLIDA", OS.get_name(), s.def.name, km, most, Outlaw.held().size(), sum / maxi(1, n)])
 	if not Settings.is_web(): get_tree().quit(0 if ok else 1)
 
 
@@ -1212,7 +1249,7 @@ func start(cfg: Dictionary) -> void:
 		(game as Roam).race_wanted.connect(func(rid: String) -> void:
 			if game.stopped() or not stack.is_empty(): return
 			pause()
-			go(roam.page_race.bind(rid)))
+			go((roam.page_race if Outlaw.find(rid).is_empty() else outlaw.page_race).bind(rid)))
 		(game as Roam).arrested.connect(func(q: Dictionary) -> void:
 			pause()
 			stack.clear()
@@ -1296,7 +1333,7 @@ func leave_game(pages: Array) -> void:
 	pick_circuit(String(Settings.data.track))
 	stack = pages.duplicate()
 	_rebuild()
-	if notes.size(): toast("%s  ·  +%s" % [notes[0][0], Career.fmt(int(notes[0][1]))])
+	_tell(notes)
 
 
 func _show_loading(title: String) -> void:
@@ -1373,6 +1410,19 @@ func street_race(rid: String, level: int) -> void:
 	_loaded()
 
 
+## Carrera ilegal: la apuesta se paga al entrar
+func outlaw_race(rid: String, k: int) -> void:
+	var g := game as Roam
+	stack.clear()
+	_rebuild()
+	_show_loading(Outlaw.find(rid).name)
+	get_tree().paused = false
+	g.held = false
+	var ok := await g.start_outlaw(rid, k)
+	_loaded()
+	if not ok: toast("No se ha podido apostar")
+
+
 ## Fuera la pantalla de carga; si la sala se cerró mientras tanto, se atiende ahora
 func _loaded() -> void:
 	if _loading: _loading.queue_free()
@@ -1400,6 +1450,9 @@ func restart() -> void:
 	if game is Roam:
 		if game.session is MeetDrag:
 			meets.again()
+			return
+		if game.session is OutlawSession:      # otra apuesta, no la misma
+			go(outlaw.page_race.bind((game as Roam).race.id))
 			return
 		street_race((game as Roam).race.id, (game as Roam).race_level)
 		return
@@ -1443,7 +1496,13 @@ func quit_to_menu() -> void:
 		go(dealer.page_car.bind(trial_from))
 	else: go(page_home)
 	trial_from = ""
-	if notes.size(): toast("%s  ·  +%s" % [notes[0][0], Career.fmt(int(notes[0][1]))])
+	_tell(notes)
+
+
+## Lo que ha pasado al cerrar: un logro, un desafío… o que te han quitado el coche
+func _tell(notes: Array) -> void:
+	if notes.is_empty(): return
+	toast(("%s  ·  +%s" % [notes[0][0], Career.fmt(int(notes[0][1]))]) if int(notes[0][1]) > 0 else String(notes[0][0]))
 
 
 ## Cierra la sesión y devuelve los desafíos y logros que se hayan completado al sumar los kilómetros

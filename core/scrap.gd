@@ -1275,7 +1275,7 @@ static func _close(p: Dictionary, income: int) -> void:
 ## Matricula el coche restaurado: pasa a tu garaje como uno más
 static func cannot_register(p: Dictionary) -> String:
 	if not p.itv: return "Primero tiene que pasar la ITV"
-	if Career.garage().size() >= int(SaveGame.data.slots): return "Garaje lleno"
+	if Career.full(): return "Garaje lleno"
 	return ""
 
 

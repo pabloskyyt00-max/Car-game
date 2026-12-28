@@ -2,7 +2,7 @@
 
 Juego nativo hecho con **Godot 4.8** (GDScript, Vulkan/Metal, Jolt Physics). El mismo proyecto genera las tres versiones.
 
-## Estado: versión 0.18.0
+## Estado: versión 0.19.0
 
 | Fase | Contenido | Estado |
 |---|---|---|
@@ -23,6 +23,7 @@ Juego nativo hecho con **Godot 4.8** (GDScript, Vulkan/Metal, Jolt Physics). El 
 | — | Rally: 15 tramos (30 con los inversos) de tierra, asfalto y nieve, copiloto con voz, preparación de coches propios, modo carrera, patrocinios y equipo de hasta 4 amigos | Hecha |
 | 5 | Quedadas de coches en cinco sitios del mundo abierto, con temas que cambian: ficha de cada coche, capós que se abren, tratos con los dueños, concurso, piques de aceleración y voto entre amigos | Hecha |
 | 5 | Policía en el mundo abierto: patrullas, multas, persecuciones de cinco niveles, controles y pinchos | Hecha |
+| 5 | Carreras ilegales: diez rutas propias de noche y con tráfico, apuestas de 1.000 a 50.000 Cr, respeto por rangos, policía que a veces aparece, coche incautado y depósito municipal | Hecha |
 | 5 | Encargos por la ciudad: repartos, viajeros, traslados de coches y capturas | Hecha |
 | 6 | Subastas de coches con sala, público, subastador y rivales con su tope; también se vende en ellas | Hecha |
 | 9 | Pruebas de derrape: nueve trazados con cadena, multiplicador, zonas pintadas y juez | Hecha |

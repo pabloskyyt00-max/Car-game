@@ -1,4 +1,5 @@
-"""Recorridos de las carreras urbanas del mundo abierto: tools/gen_races.py [--mapa salida.png]
+"""Recorridos de las carreras urbanas del mundo abierto: tools/gen_races.py [id…] [--ilegales] [--mapa salida.png]
+Con --ilegales, las clandestinas: mismo formato, pero su índice es data/world/ilegales.json.
 Lee data/world/aldamar.json y escribe data/world/carreras.json (índice) y data/world/carreras/<id>.json (eje, anchura y trazada cada 3 m)."""
 import numpy as np, json, os, sys, heapq
 import scipy.sparse as sp
@@ -29,7 +30,19 @@ RACES=[
  ('duelo','Duelo de Peñalta','duel','V N c6_0 c6_8','c12_8',1,1,0,'Tú contra el más rápido de la comarca, del pueblo al mar.'),
  ('cuarto','Cuarto de milla','drag','rw_w rw_e','',1,1,1,'Cuatrocientos metros en la pista del aeródromo. Solo cuentan la salida y la tracción.'),
 ]
-TRAFFIC=dict(ensanche=.4,muelle=0,ronda=.5,poligono=0,gran=.8,travesia=.4,faro=.5,acantilados=.5,aguila=.4,descenso=.3,bosque=.5,relampago=.9,duelo=.5,cuarto=0)      # respecto al elegido al salir; 0, calles cortadas
+ILLEGAL=[
+ ('callejones','Los Callejones','loop','c1_1 c5_1 c5_3 c3_3 c3_5 c1_5','',2,4,1,'Seis esquinas entre bloques. Si aparece alguien por la bocacalle, tú verás.'),
+ ('manzanas','Ocho manzanas','loop','c7_5 c11_5 c11_7 c9_7 c9_6 c7_6','',3,4,1,'Vuelta corta detrás de los almacenes: se gana frenando tarde.'),
+ ('naves','Del polígono al mar','sprint','c15_6 c13_6 c13_5 c2_5 c2_7 c6_7 c6_8','c9_8',1,4,1,'De las naves a la avenida de la Costa, atravesando media ciudad dormida.'),
+ ('molino','La hora del Molino','sprint','c12_8 c12_4 c6_4 c6_0 N','V',1,5,1,'Cruza la ciudad entera y sube hasta la glorieta. Aquí hay sitio para correr y para que te vean.'),
+ ('faros','Puerto sin farolas','sprint','W mirador','V',1,4,1,'Horquillas cuesta arriba con tus faros y nada más.'),
+ ('caida','Caída a Peñalta','sprint','mirador V','N',1,4,1,'Del mirador al pueblo sin levantar el pie. Los quitamiedos ya saben cómo acaba.'),
+ ('contrabando','La ruta del contrabando','sprint','W #217+ c0_8 c6_8','c12_8',1,4,1,'La costa de noche, con el mar a la derecha y ninguna salida.'),
+ ('cabalgata','Cabalgata','sprint','W N E c12_4','c6_4',1,5,1,'Tres glorietas y toda la autovía a lo que dé el coche.'),
+ ('lobos','Noche de lobos','sprint','V #215- E','c12_4',1,4,1,'El bosque de Levante sin una sola luz.'),
+ ('caraacara','Cara a cara','duel','c12_0 c6_0 N','V',1,1,1,'Uno contra uno, de la punta de la ciudad al Molino. No se admiten testigos.'),
+]
+TRAFFIC=dict(callejones=.6,manzanas=.5,naves=.6,molino=.8,faros=.4,caida=.4,contrabando=.6,cabalgata=.9,lobos=.5,caraacara=.7,ensanche=.4,muelle=0,ronda=.5,poligono=0,gran=.8,travesia=.4,faro=.5,acantilados=.5,aguila=.4,descenso=.3,bosque=.5,relampago=.9,duelo=.5,cuarto=0)      # respecto al elegido al salir; 0, calles cortadas
 def node_edge(v): return (int(W[v][0]),float(W[v][1])) if v not in NODE else None
 def search(a,b):
     """Tramos entre dos puntos de paso (cruce o kilómetro de un tramo): [(tramo, desde, hasta)]"""
@@ -85,7 +98,7 @@ def join(P,H,Q,G,node):
     hi,ho=H[-1],G[0]; a,b=ho+4,hi+4; P,H=P[far(P)>a],H[far(P)>a]; Q,G=Q[far(Q)>b],G[far(Q)>b]; th=np.linspace(0,np.pi/2,12)
     M=c-d0*(a*(1-np.sin(th)))[:,None]+d1*(b*(1-np.cos(th)))[:,None]; M[:,1]=plane(M); return np.vstack([P,M]),np.r_[H,np.linspace(hi,ho,12)],Q,G
 def chain(via):
-    P=H=None; node=None
+    P=H=None; node=None; mid=False
     legs=[]; at=via[0]
     for b in via[1:]:
         if b[0]=='#': i=int(b[1:-1]); L=E[i]['S'][-1]; legs.append((i,0.,L) if b[-1]=='+' else (i,L,0.)); at=E[i]['b'] if b[-1]=='+' else E[i]['a']      # tramo obligado
@@ -94,8 +107,9 @@ def chain(via):
         if 1:
             Q,G=sample(i,s0,s1)
             if P is None: P,H=Q,G
+            elif mid: P,H=np.vstack([P,Q[1:]]),np.r_[H,G[1:]]                # el punto de paso está a media carretera (el mirador): se sigue por ella
             else: P,H,Q,G=join(P,H,Q,G,node); P,H=np.vstack([P,Q]),np.r_[H,G]
-            node=E[i]['b'] if s1>s0 else E[i]['a']
+            mid=.5<s1<E[i]['S'][-1]-.5; node=E[i]['b'] if s1>s0 else E[i]['a']
     return P,H,node
 def best_line(X,Z,rx,rz,lim,ds,loop):
     """Mínima curvatura entre los bordes: problema cuadrático con matriz de cinco diagonales, resuelto por direcciones alternas"""
@@ -146,8 +160,9 @@ def build(rid,name,kind,via,after,laps,riv,night,about):
     print(f'{rid:12s} {length:6.0f} m · carrera {D_*laps:6.0f} m · {ng:2d} controles · radio mín. eje {1/np.abs(curv).max():4.0f} trazada {r.min():4.0f} · media anchura {hw.min():.1f}-{hw.max():.1f} · pendiente {np.abs(np.gradient(Y)/ds).max()*100:.0f} %')
     return dict(id=rid,name=name,kind=kind,laps=laps,rivals=riv,night=night,traffic=TRAFFIC[rid],about=about,km=round(D_*laps/1000,2),pos=[round(float(a[st]),1) for a in (X,Y,Z)],yaw=round(float(np.arctan2(-tx[st],-tz[st])),3),
         path=[int(round(q)) for i in range(0,n,8) for q in (X[i],Z[i])])
-IDX=[build(*r) for r in RACES if len(sys.argv)<2 or sys.argv[1].startswith('--') or r[0] in sys.argv[1:]]
-if len(sys.argv)<2 or sys.argv[1].startswith('--'): json.dump(IDX,open(f'{ROOT}/data/world/carreras.json','w'),ensure_ascii=False,separators=(',',':'))
+BAD='--ilegales' in sys.argv; only=[a for k,a in enumerate(sys.argv[1:]) if not a.startswith('--') and sys.argv[k]!='--mapa']
+IDX=[build(*r) for r in (ILLEGAL if BAD else RACES) if not only or r[0] in only]
+if not only: json.dump(IDX,open(f"{ROOT}/data/world/{'ilegales' if BAD else 'carreras'}.json",'w'),ensure_ascii=False,separators=(',',':'))
 if '--mapa' in sys.argv:
     from PIL import Image, ImageDraw
     n=len(IDX); c=5; S=480; im=Image.new('RGB',(S*c,S*((n+c-1)//c)),(20,24,30)); dr=ImageDraw.Draw(im)

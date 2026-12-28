@@ -186,6 +186,7 @@ func obstacles(me: PoliceUnit) -> Array:
 		_obs = []
 		var p := player.global_position
 		for c in roam.traffic.cars: if c.global_position.distance_squared_to(p) < 160000.0: _obs.append(c)
+		_obs += roam.cars.filter(func(c: Car) -> bool: return c != player and c.driver_name != "Policía")      # los rivales de una carrera ilegal
 		for b in blocks: _obs += b.cars.filter(func(c: Variant) -> bool: return is_instance_valid(c))
 	return _obs + units.filter(func(u: PoliceUnit) -> bool: return u != me and u.ix < me.ix).map(func(u: PoliceUnit) -> Node3D: return u.car)
 var _obs_at := -1
@@ -299,6 +300,10 @@ func _ticket() -> void:
 	_end(75.0)
 
 
+## Multa por una carrera ilegal en la que no se quedan el coche
+func fine(k: int) -> int: return _pay(FINE[clampi(k, 0, 5)], "Multa de la policía")
+
+
 func _pay(n: int, what: String) -> int:
 	if roam.cfg.trial: return 0
 	n = mini(n, int(Career.free_money() * 0.3 / 10.0) * 10)
@@ -321,7 +326,7 @@ func _warm(k: float) -> void:
 func _chase(h: float, near: float) -> void:
 	_warm(h * (1.0 / 48.0 if heat < 3.0 else 1.0 / 70.0) * (1.25 if player.speed > 55.0 else 1.0))
 	if player.speed > 62.0 and near > 90.0: say("rapido")
-	if near > 1e8: lost += h
+	if near > 1e8 and (units.size() > 0 or time > 9.0): lost += h      # si aún no ha llegado nadie, no te han perdido: te están buscando el sitio
 	if lost > 3.5:
 		phase = SEARCH
 		_hid = 0.0
@@ -398,7 +403,7 @@ func _busted(left := false) -> void:
 	var k := level()
 	var s := st()
 	s.caught = int(s.caught) + 1
-	var info := {"level": k, "time": time, "top": top, "rammed": rammed, "why": why, "fine": _pay(FINE[k], "Multa de la policía")}
+	var info := {"level": k, "time": time, "top": top, "rammed": rammed, "why": why, "fine": 0 if roam.bet.size() else _pay(FINE[k], "Multa de la policía")}      # en una carrera ilegal lo decide el depósito
 	if left:
 		_end(0.0)
 		return
@@ -590,7 +595,7 @@ func _recycle(h: float) -> void:
 # --- Controles ---------------------------------------------------------------------------------------------------------------
 ## Coches cruzados en la carretera, con un hueco. A partir del nivel 4, el hueco lleva pinchos.
 func _road_block() -> bool:
-	if not roam.goals.on_road or blocks.size() > 0: return false
+	if not roam.goals.on_road or blocks.size() > 0 or roam.session: return false      # en plena carrera, no: se los comerían los rivales
 	var here: Array = roam.goals.here
 	var way := 1.0 if here[0].dir(here[1]).dot(-player.global_basis.z) >= 0.0 else -1.0
 	var at := net.behind(here[0], here[1], -way, _rng.randf_range(260.0, 330.0))      # «por detrás» del sentido contrario es por delante
@@ -612,17 +617,11 @@ func _road_block() -> bool:
 		var id: String = PATROLS[(i + _nums) % PATROLS.size()]
 		var lat := -side * (e.hw - room * (i + 0.5) / n)
 		var q := RoadNet.level(e, c + x * lat + d * (0.5 if i % 2 else -0.5))
-		var t := TrafficCar.new()
-		var sp := VehicleSpec.load_id(id)
-		_nums += 1
-		t.setup(sp, PoliceKit.look(_nums), net)
-		t.patrol = true
-		_dress(t)
+		var t := _still_car(id)
 		roam.add_child(t)
 		t.global_transform = Transform3D(Basis.looking_at(x * (1.0 if i % 2 else -1.0)).rotated(Vector3.UP, _rng.randf_range(-0.16, 0.16)), q)
 		t.reset_physics_interpolation()
 		t.crash(false)
-		(t.get_meta("kit") as PoliceKit).set_on(true)
 		b.cars.append(t)
 	if level() >= 4:
 		var sk := PoliceSpikes.new()
@@ -636,6 +635,25 @@ func _road_block() -> bool:
 	say("pinchos" if level() >= 4 and _rng.randf() < 0.5 else "control", true)
 	message.emit("Control en %d m" % (roundi(c.distance_to(player.global_position) / 10.0) * 10), "warn")
 	return true
+
+
+func _still_car(id: String) -> TrafficCar:
+	var t := TrafficCar.new()
+	_nums += 1
+	t.setup(VehicleSpec.load_id(id), PoliceKit.look(_nums), net)
+	t.patrol = true
+	_dress(t)
+	(t.get_meta("kit") as PoliceKit).set_on(true)
+	return t
+
+
+## Un coche patrulla parado con las luces puestas: quien lo pide lo coloca y lo retira
+func park() -> TrafficCar:
+	var l := PATROLS.filter(func(id: String) -> bool: return Packs.has(Packs.light(id)))
+	var t := _still_car(l[_rng.randi() % l.size()])
+	t.driving = false
+	t.freeze = true
+	return t
 
 
 func _blocks_step(h: float) -> void:
