@@ -59,6 +59,9 @@ class Person:
 	var fixed := false         # público de una carrera o de una quedada
 	var tag := 0               # 0 paseante, 1 carrera, 2 quedada
 	var joy := 0.0             # segundos que le quedan de entusiasmo
+	var hail := 0.0            # segundos que le quedan de saludar o de volverse a mirar
+	var to := Vector3.ZERO     # a quién
+	var waves := false
 	var grounded := true
 	var walk := Vector3.INF    # adonde va andando quien sube o baja de un coche
 
@@ -308,7 +311,7 @@ func _person() -> Person:
 
 
 func _cover(w: Person) -> void:
-	w.pose = 1 if rain > 0.12 and w.dry and (w.usual != 3 or w.look > 20.0) else (3 if w.joy > 0.0 else w.usual)
+	w.pose = 9 if w.hail > 0.0 and w.waves else 1 if rain > 0.12 and w.dry and (w.usual != 3 or w.look > 20.0) else (3 if w.joy > 0.0 else w.usual)
 
 
 func _seen(p: Vector3) -> bool:
@@ -390,6 +393,38 @@ func cheer(at: Vector3, r: float, secs: float) -> int:
 	return n
 
 
+## Un bocinazo: los de cerca se vuelven, alguno se lleva un susto y alguno saluda. El público de una quedada se anima.
+func hear(at: Vector3, _dir: Vector3) -> int:
+	var n := 0
+	for w in folk:
+		if w.talk != Vector3.INF or w.walk != Vector3.INF or w.pos.distance_squared_to(at) > 484.0: continue
+		n += 1
+		if w.fixed:
+			w.joy = maxf(w.joy, 2.5)
+			continue
+		var k := _rng.randf()
+		w.waves = k < 0.4
+		w.hail = _rng.randf_range(1.2, 2.4)
+		w.to = at
+	return n
+
+
+## Saludas con la mano: quien te tiene delante contesta. Devuelve a la persona más cercana que ha respondido.
+func greet(at: Vector3, dir: Vector3) -> Person:
+	var best: Person = null
+	var bd := 1e9
+	for w in folk:
+		var d := w.pos - at
+		if w.talk != Vector3.INF or w.walk != Vector3.INF or w.fixed or d.length() > 11.0 or d.normalized().dot(dir) < 0.2: continue
+		w.hail = _rng.randf_range(1.6, 2.6)
+		w.to = at
+		w.waves = _rng.randf() < 0.85
+		if w.waves and d.length() < bd:
+			bd = d.length()
+			best = w
+	return best
+
+
 ## Cierra (o vuelve a abrir) al paseo la manzana que contiene un punto
 func close(at: Vector2, on: bool) -> void:
 	for i in blocks.size():
@@ -440,6 +475,14 @@ func _live(w: Person, dt: float, cars: Array) -> void:
 		w.yaw = rotate_toward(w.yaw, atan2(-f.x, -f.z), dt * 5.0)
 		w.gait = move_toward(w.gait, 0.0, dt * 4.0)
 		w.phase = fposmod(w.phase + dt * 1.6, TAU)
+		return
+	if w.hail > 0.0 and w.fright <= 0.0:
+		w.hail -= dt
+		var f := w.to - w.pos
+		w.yaw = rotate_toward(w.yaw, atan2(-f.x, -f.z), dt * 7.0)
+		w.gait = move_toward(w.gait, 0.0, dt * 5.0)
+		w.phase = fposmod(w.phase + dt * 1.4, TAU)
+		_cover(w)
 		return
 	if w.walk != Vector3.INF:      # va hacia el coche, o sale de él: no se aparta
 		var to := w.walk - w.home

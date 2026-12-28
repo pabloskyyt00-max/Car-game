@@ -21,7 +21,7 @@ const ICE := {"iceServers": [{"urls": ["stun:stun.l.google.com:19302", "stun:stu
 const STAGGER := 6.0                              ## segundos entre salidas en un tramo
 const SILENCE := 25.0                             ## segundos sin noticias para dar a alguien por perdido
 
-const CARD := ["car", "look", "ix", "rcar", "rlook", "rloan"]      ## lo que cambia al elegir otro coche
+const CARD := ["car", "look", "ix", "rcar", "rlook", "rloan", "ava"]      ## lo que cambia al elegir otro coche
 
 var phase := Phase.OFF
 var code := ""
@@ -107,7 +107,7 @@ func in_game(id: int) -> bool:
 func card() -> Dictionary:
 	var a := Practice.ride(pick)
 	var b := Practice.ride(pick, String(room.stage))      # con qué correría un tramo
-	return {"name": clean_name(String(Settings.data.net_name)), "car": a.vehicle, "look": a.look, "ix": Engines.base(a.vehicle, Look.of(a.look).eng).index, "rcar": b.vehicle, "rlook": b.look, "rloan": b.loan}
+	return {"name": clean_name(String(Settings.data.net_name)), "car": a.vehicle, "look": a.look, "ix": Engines.base(a.vehicle, Look.of(a.look).eng).index, "rcar": b.vehicle, "rlook": b.look, "rloan": b.loan, "ava": Avatar.mine()}
 
 
 static func clean_name(t: String) -> String:
@@ -122,7 +122,7 @@ func _clean(d: Dictionary, id: int) -> Dictionary:
 	if not VehicleSpec.list_ids().has(car): car = Practice.BASIC
 	var rc := String(d.get("rcar", ""))
 	if not rc in RallyKit.eligible(): rc = Rally.SCHOOL
-	return {"id": id, "name": clean_name(String(d.get("name", ""))), "car": car, "look": _clean_look(d.get("look")), "ix": clampi(int(d.get("ix", 0)), 0, 999), "rcar": rc, "rlook": _clean_look(d.get("rlook")), "rloan": d.get("rloan") == true, "slot": 0, "game": 0, "ping": 0}
+	return {"id": id, "name": clean_name(String(d.get("name", ""))), "car": car, "look": _clean_look(d.get("look")), "ix": clampi(int(d.get("ix", 0)), 0, 999), "rcar": rc, "rlook": _clean_look(d.get("rlook")), "rloan": d.get("rloan") == true, "ava": Avatar.checked(d.get("ava")), "slot": 0, "game": 0, "ping": 0}
 
 
 static func _clean_look(raw: Variant) -> Dictionary:

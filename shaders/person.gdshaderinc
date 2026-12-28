@@ -1,7 +1,7 @@
 // Peatones: la postura y el paso, comunes a la malla de lejos y a la de cerca (HI).
 // Peatones: una malla por tipo, instanciada. UV = (miembro, prenda). INSTANCE_CUSTOM = (fase del paso, marcha 0-2, colores, postura).
 // Miembros: 0 tronco, 1-2 pierna izquierda (muslo, pantorrilla), 3-4 derecha, 5-6 brazo izquierdo, 7-8 derecho, 9 paraguas, 10 cabeza.
-// Posturas: 0 normal, 1 paraguas, 2 mirando el móvil, 3 animando, 4 sentado, 5 sentado con el brazo en alto, 6 sentado aplaudiendo, 7 de pie al teléfono, 8 de pie con el brazo en alto.
+// Posturas: 0 normal, 1 paraguas, 2 mirando el móvil, 3 animando, 4 sentado, 5 sentado con el brazo en alto, 6 sentado aplaudiendo, 7 de pie al teléfono, 8 de pie con el brazo en alto, 9 saludando.
 // Prendas: 0 piel, 1 arriba, 2 pantalón, 3 pelo, 4 zapatos, 5 oscuro, 6 tela del paraguas.
 global uniform float wetness;
 uniform float shoulder = 0.2;      // media anchura de hombros de esta malla
@@ -85,6 +85,7 @@ void vertex() {
 		if ((pose == 5.0 || pose == 8.0) && side > 0.0) { up = 2.92 + 0.04 * sin(ph * 3.0); fl = 0.10; }
 		if (pose == 6.0) { up = 0.75; fl = 1.25; }
 		if (pose == 7.0 && side > 0.0) { up = 0.62; fl = 2.35; }
+		if (pose == 9.0 && side > 0.0) { up = 2.45; fl = 0.45; }
 #ifdef HI
 		{      // en el modelo los brazos van algo separados: primero se ponen a plomo
 			float a = -side * (0.454 - 0.05 * still - 0.03) * w1, c = cos(a), s = sin(a);
@@ -95,6 +96,7 @@ void vertex() {
 #endif
 		if (w2 > 0.0) turn(v, n, vec3(side * shoulder, 1.14, 0.0), fl * w2);
 		turn(v, n, vec3(side * shoulder, 1.435, 0.0), up * w1);
+		if (pose == 9.0 && side > 0.0) v.x += (0.10 + 0.20 * sin(ph * 6.0)) * smoothstep(1.62, 2.05, v.y);
 		if (pose == 6.0) v.x -= side * (0.10 + 0.07 * sin(ph * 4.0)) * smoothstep(0.10, 0.45, -v.z);
 	} else if (limb == 9.0) {
 		if (pose != 1.0) { v = vec3(0.0, 1.2, 0.0); }

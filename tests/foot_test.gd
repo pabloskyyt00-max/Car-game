@@ -224,3 +224,69 @@ func tactil() -> void:
 	send.call(3, t.center("use"), false)
 	await secs(3.0)
 	ok(f.state == OnFoot.CAR and not t.foot, "sube con el botón de usar")
+
+
+## El claxon: quien va delante se aparta, la gente se vuelve; y a pie, un saludo que contestan
+func claxon() -> void:
+	var p := g.player
+	await secs(3.0)
+	var t: TrafficCar = null
+	for i in 40:      # coloca tu coche detrás de alguien que circule
+		for c in g.traffic.cars: if c.driving and c.v > 5.0 and c.left() > 120.0: t = c
+		if t: break
+		await secs(1.0)
+	if t == null:
+		ok(false, "hay tráfico")
+		return
+	var at := t.global_transform.translated_local(Vector3(0, 0.3, 14.0))
+	p.place(at, t.v)
+	await secs(0.2)
+	var shy0 := t.shy
+	PlayerInput.horn_pressed.emit()
+	ok(g._more.toots == 1, "suena")
+	ok(t.polite > 4.0, "quien va delante lo oye")
+	PlayerInput.horn_pressed.emit()
+	ok(g._more.toots == 1, "sin ráfagas")
+	await secs(2.0)
+	ok(t.shy > shy0 + 0.4, "y se aparta: %.2f" % t.shy)
+	await secs(4.0)
+	ok(t.polite <= 0.0 and t.shy_to == 0.0, "luego sigue como si nada")
+
+
+func saludo() -> void:
+	var f := g.foot
+	f.toggle()
+	await secs(1.2)
+	ok(f.state == OnFoot.WALK, "a pie")
+	var q: People.Person = null
+	for i in 60:
+		for x in g.people.folk: if not x.fixed and x.grounded and x.pos.distance_to(f.pos()) < 70.0: q = x
+		if q: break
+		await secs(0.5)
+	if q == null:
+		ok(false, "hay gente")
+		return
+	var said := []
+	g.street.said.connect(func(a: String, b: String) -> void: said.append([a, b]))
+	for k in 6:      # alguno puede no ver el saludo
+		var d := Vector3(-sin(q.yaw), 0, -cos(q.yaw))
+		f.body.place(q.pos + d * 3.4 + Vector3(0, 0.15, 0), q.yaw + PI)
+		f.yaw = q.yaw + PI
+		await secs(0.3)
+		PlayerInput.horn_pressed.emit()
+		await secs(0.4)
+		if k == 0:
+			ok(f.body.pose == 9, "levantas la mano")
+			await shot("saludo")
+		if q.waves: break
+		await secs(3.0)
+	ok(q.hail > 0.0 and q.pose == 9, "contesta con la mano")
+	var to := f.pos() - q.pos
+	await secs(0.6)
+	ok(absf(wrapf(q.yaw - atan2(-to.x, -to.z), -PI, PI)) < 0.3, "y te mira")
+	await shot("saludo2")
+	ok(said.size() > 0 and String(said[0][1]) in StreetLife.HI, "y con palabras: %s" % [said])
+	await secs(2.5)
+	ok(f.body.pose == 0 and q.pose != 9, "y cada uno a lo suyo")
+	var n: int = g.people.hear(q.pos, Vector3.FORWARD)
+	ok(n >= 1 and q.hail > 0.0, "a un bocinazo se vuelven %d" % n)

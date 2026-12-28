@@ -38,6 +38,8 @@ var held := false            ## menú abierto en una partida en red: el mundo si
 var mates := {}              ## id -> coche de otra persona
 var _seen := {}
 var _send_n := 0
+var _more := {"toots": 0, "hits": 0}      ## lo que se cuenta de mí a los demás, además del coche
+var _toot_t := 0.0
 var mirror: LiveMirror
 var replay: Replay           ## graba la partida y la vuelve a poner
 var talker: Codriver         ## voz del copiloto en los tramos de rally
@@ -174,6 +176,7 @@ func build(c: Dictionary) -> void:
 	PlayerInput.pause_pressed.connect(func() -> void: pause_requested.emit())
 	PlayerInput.reset_pressed.connect(_on_reset)
 	PlayerInput.lights_pressed.connect(_on_lights)
+	PlayerInput.horn_pressed.connect(_on_horn)
 	Settings.changed.connect(apply_settings)
 	if cfg.get("skill", "") != "":
 		skill = DriftRun.new() if Skill.by_id(cfg.skill).kind == "chain" else Skill.new()
@@ -235,6 +238,7 @@ func _net_cars(tune: Dictionary) -> void:
 			var q: Dictionary = Net.ride(id)
 			c = RemoteCar.make(q, bool(cfg.contact) and not cfg.has("stage"))
 			mates[id] = c
+			c.tooted.connect(toot.bind(c))
 			sum += c.spec.index
 		else: continue
 		loading.emit("Colocando los coches", 0.90)
@@ -277,6 +281,7 @@ func _net_enter(id: int) -> void:
 	if mates.has(id) or not Net.in_game(id) or not is_inside_tree(): return
 	var c := RemoteCar.make(Net.ride(id), bool(cfg.contact))
 	mates[id] = c
+	c.tooted.connect(toot.bind(c))
 	(session as NetSession).join(id, c)
 	cars.append(c)
 	add_child(c)
@@ -295,7 +300,7 @@ func _net_drop(id: int) -> void:
 ## Manda mi estado 20 veces por segundo y decide con quién se puede chocar
 func _net_step() -> void:
 	_send_n += 1
-	if _send_n % 6 == 0: Net.send_state(RemoteCar.pack(player, Net.tick()))
+	if _send_n % 6 == 0: Net.send_state(RemoteCar.pack(player, Net.tick(), _more))
 	if _send_n % 8 == 0: for id in mates: mates[id].settle(player)
 
 
@@ -582,6 +587,28 @@ func _on_reset() -> void:
 	else: session.reset_to_track(player)
 	_net_jumped()
 	rig.follow_reset()
+
+
+## El claxon: lo oye todo el mundo, también los amigos en línea
+func _on_horn() -> void:
+	if stopped() or _more.has("foot") or Time.get_ticks_msec() * 0.001 - _toot_t < 0.45: return
+	_toot_t = Time.get_ticks_msec() * 0.001
+	_more.toots += 1
+	toot(player)
+
+
+## Cada coche con su voz: agudo el pequeño, grave el camión
+func toot(c: Car) -> void:
+	var p := AudioStreamPlayer3D.new()
+	p.stream = load(CarAudio.D + "horn.wav")
+	p.bus = "Efectos"
+	p.unit_size = 12.0
+	p.max_distance = 260.0
+	p.pitch_scale = clampf(1.26 - (c.spec.mass - 700.0) / 3400.0, 0.72, 1.24) + float(hash(c.spec.id) % 7 - 3) * 0.012
+	c.add_child(p)
+	p.position = Vector3(0, 0.5, float(c.spec.vis.z_front) * 0.8)
+	p.finished.connect(p.queue_free)
+	p.play()
 
 
 func _on_lights() -> void:

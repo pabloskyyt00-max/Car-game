@@ -21,6 +21,7 @@ func _ready() -> void:
 		var q := a.split("=", true, 1)
 		arg[q[0]] = q[1] if q.size() > 1 else ""
 	Settings.data.net_name = arg.nombre
+	if arg.get("prueba", "") == "andar": SaveGame.data.avatar = {"body": 3, "top": 5}
 	Net.lag = float(arg.get("lag", "0"))
 	Net.loss = float(arg.get("perdida", "0"))
 	if arg.has("registro"): log_ = FileAccess.open(arg.registro, FileAccess.WRITE)
@@ -474,3 +475,54 @@ func _press_pause(t: String) -> void:
 	m.pause()
 	for i in 3: await get_tree().process_frame
 	ok(_press(t), "pausa: " + t)
+
+
+## Uno se baja del coche y anda: los demás le ven a pie, saludando, y oyen su claxon
+func _andar() -> void:
+	if Net.is_host():
+		Net.set_room("mode", 0)
+		Net.set_room("start", 1)
+		_press("Empezar")
+	ok(await until(func() -> bool: return m.game != null and m.game.ready_to_run, 60.0), "paseo cargado")
+	var g: Roam = m.game
+	if g == null: return
+	ok(await until(func() -> bool: return g.mates.size() == int(arg.gente) - 1, 30.0), "veo a %d" % g.mates.size())
+	if g.mates.is_empty(): return
+	var c: RemoteCar = g.mates.values()[0]
+	if Net.is_host():
+		var heard := [0]
+		c.tooted.connect(func() -> void: heard[0] += 1)
+		ok(await until(func() -> bool: return heard[0] > 0, 25.0), "oigo su claxon")
+		ok(await until(func() -> bool: return c.on_foot, 20.0), "le veo a pie")
+		var from := c.spot()
+		ok(c.walker.visible and c.asleep, "con cuerpo, y su coche parado")
+		ok(int(c._me.top) == 5 and int(c._me.body) == 3, "con su ropa: %s" % c._me)
+		ok(await until(func() -> bool: return c.spot().distance_to(from) > 9.0, 12.0), "anda: %.1f m, marcha %.2f" % [c.spot().distance_to(from), c._gait])
+		ok(c._fp.distance_to(c.spot()) < 0.8, "sin saltos: a %.2f m de su último dato" % c._fp.distance_to(c.spot()))
+		ok(await until(func() -> bool: return c._posture == 9, 10.0), "me saluda")
+		ok(g.mate_dots().any(func(d: Array) -> bool: return (d[0] as Vector2).distance_to(Vector2(c.spot().x, c.spot().z)) < 0.5), "en el mapa sale donde está")
+		ok(await until(func() -> bool: return not c.on_foot, 25.0), "se sube al coche")
+		ok(not c.asleep and not c.walker.visible and c.spot() == c.global_position, "y vuelve a ser su coche")
+		await get_tree().create_timer(2.0).timeout
+		Net.leave()
+		return
+	await get_tree().create_timer(4.0).timeout
+	for i in 3:
+		PlayerInput.horn_pressed.emit()
+		await get_tree().create_timer(0.7).timeout
+	g.foot.toggle()
+	ok(await until(func() -> bool: return g.foot.state == OnFoot.WALK, 5.0), "abajo")
+	var out := g.foot.body.global_position - g.player.global_position
+	out.y = 0.0
+	g.foot.pilot = {"want": Vector2(-g.player.global_basis.z.x, -g.player.global_basis.z.z).normalized()}
+	await get_tree().create_timer(9.0).timeout
+	g.foot.pilot = {}
+	PlayerInput.horn_pressed.emit()
+	await get_tree().create_timer(3.0).timeout
+	g.foot.bring_car()
+	await get_tree().create_timer(1.0).timeout
+	g.foot.body.place(g.player.to_global(Vector3(-1.9, 0.3, 0)), 0.0)
+	await get_tree().create_timer(0.5).timeout
+	g.foot.toggle()
+	ok(await until(func() -> bool: return g.foot.state == OnFoot.CAR, 6.0), "arriba")
+	await until(func() -> bool: return not Net.active(), 20.0)

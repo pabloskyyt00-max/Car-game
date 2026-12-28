@@ -45,6 +45,7 @@ var photo := PhotoPage.new(self)
 var replays := ReplayPage.new(self)
 var meets := MeetPages.new(self)
 var talk := TalkPages.new(self)
+var avatar := AvatarPage.new(self)
 var jobs := JobPages.new(self)
 var pad: PadNav
 var _focus := {}                 ## página -> qué botón tenía elegido, para volver a él
@@ -739,6 +740,7 @@ func _process(dt: float) -> void:
 	replays.tick(dt)
 	meets.tick(dt)
 	talk.tick()
+	avatar.tick()
 	roam.tick()
 	vinyls.tick(dt)
 	times.tick()
@@ -1318,6 +1320,14 @@ func _tab_controls(c: Container) -> void:
 	c.add_child(Kit.row("Precisión en el centro", Kit.slider(float(Settings.data.steer_curve), 1.0, 2.5, 0.05, func(x: float) -> String: return "%.2f" % x, func(x: float) -> void: Settings.setv("steer_curve", x)), "1 es lineal. Más alto, más fino en las rectas."))
 	_s_pct(c, "Vibración", "rumble", 0.0, 1.0)
 	_s_toggle(c, "Mirar alrededor con la palanca derecha", "pad_look")
+	_gap(c, 8)
+	c.add_child(Kit.label("A pie", 28, Kit.TXT, "Black"))
+	c.add_child(Kit.row("Cámara al andar", Kit.option(OnFoot.VIEWS, int(Settings.data.foot_view), func(i: int) -> void:
+		Settings.setv("foot_view", i)
+		if game is Roam: (game as Roam).foot.view_now = i)))
+	_s_pct(c, "Sensibilidad al mirar", "foot_sens", 0.3, 2.5)
+	_s_toggle(c, "Invertir arriba y abajo", "foot_invert")
+	_gap(c, 8)
 	c.add_child(Kit.row("Símbolos de los botones", Kit.option(["Automáticos", "Xbox", "PlayStation", "Nintendo"], int(Settings.data.pad_icons), func(i: int) -> void:
 		Settings.setv("pad_icons", i)
 		_rebuild.call_deferred())))

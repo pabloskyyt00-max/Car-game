@@ -98,6 +98,8 @@ var _stance := 0
 
 
 var stand: Node3D            ## motor suelto en su soporte
+var person: MultiMeshInstance3D      ## tu personaje, cuando se viste
+var _ph := 0.0
 var _eng := ""
 var _look_at := Vector3.ZERO      ## centro del motor cuando el capó está levantado
 var _near := 0.0             ## 0: el coche entero; 1: encima del motor
@@ -135,11 +137,37 @@ func _put_away() -> void:
 		stand.queue_free()
 		stand = null
 		_eng = ""
+	if person:
+		person.queue_free()
+		person = null
 	if car == null: return
 	car.visible = true
 	if _lamp: _lamp.visible = false
 	var k := HoodKit.on(visual)
 	if k: k.drop()
+
+
+## Tu personaje, en el sitio del coche
+func show_person(a: Dictionary) -> void:
+	if person:
+		Avatar.dress(person, a)
+		return
+	_put_away()
+	car.visible = false
+	person = Avatar.figure(a)
+	add_child(person)
+	for q in [[Vector3(-1.5, 2.3, -2.3), 3.0, Color(1.0, 0.95, 0.88)], [Vector3(1.9, 1.5, -1.6), 1.1, Color(0.75, 0.85, 1.0)]]:
+		var l := OmniLight3D.new()
+		l.omni_range = 6.0
+		l.light_energy = q[1]
+		l.light_color = q[2]
+		l.shadow_enabled = false
+		l.position = q[0]
+		person.add_child(l)
+	yaw = 0.35
+	pitch = 0.06
+	_yaw_v = 0.0
+	_idle = -30.0
 
 
 ## Levanta el capó del coche expuesto con el motor de esa ficha dentro
@@ -244,10 +272,13 @@ func _process(dt: float) -> void:
 	_shift = lerpf(_shift, shift, 1.0 - exp(-dt * 7.0))
 	_back = lerpf(_back, back, 1.0 - exp(-dt * 7.0))
 	_near = lerpf(_near, 1.0 if _lamp and _lamp.visible and stand == null else 0.0, 1.0 - exp(-dt * 4.0))
-	var away := dist * (0.30 if stand else lerpf(1.0, 0.56, _near)) * _back
+	if person:
+		_ph = fposmod(_ph + dt * 1.4, TAU)
+		Avatar.pose(person, _ph, 0.0, 0)
+	var away := dist * (0.30 if stand else 0.52 if person else lerpf(1.0, 0.56, _near)) * _back
 	var o := Vector3(sin(yaw) * cos(pitch), sin(pitch), -cos(yaw) * cos(pitch)) * away
-	var t := Vector3(0, 0.60, 0) if stand else Vector3(0, car.spec.dimensions.y * 0.48, (float(car.spec.vis.z_front) + float(car.spec.vis.z_rear)) * 0.5)
-	if stand == null: t = t.lerp(_look_at, _near * 0.85)
+	var t := Vector3(0, 0.60, 0) if stand else Vector3(0, 0.90, 0) if person else Vector3(0, car.spec.dimensions.y * 0.48, (float(car.spec.vis.z_front) + float(car.spec.vis.z_rear)) * 0.5)
+	if stand == null and person == null: t = t.lerp(_look_at, _near * 0.85)
 	cam.position = t + o
 	cam.look_at(t, Vector3.UP)
 	cam.h_offset = -_shift * away * 0.62

@@ -83,7 +83,7 @@ func _net_state() -> Array:
 
 
 func _state() -> int:
-	return hash([_net_state(), _vinyl_state(), m.replays._ask, ReplayStore.count(), var_to_str([SaveGame.data.rally, SaveGame.data.sponsors, SaveGame.data.team, SaveGame.data.engines, SaveGame.data.business, m.business.tab]), m.engines.fam, m.engines.in_car, _demo(), [m.rally.tab, m.rally.diff, m.rally.weather, m.rally.hour, m.rally.back_way, m.sponsors.slot, m.practice.o, m.roam._meet, m.practice.place, m.practice.track, m.practice.back_way, m.practice.now, m.team._c1, m.team._c2, m.team._gift, Team.busy, Team.seen, Net.phase, m.show3d.shown if m.show3d else "", Net.pick], PlayerInput.capture.is_valid(), Cloud.state, Cloud.note, var_to_str(Settings.data), var_to_str([SaveGame.data.money, SaveGame.data.garage, SaveGame.data.current, SaveGame.data.slots, SaveGame.data.challenges, SaveGame.data.licences, SaveGame.data.id, SaveGame.data.cups]), m.cups.tab, m.cups.level, m.garage.sel, m.garage.tab, m.custom.tab, var_to_str(m.custom.draft), m.career.tab, m.dealer.sel, m.dealer.paint, m.dealer.sort, var_to_str([m.dealer.flt, m.dealer.cmp]), m.show3d.visual.paint_mat.get_shader_parameter("color") if m.show3d else null, m.stack.map(func(c: Callable) -> String: return str(c.get_method(), c.get_bound_arguments())), m._tab, var_to_str(m._last_cfg), m.game != null, get_tree().paused, Net.phase, var_to_str([Net.room, Net.running, Net.players.keys()]), m._toast.get_instance_id() if is_instance_valid(m._toast) else 0, _work_state()])
+	return hash([_net_state(), _vinyl_state(), m.replays._ask, ReplayStore.count(), var_to_str([SaveGame.data.rally, SaveGame.data.sponsors, SaveGame.data.team, SaveGame.data.engines, SaveGame.data.business, m.business.tab, SaveGame.data.get("avatar")]), m.engines.fam, m.engines.in_car, _demo(), [m.rally.tab, m.rally.diff, m.rally.weather, m.rally.hour, m.rally.back_way, m.sponsors.slot, m.practice.o, m.roam._meet, m.practice.place, m.practice.track, m.practice.back_way, m.practice.now, m.team._c1, m.team._c2, m.team._gift, Team.busy, Team.seen, Net.phase, m.show3d.shown if m.show3d else "", Net.pick], PlayerInput.capture.is_valid(), Cloud.state, Cloud.note, var_to_str(Settings.data), var_to_str([SaveGame.data.money, SaveGame.data.garage, SaveGame.data.current, SaveGame.data.slots, SaveGame.data.challenges, SaveGame.data.licences, SaveGame.data.id, SaveGame.data.cups]), m.cups.tab, m.cups.level, m.garage.sel, m.garage.tab, m.custom.tab, var_to_str(m.custom.draft), m.career.tab, m.dealer.sel, m.dealer.paint, m.dealer.sort, var_to_str([m.dealer.flt, m.dealer.cmp]), m.show3d.visual.paint_mat.get_shader_parameter("color") if m.show3d else null, m.stack.map(func(c: Callable) -> String: return str(c.get_method(), c.get_bound_arguments())), m._tab, var_to_str(m._last_cfg), m.game != null, get_tree().paused, Net.phase, var_to_str([Net.room, Net.running, Net.players.keys()]), m._toast.get_instance_id() if is_instance_valid(m._toast) else 0, _work_state()])
 
 
 ## El acelerón de muestra que esté sonando
@@ -816,6 +816,7 @@ func _press_all() -> void:
 	await _page("contrarreloj", _open(m.page_setup.bind(RaceSession.Mode.TIME_TRIAL)))
 	await _page("circuitos", _open(m.circuits.page))
 	await _page("mundo abierto", _open(m.roam.page_setup))
+	await _page("personaje", _open(m.avatar.page))
 	await _page("multijugador", _room("red"))
 	for k in ["conectando", "sala", "salapaseo", "salainvitado", "salaenmarcha", "salatramo", "salaentreno", "salaentrenando"]: await _page(k, _room(k))
 	Net.leave()
@@ -1888,7 +1889,7 @@ func _photos(dir: String, a: PackedStringArray) -> void:
 		var k := a.find("menus")
 		var want := a[k + 1].split(",") if a.size() > k + 1 and not a[k + 1].begins_with("-") else PackedStringArray()
 		_seed()
-		var pages := {"nuevo": m.page_home, "inicio": m.page_home, "carrera": m.page_setup.bind(RaceSession.Mode.RACE), "crono": m.page_setup.bind(RaceSession.Mode.TIME_TRIAL), "mundo": m.roam.page_setup, "ajustes": m.page_settings, "ediciones": m.page_editions, "estreno": m.page_editions, "circuitos": m.circuits.page,
+		var pages := {"nuevo": m.page_home, "inicio": m.page_home, "carrera": m.page_setup.bind(RaceSession.Mode.RACE), "crono": m.page_setup.bind(RaceSession.Mode.TIME_TRIAL), "mundo": m.roam.page_setup, "personaje": m.avatar.page, "ajustes": m.page_settings, "ediciones": m.page_editions, "estreno": m.page_editions, "circuitos": m.circuits.page,
 			"concesionario": m.dealer.page_dealer, "filtros": m.dealer.page_filters, "ficha": m.dealer.page_car.bind("kessin_540"), "comparador": m.dealer.page_compare, "compra": m.dealer.page_buy.bind("hoshiro_kanna"),
 			"garaje": m.garage.page_garage, "taller0": m.garage.page_workshop.bind(1), "taller1": m.garage.page_workshop.bind(1), "taller2": m.garage.page_workshop.bind(1), "taller3": m.garage.page_workshop.bind(1), "taller4": m.garage.page_workshop.bind(1), "color0": m.custom.page.bind(1), "color1": m.custom.page.bind(1), "color2": m.custom.page.bind(1), "color3": m.custom.page.bind(1), "color4": m.custom.page.bind(1), "venta": m.garage.page_sell.bind(1),
 			"progreso0": m.career.page_progress, "progreso1": m.career.page_progress, "progreso2": m.career.page_progress, "progreso4": m.career.page_progress,
@@ -3979,6 +3980,15 @@ func _talk_flow(what: String) -> void:
 			var w: People.Person = folk.call("consejo", 9)
 			w.who = {"shop": true, "who": "Olalla"}
 			s._greet(w, {})])
+		pages.append(["pausa", func() -> void:
+			m.talk.close()
+			m.pause()])
+		pages.append(["vestirse", func() -> void:
+			m.pause()
+			m.go(m.avatar.page)])
+		if what == "fotos": pages.append(["fotografía", func() -> void:
+			m.pause()
+			m.go(m.photo.page)])
 		pages.append(["banco", func() -> void:
 			g.foot.sit(g.foot.pos(), 0.0)
 			m.talk.enter({"kind": "bench"})])
@@ -4038,7 +4048,7 @@ func _talk_flow(what: String) -> void:
 		_ok("de vuelta en la carretera", g.session == null and m.stack.is_empty())
 		print("RESULTADO CHARLA recta: ", "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
 		return
-	var state := func() -> int: return hash([m.stack.map(func(c: Callable) -> String: return c.get_method()), m.talk._say, m.talk._fact.size(), m.talk.q.get("kind", ""), str(g.dest), s.bet.get("kind", ""), Career.money(), s.wake > 100.0, g.foot.state, roundi(g.atmo.hour * 4.0), g.held, g.jobs.phase, m.talk._busy, str(StreetTalk.state().cast)])
+	var state := func() -> int: return hash([m.stack.map(func(c: Callable) -> String: return c.get_method()), m.talk._say, m.talk._fact.size(), m.talk.q.get("kind", ""), str(g.dest), s.bet.get("kind", ""), Career.money(), s.wake > 100.0, g.foot.state, roundi(g.atmo.hour * 4.0), g.held, g.jobs.phase, m.talk._busy, str(StreetTalk.state().cast), str(SaveGame.data.get("avatar")), str(g.player.global_position.snappedf(1.0))])
 	var reset := func(p: Array) -> void:
 		await _wait(func() -> bool: return not m.talk._busy and not m._loading, 10.0)
 		if g.session: g.end_race()
@@ -4092,7 +4102,9 @@ func _talk_flow(what: String) -> void:
 				if nm == "": _ok("botón apagado sin motivo en " + p[0], false)
 				continue
 			var before: int = state.call()
-			c.pressed.emit()
+			if nm == "Salir al menú" or c is Button and _is_current(c, p[0]): continue      # salir se prueba en los demás recorridos
+			if c is OptionButton: c.item_selected.emit(1 - mini(1, c.selected))
+			else: c.pressed.emit()
 			for j in 3: await get_tree().process_frame
 			n += 1
 			if state.call() == before: _ok("sin efecto: %s / %s" % [p[0], nm], false)

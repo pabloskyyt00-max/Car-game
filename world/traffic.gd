@@ -165,6 +165,10 @@ func _physics_process(dt: float) -> void:
 			c.crashed += dt
 			continue
 		if (_tick + c.tag) % 12 == 0: _think(c, 12.0 * dt)
+		c.polite -= dt
+		if c.reply > 0.0:
+			c.reply -= dt
+			if c.reply <= 0.0: _honk(c, 0.6)
 		if c._near: c.advance(dt)
 		elif (_tick + c.tag) % 2 == 0: c.advance(dt * 2.0)
 	_horn_t = maxf(0.0, _horn_t - dt)
@@ -212,6 +216,9 @@ func _think(c: TrafficCar, dt: float) -> void:
 	if racing and _race_near(c):      # se aparta y levanta el pie
 		c.shy_to = 0.85
 		want *= 0.6
+	elif c.polite > 0.0:
+		c.shy_to = 0.85
+		want *= 0.72
 	if c.ended: want = minf(want, sqrt(3.0 * maxf(0.2, c.left() - 6.0)))
 	var a := 1.9 * (1.0 - pow(c.v / want, 4.0)) if c.v <= want else maxf(-4.0, (want - c.v) * 1.4)
 	var f := _ahead(c)
@@ -319,6 +326,20 @@ func _oncoming(c: TrafficCar, ctr: Vector3) -> bool:
 			if o[0] is TrafficCar and o[0].stops.size() > 0 and o[0].stops[0][4]: continue
 			return true
 	return false
+
+
+## Le pitan a quien va delante en el mismo sentido: se echa a un lado un momento. Alguno contesta.
+func hear(who: Node3D) -> int:
+	var f := -who.global_basis.z
+	var n := 0
+	for c in cars:
+		if not c.driving: continue
+		var d := c.global_position - who.global_position
+		if d.length_squared() > 2500.0 or d.dot(f) < 2.0 or c.forward().dot(f) < 0.6 or absf(d.dot(f.cross(Vector3.UP))) > 5.0: continue
+		c.polite = 4.5
+		if _rng.randf() < 0.25: c.reply = _rng.randf_range(0.5, 1.3)
+		n += 1
+	return n
 
 
 func _honk(c: TrafficCar, wait: float) -> void:

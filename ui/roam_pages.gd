@@ -43,6 +43,7 @@ func page_setup() -> void:
 	var has_pos: bool = Goals.state().pos.size() == 4
 	if not has_pos and int(d.free_start) < 0: d.free_start = 0
 	c.add_child(Kit.button(SeasonPages.label(), m.go.bind(m.seasons.page_week), 25))
+	c.add_child(Kit.button("Tu personaje", m.go.bind(m.avatar.page), 25))
 	c.add_child(Kit.row("Empezar en", Kit.option((["Donde lo dejaste"] if has_pos else []) + names, int(d.free_start) + (1 if has_pos else 0), func(i: int) -> void: Settings.data.free_start = i - (1 if has_pos else 0))))
 	var now := Meets.open_at(Meets.edition(), Meets.fame_level())
 	if not now.any(func(o: Dictionary) -> bool: return o.place == _meet): _meet = -1
@@ -71,7 +72,7 @@ func page_setup() -> void:
 		m.start(cfg), 30, true)
 	go.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(go)
-	if m.show3d and not car.is_empty(): m.show3d.show_current()
+	if m.show3d: m.show3d.show_current()
 
 
 ## Cómo se sale a la carretera con lo que hay elegido
@@ -87,6 +88,12 @@ func page_pause() -> void:
 	m._dim()
 	var l: Array[Control] = []
 	if g.session == null: l.append(Kit.button("Mapa", m.go.bind(page_map), 32))
+	if g.foot.on:
+		l.append(Kit.button("Tu personaje", m.go.bind(m.avatar.page), 32))
+		l.append(Kit.button("Traer el coche", func() -> void:
+			var ok := g.foot.bring_car()
+			m.resume()
+			g.hud.show_message("Tu coche te espera al lado" if ok else "Aquí no llega el coche: acércate a una calle", "info"), 32))
 	if g.session == null and not g.online: l.append(Kit.button("Retos de la semana", m.go.bind(m.seasons.page_week), 32))
 	if g.session == null and g.jobs: l.append(Kit.button("Encargo en marcha" if g.jobs.on() else "Encargos", m.go.bind(m.jobs.page_board), 32))
 	if g.wanted(): l.append(Kit.button("Entregarte a la policía", surrender, 32))

@@ -37,6 +37,7 @@ var _glass: Node3D                     ## el catalejo por el que se mira
 var zoom := 14.0
 var _wide := false
 var _bob := 0.0
+var _wave := 0.0
 var walked := 0.0                      ## segundos a pie en esta salida (para la ayuda)
 
 var on: bool:
@@ -136,6 +137,7 @@ func leave() -> void:
 	_dry = _seat.at
 	_noise("puerta_abre", _seat.at)
 	c.asleep = true
+	roam._more.foot = body
 	walked = minf(walked, 9.0) if walked > 0.0 else 0.0
 	roam.goals.pause(true)
 	_center(body)
@@ -167,6 +169,7 @@ func home() -> void:
 	if lamp: lamp.visible = false
 	var c := roam.player
 	c.asleep = false
+	roam._more.erase("foot")
 	roam.goals.pause(roam.session != null)
 	_center(null)
 	_grab(false)
@@ -261,6 +264,11 @@ func _physics_process(dt: float) -> void:
 			elif _wish().length() > 0.4 or body.hop or pilot.get("hop", false): stand_up()
 		TALK: body.still = true
 	if state == CAR: return
+	if _wave > 0.0:
+		_wave -= dt
+		if state == WALK: body.pose = 9 if _wave > 0.0 else 0
+		elif state == SIT and _glass == null: body.pose = 5 if _wave > 0.0 else 4
+		else: _wave = 0.0
 	_scan -= dt
 	if _scan <= 0.0:
 		_scan = 0.12
@@ -440,6 +448,14 @@ func end_talk() -> void:
 	_from = roam.rig.cam.global_transform
 	_blend = 0.0
 	body.still = false
+
+
+## Saludar con la mano. Quien te ve, contesta.
+func wave() -> void:
+	if not state in [WALK, SIT] or _glass or _wave > 0.0: return
+	_wave = 1.9
+	if state == WALK and body.pace() < 0.3: body.yaw = yaw if view_now < 2 else body.yaw
+	if roam.street: roam.street.hail(pos(), Vector3(-sin(yaw), 0, -cos(yaw)))
 
 
 ## El botón de saltar de la pantalla

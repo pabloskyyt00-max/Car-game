@@ -63,6 +63,8 @@ func cars() -> Array:
 	var g: Game = m.game
 	if g.replay.on: return ([g.replay.who] + g.replay.cast().filter(func(n: int) -> bool: return n != g.replay.who)).map(func(n: int) -> Node3D: return g.replay.car_of(n)).slice(0, 12)
 	var l: Array = [g.player]
+	var me: Node3D = (g as Roam).foot.body if g is Roam and (g as Roam).foot.on else null
+	if me: l.push_front(me)
 	var near: Array = (g.session.cars.duplicate() if g.session else []) + (g.mates.values() if "mates" in g else [])
 	near = near.filter(func(c: Node3D) -> bool: return c != g.player and is_instance_valid(c) and c.visible and c.global_position.distance_to(g.player.global_position) < 250.0)
 	near.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.global_position.distance_squared_to(g.player.global_position) < b.global_position.distance_squared_to(g.player.global_position))
@@ -143,8 +145,8 @@ func _place() -> void:
 	who = clampi(who, 0, l.size() - 1)
 	var c: Node3D = l[who]
 	var x := c.get_global_transform_interpolated()
-	var t := x.origin + Vector3(0, 0.62, 0) + off
-	var a := atan2(x.basis.z.x, x.basis.z.z) + yaw
+	var t := x.origin + Vector3(0, 1.0 if c is Walker else 0.62, 0) + off
+	var a := (atan2(x.basis.z.x, x.basis.z.z) if not c is Walker else (c as Walker).yaw + PI) + yaw
 	var p := t + Vector3(sin(a) * cos(pitch), sin(pitch), cos(a) * cos(pitch)) * dist
 	# Ni bajo tierra ni al otro lado de una pared
 	var sp := cam.get_world_3d().direct_space_state
@@ -203,7 +205,7 @@ func page() -> void:
 	var v: VBoxContainer = m._panel(500, "Modo foto", "")
 	var c: VBoxContainer = m._scroll(v)
 	var l := cars()
-	if l.size() > 1: c.add_child(Kit.row("Coche", Kit.option(l.map(func(x: Node3D) -> String: return "El mío" if x == m.game.player else String(x.get("driver_name"))), who, func(i: int) -> void:
+	if l.size() > 1: c.add_child(Kit.row("Encuadrar", Kit.option(l.map(func(x: Node3D) -> String: return "Yo" if x is Walker else "El mío" if x == m.game.player else String(x.get("driver_name"))), who, func(i: int) -> void:
 		who = i
 		off = Vector3.ZERO, 230)))
 	_slide(c, "Zoom", 78.0 - fov, 0.0, 68.0, 1.0, func(x: float) -> String: return "%.0f mm" % (12.0 / tan(deg_to_rad((78.0 - x) * 0.5))), func(x: float) -> void: fov = 78.0 - x)
@@ -226,7 +228,7 @@ func page() -> void:
 	v.add_child(Kit.button("Quitar los controles", func() -> void:
 		_hidden = true
 		m._rebuild(), 24))
-	v.add_child(Kit.button("Seguir conduciendo" if direct else "Volver", leave, 24))
+	v.add_child(Kit.button(("Seguir andando" if m.game is Roam and (m.game as Roam).foot.on else "Seguir conduciendo") if direct else "Volver", leave, 24))
 
 
 func _slide(c: Container, t: String, val: float, lo: float, hi: float, step: float, fmt: Callable, cb: Callable) -> void:

@@ -252,6 +252,16 @@ func _hide_foe(f: Dictionary) -> void:
 	f.person = null
 
 
+const HI := ["¡Hola!", "¡Buenas!", "¡Eh, hola!", "¿Qué tal?", "¡Muy buenas!", "¡Buen paseo!"]
+## Saludas con la mano: quien te ve contesta
+func hail(at: Vector3, dir: Vector3) -> void:
+	var w := roam.people.greet(at, dir)
+	if w == null: return
+	if w.who.is_empty(): w.who = StreetTalk.person(hash([w.get_instance_id(), int(w.look), w.kind]))
+	await get_tree().create_timer(0.7, false).timeout
+	if roam.foot.on: said.emit(w.who.who, HI[_rng.randi() % HI.size()])
+
+
 ## Apoya un coche en sus cuatro ruedas
 func rest(c: Car, xf: Transform3D) -> Transform3D:
 	var p := []

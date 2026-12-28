@@ -156,6 +156,7 @@ func build(c: Dictionary) -> void:
 	PlayerInput.map_pressed.connect(func() -> void: map_requested.emit())
 	PlayerInput.reset_pressed.connect(_on_reset)
 	PlayerInput.lights_pressed.connect(_on_lights)
+	PlayerInput.horn_pressed.connect(_on_horn)
 	PlayerInput.exit_pressed.connect(func() -> void: if foot: foot.toggle())
 	Settings.changed.connect(apply_settings)
 	_set_lights(atmo.night > 0.3 or atmo.rain > 0.3)
@@ -196,6 +197,7 @@ func _net_enter(id: int) -> void:
 	if mates.has(id) or not Net.in_game(id) or not is_inside_tree(): return
 	var c := RemoteCar.make(Net.ride(id), bool(cfg.contact))
 	mates[id] = c
+	c.tooted.connect(toot.bind(c))
 	cars.append(c)
 	add_child(c)
 	fx.add_car(c)
@@ -204,7 +206,7 @@ func _net_enter(id: int) -> void:
 ## Hueco en la carretera justo detrás de otro jugador
 func pose_by(id: int) -> Transform3D:
 	var c: RemoteCar = mates[id]
-	var h := net.locate(c.global_position, 400.0)
+	var h := net.locate(c.spot(), 400.0)
 	if h.is_empty() or h[0].lanes.is_empty(): return c.global_transform.translated_local(Vector3(0, 0, 12))
 	var way := 1.0 if h[0].dir(h[1]).dot(-c.global_basis.z) >= 0.0 else -1.0
 	return net.behind(h[0], h[1], way, 14.0)
@@ -873,12 +875,25 @@ func mate_dots() -> Array:
 	if street: l += street.dots()
 	for id in mates:
 		var c: RemoteCar = mates[id]
-		if c.fresh < 6.0: l.append([Vector2(c.global_position.x, c.global_position.z), Color(0.35, 0.85, 1.0), c.driver_name])
+		if c.fresh < 6.0: l.append([Vector2(c.spot().x, c.spot().z), Color(0.35, 0.85, 1.0), c.driver_name])
 	return l
 
 
 func gps_ahead() -> PackedVector3Array:
 	return gps.slice(_gps_k) if gps.size() > 0 else gps
+
+
+## Al volante, el claxon: el tráfico se aparta y la gente se vuelve. A pie, un saludo.
+func _on_horn() -> void:
+	if stopped(): return
+	if foot.on:
+		foot.wave()
+		return
+	var n: int = _more.toots
+	super()
+	if n == int(_more.toots): return
+	traffic.hear(player)
+	if people: people.hear(player.global_position, -player.global_basis.z)
 
 
 func _on_camera() -> void:
