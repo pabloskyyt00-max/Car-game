@@ -199,7 +199,7 @@ func _think(c: TrafficCar, dt: float) -> void:
 	if c.left() < 110.0 and not c.ended: c.extend(_rng)
 	c.trim()
 	while c.stops.size() > 0 and float(c.stops[0][0]) < c.s + c.half_len - 1.5: c.stops.pop_front()
-	var want := maxf(2.0, c.limit_at(c.s + c.v * 0.6) * c.temper * (0.88 if world.wet > 0.4 else 1.0))
+	var want := maxf(2.0, c.limit_at(c.s + c.v * 0.6) * c.temper * (0.88 if world.wet > 0.4 else 1.0) * (1.0 - 0.38 * world.road_snow))
 	c.shy_to = 0.0
 	if racing and _race_near(c):      # se aparta y levanta el pie
 		c.shy_to = 0.85

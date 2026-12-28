@@ -15,6 +15,7 @@ uniform float dryness = 0.0;
 uniform float snow_line = 100000.0;
 varying vec3 wp;
 varying vec3 wn;
+#include "res://shaders/season.gdshaderinc"
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wn = NORMAL;
@@ -77,6 +78,20 @@ void fragment() {
 				n = vec3(0.5, 0.5, 1.0);
 			}
 		}
+	}
+	if (season.x + season.y + season.z + season.w > 0.5 && kind != 2) {
+		float l = dot(col, vec3(0.3, 0.6, 0.1));
+		if (kind < 4) {
+			col = mix(col, l * vec3(0.72, 1.24, 0.34), 0.40 * season.x);
+			col = mix(col, l * vec3(1.60, 1.24, 0.62), 0.55 * season.y);
+			col = mix(col, l * vec3(1.45, 1.12, 0.60), 0.40 * season.z);
+			if (season.x > 0.5) { vec4 fl = s_flowers(p, 0.30 * smoothstep(0.40, 0.60, mid.g * 0.6 + big.b * 0.5) * smoothstep(0.8, 2.5, UV2.x), dist); col = mix(col, fl.rgb, fl.a); }
+		}
+		if (season.z > 0.5) { vec4 lv = s_leaves(p, (kind < 4 ? 0.42 : 0.20) * smoothstep(0.30, 0.62, mid.g * 0.6 + big.r * 0.5), dist); col = mix(col, lv.rgb, lv.a); }
+		// junto a la calzada queda el cordón sucio de la quitanieves
+		float sn = season.w * (kind < 4 ? smoothstep(0.02, 0.30, 0.62 * mid.r + 0.5 * big.g) : smoothstep(0.34, 0.62, mid.r * 0.6 + big.g * 0.45 + 0.35 * snow_road));
+		vec3 sc = s_snow(big.r, mid.g) * (kind == 0 ? mix(vec3(0.52, 0.50, 0.48), vec3(1.0), smoothstep(0.2, 1.7, UV2.x + mid.b)) : vec3(1.0));
+		col = mix(col, sc, 0.94 * sn);
 	}
 	float w = smoothstep(0.1, 0.9, wetness);
 	col *= mix(1.0, 0.62, w);

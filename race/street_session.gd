@@ -126,7 +126,7 @@ static var PACE := {"v": 0.98, "p": 0.85, "a": 8.0, "b": 8.0}
 
 
 static func far_target(d: TrackData, c: Car, dr: AIDriver, s: float) -> float:
-	return d.sample(dr.prof, s) * sqrt(Surfaces.grip(0, c.wetness) * lerpf(1.0, c.spec.wet_factor, c.wetness)) * lerpf(0.84, 1.0, dr.skill) * float(PACE.v)
+	return d.sample(dr.prof, s) * sqrt(c.spec.road_k(c.wetness, c.snow_road)) * lerpf(0.84, 1.0, dr.skill) * float(PACE.v)
 
 
 static func far_speed(sp: VehicleSpec, v: float, tv: float, dt: float) -> float:
@@ -246,7 +246,7 @@ func _settle(res: Array) -> Dictionary:
 			for l in more: out.total += int(l[1])
 			out.xp += XP[level]
 			out.done = more + out.done
-		var a := Career.check_achievements()
+		var a := Weekly.hit("race", def.name, level + 1, player.spec) + Career.check_achievements()
 		for l in a: out.total += int(l[1])
 		out.done += a
 		out.level = Career.level()

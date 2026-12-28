@@ -605,6 +605,7 @@ func page_contest() -> void:
 	else: _style(c, Meets.score(me, o.theme), true)
 	v.add_child(Kit.guarded("Participar con tu %s" % roam().player.spec.model, "Trae un coche tuyo" if me.is_empty() else "", func() -> void:
 		_res = Meets.enter(o, meet.guests, me)
+		roam().goals.weekly("meet", "", int(int(_res.get("pos", 9)) < 3))
 		roam().people.cheer(meet.hub.origin, 60.0, 6.0)
 		m._rebuild(), 28))
 	v.add_child(Kit.button("Volver", m.back, 26))

@@ -9,6 +9,7 @@ uniform sampler2D tex_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform sampler2D ripples : filter_linear_mipmap, repeat_enable;
 varying vec3 wp;
+#include "res://shaders/season.gdshaderinc"
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 float band(float x, float a, float b, float aa) { return smoothstep(a - aa, a + aa, x) * (1.0 - smoothstep(b - aa, b + aa, x)); }
 float dash(float s, float on, float every, float aa) { return mix(band(mod(s, every), 0.0, on, aa), on / every, clamp(aa / every * 2.0, 0.0, 1.0)); }
@@ -56,6 +57,19 @@ void fragment() {
 	col *= mix(1.0, 0.46, film) * mix(1.0, 0.72, pud);
 	rough = mix(rough, mix(0.30, 0.05, pud), film);
 	nstr *= mix(1.0, mix(0.42, 0.03, pud), film) * (1.0 - 0.5 * paint);
+	if (season.z > 0.5 && dry > 0.5) {      // hojas arrinconadas por el paso de los coches
+		vec4 lv = s_leaves(p, 0.55 * smoothstep(hw - 2.6, hw + 0.2, a + (mid.r - 0.5) * 1.8) * step(0.5, t), -VERTEX.z);
+		col = mix(col, lv.rgb * mix(1.0, 0.6, film), lv.a);
+	}
+	if (season.w > 0.5 && dry > 0.5 && (t < 7.5 || t > 8.5)) {
+		float side = smoothstep(hw - 0.95, hw - 0.05, a + (mid.r - 0.5) * 1.5) * 0.9;
+		float lid = smoothstep(0.30, 0.62, snow_road * 1.15 + (mid.r - 0.5) * 0.45 + (big.g - 0.5) * 0.25 - wheel * 0.42 * (1.25 - snow_road)) * step(0.02, snow_road);
+		float sn = max(side, lid);
+		vec3 sc = s_snow(big.r, mid.g) * mix(vec3(0.72, 0.70, 0.68), vec3(1.0), max(snow_road, 0.25)) * (1.0 - 0.22 * wheel * lid);
+		col = mix(col, sc, sn);
+		rough = mix(rough, 0.80, sn);
+		nstr *= 1.0 - 0.5 * sn;
+	}
 	vec3 n = texture(tex_n, p * 0.42).xyz;
 	n.xy = (n.xy - 0.5) * nstr + 0.5;
 	if (rain > 0.02 && film > 0.2) {

@@ -46,7 +46,7 @@ func tick(dt: float) -> void:
 		car.input.handbrake = 1.0
 		car.input.steer = 0.0
 		return
-	grip = Surfaces.grip(0, t.wetness) * lerpf(1.0, 0.94, t.wetness)
+	grip = Surfaces.road(t.wetness, t.snow_road) * lerpf(1.0, 0.94, t.wetness)
 	super(dt)
 	far = far + dt if dist > 330.0 else 0.0
 	box = clampf(box + dt / 2.4, 0.0, 1.0) if absf(car.speed) < 2.6 and dist < 8.5 else maxf(0.0, box - dt * 0.5)

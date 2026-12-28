@@ -105,7 +105,7 @@ func _physics_process(dt: float) -> void:
 	_k += 1
 	_feats(1.0 / Tape.HZ)
 	var w := game.atmo
-	tape.add(clock, list, small, [w.hour, w.cover, w.dark, w.rain, w.fog, w.wetness, w.shelter])
+	tape.add(clock, list, small, [w.hour, w.cover, w.dark, w.rain, w.fog, w.wetness, w.shelter] + ([w.road_snow] if w.season == Season.WINTER else []))
 	if game.session and game.session.state == RaceSession.State.RUNNING and game.session.mode == RaceSession.Mode.RACE and _k % 6 == 0:
 		var p := game.session.position_of(game.player)
 		if _pos > 0 and p != _pos and game.session.clock > 3.0: tape.note(clock, "sube" if p < _pos else "baja", "Subes a %dº" % p if p < _pos else "Bajas a %dº" % p, _id(game.player), float(p))
@@ -179,7 +179,7 @@ func _freeze() -> void:
 	if g.ghost: g.ghost.visible = false
 	g.fx.clear()
 	var w := g.atmo
-	_sky0 = [w.hour, w.cover, w.dark, w.rain, w.fog, w.wetness, w.shelter]
+	_sky0 = [w.hour, w.cover, w.dark, w.rain, w.fog, w.wetness, w.shelter, w.road_snow]
 	w.set_process(false)
 	if alone:      # la cinta viene de un archivo: tu coche es el tuyo y los demás se hacen
 		for n in tape.actors: if tape.actors[n].me: _nodes[n] = g.player
@@ -325,6 +325,7 @@ func _paint(s: Array) -> void:
 	var w := game.atmo
 	w.hour = s[0]; w.cover = s[1]; w.dark = s[2]; w.rain = s[3]; w.fog = s[4]; w.wetness = s[5]
 	w.shelter = s[6]
+	if s.size() > 7: w.road_snow = s[7]
 	w._apply(0.0)
 
 
@@ -564,6 +565,7 @@ func _read(car: Car, d: PackedByteArray, i: int, e: PackedByteArray, j: int, k: 
 	car.nos_on = f & Tape.NOS != 0
 	car.boost = d.decode_u8(i + 33) / 255.0
 	car.wetness = game.atmo.wetness
+	car.snow_road = game.atmo.road_snow
 	if car.blown() != (f & Tape.BLOWN != 0): car.damage.engine = 1.0 if f & Tape.BLOWN else minf(float(car.damage.engine), 0.99)
 	if _wails.has(car): _wail(car, f & Tape.SIREN != 0)
 	car.visual._physics_process(absf(step))

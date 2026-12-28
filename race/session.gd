@@ -152,6 +152,7 @@ func _physics_process(dt: float) -> void:
 		c.track_lat = pr.y
 		if atmo:
 			c.wetness = atmo.wetness
+			c.snow_road = 0.0 if self is DragSession else atmo.road_snow * (1.0 - atmo.shelter)      # la pista de aceleración se limpia entre pasada y pasada
 			c.ambient_temp = atmo.ambient_temp()
 		var lt: LapTimer = timers[c]
 		if state == State.RUNNING or state == State.FINISHED:

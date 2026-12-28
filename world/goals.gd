@@ -40,6 +40,7 @@ var races_on := true          ## en una sala en red no hay carreras de calle
 var _traces := {}
 var _pars := {}
 var _acc := 0.0
+var _km := 0.0                ## metros desde la última vez que se apuntaron para el reto de la semana
 var _board_mesh: Mesh
 var _prize_snd: AudioStreamPlayer
 
@@ -164,6 +165,10 @@ func _physics_process(dt: float) -> void:
 	here = net.locate(p, 45.0)
 	on_road = not here.is_empty() and here[3] < here[0].hw + 3.5
 	if on_road: _discover(here[0], here[1])
+	_km += absf(player.speed) * h
+	if _km >= 250.0:
+		weekly("km", "", 0, _km / 1000.0)
+		_km = 0.0
 	if busy:
 		_boards_near(p)
 		_prev = here
@@ -402,6 +407,18 @@ func _score(kind: String, name_: String, v: float, goal: Array) -> void:
 	else:
 		message.emit(txt + ("  ·  tu mejor marca" if better and old > 0.0 else ""), "record" if better and old > 0.0 else "info")
 		if better: SaveGame.save_game()
+	weekly(kind, name_, m)
+
+
+## Lo que acabas de hacer, por si completa un reto de la semana
+func weekly(kind: String, name_: String, m: int, amount := 1.0) -> void:
+	if _copy != null: return
+	var l := Weekly.hit(kind, name_, m, player.spec, amount)
+	if l.is_empty(): return
+	message.emit(l[0][0], "record")
+	for q in l + Career.check_achievements(): paid.emit(q[0], q[1])
+	SaveGame.save_game()
+	_prize_snd.play()
 
 
 func _pay(what: String, n: int, xp := 0) -> void:

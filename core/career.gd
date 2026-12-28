@@ -15,7 +15,7 @@ const DIFF_FACTOR := [0.70, 1.0, 1.35, 1.75]
 const LICENCES := {"D": [0, 1], "C": [0, 1], "B": [4000, 3], "A": [10000, 6], "S": [35000, 12], "R": [90000, 18]}
 ## medalla: nombre, tiempo máximo respecto a la vuelta de referencia calculada para tu coche, premio en vueltas de premio
 const MEDALS := [["Bronce", 1.26, 1.0], ["Plata", 1.16, 2.0], ["Oro", 1.09, 4.0]]
-const TYRE_PRICE := {"Económico": 320, "Clásico": 420, "Todoterreno": 480, "Deportivo": 640, "Altas prestaciones": 980, "Semislick": 1500, "Slick": 2600, "Lluvia": 1200, "Drag": 2900, "Rally asfalto": 1450, "Tierra blanda": 1150, "Tierra dura": 1250, "Nieve con clavos": 1350}
+const TYRE_PRICE := {"Económico": 320, "Clásico": 420, "Todoterreno": 480, "Deportivo": 640, "Altas prestaciones": 980, "Semislick": 1500, "Slick": 2600, "Lluvia": 1200, "Invierno": 760, "Drag": 2900, "Rally asfalto": 1450, "Tierra blanda": 1150, "Tierra dura": 1250, "Nieve con clavos": 1350}
 const PARTS := [["engine", "Motor", 900, 0.10], ["gearbox", "Cambio", 600, 0.06], ["aero", "Carrocería", 400, 0.05], ["suspension", "Dirección y suspensión", 350, 0.035]]
 
 
@@ -644,6 +644,8 @@ static func achievements() -> Array:
 		["incansable", "Incansable", "Completa 50 encargos", 50, 40000, jo.done],
 		["cinco", "Cinco estrellas", "Deja 10 encargos perfectos", 10, 15000, jo.five],
 		["sabueso", "Sabueso", "Detén a 5 fugitivos", 5, 15000, jo.kinds.get("captura", 0)],
+		["temporada", "De temporada", "Completa un reto de la semana", 1, 2000, st.get("weekly", 0)],
+		["cuatro_estaciones", "Las cuatro estaciones", "Completa los seis retos de cuatro semanas", 4, 60000, st.get("weeks", 0)],
 		["martillo", "A la de tres", "Llévate un coche de la subasta", 1, 2500, au.bought],
 		["postor", "El mejor postor", "Llévate 10 coches de la subasta", 10, 20000, au.bought],
 		["vendedor", "Vendedor nato", "Vende 5 coches en la subasta", 5, 12000, au.sold],

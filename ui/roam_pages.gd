@@ -48,7 +48,13 @@ func page_setup() -> void:
 	c.add_child(Kit.row("Quedadas de ahora", Kit.option(["Ninguna"] + now.map(func(o: Dictionary) -> String: return "%s · %s" % [String(Meets.PLACES[o.place].name).trim_prefix("Quedada "), Meets.title(o)]), 1 + now.map(func(o: Dictionary) -> int: return o.place).find(_meet), func(i: int) -> void: _meet = -1 if i == 0 else int(now[i - 1].place), 330), "Quedan %d min. Elige una para empezar en su puerta." % ceili(Meets.left() / 60.0)))
 	c.add_child(Kit.row("Tráfico", Kit.option(DENSITY.map(func(q: Array) -> String: return q[0]), int(d.free_traffic), func(i: int) -> void: Settings.data.free_traffic = i)))
 	c.add_child(Kit.row("Policía", Kit.option(POLICE, int(d.free_police), func(i: int) -> void: Settings.data.free_police = i)))
-	c.add_child(Kit.row("Meteorología", Kit.option(Atmosphere.W_NAMES, int(d.weather), func(i: int) -> void: Settings.data.weather = i)))
+	c.add_child(Kit.button(SeasonPages.label(), m.go.bind(m.seasons.page_week), 25))
+	c.add_child(Kit.row("Estación", Kit.option(["La de la semana: " + Season.NAMES[Season.of_week(Season.week())]] + Season.NAMES, int(d.free_season), func(i: int) -> void:
+		Settings.data.free_season = i
+		m._rebuild.call_deferred())))
+	c.add_child(Kit.row("Meteorología", Kit.option(Season.weather_names(Season.chosen()), int(d.weather), func(i: int) -> void: Settings.data.weather = i)))
+	if Season.chosen() == Season.WINTER and not car.is_empty() and VehicleSpec.LOOSE[car.compound][2] < 0.45:
+		c.add_child(Kit.flow(Kit.label("Si nieva, tu «%s» agarrará muy poco: en el garaje tienes neumáticos de invierno." % car.compound, 20, Color(1.0, 0.72, 0.2))))
 	c.add_child(Kit.row("Hora", Kit.slider(float(d.hour), 0, 23.75, 0.25, Kit.hhmm, func(x: float) -> void: Settings.data.hour = x, 260)))
 	c.add_child(Kit.row("Paso del tiempo", Kit.option(["Detenido", "Tiempo real", "60 veces más rápido"], int(d.free_clock), func(i: int) -> void: Settings.data.free_clock = i)))
 	var h := HBoxContainer.new()
@@ -58,8 +64,7 @@ func page_setup() -> void:
 	h.add_child(b)
 	var go := Kit.button("Salir a la carretera", func() -> void:
 		Settings.save_settings()
-		var cfg := Roam.default_roam()
-		cfg.merge({"start": int(d.free_start), "traffic": DENSITY[int(d.free_traffic)][1], "hour_speed": [0.0, 1.0 / 3600.0, 60.0 / 3600.0][int(d.free_clock)], "police": int(d.free_police)}, true)
+		var cfg := config()
 		if _meet >= 0: cfg.meet = _meet
 		_meet = -1
 		Settings.data.free_start = -1      # la próxima vez, donde lo dejes
@@ -69,11 +74,20 @@ func page_setup() -> void:
 	if m.show3d and not car.is_empty(): m.show3d.show_current()
 
 
+## Cómo se sale a la carretera con lo que hay elegido
+func config() -> Dictionary:
+	var d := Settings.data
+	var cfg := Roam.default_roam()
+	cfg.merge({"start": int(d.free_start), "traffic": DENSITY[int(d.free_traffic)][1], "hour_speed": [0.0, 1.0 / 3600.0, 60.0 / 3600.0][int(d.free_clock)], "police": int(d.free_police)}, true)
+	return cfg
+
+
 func page_pause() -> void:
 	var g: Roam = m.game
 	m._dim()
 	var l: Array[Control] = []
 	if g.session == null: l.append(Kit.button("Mapa", m.go.bind(page_map), 32))
+	if g.session == null and not g.online: l.append(Kit.button("Retos de la semana", m.go.bind(m.seasons.page_week), 32))
 	if g.session == null and g.jobs: l.append(Kit.button("Encargo en marcha" if g.jobs.on() else "Encargos", m.go.bind(m.jobs.page_board), 32))
 	if g.wanted(): l.append(Kit.button("Entregarte a la policía", surrender, 32))
 	if g.session == null and g.meets.here() and not g.wanted(): l.append(m.meets.button(g.meets.here()))
@@ -170,6 +184,7 @@ func page_race(rid: String) -> void:
 	m._fact(facts, "Distancia", ("%d m" % roundi(float(r.km) * 1000.0)) if float(r.km) < 1.0 else "%.1f km%s" % [r.km, " en %d vueltas" % int(r.laps) if int(r.laps) > 1 else ""])
 	m._fact(facts, "Rivales", str(int(r.rivals)))
 	m._fact(facts, "Tráfico", "Calles cortadas" if float(r.traffic) == 0.0 else ("Sin tráfico" if float(g.cfg.traffic) == 0.0 else ("Mucho" if float(r.traffic) > 0.7 else "Algo")))
+	if g.snowy() and r.kind != "drag" and VehicleSpec.LOOSE[g.player.spec.compound][2] < 0.45: c.add_child(Kit.flow(Kit.label("Hay nieve en la calzada: los rivales llevan neumáticos de invierno y tú, «%s»." % g.player.spec.compound, 21, Color(1.0, 0.72, 0.2))))
 	var b := Goals.best("race", r.name)
 	m._fact(facts, "Tu mejor tiempo", LapTimer.fmt(b) if b > 0.0 else "Sin correr", Kit.BEST if b > 0.0 else Kit.DIM)
 	c.add_child(Kit.label("Nivel de los rivales", 20, Kit.DIM, "Bold"))
@@ -284,7 +299,8 @@ func _entry(c: Container, q: Dictionary) -> void:
 	b.add_child(h)
 	var won := Goals.medal(q.kind, q.name) if q.kind != "travel" else 0
 	var tag: String = "Viaje" if q.kind == "travel" else (Goals.MEDAL[won] if won > 0 else Goals.KIND[q.kind])
-	var l := Kit.label(tag + "   ", 17, RoadMap.ICON[q.kind], "Bold")
+	var week := not Weekly.about(q.kind, q.name).is_empty()
+	var l := Kit.label(("Reto semanal" if week else tag) + "   ", 17, Season.COLOR[Season.of_week(Season.week())] if week else RoadMap.ICON[q.kind], "Bold")
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_child(l)
@@ -354,6 +370,8 @@ func _detail() -> void:
 	if not kind in ["travel", "point", "meet", "job", "outlaw", "drag"]:
 		var b := Goals.best(kind, _sel.name)
 		_info.add_child(Kit.label(("Tu marca: %s · %s" % [Goals.show_value(kind, b), Goals.MEDAL[Goals.medal(kind, _sel.name)] if kind != "race" else ["sin ganar", "nivel Aficionados", "nivel Expertos", "nivel Leyendas"][Goals.medal(kind, _sel.name)]]) if b > 0.0 else "Sin marca todavía", 19, Kit.BEST if b > 0.0 else Kit.DIM))
+	var wk := Weekly.about(kind, _sel.name)
+	if not wk.is_empty(): _info.add_child(Kit.flow(Kit.label("Reto de la semana: %s%s." % [wk.text, ", con un coche " + wk.ask if wk.ask != "" else ""], 19, Season.COLOR[Season.of_week(Season.week())], "Bold")))
 	var h := HBoxContainer.new()
 	_info.add_child(h)
 	var a := Kit.button("Guiarme", func() -> void:

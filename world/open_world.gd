@@ -12,6 +12,8 @@ var mats := {}
 var clock := 0.0
 var night := 0.0
 var wet := 0.0
+var road_snow := 0.0
+var season := -1                       ## con nieve, los prados y la grava pisan como nieve
 var radius := 2                        ## losetas alrededor del coche
 var chunks := {}                       ## Vector2i -> Chunk
 var _far: Array[ShaderMaterial] = []
@@ -132,11 +134,11 @@ func _make_objects() -> void:
 		var m := Track._instance_mesh(k[0])
 		for s in m.get_surface_count():
 			var leaf := m.surface_get_material(s).resource_name.begins_with("leaf")
-			m.surface_set_material(s, Track._shader("foliage", {"tex": Track._tex(k[1]), "tint": k[2], "bloom": 0.0, "sway": 1.0, "cut": 0.36, "height": 11.0}) if leaf else bark)
+			m.surface_set_material(s, Track._shader("foliage", {"tex": Track._tex(k[1]), "tint": k[2], "bloom": 0.0, "sway": 1.0, "cut": 0.36, "height": 11.0, "leafy": 1.0 - i}) if leaf else bark)
 		var q := QuadMesh.new()
 		q.size = Vector2(15, 15)
 		q.center_offset = Vector3(0, 7.1, 0)
-		q.material = Track._shader("foliage", {"tex": Track._tex("imp_" + k[0]), "tint": k[2], "billboard": true, "bloom": 0.0, "sway": 0.3, "cut": 0.45, "height": 14.0})
+		q.material = Track._shader("foliage", {"tex": Track._tex("imp_" + k[0]), "tint": k[2], "billboard": true, "bloom": 0.0, "sway": 0.3, "cut": 0.45, "height": 14.0, "leafy": 1.0 - i})
 		_meshes["tree%d" % i] = m
 		_meshes["far%d" % i] = q
 	_meshes.grass = _grass()
@@ -436,7 +438,7 @@ func _collide(c: Chunk) -> void:
 		var b := StaticBody3D.new()
 		b.collision_layer = 2 if int(q[0]) >= 100 else 1
 		b.collision_mask = 0
-		b.set_meta("surface", 0 if int(q[0]) >= 100 else int(q[0]))
+		b.set_meta("surface", 0 if int(q[0]) >= 100 else Surfaces.SNOW if season == Season.WINTER and int(q[0]) in [Surfaces.GRASS, Surfaces.GRAVEL] else int(q[0]))
 		if int(q[0]) >= 100:
 			var pm := PhysicsMaterial.new()
 			pm.friction = 0.25

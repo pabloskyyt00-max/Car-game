@@ -25,8 +25,13 @@ var _back := 0.0
 var _jam := 0.0
 
 
+static var winter := false      ## en invierno, policías y fugitivos llevan los neumáticos que tocan
+static var snow := 0.0          ## nieve en la calzada; lo escribe el mundo
+
+
 func make(n: RoadNet, id: String, look: Dictionary, who: String, tune: Dictionary) -> void:
 	net = n
+	if winter: tune = tune.merged({"compound": "Invierno"}, true)
 	car = Car.create(id, look, false, who, tune)
 	car.damage_enabled = false
 	car.wear_enabled = false
@@ -55,6 +60,7 @@ func tick(dt: float) -> void:
 	_route_t -= dt
 	if _plan <= 0.0:
 		_plan = 0.11 + 0.01 * (ix % 3)
+		car.snow_road = snow
 		_think()
 	_drive(dt)
 

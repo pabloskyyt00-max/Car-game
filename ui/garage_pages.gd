@@ -246,6 +246,7 @@ func _tyres(v: VBoxContainer, c: Dictionary, s: VehicleSpec) -> void:
 		var slot := HBoxContainer.new()
 		hh.add_child(slot)
 		pend.append([slot, k])
+		if k == "Invierno": a.add_child(Kit.label("Nieve %d  ·  los demás de calle, %d a %d" % [roundi(VehicleSpec.LOOSE[k][2] * 65.0), roundi(VehicleSpec.LOOSE["Altas prestaciones"][2] * 65.0), roundi(VehicleSpec.LOOSE["Todoterreno"][2] * 65.0)], 18, Season.COLOR[Season.WINTER]))
 		if rally: a.add_child(Kit.label("Tierra %d  ·  Barro %d  ·  Nieve %d" % [roundi(VehicleSpec.LOOSE[k][0] * 65.0), roundi(VehicleSpec.LOOSE[k][1] * 65.0), roundi(VehicleSpec.LOOSE[k][2] * 65.0)], 18, Kit.TXT))
 		a.add_child(Kit.label("%s %d  ·  Mojado %d  ·  %s" % ["Asfalto" if rally else "Seco", roundi(t[1] * 65.0), roundi(t[1] * t[6] * 65.0), "se gastan poco" if t[5] < 0.95 else ("se gastan rápido" if t[5] > 1.3 else "desgaste normal")], 18, Kit.DIM))
 		if own: a.add_child(Kit.label(("Montados · " if on else "En el almacén · ") + ("nuevos" if w < 0.005 else "%d %% gastados" % roundi(w * 100.0)), 18, _health(w * 0.7)))

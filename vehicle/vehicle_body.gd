@@ -71,6 +71,7 @@ var g_lat := 0.0
 var g_long := 0.0
 var damage := {"engine": 0.0, "gearbox": 0.0, "aero": 0.0, "suspension": 0.0}
 var wetness := 0.0         ## lo escribe el mundo
+var snow_road := 0.0       ## nieve sobre la calzada, también
 var ambient_temp := 22.0
 var slipstream := 0.0      ## 0..1, lo escribe el gestor de carrera
 var frozen_controls := false
@@ -292,19 +293,21 @@ func _physics_process(dt: float) -> void:
 		var s := f.cross(w.normal)  # hacia la derecha
 		w.vx = pv.dot(f)
 		w.vy = pv.dot(s)
-		var soft: float = Surfaces.SOFT[w.surface]
+		var sn := snow_road if snow_road > 0.0 and w.surface in [Surfaces.ASPHALT, Surfaces.CONCRETE, Surfaces.KERB] else 0.0
+		var soft: float = maxf(Surfaces.SOFT[w.surface], 0.9 * sn)
 		w.kp = spec.kappa_peak * (1.0 + 1.3 * soft)
 		w.ap = spec.alpha_peak * (1.0 + 0.9 * soft)
 		w.mc = MF_C - 0.30 * soft
 		w.mb = tan(PI * 0.5 / w.mc) if soft > 0.0 else MF_B
 		var loose := Surfaces.loose(w.surface)
-		var surf := spec.loose_grip(w.surface, wet) if loose else Surfaces.grip(w.surface, wet)
+		var surf := spec.loose_grip(w.surface, wet) if loose else Surfaces.grip(w.surface, wet) * tyre_wet
+		if sn > 0.0: surf = lerpf(surf, spec.loose_grip(Surfaces.SNOW, 0.0), sn)
 		var tt := (w.temp - spec.temp_opt) / spec.temp_width
 		var tg := 1.0 - (0.05 if loose else 0.17) * minf(tt * tt, 2.0)
 		var aqua := 1.0
 		if wet > 0.55 and absf(w.vx) > 42.0:
 			aqua = 1.0 - minf(0.4, (wet - 0.55) * (absf(w.vx) - 42.0) * 0.03)
-		w.grip = surf * tg * aqua * (1.0 - 0.28 * w.wear * w.wear) * (1.0 - 0.35 * w.damage) * (0.52 if w.flat else 1.0) * (1.0 if loose else tyre_wet) * (spec.grip_front if w.front else spec.grip_rear)
+		w.grip = surf * tg * aqua * (1.0 - 0.28 * w.wear * w.wear) * (1.0 - 0.35 * w.damage) * (0.52 if w.flat else 1.0) * (spec.grip_front if w.front else spec.grip_rear)
 		if launch == 1 and (spec.drivetrain == "AWD" or w.front == (spec.drivetrain == "FWD")): w.grip *= 0.42      # el charco de la zona de quemado
 
 	_simulate_drivetrain(dt, thr, brk, hb)
@@ -651,7 +654,7 @@ func _update_steering(dt: float, vel: Vector3, b: Basis) -> void:
 	if steer_assist > 0.0 and not frozen_controls:
 		# Limita el giro al ángulo que el tren delantero puede aprovechar y añade contravolante natural.
 		var loose := Surfaces.loose(wheels[FL].surface) and Surfaces.loose(wheels[FR].surface)
-		var grip_g := 1.15 * Surfaces.grip(0, wetness) if not loose else spec.mu_lat * spec.loose_grip(wheels[FL].surface, wetness)
+		var grip_g := lerpf(1.15 * Surfaces.grip(0, wetness), spec.mu_lat * spec.loose_grip(Surfaces.SNOW, 0.0), snow_road) if not loose else spec.mu_lat * spec.loose_grip(wheels[FL].surface, wetness)
 		var useful := atan(2.8 * grip_g * 9.81 / maxf(v * v, 1.0)) + atan(maxf(wheels[FL].ap, wheels[FR].ap)) * 1.05
 		var lim := minf(1.0, useful / spec.steer_lock)
 		target *= lerpf(1.0, lim, steer_assist)

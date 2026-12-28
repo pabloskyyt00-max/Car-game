@@ -14,6 +14,11 @@ var cover := 0.2
 var dark := 0.0
 var rain := 0.0
 var snow := false        ## lo que cae es nieve: no moja el camino
+var season := -1         ## estación del mundo abierto; -1 en circuitos y tramos
+var road_snow := 0.0     ## nieve sobre la calzada: cuaja mientras cae y luego pasa la quitanieves
+var _leaves: GPUParticles3D
+static var _dec := 17.0  ## declinación del sol
+static var _last: Atmosphere        ## el último cielo montado: solo él devuelve el paisaje a su sitio al irse
 var shelter := 0.0            ## bajo techo (túneles): ni llueve ni llega la luz del cielo
 var fog := 0.0001
 var wetness := 0.0
@@ -102,9 +107,19 @@ func setup(w: int, h: float, speed := 0.0) -> void:
 	_var_target = 1
 	var p: Array = W_PARAM[w if w < 5 else 1]
 	cover = p[0]; dark = p[1]; rain = p[2]; fog = p[3]
+	_last = self
+	Season.paint(season)
+	_dec = Season.SUN[season] if season >= 0 else 17.0
+	snow = snow or season == Season.WINTER
 	if snow: _to_snow()
+	if season == Season.AUTUMN: _make_leaves()
+	road_snow = clampf(0.42 + rain * 0.48, 0.0, 0.9) if season == Season.WINTER and rain > 0.0 else 0.0
 	wetness = 0.0 if rain <= 0.0 or snow else clampf(0.35 + rain * 0.6, 0.0, 1.0)
 	_apply(0.0)
+
+
+func _exit_tree() -> void:
+	if _last == self and season >= 0: Season.paint(-1)
 
 
 func apply_quality() -> void:
@@ -205,6 +220,49 @@ func _to_snow() -> void:
 	_rain_p.preprocess = 4.0
 
 
+## Hojas sueltas que lleva el viento en otoño
+func _make_leaves() -> void:
+	if _leaves: return
+	_leaves = GPUParticles3D.new()
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = Vector3(26, 5, 26)
+	pm.direction = Vector3(0.8, -0.5, 0.45)
+	pm.spread = 35.0
+	pm.initial_velocity_min = 1.0
+	pm.initial_velocity_max = 2.6
+	pm.gravity = Vector3(0, -0.35, 0)
+	pm.angle_min = -180.0
+	pm.angle_max = 180.0
+	pm.angular_velocity_min = -160.0
+	pm.angular_velocity_max = 160.0
+	pm.scale_min = 0.6
+	pm.scale_max = 1.2
+	var gr := Gradient.new()
+	gr.colors = PackedColorArray([Color(0.62, 0.36, 0.06), Color(0.55, 0.17, 0.035), Color(0.30, 0.14, 0.05)])
+	gr.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
+	var gt := GradientTexture1D.new()
+	gt.gradient = gr
+	pm.color_initial_ramp = gt
+	_leaves.process_material = pm
+	var q := QuadMesh.new()
+	q.size = Vector2(0.085, 0.055)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX if lite else BaseMaterial3D.SHADING_MODE_PER_PIXEL
+	m.vertex_color_use_as_albedo = true
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.roughness = 1.0
+	q.material = m
+	_leaves.draw_pass_1 = q
+	_leaves.lifetime = 6.0
+	_leaves.preprocess = 5.0
+	_leaves.amount = maxi(24, int(170 * float(Settings.gfx("particles"))))
+	_leaves.visibility_aabb = AABB(Vector3(-40, -20, -40), Vector3(80, 34, 80))
+	_leaves.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_leaves)
+
+
 ## En una partida en red el tiempo corre con el reloj de la sala y el azar sale de la misma semilla: todos ven el mismo cielo.
 func share(seed_: int, t0: float) -> void:
 	_rng.seed = seed_
@@ -237,16 +295,17 @@ func _step(dt: float) -> void:
 		_var_t -= dt
 		if _var_t <= 0.0:
 			_var_t = _rng.randf_range(70.0, 160.0)
-			_var_target = [0, 1, 1, 2, 2, 3][_rng.randi() % 6]
+			_var_target = ([0, 1, 1, 2, 2, 3] if season < 0 else Season.SKY[season])[_rng.randi() % 6]
 		tgt = _var_target
 	var p: Array = W_PARAM[mini(tgt, 4)]
 	var k := 1.0 - exp(-dt / 14.0)
 	cover = lerpf(cover, p[0], k)
 	dark = lerpf(dark, p[1], k)
-	fog = lerpf(fog, p[3], k)
+	fog = lerpf(fog, p[3] + (0.0026 * smoothstep(5.5, 7.5, hour) * (1.0 - smoothstep(9.0, 11.0, hour)) if season == Season.AUTUMN else 0.0), k)
 	rain = move_toward(rain, p[2], dt / 25.0)
 	# La pista se moja con la lluvia y se seca con sol y calor.
 	var dry := lerpf(1.0 / 420.0, 1.0 / 1100.0, cover)
+	if season == Season.WINTER: road_snow = move_toward(road_snow, 0.42 + rain * 0.48, dt * rain / 110.0) if rain > 0.02 else maxf(0.0, road_snow - dt / 420.0)
 	wetness = 0.0 if snow else clampf(wetness + (rain * dt / 45.0 if rain > 0.02 else -dry * dt), 0.0, 1.0)
 
 
@@ -256,10 +315,10 @@ func _paint_sky(zen: Color, hor: Color, suncol: Color, d: Vector3, md: Vector3, 
 
 
 static func sun_direction(h: float) -> Vector3:
-	# Latitud 40° N, declinación de finales de primavera.
+	# Latitud 40° N; la declinación, de finales de primavera o la de la estación
 	var ha := (h - 13.2) / 24.0 * TAU
 	var lat := deg_to_rad(40.0)
-	var dec := deg_to_rad(17.0)
+	var dec := deg_to_rad(_dec)
 	var el := asin(sin(lat) * sin(dec) + cos(lat) * cos(dec) * cos(ha))
 	var az := atan2(-sin(ha), tan(dec) * cos(lat) - sin(lat) * cos(ha))
 	return Vector3(sin(az) * cos(el), sin(el), -cos(az) * cos(el))
@@ -314,10 +373,12 @@ func _apply(dt: float) -> void:
 	env.volumetric_fog_albedo = Color(0.9, 0.92, 0.95)
 	env.volumetric_fog_anisotropy = 0.5
 	# adaptación de la vista
-	env.tonemap_exposure = lerpf(2.1, lerpf(1.55, 1.75, 1.0 - clear), day)
+	env.tonemap_exposure = lerpf(2.1, lerpf(1.55, 1.75, 1.0 - clear), day) * (lerpf(1.0, 0.80, clear * day) if season == Season.WINTER else 1.0)      # con todo blanco y sol, la vista se cierra
 	RenderingServer.global_shader_parameter_set("wetness", wetness)
 	RenderingServer.global_shader_parameter_set("rain", 0.0 if snow else rain)
 	RenderingServer.global_shader_parameter_set("night", night)
+	if season == Season.WINTER: RenderingServer.global_shader_parameter_set("snow_road", road_snow)
+	if _leaves: _leaves.emitting = shelter < 0.4
 	RenderingServer.global_shader_parameter_set("wind", Vector2(0.55, 0.3) * lerpf(0.8, 2.2, dark))
 	_rain_p.emitting = rain > 0.03 and shelter < 0.4
 	_rain_p.amount_ratio = clampf(rain, 0.05, 1.0)
@@ -331,7 +392,8 @@ func follow(cam: Vector3, vel: Vector3, inside: bool, ground_y: float) -> void:
 	_rain_p.global_position = cam + Vector3(0, 11, 0) + vel * 0.45
 	_splash.global_position = Vector3(cam.x, ground_y + 0.03, cam.z) + vel * 0.2
 	_rain_snd.pitch_scale = 0.8 if inside else 1.0
+	if _leaves: _leaves.global_position = cam + Vector3(0, 5, 0) + vel * 1.1
 
 
 func ambient_temp() -> float:
-	return lerpf(12.0, 26.0, smoothstep(-0.1, 0.8, sun_direction(hour).y)) - 5.0 * cover
+	return lerpf(12.0, 26.0, smoothstep(-0.1, 0.8, sun_direction(hour).y)) - 5.0 * cover + (float(Season.WARM[season]) if season >= 0 else 0.0)

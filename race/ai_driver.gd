@@ -464,7 +464,7 @@ func _next_corner(s: float) -> Vector2:
 
 func _estimate_grip() -> float:
 	var g := 0.0
-	for w in car.wheels: g += minf(w.grip / (car.spec.grip_front if w.front else car.spec.grip_rear), Surfaces.grip(0, car.wetness) * lerpf(1.0, car.spec.wet_factor, car.wetness))
+	for w in car.wheels: g += minf(w.grip / (car.spec.grip_front if w.front else car.spec.grip_rear), car.spec.road_k(car.wetness, car.snow_road))
 	g = lerpf(_grip_est, maxf(0.12, g * 0.25), 0.02)
 	return g * (1.0 - 0.10 * absf(float(car.damage.suspension))) if absf(float(car.damage.suspension)) > 0.3 else g
 
@@ -472,7 +472,7 @@ func _estimate_grip() -> float:
 ## Errores humanos: pasarse de frenada, abrir la trazada o tocar el gas antes de tiempo. Más probables bajo presión.
 func _mistakes(dt: float, v: float) -> void:
 	_mistake = maxf(0.0, _mistake - dt)
-	_next_mistake -= dt * (1.0 + 1.6 * _pressure) * (1.0 + car.wetness)
+	_next_mistake -= dt * (1.0 + 1.6 * _pressure) * (1.0 + car.wetness + car.snow_road)
 	if _next_mistake <= 0.0 and v > 20.0:
 		_mistake = rng.randf_range(0.7, 1.8)
 		_mistake_kind = 1 + rng.randi() % 2

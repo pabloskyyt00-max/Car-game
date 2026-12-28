@@ -15,5 +15,10 @@ static func grip(surface: int, wetness: float) -> float:
 	return lerpf(GRIP_DRY[surface], GRIP_WET[surface], wetness)
 
 
+## Agarre de una calzada para quien no lleva un neumático concreto (tráfico, policía)
+static func road(wetness: float, snow: float) -> float:
+	return lerpf(lerpf(1.0, GRIP_WET[ASPHALT], wetness), 0.36, snow)
+
+
 static func loose(surface: int) -> bool:
 	return surface == DIRT or surface == SNOW

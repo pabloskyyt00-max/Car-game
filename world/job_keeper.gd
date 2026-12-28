@@ -162,6 +162,7 @@ func _win() -> void:
 	message.emit("%s  %s" % [{"carga": "¡Entregado!", "viaje": "¡Hemos llegado!", "traslado": "Coche entregado", "captura": "¡Detenido!"}[job.kind], "★".repeat(n) + "☆".repeat(5 - n)], "record")
 	roam.goals._pay("%s: %s" % [Jobs.KIND[job.kind], job.name], pay, 22 + roundi(12.0 * float(job.km)) + n * 6)
 	if tip > 0: roam.goals._pay("Propina", tip)
+	roam.goals.weekly("job", "", n)
 	if info.up: message.emit("Rango nuevo: %s" % Jobs.RANK[Jobs.rank()], "record")
 	_stop()
 	ended.emit(info)

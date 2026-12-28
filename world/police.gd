@@ -130,7 +130,7 @@ func _slow(h: float) -> void:
 		if _rest <= 0.0: _watch(h)
 		return
 	if phase == CAUGHT: return
-	grip = Surfaces.grip(0, player.wetness) * lerpf(1.0, 0.94, player.wetness)
+	grip = Surfaces.road(player.wetness, player.snow_road) * lerpf(1.0, 0.94, player.wetness)
 	time += h
 	top = maxf(top, player.speed)
 	_eyes()

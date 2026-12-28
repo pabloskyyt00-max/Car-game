@@ -117,6 +117,7 @@ const TYRES := {
 	"Semislick": [1.38, 1.34, 0.10, 6.6, 86, 1.5, 0.82],
 	"Slick": [1.56, 1.52, 0.09, 6.0, 90, 1.7, 0.60],
 	"Lluvia": [1.10, 1.06, 0.12, 8.0, 55, 1.8, 1.34],
+	"Invierno": [1.06, 1.02, 0.13, 8.6, 42, 1.1, 1.14],
 	"Drag": [1.92, 1.02, 0.12, 9.6, 98, 2.6, 0.50],
 }
 ## Neumáticos de rally: se compran al preparar el coche. Mismas columnas que TYRES.
@@ -129,7 +130,7 @@ const RALLY_TYRES := {
 ## Agarre lateral de cada compuesto en lo suelto: tierra seca, barro y nieve
 const LOOSE := {
 	"Económico": [0.66, 0.48, 0.26], "Clásico": [0.64, 0.47, 0.27], "Todoterreno": [0.82, 0.68, 0.40], "Deportivo": [0.63, 0.44, 0.22],
-	"Altas prestaciones": [0.60, 0.41, 0.20], "Semislick": [0.54, 0.34, 0.16], "Slick": [0.44, 0.25, 0.12], "Lluvia": [0.68, 0.54, 0.26], "Drag": [0.46, 0.25, 0.12],
+	"Altas prestaciones": [0.60, 0.41, 0.20], "Semislick": [0.54, 0.34, 0.16], "Slick": [0.44, 0.25, 0.12], "Lluvia": [0.68, 0.54, 0.26], "Invierno": [0.72, 0.60, 0.50], "Drag": [0.46, 0.25, 0.12],
 	"Rally asfalto": [0.60, 0.42, 0.19], "Tierra blanda": [0.93, 0.86, 0.44], "Tierra dura": [0.97, 0.76, 0.38], "Nieve con clavos": [0.76, 0.64, 0.84],
 }
 ## Mejoras mecánicas: clave, nombre, niveles [nombre, precio fijo, parte del precio del coche], qué hace
@@ -285,6 +286,12 @@ func fit_compound(c: String) -> void:
 ## Agarre en tierra o nieve respecto al que da este neumático en asfalto seco
 func loose_grip(surface: int, wet: float) -> float:
 	return (float(_loose[2]) if surface == Surfaces.SNOW else lerpf(float(_loose[0]), float(_loose[1]), clampf(wet * 1.4, 0.0, 1.0))) * loose_k / mu_lat
+
+
+## Agarre en una calzada con agua o con nieve; 1 es asfalto seco
+func road_k(wet: float, snow := 0.0) -> float:
+	var k := lerpf(1.0, wet_factor, wet) * Surfaces.grip(Surfaces.ASPHALT, wet)
+	return k if snow <= 0.0 else lerpf(k, loose_grip(Surfaces.SNOW, 0.0), snow)
 
 
 ## Lo mismo para cualquier piso: 1 es asfalto seco

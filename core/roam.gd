@@ -64,9 +64,13 @@ func build(c: Dictionary) -> void:
 	add_child(atmo)
 	atmo.moonlight = 3.0
 	atmo.bounce = 0.4
+	if not cfg.has("season"): cfg.season = Season.of_week(Season.week(float(cfg.t0))) if online else Season.chosen()
+	atmo.season = int(cfg.season)
+	if atmo.season == Season.WINTER: atmo.bounce = 0.58
 	atmo.setup(int(cfg.weather), float(cfg.hour), float(cfg.hour_speed))
 	if online: atmo.share(int(cfg.seed), float(cfg.t0))
 	world = OpenWorld.new()
+	world.season = atmo.season
 	add_child(world)
 	world.progress.connect(func(t: String, f: float) -> void: loading.emit(t, 0.05 + f * 0.80))
 	var at := _start_pose()
@@ -74,6 +78,7 @@ func build(c: Dictionary) -> void:
 	net = world.net
 	world.set_night(atmo.night)
 	fx = TyreEffects.new()
+	if atmo.season == Season.WINTER: fx.dust = Color(0.80, 0.84, 0.90)
 	add_child(fx)
 	loading.emit("Sacando el coche", 0.88)
 	await get_tree().process_frame
@@ -97,6 +102,9 @@ func build(c: Dictionary) -> void:
 	add_child(goals)
 	goals.setup(net, player)
 	goals.races_on = not online
+	Weekly.live = -1 if online or cfg.trial else atmo.season
+	Chauffeur.winter = atmo.season == Season.WINTER
+	Chauffeur.snow = atmo.road_snow
 	goals.race_asked.connect(func(rid: String) -> void: if engaged() == "": race_wanted.emit(rid))
 	traffic = Traffic.new()
 	add_child(traffic)
@@ -422,6 +430,10 @@ func start_drag(o: Dictionary) -> void:
 	if not foe.is_empty() and s.foe: s.ai[s.foe].skill = float(foe.skill)
 
 
+## ¿Hay nieve en la calzada como para cambiar de neumáticos?
+func snowy() -> bool: return atmo.season == Season.WINTER and (atmo.road_snow > 0.2 or atmo.rain > 0.1)
+
+
 func _run_race(def: Dictionary, lv: int, seed_: int, s: StreetSession, guests: Array = []) -> void:
 	var rid: String = def.id
 	if session: _clear_race()
@@ -451,6 +463,10 @@ func _run_race(def: Dictionary, lv: int, seed_: int, s: StreetSession, guests: A
 	cfg.kind = GridBuilder.Kind.BALANCED
 	_used_paints.clear()
 	var rivals: Array = guests if guests.size() or n == 0 else await _pick_rivals(Perf.tuned(cfg.vehicle, {} if cfg.trial else Career.tune_of(Career.car(int(cfg.uid)))), n, rng)
+	if snowy() and not s is DragSession:      # con la calzada nevada nadie corre con los de verano
+		for r in rivals:
+			r.tune = (r.tune as Dictionary).duplicate()
+			r.tune.compound = "Invierno"
 	var ids := rivals.map(func(r: Dictionary) -> String: return r.id)
 	await Packs.fetch(Packs.need(ids), 60.0, _bar("Descargando los coches rivales"))
 	if not Lite.on(): await Packs.fetch(Packs.need(ids, true), 20.0, _bar("Descargando los coches rivales"))
@@ -570,6 +586,7 @@ func set_dest(p: Variant) -> void:
 func _exit_tree() -> void:
 	CarAudio.set_echo(0.0)
 	Goals.sandbox(false)
+	Weekly.live = -1
 	SaveGame.data.stats.time = float(SaveGame.data.stats.time) + _secs
 	if player and ready_to_run:
 		if police: _quit_chased()
@@ -611,6 +628,7 @@ func apply_settings() -> void:
 
 func _watch_world(c: Car, cam: Camera3D) -> void:
 	world.wet = atmo.wetness
+	world.road_snow = atmo.road_snow
 	var roof := net.shelter(cam.global_position)
 	atmo.shelter = roof
 	world.set_night(atmo.night)
@@ -639,6 +657,8 @@ func _physics_process(dt: float) -> void:
 	if Engine.get_physics_frames() % 12 == 0:
 		if touch: touch.nitro = player.nos_ok and player.spec.nos_cv > 0.0
 		player.wetness = atmo.wetness * (1.0 - atmo.shelter)
+		player.snow_road = atmo.road_snow * (1.0 - atmo.shelter) if not session is DragSession else 0.0
+		Chauffeur.snow = atmo.road_snow
 		player.ambient_temp = atmo.ambient_temp()
 		_watch()
 		if Input.get_connected_joypads().size() > 0: _pad_feedback()
@@ -715,6 +735,7 @@ func _process(dt: float) -> void:
 	if _slow_tick > 0.1:
 		_slow_tick = 0.0
 		world.wet = atmo.wetness
+		world.road_snow = atmo.road_snow
 		var roof := net.shelter(cam.global_position)
 		if roof != atmo.shelter:
 			atmo.shelter = roof
@@ -726,7 +747,7 @@ func _process(dt: float) -> void:
 			var want := atmo.night > 0.3 or atmo.rain > 0.25 or atmo.fog > 0.004 or roof > 0.0
 			for c in cars: if not c is RemoteCar and c.visual.lights_on != want: c.visual.set_lights(want)
 		if session:
-			track.update_line(player.track_s, maxf(player.speed, 0.0), Surfaces.grip(0, atmo.wetness) * lerpf(1.0, player.spec.wet_factor, atmo.wetness), player.pace_profile(track.data), 8.4 * player.spec.mu_long)
+			track.update_line(player.track_s, maxf(player.speed, 0.0), player.spec.road_k(atmo.wetness, atmo.road_snow), player.pace_profile(track.data), 8.4 * player.spec.mu_long)
 			if _few_lights and atmo.night > 0.05: _limit_beams(cam.global_position)
 		traffic.warn_player()
 		people.rain = atmo.rain

@@ -2,7 +2,9 @@ shader_type spatial;
 render_mode diffuse_lambert, specular_disabled;
 global uniform float night;
 varying flat vec2 info;
-void vertex() { info = UV2; }
+varying float up;
+#include "res://shaders/season.gdshaderinc"
+void vertex() { info = UV2; up = NORMAL.y; }
 void fragment() {
 	vec3 col = COLOR.rgb;
 	if (info.x > 0.0) {
@@ -13,5 +15,6 @@ void fragment() {
 		col = mix(col, vec3(0.05, 0.07, 0.085), m);
 		EMISSION = vec3(1.0, 0.75, 0.45) * m * night * 0.6 * step(0.6, fract(sin(dot(floor(g), vec2(12.99, 78.23)) + info.y * 40.0) * 43758.5));
 	}
+	else col = mix(col, s_snow(0.5, 0.5), 0.92 * season.w * step(0.6, up));
 	ALBEDO = col;
 }
