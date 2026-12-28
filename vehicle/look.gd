@@ -49,7 +49,12 @@ static func of(v: Variant) -> Dictionary:
 
 ## Un aspecto que llega de otro ordenador: cada valor, dentro de su lista
 static func checked(v: Dictionary) -> Dictionary:
-	var d := of(v)
+	var ok := {}
+	for k in DEF:      # lo que no sea del tipo que toca, como si no hubiera venido
+		if not v.has(k): continue
+		var num: bool = typeof(v[k]) == TYPE_INT or (typeof(v[k]) == TYPE_FLOAT and is_finite(v[k]) and absf(v[k]) < 1e9)
+		if num if typeof(DEF[k]) in [TYPE_INT, TYPE_FLOAT] else typeof(v[k]) == typeof(DEF[k]): ok[k] = v[k]
+	var d := of(ok)
 	var top := {"finish": FINISHES.size(), "pattern": PATTERNS.size(), "c2": COLORS.size(), "c3": COLORS.size(), "number": 1000, "rimc": COLORS.size(), "wing": WINGS.size(), "wingm": 2, "split": SPLITS.size(), "skirt": SKIRTS.size(),
 		"diff": DIFFS.size(), "tint": TINTS.size(), "caliper": COLORS.size(), "head": HEADS.size(), "neon": COLORS.size(), "accent": COLORS.size()}
 	for k in top: d[k] = clampi(d[k], -1 if int(DEF[k]) < 0 else 0, int(top[k]) - 1)

@@ -8,11 +8,13 @@
 //   DELETE /cuenta            → borra la cuenta, su partida y su sitio en un equipo
 //   /google                   → entrar con Google, en google.js
 //   /tiempos                  → tabla mundial con fantasmas, en tiempos.js
+//   /mercado                  → coches a la venta entre jugadores, en mercado.js
 //   /equipo                   → equipos de rally, más abajo
 // Todo menos crear lleva «Authorization: Bearer <clave>».
 import { HEAD, out, sha, clean, newKey, who, limited, body, no, strip, plain, rude } from './base.js';
 import * as google from './google.js';
 import * as tiempos from './tiempos.js';
+import * as mercado from './mercado.js';
 
 const MAX = 1_400_000;                                        // letras de base64: algo más de 1 MB comprimido
 const PER_DAY = 1500;                                  // cuentas nuevas al día entre todos: el espacio es limitado
@@ -231,7 +233,7 @@ export default {
     try {
       if (what === 'GET ') return out(200, { servicio: 'VÉRTICE · guardado en la nube', version: 3, google: google.ready(env) ? env.GOOGLE : '' });
       if (what === 'POST /cuenta') return await create(req, env);
-      if (!['GET /estado', 'GET /partida', 'PUT /partida', 'DELETE /cuenta', 'GET /equipo', 'POST /equipo', 'PUT /equipo/tiempo', 'POST /google/entrega', 'POST /google', 'DELETE /google', 'GET /tiempos', 'GET /tiempos/mios', 'GET /tiempos/fantasma', 'PUT /tiempos', 'PUT /tiempos/apodo', 'DELETE /tiempos'].includes(what)) return out(404, { error: 'No existe.' });
+      if (!['GET /estado', 'GET /partida', 'PUT /partida', 'DELETE /cuenta', 'GET /equipo', 'POST /equipo', 'PUT /equipo/tiempo', 'POST /google/entrega', 'POST /google', 'DELETE /google', 'GET /tiempos', 'GET /tiempos/mios', 'GET /tiempos/fantasma', 'PUT /tiempos', 'PUT /tiempos/apodo', 'DELETE /tiempos', 'GET /mercado', 'GET /mercado/mio', 'POST /mercado'].includes(what)) return out(404, { error: 'No existe.' });
       if (await limited(req, env, 'USE')) return out(429, { error: 'Demasiadas peticiones seguidas. Espera un minuto.' });
       if (what.includes('/google') && !google.ready(env)) return no(503, 'Entrar con Google no está disponible ahora mismo.');
       if (what === 'POST /google/entrega') return await google.deliver(req, env);
@@ -239,6 +241,7 @@ export default {
       if (what === 'POST /google' && (me || !req.headers.get('authorization'))) return await google.collect(req, env, me, () => full(env));
       if (what === 'GET /tiempos') return await tiempos.list(new URL(req.url), env, me);
       if (what === 'GET /tiempos/fantasma') return await tiempos.one(new URL(req.url), env);
+      if (what === 'GET /mercado') return await mercado.list(new URL(req.url), env, me);
       if (!me) return out(401, { error: 'Esa clave no corresponde a ninguna cuenta.' });
       if (what === 'GET /estado') return out(200, { ...row(me), google: await google.linked(env, me.id) });
       if (what === 'DELETE /google') { await google.unlink(env, me.id).run(); return out(200, { separada: true }); }
@@ -247,6 +250,8 @@ export default {
         const s = await env.DB.prepare('SELECT a.rev, a.saved, a.device, a.size, s.data, s.sum FROM account a JOIN save s ON s.id = a.id AND s.rev = a.rev WHERE a.id = ?').bind(me.id).first();
         return s ? out(200, { ...row(s), datos: s.data, suma: s.sum }) : out(404, { error: 'La cuenta todavía no tiene ninguna partida.', rev: 0 });
       }
+      if (what === 'GET /mercado/mio') return out(200, await mercado.mine(env, me));
+      if (what === 'POST /mercado') return await mercado.act(req, env, me);
       if (what === 'GET /tiempos/mios') return await tiempos.mine(env, me);
       if (what === 'PUT /tiempos') return await tiempos.send(req, env, me);
       if (what === 'PUT /tiempos/apodo') return await tiempos.rename(req, env, me);
@@ -257,7 +262,7 @@ export default {
         return !d ? no(400, 'Petición ilegible.') : what === 'POST /equipo' ? await act(env, me, d) : await time(env, me, d);
       }
       const t = await env.DB.prepare('SELECT team_id FROM team_member WHERE id = ?').bind(me.id).first('team_id');
-      await env.DB.batch([...(t ? quit(env, me.id, t) : []), env.DB.prepare('DELETE FROM team_time WHERE id = ?').bind(me.id), env.DB.prepare('DELETE FROM team_op WHERE id = ?').bind(me.id), google.unlink(env, me.id), tiempos.erase(env, me.id), env.DB.prepare('DELETE FROM save WHERE id = ?').bind(me.id), env.DB.prepare('DELETE FROM account WHERE id = ?').bind(me.id)]);
+      await env.DB.batch([...(t ? quit(env, me.id, t) : []), env.DB.prepare('DELETE FROM team_time WHERE id = ?').bind(me.id), env.DB.prepare('DELETE FROM team_op WHERE id = ?').bind(me.id), google.unlink(env, me.id), tiempos.erase(env, me.id), ...mercado.erase(env, me.id), env.DB.prepare('DELETE FROM save WHERE id = ?').bind(me.id), env.DB.prepare('DELETE FROM account WHERE id = ?').bind(me.id)]);
       return out(200, { borrada: true });
     } catch (e) {
       console.error(what, e && e.message);

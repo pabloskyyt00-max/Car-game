@@ -5,6 +5,8 @@ extends Node
 signal changed
 signal team_changed                         ## han cambiado los datos del equipo de rally
 signal team_said(t: String)
+signal market_changed                       ## han cambiado mis anuncios del mercado
+signal market_said(t: String)
 signal world_said(t: String)                ## algo de la tabla mundial
 signal pulled(from: String)                 ## ha llegado una partida más nueva y ya está puesta
 enum { OFF, IDLE, BUSY, CONFLICT, OFFLINE }
@@ -384,6 +386,7 @@ func _done() -> void:
 	_go(IDLE, "")
 	if Team.waiting(): Team.refresh()
 	if WorldTimes.waiting(): WorldTimes.flush()
+	if Market.waiting(): Market.refresh()
 
 
 func _fail(r: Dictionary) -> void:

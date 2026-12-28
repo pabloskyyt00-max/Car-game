@@ -21,6 +21,7 @@ var engines := EnginePages.new(self)
 var custom := CustomPages.new(self)
 var vinyls := VinylPages.new(self)
 var times := WorldPages.new(self)
+var market := MarketPages.new(self)
 var career := CareerPages.new(self)
 var circuits := CircuitPages.new(self)
 var roam := RoamPages.new(self)
@@ -78,6 +79,7 @@ func _ready() -> void:
 	Cloud.free = func() -> bool: return game == null and _loading == null and stage == null and not Net.active()
 	Cloud.calm = func() -> bool: return Cloud.free.call() or (game != null and stack.size() > 0 and stack[-1] == page_pause and not game.online)
 	times.setup()
+	market.setup()
 	Cloud.changed.connect(saves.cloud_changed)
 	Cloud.pulled.connect(saves.cloud_pulled)
 	net.from_link()
@@ -737,6 +739,7 @@ func _process(dt: float) -> void:
 	roam.tick()
 	vinyls.tick(dt)
 	times.tick()
+	market.tick()
 	drag.tick(dt)
 	_business(dt)
 	if game == null and stack.size() and stack[-1].get_object() is WorkPages: stack[-1].get_object().tick(dt)
@@ -1016,7 +1019,7 @@ func page_home() -> void:
 		l.append(["Ya tengo una partida", go.bind(saves.page_saves), false])
 	else:
 		l += [["Carrera", go.bind(page_setup.bind(RaceSession.Mode.RACE)), true], ["Competiciones", go.bind(cups.page_cups), false], ["Mundo abierto", go.bind(roam.page_setup), false], [_net_name(), _open_net, false], ["Contrarreloj", go.bind(page_setup.bind(RaceSession.Mode.TIME_TRIAL)), false], ["Entrenamiento", go.bind(practice.page_practice), false], ["Rally", go.bind(rally.page_rally), false],
-			["Garaje", go.bind(garage.page_garage), false], ["Concesionario", go.bind(dealer.page_dealer), false], ["Desguace", go.bind(yard.page_yard), false], ["Clientes" + (" (%d)" % Business.cars().size() if Business.cars().size() else ""), go.bind(business.page_desk), false], ["Mi taller", go.bind(shop.page_shop), false], ["Subastas", go.bind(auction.page_hall), false], ["Patrocinios", go.bind(sponsors.page_sponsors), false], ["Progreso", go.bind(career.page_progress), false]]
+			["Garaje", go.bind(garage.page_garage), false], ["Concesionario", go.bind(dealer.page_dealer), false], ["Desguace", go.bind(yard.page_yard), false], ["Clientes" + (" (%d)" % Business.cars().size() if Business.cars().size() else ""), go.bind(business.page_desk), false], ["Mi taller", go.bind(shop.page_shop), false], ["Subastas", go.bind(auction.page_hall), false], ["Mercado", go.bind(market.page_market), false], ["Patrocinios", go.bind(sponsors.page_sponsors), false], ["Progreso", go.bind(career.page_progress), false]]
 		l.append([replays.home_name(), go.bind(replays.page_list), false])
 		l.append([saves.home_name(), go.bind(saves.page_saves), false])
 	l += [["Edición " + Settings.Q_NAMES[int(Settings.data.quality)], go.bind(page_editions), false], ["Ajustes", go.bind(page_settings), false], ["Créditos", go.bind(page_credits), false]]

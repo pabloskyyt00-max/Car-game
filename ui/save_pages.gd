@@ -493,6 +493,7 @@ func page_cloud_erase() -> void:
 	v.add_child(Kit.flow(Kit.label("Se borran para siempre la cuenta y la partida de la nube, y los demás dispositivos dejan de sincronizarse. Cada uno conserva la partida que tenga.", 25)))
 	m._gap(v)
 	v.add_child(Kit.button("Volver sin borrar nada", m.back, 28, true))
+	if int(Market.data().ads) > 0: v.add_child(Kit.flow(Kit.label("Tienes %s en el mercado, que también se borraría. Recógelo antes si lo quieres." % Career.n_of(int(Market.data().ads), "coche", "coches"), 24, Kit.BAD, "Bold")))
 	v.add_child(Kit.button("Borrar la cuenta", func() -> void:
 		Cloud.erase()
 		m.back(), 28))

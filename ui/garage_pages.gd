@@ -405,4 +405,5 @@ func page_sell(uid: int) -> void:
 		sel = 0
 		m.stack = [m.page_home, page_garage]
 		m._rebuild()))
+	v.add_child(Kit.button("Venderlo a otro jugador", m.market.offer.bind(uid), 25))
 	v.add_child(Kit.button("Volver", m.back))

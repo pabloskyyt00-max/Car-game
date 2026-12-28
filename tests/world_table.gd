@@ -7,6 +7,12 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("parte="): part = int(a.trim_prefix("parte="))
 		if a.begins_with("que="): what = a.trim_prefix("que=")
+	if what == "precios":
+		var o := []
+		for id in VehicleSpec.list_ids(): o.append("  %s: %d," % [id, VehicleSpec.load_id(id).price])
+		print("export const PRICES = {\n%s\n};" % "\n".join(o))
+		get_tree().quit()
+		return
 	var home := TrackData.load_id(Circuits.HOME)
 	var ids := VehicleSpec.list_ids()
 	var tracks := []
