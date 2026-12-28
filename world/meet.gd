@@ -429,7 +429,8 @@ func way_in() -> PackedVector3Array:
 
 # --- En marcha -------------------------------------------------------------------------------------------------------------
 func near() -> float:
-	return Vector2(roam.player.global_position.x - hub.origin.x, roam.player.global_position.z - hub.origin.z).length()
+	var p := roam.me()
+	return Vector2(p.x - hub.origin.x, p.z - hub.origin.z).length()
 
 
 func _process(dt: float) -> void:
@@ -452,13 +453,13 @@ func _process(dt: float) -> void:
 	_noise(d)
 	if Packs.index.size() and not Lite.on() and d < float(place.r) + 15.0:
 		for i in cars.size():
-			if cars[i] and cars[i].visual.solid_far and cars[i].global_position.distance_to(roam.player.global_position) < 45.0:
+			if cars[i] and cars[i].visual.solid_far and cars[i].global_position.distance_to(roam.me()) < 45.0:
 				Packs.ask(Packs.car(guests[i].car.id))
 
 
 ## Al parar en el círculo se abre la quedada
 func _ask(d: float) -> void:
-	if d > 3.6:
+	if d > 3.6 or roam.foot.on:      # a pie se entra hablando con quien organiza
 		_done = _done and d < 6.0
 		_arm = 0.0
 		if not roam.goals.active.is_empty() and roam.goals.active.get("kind", "") == "meet": roam.goals.active = {}

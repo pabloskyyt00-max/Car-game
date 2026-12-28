@@ -9,8 +9,18 @@ const DEF := {
 	"up": [Vector2(0.945, 0.40), 60.0, "+"], "down": [Vector2(0.865, 0.45), 60.0, "−"],
 	"cam": [Vector2(0.33, 0.085), 46.0, "CÁM"], "reset": [Vector2(0.395, 0.085), 46.0, "PISTA"], "pause": [Vector2(0.965, 0.075), 46.0, "II"],
 	"light": [Vector2(0.27, 0.085), 46.0, "LUZ"], "nos": [Vector2(0.785, 0.50), 58.0, "NITRO"],
+	"exit": [Vector2(0.045, 0.40), 50.0, "BAJAR"], "horn": [Vector2(0.105, 0.40), 46.0, "PITO"], "radio": [Vector2(0.16, 0.40), 46.0, "RADIO"],
+	"use": [Vector2(0.80, 0.66), 104.0, "USAR"], "run": [Vector2(0.935, 0.74), 84.0, "CORRER"], "jump": [Vector2(0.86, 0.90), 70.0, "SALTO"],
 }
+const FOOT := ["use", "run", "jump", "cam", "light", "reset", "pause", "exit"]
 var editing := false
+var foot := false           ## a pie: palanca a la izquierda, mirar arrastrando y botones propios
+var roam: Roam              ## en el mundo abierto se puede bajar del coche y tocar el claxon
+var _stick := -1
+var _stick_o := Vector2.ZERO
+var _stick_p := Vector2.ZERO
+var _look := -1
+var _run := false
 var nitro := false          ## el coche lleva botella y aquí se puede usar
 var selected := ""
 var _fing := {}          # dedo -> mando
@@ -28,13 +38,26 @@ func _ready() -> void:
 	Settings.changed.connect(queue_redraw)
 
 
+## Cambia entre conducir y andar
+func mode(on_foot: bool) -> void:
+	release_all()
+	foot = on_foot
+	queue_redraw()
+
+
 func keys() -> Array:
+	if foot:
+		var f := FOOT.duplicate()
+		if roam.foot.spot.is_empty(): f.erase("use")
+		return f
 	var k := ["gas", "brake", "hand", "cam", "reset", "pause", "light"]
 	match str(Settings.data.touch_mode):
 		"wheel": k.append("wheel")
 		"buttons": k.append_array(["left", "right"])
 	if not Settings.data.auto_gears: k.append_array(["up", "down"])
 	if nitro or editing: k.append("nos")
+	if roam and roam.session == null or editing: k.append_array(["horn", "radio"])
+	if roam and roam.session == null and absf(roam.player.speed) < 1.5 or editing: k.append("exit")
 	return k
 
 
@@ -71,6 +94,7 @@ func _input(ev: InputEvent) -> void:
 	if ev is InputEventScreenTouch:
 		if ev.pressed:
 			var k := _hit(p)
+			if k == "" and foot: _grab_foot(ev.index, p)
 			if k == "": return
 			_fing[ev.index] = k
 			if k == "wheel": _wheel_ref = {"a": (p - center(k)).angle(), "s": _wheel_a}
@@ -79,6 +103,10 @@ func _input(ev: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		elif _fing.has(ev.index):
 			_fing.erase(ev.index)
+		elif foot: _drop_foot(ev.index)
+	elif foot and ev.index in [_stick, _look]:
+		if ev.index == _stick: _stick_p = p
+		else: PlayerInput.touch.look += ev.relative * get_global_transform_with_canvas().affine_inverse().get_scale()
 	elif _fing.has(ev.index):
 		var k: String = _fing[ev.index]
 		if k == "wheel":
@@ -96,6 +124,12 @@ func _press(k: String) -> void:
 		"pause": PlayerInput.pause_pressed.emit()
 		"reset": PlayerInput.reset_pressed.emit()
 		"light": PlayerInput.lights_pressed.emit()
+		"exit": PlayerInput.exit_pressed.emit()
+		"horn": PlayerInput.horn_pressed.emit()
+		"radio": PlayerInput.radio_pressed.emit()
+		"use": roam.foot.use()
+		"jump": roam.foot.jump()
+		"run": _run = not _run
 		"up": Input.action_press("subir_marcha")
 		"down": Input.action_press("bajar_marcha")
 	if k in ["up", "down"]:
@@ -112,10 +146,33 @@ func _analog(i: int, p: Vector2) -> void:
 		_val[k] = clampf(0.72 - (p.y - center(k).y) / (radius(k) * 1.6), 0.25, 1.0)
 
 
+## A pie, el dedo que cae a la izquierda es una palanca y el de la derecha mira alrededor
+func _grab_foot(i: int, p: Vector2) -> void:
+	if p.x < size.x * 0.42 and p.y > size.y * 0.30 and _stick < 0:
+		_stick = i
+		_stick_o = p
+		_stick_p = p
+	elif _look < 0 and p.x >= size.x * 0.30: _look = i
+	else: return
+	get_viewport().set_input_as_handled()
+
+
+func _drop_foot(i: int) -> void:
+	if i == _stick:
+		_stick = -1
+		_run = false
+	if i == _look: _look = -1
+
+
 func _commit() -> void:
 	var held := _fing.values()
 	var t := PlayerInput.touch
 	t.active = true
+	if foot:
+		var v := (_stick_p - _stick_o) / 92.0 if _stick >= 0 else Vector2.ZERO
+		t.walk = v.normalized() * clampf((v.length() - 0.12) / 0.88, 0.0, 1.0)
+		t.run = _run or v.length() > 1.75
+		return
 	t.throttle = _val.get("gas", 1.0) if "gas" in held else 0.0
 	t.brake = _val.get("brake", 1.0) if "brake" in held else 0.0
 	t.handbrake = 1.0 if "hand" in held else 0.0
@@ -145,6 +202,12 @@ func release_all() -> void:
 	t.brake = 0.0
 	t.handbrake = 0.0
 	t.nitro = false
+	t.walk = Vector2.ZERO
+	t.look = Vector2.ZERO
+	t.run = false
+	_stick = -1
+	_look = -1
+	_run = false
 
 
 func _notification(w: int) -> void:
@@ -185,10 +248,22 @@ func scale_of(k: String) -> float:
 func _draw() -> void:
 	var op := float(Settings.data.touch_opacity)
 	var held := _fing.values()
+	if foot:
+		var o := _stick_o if _stick >= 0 else Vector2(0.13, 0.74) * size
+		draw_circle(o, 118.0, Color(0.05, 0.055, 0.065, op * 0.8), true, -1.0, true)
+		draw_circle(o, 118.0, Color(1, 1, 1, op * 0.35), false, 2.5, true)
+		draw_circle(o + (_stick_p - _stick_o).limit_length(92.0) * float(_stick >= 0), 54.0, Color(1, 1, 1, minf(1.0, op + 0.1)), true, -1.0, true)
+		if not roam.foot.spot.is_empty():
+			var txt := String(roam.foot.spot.text)
+			var tw := _font.get_string_size(txt, 0, -1, 28).x + 44.0
+			var uc := center("use") - Vector2(0, radius("use") + 40.0)
+			var bx := clampf(uc.x - tw * 0.5, 10.0, size.x - tw - 10.0)
+			draw_style_box(Kit.dbox(Color(0.05, 0.055, 0.065, 0.78), 12), Rect2(bx, uc.y - 26.0, tw, 52))
+			draw_string(_font, Vector2(bx + 22.0, uc.y + 10.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color.WHITE)
 	for k in keys():
 		var c := center(k)
 		var r := radius(k)
-		var on: bool = k in held
+		var on: bool = k in held or k == "run" and _run
 		if editing and k == selected: draw_circle(c, r + 8.0, Color(Kit.ACC, 0.9), false, 5.0, true)
 		if k == "wheel":
 			draw_arc(c, r - 14, 0, TAU, 72, Color(0.05, 0.055, 0.065, op), 34.0, true)
@@ -216,4 +291,9 @@ func _draw() -> void:
 			var s := -1.0 if k == "left" else 1.0
 			draw_colored_polygon(PackedVector2Array([c + Vector2(s * r * 0.42, 0), c + Vector2(-s * r * 0.28, -r * 0.42), c + Vector2(-s * r * 0.28, r * 0.42)]), Color(1, 1, 1, minf(1.0, op + 0.35)))
 			continue
-		draw_string(_font, c + Vector2(-r, fs * 0.36), DEF[k][2], HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, fs, Color(1, 1, 1, minf(1.0, op + 0.35)))
+		draw_string(_font, c + Vector2(-r, fs * 0.36), _label(k), HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, fs, Color(1, 1, 1, minf(1.0, op + 0.35)))
+
+
+func _label(k: String) -> String:
+	if foot: return {"exit": "SUBIR", "reset": "COCHE", "light": "LINT."}.get(k, DEF[k][2])
+	return DEF[k][2]

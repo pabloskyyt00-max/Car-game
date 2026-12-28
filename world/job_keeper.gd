@@ -204,10 +204,10 @@ func _physics_process(dt: float) -> void:
 
 func _step(h: float) -> void:
 	var p := roam.player.global_position
-	_people(p)
+	_people(roam.me())
 	if phase == NONE:
 		if Jobs.edition() != ed: refresh()
-		_offer_rings(p, h)
+		_offer_rings(roam.me(), h)
 		return
 	var to: Variant = target()
 	if to == null: return
@@ -225,7 +225,7 @@ func _step(h: float) -> void:
 		if d < 300.0 and man == null and roam.world.solid_at(to): _spawn_man()
 		return
 	if phase == HUNT: return
-	if d > Jobs.TAKE or absf(p.y - to.y) > 4.0 or absf(roam.player.speed) > 1.5:
+	if d > Jobs.TAKE or absf(p.y - to.y) > 4.0 or absf(roam.player.speed) > 1.5 or roam.foot.on:
 		hold = 0.0
 		return
 	if roam.wanted():
@@ -406,7 +406,7 @@ func _offer_rings(p: Vector3, h: float) -> void:
 		_rings[o.i].visible = d < 480.0
 		(_rings[o.i].mesh.material as StandardMaterial3D).albedo_color.a = lerpf(0.12, 0.85, clampf((d - 5.0) / 5.0, 0.0, 1.0))
 		if d < 6.5: at = o
-	if at.is_empty():
+	if at.is_empty() or roam.foot.on:      # a pie, los encargos se piden hablando
 		_asked = ""
 		if hold > 0.0 and roam.goals.active.get("kind", "") == "job": roam.goals.active = {}
 		hold = 0.0

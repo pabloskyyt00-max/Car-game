@@ -10,6 +10,7 @@ const AID := [1.0, 0.5, 0.16]
 signal engine_blown
 signal gear_changed(gear: int)
 signal landed(dv: float)      ## caída de un salto: velocidad con la que toca el suelo
+var asleep := false          ## aparcado, sin nadie dentro: motor parado
 signal collided(strength: float, local_pos: Vector3)
 
 const SUB := 4

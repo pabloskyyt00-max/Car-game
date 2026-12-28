@@ -71,6 +71,7 @@ static func set_echo(v: float) -> void:
 ## Dentro del habitáculo el motor llega amortiguado por el mamparo y los cristales.
 static var slow := 1.0       ## tono de todo a cámara lenta (repeticiones)
 var _cry := 0.9
+var _on := 1.0               ## baja a cero cuando se apaga el motor
 
 
 static func set_inside(v: bool) -> void:
@@ -178,6 +179,8 @@ func _process(dt: float) -> void:
 	var rpm := maxf(body.rpm(), 500.0)
 	var still := clampf((body.rpm() - 350.0) / 2500.0, 0.0, 1.0) if ev else 1.0      # un eléctrico parado no suena
 	var want := 0.0 if body.fuel_cut else body.throttle_eff
+	_on = move_toward(_on, 0.0 if body.asleep else 1.0, dt * 3.0)
+	still *= _on
 	var sick := 1.0      # un motor roto cojea
 	if body.blown():
 		sick = 0.55

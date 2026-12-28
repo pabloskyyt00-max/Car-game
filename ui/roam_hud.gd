@@ -101,19 +101,21 @@ func _process(dt: float) -> void:
 
 
 func _update_map(dt: float) -> void:
+	var c_ := roam.player
 	var r := map_rect()
 	map.position = r.position
 	map.size = r.size
-	var p := roam.player.global_position
-	var f := -roam.player.global_basis.z
+	var p := roam.me()
+	var f := -roam.player.global_basis.z if not roam.foot.on else Vector3(-sin(roam.foot.yaw), 0, -cos(roam.foot.yaw))
 	map.at = Vector2(p.x, p.z)
 	map.me = map.at
 	map.heading = -atan2(f.x, -f.z)
 	map.rot = lerp_angle(map.rot, map.heading, 0.2)
-	map.zoom = lerpf(map.zoom, lerpf(0.42, 0.20, clampf(absf(roam.player.speed) / 50.0, 0.0, 1.0)), 0.04)
+	map.zoom = lerpf(map.zoom, lerpf(0.42, 0.20, clampf(absf(roam.player.speed) / 50.0, 0.0, 1.0)) if not roam.foot.on else 0.85, 0.04)
 	map.offset = Vector2(0.5, 0.66)
 	map.dest = Vector2(roam.dest.x, roam.dest.z) if roam.dest != null else Vector2.INF
 	map.others = roam.mate_dots()
+	if roam.foot.on: map.others.append([Vector2(c_.global_position.x, c_.global_position.z), Color(1.0, 0.86, 0.2), "Tu coche"])
 	map.ring = [Vector2(roam.police.last.x, roam.police.last.z), roam.police.ring] if roam.police and roam.police.phase == Police.SEARCH else []
 	if roam.jobs and roam.jobs.phase == JobKeeper.FETCH and roam.jobs.job.kind == "captura": map.ring = [Vector2(roam.jobs.job.from.pos.x, roam.jobs.job.from.pos.z), 110.0]
 	if roam.session and not roam.session.finish_order.has(roam.player):
@@ -153,10 +155,18 @@ func _draw() -> void:
 	if roam.session is DragSession: _draw_drag(W, H, L)
 	elif roam.session: _draw_race(W, H, L)
 	else: _draw_free(W, L)
+	if roam.foot.on:
+		_draw_foot(W, H, touch)
+		_draw_msg(W, H)
+		return
 	var inside := game.rig.is_inside()
 	if inside and not touch: _draw_press(Vector2(R - 170.0, H - 40.0), c)
 	if not inside or touch: _draw_cluster(Vector2(W * 0.5 if touch else R - 170.0, H - (124.0 if touch else 150.0)), c)
 	_draw_car_state(Vector2(L, H - 190.0) if not touch else Vector2(W * 0.5 + 176, H - 178), c, touch)
+	_draw_msg(W, H)
+
+
+func _draw_msg(W: float, H: float) -> void:
 	if _msg_t > 0.0:
 		var a := clampf(_msg_t * 2.0, 0.0, 1.0)
 		var mc := {"go": Kit.OK, "warn": Color(1.0, 0.72, 0.2), "record": Kit.BEST}.get(_msg_kind, Color.WHITE) as Color
@@ -164,6 +174,45 @@ func _draw() -> void:
 		var tw := _fk.get_string_size(_msg, 0, -1, fs).x + 70.0
 		_plate(Rect2(W * 0.5 - tw * 0.5, H * 0.235, tw, 78), 0.58 * a)
 		_t(Vector2(W * 0.5 - tw * 0.5, H * 0.235 + 54), _msg, fs, Color(mc, a), _fk, HORIZONTAL_ALIGNMENT_CENTER, tw)
+
+
+## A pie: lo que puedes hacer con lo que tienes delante, y las teclas la primera vez
+func _draw_foot(W: float, H: float, touch: bool) -> void:
+	var f := roam.foot
+	if touch: return
+	var pad := PlayerInput.last_device == "mando"
+	if not f.spot.is_empty(): _chip(Vector2(W * 0.5, H - 178.0), "A" if pad else "E", String(f.spot.text), pad, 30)
+	var a := clampf(16.0 - f.walked, 0.0, 1.0)      # la ayuda se va sola
+	if a <= 0.0: return
+	var l := [["LS", "Andar"], ["X", "Correr"], ["B", "Saltar"], ["Y", "Cámara"], [PadGlyph.code_of(PlayerInput.pad_of("luces")), "Linterna"], [PadGlyph.code_of(PlayerInput.pad_of("bajar")), "Subir al coche"]] if pad else [["W A S D", "Andar"], ["Mayús", "Correr"], ["Espacio", "Saltar"], [_key("camara"), "Cámara"], [_key("luces"), "Linterna"], [_key("recolocar"), "Traer el coche"], [_key("bajar"), "Subir al coche"]]
+	if pad: l.insert(5, [PadGlyph.code_of(PlayerInput.pad_of("recolocar")), "Traer el coche"])
+	var x := 36.0 + game.safe_margin()
+	var y := H - 36.0 - 34.0 * (l.size() - 1)
+	_plate(Rect2(x - 14, y - 28, 268, 34.0 * l.size() + 16), 0.42 * a)
+	for q in l:
+		if pad: PadGlyph.paint(self, Vector2(x + 22, y - 7), 26.0, q[0], PlayerInput.family())
+		else: _t(Vector2(x, y), q[0], 18, Color(1.0, 0.82, 0.3, a), _fb)
+		_t(Vector2(x + (52 if pad else 96), y), q[1], 19, Color(1, 1, 1, 0.9 * a), _fm)
+		y += 34.0
+
+
+func _key(a: String) -> String:
+	var k := PlayerInput.keys_of(a)
+	return ControlPages.key_name(int(k[0])) if k.size() else "–"
+
+
+## Una tecla (o un botón) y lo que hace
+func _chip(o: Vector2, key: String, text: String, pad: bool, fs := 26) -> void:
+	var tw := _fb.get_string_size(text, 0, -1, fs).x
+	var kw := maxf(44.0, _fb.get_string_size(key, 0, -1, fs - 4).x + 24.0) if not pad else 48.0
+	var w := tw + kw + 58.0
+	var r := Rect2(o.x - w * 0.5, o.y - 32.0, w, 64.0)
+	_plate(r, 0.72)
+	if pad: PadGlyph.paint(self, Vector2(r.position.x + 16 + kw * 0.5, o.y), 42.0, key, PlayerInput.family())
+	else:
+		draw_style_box(Kit.dbox(Color(0.93, 0.94, 0.95), 8), Rect2(r.position.x + 16, o.y - 21, kw, 42))
+		draw_string(_fb, Vector2(r.position.x + 16, o.y + 9), key, HORIZONTAL_ALIGNMENT_CENTER, kw, fs - 4, Color(0.08, 0.09, 0.10))
+	_t(Vector2(r.position.x + kw + 34.0, o.y + fs * 0.36), text, fs, Color.WHITE, _fb)
 
 
 ## Carrera urbana: posición, vuelta o distancia, controles, tiempo y clasificación

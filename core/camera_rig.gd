@@ -5,6 +5,7 @@ enum { COCKPIT, HOOD, CHASE, FAR, TV }
 const NAMES := ["Habitáculo", "Capó", "Exterior", "Exterior lejana", "Cinematográfica"]
 var mode := CHASE
 var car: Car
+var foot: OnFoot             ## a pie manda su cámara
 var track: Track
 var net: RoadNet             ## en el mundo abierto, en lugar del circuito
 var cam: Camera3D
@@ -59,12 +60,15 @@ func next() -> void:
 
 
 func is_inside() -> bool:
-	return mode == COCKPIT
+	return mode == COCKPIT and not (foot and foot.on)
 
 
 func _process(dt: float) -> void:
 	if car == null: return
 	dt = minf(dt, 0.1)
+	if foot and foot.on:
+		foot.view(cam, dt)
+		return
 	var xf := car.get_global_transform_interpolated()
 	var b := xf.basis
 	var v := car.linear_velocity

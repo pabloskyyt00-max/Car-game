@@ -33,6 +33,7 @@ var _spawn_t := 0.0
 var _voices: Array = []
 var _horn: AudioStreamPlayer3D
 var _horn_t := 0.0
+var me: Node3D               ## tú, a pie (nada si vas al volante)
 var _obs: Array = []         ## vehículos en la decisión actual: [nodo, posición, avance (vector), velocidad, medio largo, medio ancho]
 
 
@@ -95,8 +96,11 @@ func _spec(id: String) -> VehicleSpec:
 	return _specs[id]
 
 
+func center() -> Vector3: return me.global_position if me else player.global_position
+
+
 func _spawn(anywhere := false) -> void:
-	var p := player.global_position
+	var p := center()
 	var a := _rng.randf() * TAU
 	var r := _rng.randf_range(70.0 if anywhere else 170.0, 430.0)
 	if not anywhere and player.speed > 15.0 and _rng.randf() < 0.65:      # en carretera, sobre todo por delante
@@ -149,7 +153,7 @@ func _spawn(anywhere := false) -> void:
 
 func _physics_process(dt: float) -> void:
 	_tick += 1
-	var p := player.global_position
+	var p := center()
 	_spawn_t -= dt
 	if _spawn_t < 0.0:
 		_spawn_t = 0.22
@@ -192,6 +196,10 @@ func _gather() -> void:
 	for o in [player] + others:
 		var vv: Vector3 = o.linear_velocity
 		_obs.append([o, o.global_position, -o.global_basis.z, vv.length() * signf(vv.dot(-o.global_basis.z) + 0.01), 2.3, 0.95])
+	if me:
+		var mv: Vector3 = me.velocity if me is CharacterBody3D else Vector3.ZERO
+		var md := Vector3(mv.x, 0, mv.z).normalized() if mv.length() > 0.3 else Vector3.FORWARD
+		_obs.append([me, me.global_position + Vector3(mv.x, 0, mv.z) * 0.6, md, mv.length(), 0.45, 0.45])
 
 
 ## Decisión de un conductor: velocidad libre, coche de delante, semáforo y ceda el paso
@@ -214,6 +222,7 @@ func _think(c: TrafficCar, dt: float) -> void:
 		var need := 2.4 + maxf(0.0, c.v * 1.15 + c.v * (c.v - lead) / 4.8)
 		a = minf(a, 1.9 * (1.0 - pow(need / maxf(gap, 0.3), 2.0)))
 		if gap < 6.0: c.waiting = true
+		if me and f[2] == me and gap < 9.0 and c.v < 1.5: _honk(c, 4.0)
 		if f[2] == player and gap < 9.0 and c.v < 1.0 and absf(player.speed) < 1.0: _honk(c, 5.0)
 	if c.stops.size() > 0:
 		var st: Array = c.stops[0]
@@ -337,7 +346,7 @@ func warn_player() -> void:
 func _sound() -> void:
 	for v in _voices: if is_instance_valid(v[1]): v[0].global_position = v[1].global_position + Vector3(0, 0.6, 0)
 	if _tick % 10 != 0: return
-	var p := player.global_position
+	var p := center()
 	var l := cars.filter(func(c: TrafficCar) -> bool: return c.driving and c.global_position.distance_squared_to(p) < 6400.0)
 	l.sort_custom(func(a: TrafficCar, b: TrafficCar) -> bool: return a.global_position.distance_squared_to(p) < b.global_position.distance_squared_to(p))
 	for i in _voices.size():

@@ -59,7 +59,7 @@ func step() -> void:
 	if e != ed:
 		refresh()
 		if roam.session == null: roam.hud.show_message("Hay quedadas nuevas: míralas en el mapa", "info")
-	var p := roam.player.global_position
+	var p := roam.me()
 	for k in live.keys():
 		var m: Meet = live[k]
 		var gone := not open.any(func(q: Dictionary) -> bool: return q.key == k)

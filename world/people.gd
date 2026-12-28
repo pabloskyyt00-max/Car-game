@@ -12,6 +12,7 @@ const TOPS := [Color(0.62, 0.10, 0.09), Color(0.08, 0.16, 0.34), Color(0.75, 0.7
 var world: OpenWorld
 var player: VehicleBody
 var others: Array = []        ## más coches de los que apartarse
+var me: Node3D                ## tú, a pie (nada si vas al volante)
 var goal := 30
 var folk: Array[Person] = []
 var blocks: Array = []        ## [rectángulo exterior de la manzana, sin calzada alrededor]
@@ -20,6 +21,8 @@ var shut := {}                ## manzanas por las que ahora no se pasea (hay una
 var hits := 0                 ## contactos con un coche (debe quedarse en cero)
 var _mm: Array[MultiMesh] = []
 var _boxes: Array[MultiMeshInstance3D] = []
+var _fine: Array[MultiMesh] = []      ## los mismos, con la malla buena, para quien está al lado
+var _fine_box: Array[MultiMeshInstance3D] = []
 var _rng := RandomNumberGenerator.new()
 var _t := 0.0
 var _y0 := 0.0                ## cota de la ciudad: y = _y0 + _yk · z
@@ -44,6 +47,10 @@ class Person:
 	var usual := 0             # postura cuando no llueve
 	var pose := 0              # 0 normal, 1 con paraguas, 2 mirando el móvil, 3 animando
 	var kind := 0
+	var body := 0              # cuerpo de cerca (hay seis; de lejos se ven cuatro)
+	var near := false          # se está dibujando con la malla buena
+	var talk := Vector3.INF    # hablando con alguien que está aquí: se para y le mira
+	var who := {}              # nombre y carácter, desde la primera vez que se le habla
 	var size := 1.0
 	var col := Color.WHITE
 	var look := 0.0            # colores del pantalón y del pelo, empaquetados
@@ -77,13 +84,26 @@ func setup(w: OpenWorld, p: VehicleBody, seed_ := 0) -> void:
 		add_child(mi)
 		_boxes.append(mi)
 		_mm.append(mm)
+	for k in 6:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.use_custom_data = true
+		mm.mesh = close_mesh(k)
+		mm.instance_count = 8
+		mm.visible_instance_count = 0
+		var mi := MultiMeshInstance3D.new()
+		mi.multimesh = mm
+		add_child(mi)
+		_fine_box.append(mi)
+		_fine.append(mm)
 	Settings.changed.connect(apply_quality)
 	apply_quality()
 
 
 func apply_quality() -> void:
 	goal = 12 if Lite.on() else (22 if Settings.is_mobile() or Settings.is_web() else 34 + 14 * int(Settings.data.quality >= 2))
-	for c in _boxes: c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if Lite.on() else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	for c in _boxes + _fine_box: c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if Lite.on() else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 
 ## Las manzanas salen de los cruces de la red: el hueco entre cuatro calles
@@ -150,12 +170,15 @@ func _around(b: Rect2, s: float, inset: float) -> Array:
 	return [Vector2(r.position.x, lerpf(r.end.y, r.position.y, s / ref.size.y)), Vector2(0, -1)]
 
 
+func center() -> Vector3: return me.global_position if me else player.global_position
+
+
 func _spawn(anywhere: bool) -> void:
 	if blocks.is_empty(): return
-	var p := player.global_position
+	var p := center()
 	var a := _rng.randf() * TAU
 	var d := _rng.randf_range(18.0 if anywhere else 45.0, 150.0)
-	if player.speed > 8.0 and _rng.randf() < 0.7:
+	if me == null and player.speed > 8.0 and _rng.randf() < 0.7:
 		var f := player.linear_velocity
 		a = atan2(f.z, f.x) + _rng.randf_range(-0.5, 0.5)
 		d = _rng.randf_range(90.0, 165.0)
@@ -203,6 +226,7 @@ func _spawn(anywhere: bool) -> void:
 		if i == 0:
 			first = w
 			var dist := w.pos.distance_to(p)
+			if me and dist < 14.0: return
 			if not anywhere and (dist < 40.0 or dist < 120.0 and _seen(w.pos)): return
 			for o in folk: if o.pos.distance_squared_to(w.pos) < 6.0: return
 			if dist < 7.0: return      # nunca encima de tu coche ni de otro
@@ -222,12 +246,14 @@ func _spawn(anywhere: bool) -> void:
 func _person() -> Person:
 	var w := Person.new()
 	w.kind = _rng.randi() % 4
+	w.body = w.kind
+	if w.kind < 2 and _rng.randf() < 0.45: w.body = 5 if w.kind == 0 else 4
 	w.size = _rng.randf_range(0.93, 1.04) * (0.95 if w.kind == 1 else 1.0)
 	w.col = TOPS[_rng.randi() % TOPS.size()]
 	w.col = w.col.lightened(_rng.randf() * 0.12)
 	w.col.a = _rng.randf()      # tono de piel
 	w.dry = _rng.randf() < 0.8
-	w.look = float(_rng.randi() % 6) + 8.0 * float(_rng.randi() % 5)
+	w.look = float(_rng.randi() % 6) + 8.0 * float(4 if w.body == 5 else _rng.randi() % 5)
 	return w
 
 
@@ -324,10 +350,10 @@ func close(at: Vector2, on: bool) -> void:
 
 func _process(dt: float) -> void:
 	_t -= dt
-	var p := player.global_position
+	var p := center()
 	if _t < 0.0:
 		_t = 0.25
-		for m in _boxes: m.custom_aabb = AABB(p - Vector3(FAR + 60, 60, FAR + 60), Vector3(2, 0, 2) * (FAR + 60) + Vector3(0, 120, 0))
+		for m in _boxes + _fine_box: m.custom_aabb = AABB(p - Vector3(FAR + 60, 60, FAR + 60), Vector3(2, 0, 2) * (FAR + 60) + Vector3(0, 120, 0))
 		for i in range(folk.size() - 1, -1, -1):
 			var w := folk[i]
 			w.joy = maxf(0.0, w.joy - 0.25)
@@ -359,6 +385,12 @@ func _settle(w: Person) -> void:
 
 
 func _live(w: Person, dt: float, cars: Array) -> void:
+	if w.talk != Vector3.INF:
+		var f := w.talk - w.pos
+		w.yaw = rotate_toward(w.yaw, atan2(-f.x, -f.z), dt * 5.0)
+		w.gait = move_toward(w.gait, 0.0, dt * 4.0)
+		w.phase = fposmod(w.phase + dt * 1.6, TAU)
+		return
 	if w.walk != Vector3.INF:      # va hacia el coche, o sale de él: no se aparta
 		var to := w.walk - w.home
 		w.off = Vector3.ZERO
@@ -440,17 +472,59 @@ func _shift(w: Person) -> void:
 
 func _paint() -> void:
 	var buf: Array = [PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array()]
+	var good: Array = [PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array()]
+	var cam := get_viewport().get_camera_3d()
+	var eye := cam.global_position if cam else center()
+	var r := (8.0 if Lite.on() else 17.0) * (62.0 / clampf(cam.fov, 8.0, 100.0) if cam else 1.0)      # con teleobjetivo, desde más lejos
+	var left := 4 if Lite.on() else 14
+	var close: Array = []
+	for w in folk:
+		var d := w.pos.distance_squared_to(eye)
+		if w.grounded and d < r * r * (1.25 if w.near else 1.0): close.append([d, w])
+		w.near = false
+	if close.size() > left: close.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	for q in close.slice(0, left): q[1].near = true
 	for w in folk:
 		if not w.grounded: continue
 		var c := cos(w.yaw) * w.size
 		var s := sin(w.yaw) * w.size
-		buf[w.kind].append_array([c, 0.0, s, w.pos.x, 0.0, w.size, 0.0, w.pos.y, -s, 0.0, c, w.pos.z, w.col.r, w.col.g, w.col.b, w.col.a, w.phase, w.gait, w.look, float(w.pose)])
+		(good[w.body] if w.near and good[w.body].size() < 160 else buf[w.kind]).append_array([c, 0.0, s, w.pos.x, 0.0, w.size, 0.0, w.pos.y, -s, 0.0, c, w.pos.z, w.col.r, w.col.g, w.col.b, w.col.a, w.phase, w.gait, w.look, float(w.pose)])
 	for k in 4:
 		var n: int = mini(buf[k].size() / 20, _mm[k].instance_count)
 		if n > 0:
 			buf[k].resize(_mm[k].instance_count * 20)
 			_mm[k].buffer = buf[k]
 		_mm[k].visible_instance_count = n
+	for k in 6:
+		var n: int = good[k].size() / 20
+		if n > 0:
+			good[k].resize(160)
+			_fine[k].buffer = good[k]
+		_fine[k].visible_instance_count = n
+
+
+## Malla de cerca: caras, manos y ropa con arrugas. Son seis; de lejos, las dos últimas se ven como las de su clase (FAR_OF)
+const FAR_OF := [0, 1, 2, 3, 1, 0]
+const SHOULDER := [0.198, 0.172, 0.198, 0.190, 0.172, 0.196]
+const FACE := [Vector4(0.55, 0.15, 1.0, 0), Vector4(0, 0.75, 0.62, 1), Vector4(0.30, 0.15, 1.1, 0), Vector4(0.10, 0.10, 0.95, 0), Vector4(0, 0.45, 0.70, 0.8), Vector4(0.5, 0.1, 1.15, 0)]
+static var _close := {}
+static func close_mesh(k: int) -> Mesh:
+	if not _close.has(k):
+		var sc: Node = (load("res://assets/people/p%d%s.glb" % [k, "_b" if Lite.on() else ""]) as PackedScene).instantiate()
+		var m: Mesh = (sc.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+		sc.free()
+		m.surface_set_material(0, close_mat(k))
+		_close[k] = m
+	return _close[k]
+
+
+static func close_mat(k: int) -> ShaderMaterial:
+	var mt := ShaderMaterial.new()
+	mt.shader = load("res://shaders/person_hi.gdshader")
+	mt.set_shader_parameter("shoulder", SHOULDER[k])
+	mt.set_shader_parameter("noise", load("res://assets/tex/noise.png"))
+	mt.set_shader_parameter("face", FACE[k])
+	return mt
 
 
 # --- Cuerpo --------------------------------------------------------------------------------------------------------------

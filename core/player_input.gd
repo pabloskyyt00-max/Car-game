@@ -8,10 +8,13 @@ signal reset_pressed
 signal lights_pressed
 signal map_pressed
 signal photo_pressed
+signal exit_pressed                              ## bajar del coche o subir a él
+signal horn_pressed
+signal radio_pressed
 signal device_changed(kind: String)              ## "teclado", "mando" o "tactil"
 signal pad_plugged(name: String, on: bool)
 
-var touch := {"active": false, "steer": 0.0, "throttle": 0.0, "brake": 0.0, "handbrake": 0.0, "nitro": false}
+var touch := {"active": false, "steer": 0.0, "throttle": 0.0, "brake": 0.0, "handbrake": 0.0, "nitro": false, "walk": Vector2.ZERO, "look": Vector2.ZERO, "run": false}
 var look_back := false
 var look := Vector2.ZERO                         ## palanca derecha: mirar alrededor mientras se conduce
 var last_device := "teclado"
@@ -35,6 +38,9 @@ const ACTIONS := [
 	["luces", "Luces", [KEY_L], ["b", JOY_BUTTON_DPAD_UP]],
 	["mapa", "Mapa (mundo abierto)", [KEY_M], ["b", JOY_BUTTON_DPAD_DOWN]],
 	["foto", "Modo foto", [KEY_F], ["b", JOY_BUTTON_DPAD_RIGHT]],
+	["bajar", "Bajar del coche y subir", [KEY_G], ["b", JOY_BUTTON_DPAD_LEFT]],
+	["claxon", "Claxon", [KEY_H], ["b", JOY_BUTTON_RIGHT_STICK]],
+	["radio", "Radio: otra emisora", [KEY_T], ["b", JOY_BUTTON_LEFT_STICK]],
 	["pausa", "Pausa", [KEY_ESCAPE, KEY_P], ["b", JOY_BUTTON_START]],
 ]
 
@@ -222,6 +228,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 	elif ev.is_action_pressed("luces"): lights_pressed.emit()
 	elif ev.is_action_pressed("mapa"): map_pressed.emit()
 	elif ev.is_action_pressed("foto"): photo_pressed.emit()
+	elif ev.is_action_pressed("bajar"): exit_pressed.emit()
+	elif ev.is_action_pressed("claxon"): horn_pressed.emit()
+	elif ev.is_action_pressed("radio"): radio_pressed.emit()
 
 
 # --- Conducir -------------------------------------------------------------------------------------

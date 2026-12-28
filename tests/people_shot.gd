@@ -25,6 +25,7 @@ func _ready() -> void:
 		k += 1
 		var l := g.people.folk.filter(func(w: People.Person) -> bool:
 			match que:
+				"cerca": return w.pos.distance_to(g.player.global_position) < 40.0
 				"corro": return w.state == People.STAND and w.pose == 0
 				"movil": return w.pose == 2
 				"paraguas": return w.pose == 1

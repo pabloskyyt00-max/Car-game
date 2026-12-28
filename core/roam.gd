@@ -24,6 +24,7 @@ var race := {}                      ## carrera urbana en marcha
 var race_level := 0
 var drag := {}                      ## la pasada en la pista de aceleración que se corre (ver start_drag)
 var props: StreetProps
+var foot: OnFoot                    ## a pie por el mundo
 var bet := {}                       ## apuesta de la carrera ilegal que se corre, o que ya ha acabado con la policía detrás
 var _ghosts := {}                   ## lo que queda de una carrera que se ha deshecho: {s, way, props, t}
 var _hour0 := -1.0                  ## hora que hacía antes de un evento nocturno
@@ -98,6 +99,10 @@ func build(c: Dictionary) -> void:
 	rig.net = net
 	add_child(rig)
 	rig.follow(player, null)
+	foot = OnFoot.new()
+	add_child(foot)
+	foot.setup(self)
+	rig.foot = foot
 	goals = Goals.new()
 	add_child(goals)
 	goals.setup(net, player)
@@ -135,6 +140,7 @@ func build(c: Dictionary) -> void:
 	ui.add_child(hud)
 	hud.setup(self)
 	touch = TouchControls.new()
+	touch.roam = self
 	ui.add_child(touch)
 	touch.visible = _touch_on()
 	PlayerInput.device_changed.connect(_on_device)
@@ -143,6 +149,7 @@ func build(c: Dictionary) -> void:
 	PlayerInput.map_pressed.connect(func() -> void: map_requested.emit())
 	PlayerInput.reset_pressed.connect(_on_reset)
 	PlayerInput.lights_pressed.connect(_on_lights)
+	PlayerInput.exit_pressed.connect(func() -> void: if foot: foot.toggle())
 	Settings.changed.connect(apply_settings)
 	_set_lights(atmo.night > 0.3 or atmo.rain > 0.3)
 	_make_replay()
@@ -233,6 +240,7 @@ func travel(xf: Transform3D) -> void:
 
 
 func _go_to(xf: Transform3D) -> void:
+	foot.home()
 	goals.abort_route()
 	if jobs: jobs.clear()
 	if police: police.clear()
@@ -640,7 +648,7 @@ func _physics_process(dt: float) -> void:
 	if not ready_to_run or replay.on: return
 	if session and session.ai.has(player): pass
 	elif pilot and session == null: _autopilot()
-	elif held:
+	elif held or foot.on:
 		_hands_off()
 		if blip > 0.0: player.input.throttle = blip      # en punto muerto, para que lo oigan
 	else:
@@ -706,7 +714,7 @@ func _watch() -> void:
 		session.reset_to_track(player)
 		rig.follow_reset()
 		return
-	if goals.on_road and player.on_track_wheels == 4 and player.global_basis.y.y > 0.8:
+	if goals.on_road and not foot.on and player.on_track_wheels == 4 and player.global_basis.y.y > 0.8:
 		var e: RoadNet.Edge = goals.here[0]
 		if not e.lanes.is_empty(): _last_ok = _lane_pose(e, goals.here[1])
 	if p.y < -0.4:
@@ -727,9 +735,9 @@ func _process(dt: float) -> void:
 	if replay.on:
 		_watching(dt)
 		return
-	var p := player.global_position
+	var p := me()
 	var cam := rig.cam
-	atmo.follow(cam.global_position, player.linear_velocity, rig.is_inside(), p.y)
+	atmo.follow(cam.global_position, player.linear_velocity if not foot.on else foot.body.velocity, rig.is_inside(), p.y)
 	world.update(p + player.linear_velocity * 0.8)
 	_slow_tick += dt
 	if _slow_tick > 0.1:
@@ -745,7 +753,7 @@ func _process(dt: float) -> void:
 		player.visual.cabin_light.light_energy = atmo.cabin
 		if _auto_lights:
 			var want := atmo.night > 0.3 or atmo.rain > 0.25 or atmo.fog > 0.004 or roof > 0.0
-			for c in cars: if not c is RemoteCar and c.visual.lights_on != want: c.visual.set_lights(want)
+			for c in cars: if not c is RemoteCar and c.visual.lights_on != (want and not c.asleep): c.visual.set_lights(want and not c.asleep)
 		if session:
 			track.update_line(player.track_s, maxf(player.speed, 0.0), player.spec.road_k(atmo.wetness, atmo.road_snow), player.pace_profile(track.data), 8.4 * player.spec.mu_long)
 			if _few_lights and atmo.night > 0.05: _limit_beams(cam.global_position)
@@ -783,7 +791,7 @@ func _guide(dt: float) -> void:
 	_gps_t -= dt
 	if _gps_t > 0.0: return
 	_gps_t = 0.25
-	var p := player.global_position
+	var p := me()
 	if goals.route.is_empty():
 		if p.distance_to(dest) < 28.0 and jobs and jobs.on() and jobs.target() != null:      # el último tramo, a ojo
 			gps = PackedVector3Array()
@@ -796,7 +804,7 @@ func _guide(dt: float) -> void:
 			set_dest(null)
 			return
 		if gps.is_empty():
-			gps = net.trace(net.route(p, dest, -player.global_basis.z), 10.0)
+			gps = net.trace(net.route(p, dest, -player.global_basis.z if not foot.on else Vector3(-sin(foot.yaw), 0, -cos(foot.yaw))), 10.0)
 			_gps_k = 0
 			if gps.is_empty():
 				hud.show_message("No hay carretera cerca del destino", "warn")
@@ -854,12 +862,18 @@ func gps_ahead() -> PackedVector3Array:
 
 func _on_camera() -> void:
 	if stopped(): return
+	if foot.on:
+		foot.next_view()
+		return
 	rig.next()
 	hud.show_message(CameraRig.NAMES[rig.mode], "info")
 
 
 func _on_reset() -> void:
 	if stopped(): return
+	if foot.on:
+		hud.show_message("Tu coche te espera al lado" if foot.bring_car() else "Aquí no llega el coche: acércate a una calle", "info")
+		return
 	if absf(player.speed) > 14.0:
 		hud.show_message("Reduce la velocidad para volver a la carretera", "warn")
 		return
@@ -872,6 +886,16 @@ func _on_reset() -> void:
 	while not h.is_empty() and h[0].lanes.is_empty(): h = []
 	_drop(_lane_pose(h[0], h[1]) if not h.is_empty() else _last_ok)
 	rig.follow_reset()
+
+
+## Dónde estás tú: a pie o al volante
+func me() -> Vector3: return foot.pos() if foot else player.global_position
+
+
+func _on_lights() -> void:
+	if foot.on:
+		if not stopped(): foot.torch()
+	else: super()
 
 
 ## Con la policía detrás no se viaja, ni se corre, ni se para a charlar
