@@ -5,6 +5,7 @@ extends Node
 signal changed
 enum { OFF, WAITING, OTHER, BUSY, DONE, FAILED }
 const PAGE := "https://pabloskyyt00-max.github.io/Car-game/entrar.html"
+const PRIVACY := "https://pabloskyyt00-max.github.io/Car-game/privacidad.html"
 const LIFE := 590.0        ## segundos que vale la petición en el servidor, menos un margen
 const EVERY := 3.0
 

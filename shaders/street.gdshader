@@ -62,7 +62,7 @@ void fragment() {
 		col = mix(col, lv.rgb * mix(1.0, 0.6, film), lv.a);
 	}
 	if (season.w > 0.5 && dry > 0.5 && (t < 7.5 || t > 8.5)) {
-		float side = smoothstep(hw - 0.95, hw - 0.05, a + (mid.r - 0.5) * 1.5) * 0.9;
+		float side = smoothstep(hw - 0.95, hw - 0.05, a + (mid.r - 0.5) * 1.5) * 0.9 * step(hw, 19.9);      // cruces y explanadas (hw = 20) no tienen arcén
 		float lid = smoothstep(0.30, 0.62, snow_road * 1.15 + (mid.r - 0.5) * 0.45 + (big.g - 0.5) * 0.25 - wheel * 0.42 * (1.25 - snow_road)) * step(0.02, snow_road);
 		float sn = max(side, lid);
 		vec3 sc = s_snow(big.r, mid.g) * mix(vec3(0.72, 0.70, 0.68), vec3(1.0), max(snow_road, 0.25)) * (1.0 - 0.22 * wheel * lid);

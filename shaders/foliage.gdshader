@@ -3,6 +3,7 @@ render_mode cull_disabled, diffuse_burley, specular_disabled, depth_prepass_alph
 global uniform vec2 wind;
 global uniform float wetness;
 uniform sampler2D tex : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D bare : source_color, filter_linear_mipmap, repeat_disable;      // el mismo árbol sin hojas, para el invierno de lejos
 uniform vec3 tint : source_color = vec3(1.0);
 uniform float sway = 1.0;
 uniform float bloom = 0.0;      // en flor: el color de la hoja lo pone el tinte
@@ -33,7 +34,8 @@ void vertex() {
 	if (grass) NORMAL = vec3(0.0, 1.0, 0.0);
 }
 void fragment() {
-	vec4 t = texture(tex, UV);
+	bool naked = billboard && leafy > 0.5 && season.w > 0.5;
+	vec4 t = naked ? texture(bare, UV) : texture(tex, UV);
 	vec2 px = UV * vec2(textureSize(tex, 0));      // a mano: WebGL no tiene textureQueryLod
 	vec2 gx = dFdx(px), gy = dFdy(px);
 	float lod = max(0.0, 0.5 * log2(max(max(dot(gx, gx), dot(gy, gy)), 1e-6)));
@@ -47,13 +49,13 @@ void fragment() {
 		c = mix(c, fall * (0.025 + l * 1.15), season.z * mix(0.94, 0.35, step(0.88, vary)));
 		c = mix(c, (0.06 + l * 1.45) * mix(vec3(1.0, 0.72, 0.80), vec3(0.98, 0.95, 0.92), step(0.5, r2)), season.x * step(0.76, vary) * smoothstep(0.10, 0.45, l * 2.2 + r2 * 0.2));
 		// en invierno quedan las ramas y la escarcha
-		float twig = s_hash(floor(UV * (billboard ? 46.0 : 13.0)) + floor(vary * 50.0));
-		ALPHA *= 1.0 - season.w * step(0.30, twig);
-		c = mix(c, vec3(0.115, 0.095, 0.078) * (0.6 + l * 2.0), season.w * 0.9);
+		if (!naked) ALPHA *= 1.0 - season.w * step(0.30, s_hash(floor(UV * 13.0) + floor(vary * 50.0)));
+		else ALPHA = min(1.0, ALPHA * 1.7);
+		c = naked ? mix(vec3(l), t.rgb, 0.7) * mix(0.8, 1.25, vary) : mix(c, vec3(0.115, 0.095, 0.078) * (0.6 + l * 2.0), season.w * 0.9);
 	}
 	c *= mix(vec3(1.0), vec3(1.04, 1.16, 0.86), season.x * (1.0 - bloom));
 	if (grass) c = mix(c, l * vec3(1.9, 1.5, 0.75), 0.55 * season.y + 0.35 * season.z);
-	c = mix(c, vec3(0.44, 0.48, 0.55), season.w * (grass ? 0.75 : smoothstep(0.30, 0.85, vary * 0.25 + (1.0 - UV.y) * 0.45 + l * 1.5) * mix(0.85, 0.5, leafy)));
+	c = mix(c, vec3(0.44, 0.48, 0.55), season.w * (naked ? 0.35 : 1.0) * (grass ? 0.75 : smoothstep(0.30, 0.85, vary * 0.25 + (1.0 - UV.y) * 0.45 + l * 1.5) * mix(0.85, 0.5, leafy)));
 	c = mix(c, vec3(0.40, 0.44, 0.50), snow * smoothstep(0.25, 0.75, vary * 0.3 + (1.0 - UV.y) * 0.35 + l * 1.6));      // nieve encima de las ramas
 	float occ = COLOR.r;
 	if (grass) occ = mix(0.62, 1.0, 1.0 - UV.y);

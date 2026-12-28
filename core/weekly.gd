@@ -94,12 +94,12 @@ static func events(w := -1) -> Array:
 
 
 # --- Lo conseguido -------------------------------------------------------------------------------------------------------
+## Lo de esta semana. Mirarlo no apunta nada en la partida: eso lo hace «hit» cuando se avanza en alguno
 static func state() -> Dictionary:
 	var w := Season.week()
 	var st: Dictionary = SaveGame.data.get("weekly", {})
 	if int(st.get("w", -1)) != w or not st.get("have") is Array or st.have.size() != COUNT:
 		st = {"w": w, "have": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "four": false, "six": false}
-		SaveGame.data.weekly = st
 	return st
 
 
@@ -125,6 +125,7 @@ static func hit(kind: String, name_: String, tier: int, sp: VehicleSpec, amount 
 	var st := state()
 	for e in events():
 		if e.kind != kind or done(e.i) or tier < int(e.tier) or (e.name != name_ and kind in ["radar", "zone", "drift", "route", "race"]) or not fits(e.need, sp): continue
+		SaveGame.data.weekly = st
 		st.have[e.i] = snappedf(minf(float(st.have[e.i]) + amount, float(e.n)), 0.01)
 		if not done(e.i): continue
 		Career.earn(int(e.pay), "Reto de la semana: " + e.name)
@@ -167,7 +168,7 @@ static func prize_look(w := -1) -> Dictionary:
 	var g := RandomNumberGenerator.new()
 	g.seed = hash(["vinilo", w])
 	var tones: Array = [
-		[_paint("Blanco"), Color(0.90, 0.36, 0.52), Color(0.98, 0.72, 0.80), 18, 54],
+		[_paint("Blanco"), Color(0.90, 0.36, 0.52), Color(0.98, 0.72, 0.80), 18, 54, Color(0.50, 0.05, 0.20)],
 		[_paint("Naranja"), Color(1.0, 0.80, 0.20), Color(0.98, 0.95, 0.88), 8, 52],
 		[_paint("Granate"), Color(0.95, 0.46, 0.06), Color(0.98, 0.76, 0.24), 6, 55],
 		[_paint("Azul"), Color(0.93, 0.96, 1.0), Color(0.55, 0.80, 1.0), 13, 53]][s]
@@ -182,7 +183,8 @@ static func prize_look(w := -1) -> Dictionary:
 		add.call(int(tones[4]), Vinyl.LEFT, 0.26 + 0.70 * f + g.randf_range(-0.03, 0.03), g.randf_range(0.34, 0.80), lerpf(0.030, 0.105, f) * g.randf_range(0.75, 1.25), g.randf_range(0.0, 360.0), tones[1] if i % 3 else tones[2], lerpf(0.65, 1.0, f))
 	for i in 5: add.call(int(tones[4]), Vinyl.TOP, g.randf_range(0.12, 0.92), g.randf_range(0.22, 0.78), g.randf_range(0.05, 0.12), g.randf_range(0.0, 360.0), tones[1 + i % 2], 0.9)
 	var t := Vinyl.layer(Vinyl.TEXT, Vinyl.LEFT)
-	t.merge({"t": Season.NAMES[s].to_upper(), "f": 1, "x": 0.50, "y": 0.80, "h": 0.026, "c": tones[2], "sym": true}, true)
+	t.merge({"t": Season.NAMES[s].to_upper(), "f": 1, "x": 0.50, "y": 0.60, "h": 0.034, "c": tones[2], "sym": true}, true)
+	if tones.size() > 5: t.c = tones[5]
 	t.w = t.h * Vinyl.aspect(t)
 	l.append(t)
 	return {"paint": tones[0], "finish": 2, "art": Vinyl.encode(l)}

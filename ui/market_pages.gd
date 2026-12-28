@@ -17,6 +17,7 @@ var _wait := ""
 var _dirty := false
 var _sel := 0              ## coche del garaje que se va a vender
 var _price := 0
+var _want := 0             ## precio nuevo de un anuncio propio
 var _alias := ""
 
 
@@ -201,7 +202,7 @@ func page_mine() -> void:
 			var car := _car(q)
 			if car.is_empty(): continue
 			var left := int(q.hasta) - int(Time.get_unix_time_from_system())
-			c.add_child(_row(q, car, m.go.bind(page_own.bind(q)), "Vendido" if int(q.estado) == 1 else ("Caducado: recógelo o ponle otro precio" if left <= 0 else "Quedan " + _left(left))))
+			c.add_child(_row(q, car, m.go.bind(page_own.bind(q)), "Vendido" if int(q.estado) == 1 else ("Caducado: recógelo" if left <= 0 else "Quedan " + _left(left))))
 	v.add_child(Kit.guarded("Poner un coche a la venta", "" if Cloud.on() and Career.garage().size() else ("Sin partida en la nube" if not Cloud.on() else "No tienes coches"), func() -> void:
 		_why = ""
 		_sel = 0
@@ -226,16 +227,16 @@ func page_own(ad: Dictionary) -> void:
 	var c: VBoxContainer = m._scroll(v)
 	_facts(c, car)
 	var lim := Market.limits(car)
-	var o := [clampi(int(ad.precio), lim[0], lim[1])]
-	var b := Kit.button("Cambiar el precio", func() -> void: _run(Market.reprice.bind(ad, o[0]), "Precio cambiado"), 25)
-	c.add_child(Kit.row("Precio nuevo", _slider(o, lim)))
+	_want = clampi(int(ad.precio), lim[0], lim[1])
+	var b := Kit.button("Cambiar el precio", func() -> void: _run(Market.reprice.bind(ad, _want), "Precio cambiado"), 25)
+	c.add_child(Kit.row("Precio", _slider(lim)))
 	c.add_child(b)
 	v.add_child(Kit.guarded("Recogerlo", "Garaje lleno" if Career.full() else "", func() -> void: _run(Market.back.bind(ad), "Ya está en tu garaje"), 26))
 	v.add_child(Kit.button("Volver", m.back))
 
 
-func _slider(o: Array, lim: Array) -> Control:
-	return Kit.slider(o[0], lim[0], lim[1], 100, func(x: float) -> String: return Career.fmt(int(x)), func(x: float) -> void: o[0] = int(x), 260)
+func _slider(lim: Array) -> Control:
+	return Kit.slider(_want, lim[0], lim[1], 100, func(x: float) -> String: return Career.fmt(int(x)), func(x: float) -> void: _want = int(x), 260)
 
 
 ## Hace algo con el mercado y vuelve a mis anuncios

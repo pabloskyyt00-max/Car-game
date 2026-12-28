@@ -138,7 +138,7 @@ func _make_objects() -> void:
 		var q := QuadMesh.new()
 		q.size = Vector2(15, 15)
 		q.center_offset = Vector3(0, 7.1, 0)
-		q.material = Track._shader("foliage", {"tex": Track._tex("imp_" + k[0]), "tint": k[2], "billboard": true, "bloom": 0.0, "sway": 0.3, "cut": 0.45, "height": 14.0, "leafy": 1.0 - i})
+		q.material = Track._shader("foliage", {"tex": Track._tex("imp_" + k[0]), "bare": Track._tex("imp_tree_bare"), "tint": k[2], "billboard": true, "bloom": 0.0, "sway": 0.3, "cut": 0.45, "height": 14.0, "leafy": 1.0 - i})
 		_meshes["tree%d" % i] = m
 		_meshes["far%d" % i] = q
 	_meshes.grass = _grass()

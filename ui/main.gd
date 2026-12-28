@@ -1023,13 +1023,15 @@ func page_home() -> void:
 			["Garaje", go.bind(garage.page_garage), false], ["Concesionario", go.bind(dealer.page_dealer), false], ["Desguace", go.bind(yard.page_yard), false], ["Clientes" + (" (%d)" % Business.cars().size() if Business.cars().size() else ""), go.bind(business.page_desk), false], ["Mi taller", go.bind(shop.page_shop), false], ["Subastas", go.bind(auction.page_hall), false], ["Mercado", go.bind(market.page_market), false], ["Patrocinios", go.bind(sponsors.page_sponsors), false], ["Progreso", go.bind(career.page_progress), false]]
 		l.append([replays.home_name(), go.bind(replays.page_list), false])
 		l.append([saves.home_name(), go.bind(saves.page_saves), false])
-	l += [["Edición " + Settings.Q_NAMES[int(Settings.data.quality)], go.bind(page_editions), false], ["Ajustes", go.bind(page_settings), false], ["Créditos", go.bind(page_credits), false]]
+	l += [["Edición " + Settings.Q_NAMES[int(Settings.data.quality)], go.bind(page_editions), false], ["Ajustes", go.bind(page_settings), false]]
+	if Kit.big():      # en el teléfono, arriba: así la rejilla son cinco filas justas
+		var fill := Control.new()
+		fill.size_flags_horizontal = SIZE_EXPAND_FILL
+		top.add_child(fill)
+		top.add_child(Kit.button("Créditos", go.bind(page_credits), 22))
+	else: l.append(["Créditos", go.bind(page_credits), false])
 	if not (OS.has_feature("ios") or Settings.is_web()):
-		if Kit.big():      # en el teléfono, arriba: así la rejilla son cinco filas justas
-			var fill := Control.new()
-			fill.size_flags_horizontal = SIZE_EXPAND_FILL
-			top.add_child(fill)
-			top.add_child(Kit.button("Salir", quit, 22))
+		if Kit.big(): top.add_child(Kit.button("Salir", quit, 22))
 		else: l.append(["Salir", func() -> void: quit(), false])
 	for q in l:
 		var b := Kit.button(q[0], q[1], 36 if q[2] and not Kit.big() else 25, q[2])

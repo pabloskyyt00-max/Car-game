@@ -42,13 +42,13 @@ func page_setup() -> void:
 	var names: Array = net().meta.travel.map(func(t: Dictionary) -> String: return t.name)
 	var has_pos: bool = Goals.state().pos.size() == 4
 	if not has_pos and int(d.free_start) < 0: d.free_start = 0
+	c.add_child(Kit.button(SeasonPages.label(), m.go.bind(m.seasons.page_week), 25))
 	c.add_child(Kit.row("Empezar en", Kit.option((["Donde lo dejaste"] if has_pos else []) + names, int(d.free_start) + (1 if has_pos else 0), func(i: int) -> void: Settings.data.free_start = i - (1 if has_pos else 0))))
 	var now := Meets.open_at(Meets.edition(), Meets.fame_level())
 	if not now.any(func(o: Dictionary) -> bool: return o.place == _meet): _meet = -1
 	c.add_child(Kit.row("Quedadas de ahora", Kit.option(["Ninguna"] + now.map(func(o: Dictionary) -> String: return "%s · %s" % [String(Meets.PLACES[o.place].name).trim_prefix("Quedada "), Meets.title(o)]), 1 + now.map(func(o: Dictionary) -> int: return o.place).find(_meet), func(i: int) -> void: _meet = -1 if i == 0 else int(now[i - 1].place), 330), "Quedan %d min. Elige una para empezar en su puerta." % ceili(Meets.left() / 60.0)))
 	c.add_child(Kit.row("Tráfico", Kit.option(DENSITY.map(func(q: Array) -> String: return q[0]), int(d.free_traffic), func(i: int) -> void: Settings.data.free_traffic = i)))
 	c.add_child(Kit.row("Policía", Kit.option(POLICE, int(d.free_police), func(i: int) -> void: Settings.data.free_police = i)))
-	c.add_child(Kit.button(SeasonPages.label(), m.go.bind(m.seasons.page_week), 25))
 	c.add_child(Kit.row("Estación", Kit.option(["La de la semana: " + Season.NAMES[Season.of_week(Season.week())]] + Season.NAMES, int(d.free_season), func(i: int) -> void:
 		Settings.data.free_season = i
 		m._rebuild.call_deferred())))

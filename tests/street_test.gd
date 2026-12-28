@@ -19,6 +19,11 @@ func _ready() -> void:
 	add_child(g)
 	var ids := Array(String(o.carrera).split(",")) if o.carrera != "todas" else StreetData.index().map(func(r: Dictionary) -> String: return r.id)
 	var r0 := StreetData.find(ids[0])
+	for id: String in ids:      # una carrera mal escrita no puede contar como superada
+		if StreetData.find(id).is_empty():
+			print("RESULTADO: no existe la carrera «%s»" % id)
+			get_tree().quit(1)
+			return
 	var cfg := Roam.default_roam()
 	cfg.merge({"vehicle": o.coche, "trial": true, "uid": 0, "start": 0, "seed": 7, "traffic": float(o.trafico), "weather": int(o.clima), "hour": 12.0, "hour_speed": 0.0}, true)
 	await g.build(cfg)

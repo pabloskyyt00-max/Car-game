@@ -346,6 +346,8 @@ func _cloud_off(c: Container) -> void:
 	h.add_child(e)
 	h.add_child(Kit.button("Entrar", _enter, 28))
 	c.add_child(h)
+	m._gap(c, 8)
+	c.add_child(_privacy())
 
 
 func _enter() -> void:
@@ -397,6 +399,11 @@ func _cloud_on(c: Container) -> void:
 		m._gap(c, 8)
 	c.add_child(Kit.button("Salir de la cuenta en este dispositivo", m.go.bind(page_cloud_leave), 24))
 	c.add_child(Kit.button("Borrar la cuenta de la nube", m.go.bind(page_cloud_erase), 24))
+	c.add_child(_privacy())
+
+
+func _privacy() -> Button:
+	return Kit.button("Qué se guarda en la nube", func() -> void: GoogleLogin.opener.call(GoogleLogin.PRIVACY), 22)
 
 
 func _cloud_choose(c: Container) -> void:

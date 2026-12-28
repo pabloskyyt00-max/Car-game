@@ -44,6 +44,7 @@ func _ready() -> void:
 	elif "mundo" in a: await _world_flow()
 	elif "copa" in a: await _cup_flow()
 	elif "calle" in a: await _street_flow()
+	elif "semana" in a: await _week_flow(a[a.find("semana") + 1] if a.size() > a.find("semana") + 1 and "/" in a[a.find("semana") + 1] else "")
 	elif "quedada" in a: await _meet_flow(a[a.find("quedada") + 1])
 	elif "policia" in a: await _police_flow()
 	elif "ilegales" in a: await _outlaw_flow(a[a.find("ilegales") + 1] if a.size() > a.find("ilegales") + 1 and "/" in a[a.find("ilegales") + 1] else "")
@@ -74,8 +75,14 @@ func _toasts() -> int:
 	return m._toast.get_instance_id() if is_instance_valid(m._toast) else 0
 
 
+var _opened := 0
+func _net_state() -> Array:
+	var g: GoogleLogin = m.saves.goo
+	return [Cloud.google, Cloud.key, Cloud.linked, _opened, [g.state, g._secret, g.note] if g else [], [m.times.track, m.times.wet, m.times.cls, m.times._why, m.times._wait, m.times._asking, m.times._alias, m.times._got.keys(), m.times._mine.size()], [m.market.cls, m.market.cheap, m.market._why, m.market._wait, m.market._asking, m.market._got, m.market._at, m.market._sel, m.market._price, m.market._want, m.market._alias], [m.saves._show, Cloud._busy if "_busy" in Cloud else 0], var_to_str([SaveGame.data.board, SaveGame.data.market, SaveGame.data.get("weekly", {})])]
+
+
 func _state() -> int:
-	return hash([_vinyl_state(), m.replays._ask, ReplayStore.count(), var_to_str([SaveGame.data.rally, SaveGame.data.sponsors, SaveGame.data.team, SaveGame.data.engines, SaveGame.data.business, m.business.tab]), m.engines.fam, m.engines.in_car, _demo(), [m.rally.tab, m.rally.diff, m.rally.weather, m.rally.hour, m.rally.back_way, m.sponsors.slot, m.practice.o, m.roam._meet, m.practice.place, m.practice.track, m.practice.back_way, m.practice.now, m.team._c1, m.team._c2, m.team._gift, Team.busy, Team.seen, Net.phase, m.show3d.shown if m.show3d else "", Net.pick], PlayerInput.capture.is_valid(), Cloud.state, Cloud.note, var_to_str(Settings.data), var_to_str([SaveGame.data.money, SaveGame.data.garage, SaveGame.data.current, SaveGame.data.slots, SaveGame.data.challenges, SaveGame.data.licences, SaveGame.data.id, SaveGame.data.cups]), m.cups.tab, m.cups.level, m.garage.sel, m.garage.tab, m.custom.tab, var_to_str(m.custom.draft), m.career.tab, m.dealer.sel, m.dealer.paint, m.dealer.sort, var_to_str([m.dealer.flt, m.dealer.cmp]), m.show3d.visual.paint_mat.get_shader_parameter("color") if m.show3d else null, m.stack.map(func(c: Callable) -> String: return str(c.get_method(), c.get_bound_arguments())), m._tab, var_to_str(m._last_cfg), m.game != null, get_tree().paused, Net.phase, var_to_str([Net.room, Net.running, Net.players.keys()]), m._toast.get_instance_id() if is_instance_valid(m._toast) else 0, _work_state()])
+	return hash([_net_state(), _vinyl_state(), m.replays._ask, ReplayStore.count(), var_to_str([SaveGame.data.rally, SaveGame.data.sponsors, SaveGame.data.team, SaveGame.data.engines, SaveGame.data.business, m.business.tab]), m.engines.fam, m.engines.in_car, _demo(), [m.rally.tab, m.rally.diff, m.rally.weather, m.rally.hour, m.rally.back_way, m.sponsors.slot, m.practice.o, m.roam._meet, m.practice.place, m.practice.track, m.practice.back_way, m.practice.now, m.team._c1, m.team._c2, m.team._gift, Team.busy, Team.seen, Net.phase, m.show3d.shown if m.show3d else "", Net.pick], PlayerInput.capture.is_valid(), Cloud.state, Cloud.note, var_to_str(Settings.data), var_to_str([SaveGame.data.money, SaveGame.data.garage, SaveGame.data.current, SaveGame.data.slots, SaveGame.data.challenges, SaveGame.data.licences, SaveGame.data.id, SaveGame.data.cups]), m.cups.tab, m.cups.level, m.garage.sel, m.garage.tab, m.custom.tab, var_to_str(m.custom.draft), m.career.tab, m.dealer.sel, m.dealer.paint, m.dealer.sort, var_to_str([m.dealer.flt, m.dealer.cmp]), m.show3d.visual.paint_mat.get_shader_parameter("color") if m.show3d else null, m.stack.map(func(c: Callable) -> String: return str(c.get_method(), c.get_bound_arguments())), m._tab, var_to_str(m._last_cfg), m.game != null, get_tree().paused, Net.phase, var_to_str([Net.room, Net.running, Net.players.keys()]), m._toast.get_instance_id() if is_instance_valid(m._toast) else 0, _work_state()])
 
 
 ## El acelerón de muestra que esté sonando
@@ -394,6 +401,8 @@ func _is_current(c: Button, title: String) -> bool:
 	if c.tooltip_text != "": return sb.border_color == Color.WHITE
 	if title.begins_with("ajustes") and c.text == Settings.Q_NAMES[int(Settings.data.quality)]: return true
 	if title == "ediciones" and c.text == "En uso": return true
+	if title.begins_with("mundial") and c.get_parent().has_meta("tabs") and c.text == ("Todas" if m.times.cls == "" else m.times.cls): return true
+	if title.begins_with("mercado") and c.get_parent().has_meta("tabs") and c.text == ("Todos" if m.market.cls == "" else m.market.cls): return true
 	if title.begins_with("vinilos") and c.text == Vinyl.ZONES[m.vinyls.zone] and not m.vinyls.turn: return true
 	if title.begins_with("formas") and c.get_parent().has_meta("tabs") and c.get_index() == m.vinyls.group: return true
 	if title.begins_with("ajustes") and c.text == ["Gráficos", "Conducción", "Controles", "Sonido", "Partida"][m._tab]: return true
@@ -433,6 +442,14 @@ func _layout(title: String) -> void:
 
 ## Partida de prueba con de todo: varios coches, daños, juegos de neumáticos y dinero
 func _seed() -> void:
+	GoogleLogin.opener = func(_u: String) -> void: _opened += 1
+	if Cloud.google != "":
+		Cloud.google = ""
+		Cloud.key = ""
+		Cloud.linked = false
+		WorldTimes.busy = false
+		Market.busy = false
+		if m.saves.goo: m.saves.goo.state = GoogleLogin.OFF
 	PlayerInput.capture = Callable()
 	if Cloud.state != Cloud.OFF: Cloud._go(Cloud.OFF, "")
 	Settings.data.edition_seen = true
@@ -851,6 +868,8 @@ func _press_all() -> void:
 	await _page("probar mando", _open(m.controls.page_test))
 	await _page("nube, pregunta", _open(m.saves.page_ask))
 	await _page("nube, enlace", _open(m.saves.page_link))
+	for k in ONLINE: await _page(k, _online(k))
+	_seed()
 	await _page("créditos", _open(m.page_credits))
 	await _page("repeticiones", func() -> void:
 		for q in ReplayStore.list(): ReplayStore.erase(q[0])
@@ -861,6 +880,171 @@ func _press_all() -> void:
 		_open(m.replays.page_list).call())
 	print("Total: %d acciones, %d sin efecto" % [n, fails])
 	print("RESULTADO MENÚS: ", "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
+
+
+## Google, la tabla mundial, el mercado y los retos de la semana, con lo que contestaría el servicio
+const ONLINE := ["google preguntar", "google nube", "google unida", "google esperando", "google otra", "google trabajando", "google fallo", "google separar", "mundial llena", "mundial vacía", "mundial error", "mundial clase", "mundial puestos", "mundial participar", "mundial sin nube", "mundial salir", "mercado lleno", "mercado vacío", "mercado error", "mercado ficha", "mercado mi ficha", "mercado sin nube", "mercado míos", "mercado sin míos", "mercado anuncio", "mercado poner", "retos lista", "retos hechos", "retos radar", "retos zona", "retos ruta", "retos carrera", "retos encargos"]
+func _online(k: String) -> Callable:
+	return func() -> void:
+		var now := Time.get_ticks_msec() / 1000.0
+		Cloud.google = "prueba.apps.googleusercontent.com"
+		Cloud.key = "" if k.ends_with("sin nube") or k in ["google preguntar", "google nube"] else "ABCDEFGHJKLMNPQR"
+		Cloud.state = Cloud.IDLE if Cloud.key != "" else Cloud.OFF
+		Cloud.linked = k == "google unida"
+		if m.saves.goo == null:
+			m.saves.goo = GoogleLogin.new()
+			m.saves.goo.changed.connect(func() -> void: m.saves._goo_dirty = true)
+			m.add_child(m.saves.goo)
+		var g: GoogleLogin = m.saves.goo
+		g.state = GoogleLogin.OFF
+		var t: WorldPages = m.times
+		t.track = "valdoria"
+		t.wet = false
+		t.cls = ""
+		t._why = ""
+		t._wait = ""
+		t._asking = ""
+		t._alias = ""
+		t._mine = {}
+		t._got = {}
+		var q: MarketPages = m.market
+		q.cls = ""
+		q.cheap = false
+		q._why = ""
+		q._wait = ""
+		q._asking = ""
+		q._alias = ""
+		q._sel = 0
+		q._price = 0
+		q._cars = {}
+		q._list = []
+		q._got = "|false"
+		q._at = now
+		Market.mine = []
+		Market.seen = now
+		Market._key = Cloud.key
+		match k.get_slice(" ", 0):
+			"google":
+				g.start()
+				g.state = {"google esperando": GoogleLogin.WAITING, "google otra": GoogleLogin.OTHER, "google trabajando": GoogleLogin.BUSY, "google fallo": GoogleLogin.FAILED}.get(k, GoogleLogin.OFF)
+				g.note = {"google trabajando": "Entrando…", "google fallo": "Ha pasado demasiado tiempo. Vuelve a empezar."}.get(k, "")
+				_open({"google preguntar": m.saves.page_ask, "google nube": m.saves.page_cloud, "google unida": m.saves.page_cloud, "google separar": m.saves.page_google_off}.get(k, m.saves.page_google)).call()
+			"mundial":
+				if not k in ["mundial participar", "mundial sin nube"]: SaveGame.data.board = {"on": true, "alias": "Vera", "best": {}, "pend": []}
+				var l := []
+				var ids := VehicleSpec.list_ids()
+				for i in 20: l.append({"n": 40 + i, "puesto": i + 1, "apodo": ["Marta", "ElRayo", "Piloto de Fondo", "Ñu", "Kike 77"][i % 5], "coche": ids[(i * 37) % ids.size()], "clase": "RSABCD"[i / 4], "ms": 92000 + i * 713, "fecha": 1798000000, "fantasma": i != 3, "tuyo": i == 6 and k == "mundial clase"})
+				var full := {"lista": l, "total": 214, "yo": {"n": 90, "puesto": 57, "apodo": "Vera", "coche": "solenne_pico", "clase": "D", "ms": 131204, "fecha": 1798000000, "fantasma": true, "tuyo": true}}
+				if k == "mundial clase":
+					t.cls = "B"
+					t.track = "monteclaro" if "monteclaro" in WorldTimes.tracks().map(func(x: Array) -> String: return x[0]) else WorldTimes.tracks()[2][0]
+				for x in WorldTimes.tracks(): for y in [""] + WorldTimes.classes(x[0]): for z in [false, true]:
+					if k != "mundial error" or y == "": t._got[WorldTimes.board(x[0], z, y)] = {"t": now, "code": 200, "why": "Sin conexión con la nube" if k == "mundial error" else "", "body": {"lista": [], "total": 0} if k == "mundial vacía" else full}
+				if k == "mundial puestos":
+					t._mine = {"why": "", "list": []}
+					for i in 7: t._mine.list.append({"pista": WorldTimes.tracks()[i * 3][0], "clase": WorldTimes.classes(WorldTimes.tracks()[i * 3][0])[i % 4], "agua": i % 2, "puesto": 1 + i * 13, "total": 214, "ms": 92000 + i * 2713})
+				_open({"mundial puestos": t.page_me, "mundial participar": t.page_me, "mundial sin nube": t.page_me, "mundial salir": t.page_leave}.get(k, t.page_table)).call()
+			"mercado":
+				var ads := []
+				for i in 20:
+					var c := Career.new_car(["hoshiro_kanna", "kessin_340c", "tarvos_rondo", "norrland_fjell", "solenne_pico"][i % 5], i)
+					c.km = i * 1733.0
+					if i % 3 == 0: c.dmg.engine = 0.2
+					if i % 4 == 1: c.up = {"turbo": 1, "brakes": 2}
+					ads.append({"n": 70 + i, "precio": 4300 + i * 7100, "apodo": ["Marta", "ElRayo", "Piloto de Fondo"][i % 3], "tuyo": i == 2, "coche": Market.parcel(c), "estado": 0, "hasta": int(Time.get_unix_time_from_system()) + (i - 1) * 86400 + 3000})
+				if k == "mercado lleno":
+					q._list = ads
+					q._total = 53
+				if k == "mercado error": q._why = "Sin conexión con la nube"
+				if k in ["mercado míos", "mercado anuncio"]:
+					Market.mine = ads.slice(0, 4)
+					Market.mine[3].estado = 1
+					SaveGame.data.market = {"alias": "Vera", "pend": [{"que": "cobrar", "n": 73, "name": "Norrland Fjell", "op": "a"}], "ads": 4, "kept": {}}
+				if k == "mercado poner": q._sel = 1
+				_open({"mercado ficha": q.page_ad.bind(ads[1]), "mercado mi ficha": q.page_ad.bind(ads[2]), "mercado sin nube": q.page_mine, "mercado míos": q.page_mine, "mercado sin míos": q.page_mine, "mercado anuncio": q.page_own.bind(ads[1]), "mercado poner": q.page_put}.get(k, q.page_market)).call()
+			"retos":
+				SaveGame.data.weekly = Weekly.state()
+				if k == "retos hechos": SaveGame.data.weekly = {"w": Season.week(), "have": Weekly.events().map(func(e: Dictionary) -> float: return float(e.n)), "four": true, "six": true}
+				else: SaveGame.data.weekly.have[2] = 1.0
+				var ix: int = ["retos radar", "retos zona", "retos derrape", "retos ruta", "retos carrera", "retos encargos"].find(k)
+				_open(m.seasons.page_event.bind(ix) if ix >= 0 else m.seasons.page_week).call()
+				if k.begins_with("retos premio"): m.show3d.show_car(Weekly.prize(Season.week() + int(k.right(1))), Weekly.prize_look(Season.week() + int(k.right(1))))
+
+
+## Los retos de la semana con la partida en marcha: del menú a la carretera, la lista, la ficha, guiarse y viajar
+func _week_flow(dir: String) -> void:
+	SaveGame.new_game()
+	SaveGame.data.money = 400000
+	Settings.data.quality = 0
+	Settings.data.free_police = 0
+	Settings.data.free_traffic = 0
+	var e: Dictionary = Weekly.events()[0]
+	Career.buy("hoshiro_kanna", 5)
+	m.stack = [m.page_home]
+	m._rebuild()
+	await _click("Mundo abierto")
+	_layout("mundo abierto")
+	_ok("la salida al mundo abre los retos", await _click(SeasonPages.label()) and _top() == "page_week")
+	_layout("retos de la semana")
+	_ok("se pulsa el primero", await _row(e.name) and _top() == "page_event")
+	_layout("reto, sin coche")
+	var good := Weekly.fits(e.need, Career.spec_of(Career.current()))
+	if not good:
+		_ok("sin un coche que valga no deja salir, y dice cuál comprar", _controls(m.layer).any(func(c: Control) -> bool: return c is Button and c.text == "Ver ese coche"))
+		var id := SeasonPages.cheapest(e.need)
+		await _click("Ver ese coche")
+		_ok("lleva al %s" % id, _top() == "page_car")
+		m.back()
+		Career.buy(id, 3)
+		m._rebuild()
+		await get_tree().process_frame
+		await _row(VehicleSpec.peek(id).display_name())
+		_ok("se elige el coche en la propia ficha", Weekly.fits(e.need, Career.spec_of(Career.current())))
+	Settings.data.free_season = 3
+	_ok("«Ir allí» arranca", await _click("Ir allí"))
+	while m.game == null or not m.game.ready_to_run: await get_tree().process_frame
+	var g: Roam = m.game
+	for i in 40: await get_tree().process_frame
+	var at: Array = m.seasons.spot(e)
+	var flat := g.player.global_position - (at[1] as Transform3D).origin
+	_ok("sale en la estación de la semana, a %d m del radar y sobre la carretera" % roundi(g.player.global_position.distance_to(at[0])), int(g.cfg.season) == Season.of_week(Season.week()) and Vector2(flat.x, flat.z).length() < 6.0 and g.player.on_track_wheels == 4)
+	_ok("los retos cuentan", Weekly.live == Season.of_week(Season.week()))
+	m.pause()
+	_ok("en la pausa también están", await _click("Retos de la semana") and _top() == "page_week")
+	_layout("retos, en la partida")
+	if dir != "": await _snap(dir, "ui_retos_dentro", 4)
+	for i in Weekly.COUNT:
+		var ev: Dictionary = Weekly.events()[i]
+		var sp: Array = m.seasons.spot(ev)
+		_ok("ficha de «%s»%s" % [ev.name, "" if sp.is_empty() else ", con su sitio en el mapa"], await _row(ev.name) and _top() == "page_event" and sp.is_empty() == (ev.kind in ["job", "km", "meet"]))
+		_layout("reto %d, en la partida" % i)
+		if dir != "" and i == 0: await _snap(dir, "ui_reto_dentro", 4)
+		if sp.size():
+			var near: Array = g.net.locate((sp[1] as Transform3D).origin, 60.0)
+			if ev.kind != "drift": _ok("   se viaja a la calzada", not near.is_empty() and near[3] < near[0].hw + 0.5)
+		if i in [2, 3]:
+			await _click("Viajar")
+			for k in 40: await get_tree().process_frame
+			_ok("   «Viajar» lleva allí, sobre %s" % Surfaces.NAMES[g.player.wheels[0].surface], g.player.global_position.distance_to((sp[1] as Transform3D).origin) < 12.0 and m.stack.is_empty() and g.player.wheels.all(func(w: WheelState) -> bool: return w.contact and w.surface in [Surfaces.ASPHALT, Surfaces.CONCRETE]))
+			m.pause()
+			await _click("Retos de la semana")
+			continue
+		if i == 1:
+			await _click("Guiarme")
+			_ok("   «Guiarme» marca el camino y sigue la partida", g.dest != null and (g.dest as Vector3).distance_to(sp[0]) < 1.0 and m.stack.is_empty() and not get_tree().paused)
+			m.pause()
+			await _click("Retos de la semana")
+			continue
+		m.back()
+		await get_tree().process_frame
+	m.back()
+	m.go(m.roam.page_map)
+	for i in 3: await get_tree().process_frame
+	_layout("mapa con retos")
+	if dir != "": await _snap(dir, "ui_retos_mapa", 4)
+	var tags: Array = m.layer.find_children("*", "Label", true, false).filter(func(l: Label) -> bool: return l.text.begins_with("Reto semanal"))
+	_ok("el mapa marca los retos (%d a la vista)" % tags.size(), tags.size() >= 1)
+	print("RESULTADO SEMANA: ", "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
 
 
 ## Fichas de competición en sus distintos estados: sin inscribir, a medias, coche no válido, préstamo y desafío ganado
@@ -1712,6 +1896,7 @@ func _photos(dir: String, a: PackedStringArray) -> void:
 		for q in ["salatramo", "salaentreno", "salaentrenando", "sala"]: pages[q] = null
 		for q in TEAMS: pages[q.replace(" ", "_")] = null
 		for q in DRILLS: pages[q.replace(" ", "_")] = null
+		for q in ONLINE + ["retos premio0", "retos premio1", "retos premio2", "retos premio3"]: pages[q.replace(" ", "_")] = null
 		for p: String in pages:
 			if want.size() and not p in want: continue
 			if p == "nuevo": SaveGame.data = SaveGame._defaults()
@@ -1731,7 +1916,7 @@ func _photos(dir: String, a: PackedStringArray) -> void:
 				Cups.round_done("primer_volante", [2, 0, 1, 3, 4, 5], 2)
 				Career.select(1)
 			m.dealer.flt = DealerPages.NO_FILTER.duplicate()
-			if pages[p] == null: (_room(p) if p.begins_with("sala") else _crew(p.replace("_", " ")) if p.begins_with("equipo") else _drill(p.replace("_", " "))).call()
+			if pages[p] == null: (_room(p) if p.begins_with("sala") else _crew(p.replace("_", " ")) if p.begins_with("equipo") else _online(p.replace("_", " ")) if p.replace("_", " ") in ONLINE or p.begins_with("retos") else _drill(p.replace("_", " "))).call()
 			elif p != "inicio" and p != "nuevo": _open(pages[p]).call()
 			else: m._rebuild()
 			if p.begins_with("color"):

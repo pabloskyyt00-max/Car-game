@@ -371,7 +371,7 @@ func _d_entra() -> void:
 ## Mirar no es jugar: pasear por todas las páginas no puede dar la partida por cambiada
 func _look_around() -> void:
 	var seen := []
-	for p: Callable in [m.rally.page_rally, m.sponsors.page_sponsors, m.cups.page_cups, m.garage.page_garage, m.shop.page_shop, m.dealer.page_dealer, m.career.page_progress, m.practice.page_practice, m.roam.page_setup, m.net.page_net, m.page_settings, m.page_home]:
+	for p: Callable in [m.rally.page_rally, m.sponsors.page_sponsors, m.cups.page_cups, m.garage.page_garage, m.shop.page_shop, m.dealer.page_dealer, m.career.page_progress, m.practice.page_practice, m.roam.page_setup, m.seasons.page_week, m.seasons.page_event.bind(0), m.times.page_table, m.times.page_me, m.market.page_market, m.market.page_mine, m.net.page_net, m.page_settings, m.page_home]:
 		m.stack = [m.page_home, p]
 		m._rebuild()
 		await frames(3)

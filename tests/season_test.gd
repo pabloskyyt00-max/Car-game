@@ -83,6 +83,7 @@ func _premios() -> void:
 	ok("con un coche que no vale, tampoco", Weekly.hit(l[0].kind, l[0].name, 3, car.call(l[0], false)).is_empty())
 	ok("si no se llega al objetivo, tampoco", Weekly.hit(l[0].kind, l[0].name, int(l[0].tier) - 1, car.call(l[0], true)).is_empty())
 	ok("en otro radar, tampoco", Weekly.hit("radar", "No existe", 3, car.call(l[0], true)).is_empty() and Weekly.count() == 0)
+	ok("mirar los retos no toca la partida", not SaveGame.data.has("weekly") or SaveGame.data.weekly.is_empty())
 	ok("el mapa lo marca", Weekly.about(l[0].kind, l[0].name) == l[0])
 	var had := Career.garage().size()
 	for i in 6:

@@ -16,14 +16,14 @@ func _in_world() -> bool: return m.game is Roam
 static func label() -> String: return "Retos de la semana  ·  %d de %d" % [Weekly.count(), Weekly.COUNT]
 
 
-func _panel(title: String, sub: String, right: Control = null) -> VBoxContainer:
+func _panel(title: String, sub: String) -> VBoxContainer:
 	if _in_world(): m._dim()
-	return m._panel(minf(W, m.size.x - 2.0 * m.margin() - 2.0 * m._safe()), title, sub, right)
+	return m._panel(minf(W, m.size.x - 2.0 * m.margin() - 2.0 * m._safe()), title, sub)
 
 
 func page_week() -> void:
 	var s := Season.of_week(Season.week())
-	var v := _panel("Retos de la semana", "%s  ·  %s" % [Season.NAMES[s], Season.left_text()], Kit.label("%d / %d" % [Weekly.count(), Weekly.COUNT], 34, Season.COLOR[s], "Black"))
+	var v := _panel("Retos de la semana", "%s  ·  %s  ·  %d de %d" % [Season.NAMES[s], Season.left_text().to_lower(), Weekly.count(), Weekly.COUNT])
 	if m.show3d: m.show3d.show_car(Weekly.prize(), Weekly.prize_look())
 	var c: VBoxContainer = m._scroll(v)
 	for e in Weekly.events(): c.add_child(_row(e))
