@@ -2,7 +2,7 @@
 
 Juego nativo hecho con **Godot 4.8** (GDScript, Vulkan/Metal, Jolt Physics). El mismo proyecto genera las tres versiones.
 
-## Estado: versión 0.23.0
+## Estado: versión 0.24.0
 
 | Fase | Contenido | Estado |
 |---|---|---|
@@ -37,6 +37,10 @@ Juego nativo hecho con **Godot 4.8** (GDScript, Vulkan/Metal, Jolt Physics). El 
 | — | Desguace y taller de restauración: coches rotos que se compran, se traen en grúa y se arreglan pieza a pieza | Hecha |
 | 10 | Pasar la partida de un dispositivo a otro con un código (Ajustes, Partida), de PC a móvil o navegador y al revés | Hecha |
 | 10 | Cuenta en la nube (Ajustes, Partida): la misma partida en todos los dispositivos, sin correo ni contraseña. El servidor está en `nube/` (Cloudflare Workers y D1) | Hecha |
+| 10 | Entrar con Google en vez de escribir la clave, en todas las versiones. Se enciende al poner el identificador de cliente en la variable `GOOGLE` del servidor (`nube/wrangler.jsonc`) | Hecha, sin encender |
+| 9 | Tabla mundial de tiempos por trazado, clase y suelo, con los fantasmas de los diez mejores | Hecha |
+| 6 | Mercado entre jugadores: vender y comprar coches con créditos del juego | Hecha |
+| 7 | Estaciones en el mundo abierto (la nieve cambia el agarre y hay neumáticos de invierno) y seis retos cada semana con un coche de premio | Hecha |
 
 No hay botones ni menús de lo que aún no existe.
 

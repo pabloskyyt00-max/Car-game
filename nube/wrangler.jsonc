@@ -3,6 +3,9 @@
   "main": "src.js",
   "compatibility_date": "2026-08-01",
   "d1_databases": [{ "binding": "DB", "database_name": "vertice-nube", "database_id": "PON_AQUI_EL_ID_DE_TU_BASE" }],
+  // Entrar con Google: identificador de cliente web (algo.apps.googleusercontent.com). Vacío, el botón no sale.
+  // Hace falta también un secreto propio, largo y al azar: wrangler secret put PIMIENTA. Si se pierde o se cambia, las cuentas de Google unidas dejan de abrir.
+  "vars": { "GOOGLE": "" },
   "ratelimits": [
     { "name": "NEW", "namespace_id": "7001", "simple": { "limit": 5, "period": 60 } },
     { "name": "USE", "namespace_id": "7002", "simple": { "limit": 60, "period": 60 } }

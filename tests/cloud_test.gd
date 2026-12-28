@@ -6,6 +6,7 @@ var arg := {}
 var fails := 0
 var asked := false
 var got := ""
+var money0 := 0
 
 
 func ok(c: bool, t: String) -> void:
@@ -60,6 +61,7 @@ func _ready() -> void:
 		var q := a.split("=", true, 1)
 		arg[q[0]] = q[1] if q.size() > 1 else ""
 	Cloud.pulled.connect(func(d: String) -> void: got = d)
+	money0 = int(SaveGame.data.money)      # antes de que la nube responda
 	if arg.paso in ["a_crea", "c_entra", "e_funda", "f_entra"]:
 		SaveGame.new_game()
 		SaveGame.data.money = 500000 if arg.paso != "f_entra" else Career.START_MONEY
@@ -338,7 +340,7 @@ func _d_perdida() -> void:
 ## La partida del disco es anterior a la última sincronizada
 func _d_atrasada() -> void:
 	var was: Dictionary = share("nube_ok")
-	ok(int(SaveGame.data.money) != int(was.money), "se abre con una copia vieja")
+	ok(money0 != int(was.money), "se abre con una copia vieja")
 	await until(func() -> bool: return got != "" or Cloud.state == Cloud.CONFLICT)
 	await until(idle)
 	ok(got != "" and int(SaveGame.data.money) == int(was.money) and Cloud.rev == int(was.rev), "trae la de la nube sin subir la vieja")
