@@ -403,3 +403,42 @@ func _mundo(o: Dictionary) -> void:
 	await get_tree().process_frame
 	g.queue_free()
 	await get_tree().process_frame
+
+
+## Rehacer: los coches iguales no se estropean la malla unos a otros, y al rebobinar sale siempre lo mismo.
+## Con golpes flojos solo se rompe un faro o un cristal y no se corta nada: ahí es donde se tocaban las listas compartidas.
+func _rehacer(o: Dictionary) -> void:
+	for id: String in String(o.get("coches", "tarvos_seren_gt,solenne_pico,kessin_540,norrland_nord_e,dunmore_bison")).split(","):
+		var sp := VehicleSpec.load_id(id)
+		var a := Car.still(id, {})
+		var b := Car.still(id, {})
+		add_child(a)
+		add_child(b)
+		await get_tree().process_frame
+		var full := (a.visual.far.body_mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+		for soft in [true, false]:
+			var hs := []
+			for g in [["izq", 3.0]] if soft else [["morro", 9.0], ["izq", 8.0], ["cola", 9.0], ["puerta", 8.0], ["techo", 9.0]]: Crash.add(hs, hit(sp, g[0], g[1]))
+			var first := []
+			var same := true
+			var whole := true
+			var grown := 0
+			for turn: Car in [a, a, b, a, b]:
+				var q := CrashVisual.of(turn.visual)
+				q.clear()
+				q.restore(hs)
+				var now := []
+				for s: Crumple.Sheet in q.sheets:
+					if s.ready and (s.v.size() != s.v0.size() or s.n.size() != s.v.size() or s.c.size() != s.v.size()): whole = false
+					if s.node and s.ix.size() >= 3 and s.node.mesh.get_surface_count() == 0: whole = false
+					if s.kind == 2 and s.v.size() > full: grown += 1
+					now.append("%s %d %s %d %d" % [s.key, s.surface, s.part, s.v.size(), s.ix.size()])
+				if first.is_empty(): first = now
+				elif first != now: same = false
+			var st := Crash.state(hs, id)
+			var t := "%s, golpe %s" % [id, "flojo" if soft else "fuerte"]
+			ok(whole, t + ": todas las chapas se pueden pintar")
+			ok(same, t + ": cinco veces, cinco iguales")
+			ok(st.lamp.max() + st.pane.max() > 0 and (grown == 5 or not soft), t + ": con faros o cristales rotos en la versión ligera (%d; cortes %s)" % [grown, [st.front, st.rear, st.hood, st.mirror]])
+		a.free()
+		b.free()

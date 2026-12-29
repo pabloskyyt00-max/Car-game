@@ -28,7 +28,7 @@ func _init() -> void:
 		var l := []
 		for f in DirAccess.get_files_at("res://assets/world/" + w): if f.ends_with(".bin"): l.append("res://assets/world/%s/%s" % [w, f])
 		idx["mundos/" + w] = _pack(out, "mundos/" + w, l)
-	var shop := ["res://data/zones.json", "res://data/engines.json"]
+	var shop := []
 	for f in DirAccess.get_files_at("res://assets/shop"):
 		if not f.ends_with(".glb") or f == "quedada.glb": continue
 		if f.begins_with("motor_"): idx["motores/" + f.get_basename().substr(6)] = _pack(out, "motores/" + f.get_basename().substr(6), ["res://assets/shop/" + f])

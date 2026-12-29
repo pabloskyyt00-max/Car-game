@@ -105,7 +105,9 @@ static func open(s: Sheet) -> void:
 	var b := s.src
 	s.arrays = (b.a as Array).duplicate()
 	var same := s.to.is_equal_approx(Transform3D.IDENTITY)
-	s.v0 = s.arrays[Mesh.ARRAY_VERTEX] if same else s.to * (s.arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+	# copias de todo lo que luego crece o cambia: lo leído del modelo lo comparten los coches iguales
+	for u in [Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TEX_UV2]: if s.arrays[u] != null: s.arrays[u] = (s.arrays[u] as PackedVector2Array).duplicate()
+	s.v0 = (s.arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).duplicate() if same else s.to * (s.arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array)
 	s.v = s.v0.duplicate()
 	s.n = (s.arrays[Mesh.ARRAY_NORMAL] as PackedVector3Array).duplicate()
 	if not same: s.n = Transform3D(s.to.basis.inverse().transposed(), Vector3.ZERO) * s.n
@@ -114,7 +116,7 @@ static func open(s: Sheet) -> void:
 	else:
 		s.c.resize(s.v.size())
 		s.c.fill(Color.WHITE)
-	s.ix = s.arrays[Mesh.ARRAY_INDEX] if s.arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(s.v.size()))
+	s.ix = (s.arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).duplicate() if s.arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(s.v.size()))
 	s.ready = true
 	_lock.lock()
 	var k: Dictionary = b.cells

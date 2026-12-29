@@ -149,6 +149,12 @@ func _self_test() -> void:
 	if "negocio" in OS.get_cmdline_user_args():
 		await _self_test_business()
 		return
+	for arg in OS.get_cmdline_user_args(): if arg.begins_with("clase="):
+		await _self_test_school(arg.get_slice("=", 1))
+		return
+	if "golpe" in OS.get_cmdline_user_args():
+		await _self_test_crash()
+		return
 	var cfg := Game.default_config()
 	cfg.merge({"mode": RaceSession.Mode.RACE, "laps": 1, "rivals": 3, "difficulty": 2, "weather": 0, "hour": 12.0, "trial": true, "uid": 0}, true)
 	for arg in OS.get_cmdline_user_args():      # parrilla y duración para medir: rivales=5 segundos=60
@@ -393,6 +399,72 @@ func _self_test_engine() -> void:
 	if not Settings.is_web(): get_tree().quit(0 if ok else 1)
 
 
+## Una clase entera de la autoescuela, conducida por la instructora
+func _self_test_school(id: String) -> void:
+	await start(School.config(id, true))
+	var le := game.skill as Lesson
+	var t := 0.0
+	while le.state != Lesson.DONE and t < 90.0:
+		await get_tree().process_frame
+		t += get_process_delta_time()
+	var ok := le.state == Lesson.DONE and le.spoken.size() > 2 and le.spoken.all(func(k: String) -> bool: return ResourceLoader.exists(Lesson.VOICE % k))
+	print("AUTOPRUEBA CLASE %s · %s · %s en %.0f s, %d frases dichas" % ["CORRECTA" if ok else "FALLIDA", OS.get_name(), id, t, le.spoken.size()])
+	if not Settings.is_web(): get_tree().quit(0 if ok else 1)
+
+
+## Un alcance por detrás: los dos coches tienen que quedar marcados
+func _self_test_crash() -> void:
+	var cfg := Game.default_config()
+	cfg.merge({"mode": RaceSession.Mode.RACE, "laps": 1, "rivals": 1, "difficulty": 2, "weather": 0, "hour": 12.0, "trial": true, "uid": 0}, true)
+	await start(cfg)
+	while game.session.state != RaceSession.State.RUNNING: await get_tree().process_frame
+	var a := game.player
+	var b: Car = game.cars[1] if game.cars[0] == a else game.cars[0]
+	var f := -a.global_basis.z
+	b.global_transform = Transform3D(a.global_basis, a.global_position + f * 11.0)
+	b.linear_velocity = Vector3.ZERO
+	a.linear_velocity = f * 19.0
+	var t := 0.0
+	while t < 2.5:
+		await get_tree().process_frame
+		t += get_process_delta_time()
+	var ok := a.hits().size() > 0 and b.hits().size() > 0
+	print("AUTOPRUEBA GOLPE %s · %s · %d marcas en el tuyo y %d en el otro" % ["CORRECTA" if ok else "FALLIDA", OS.get_name(), a.hits().size(), b.hits().size()])
+	if not Settings.is_web(): get_tree().quit(0 if ok else 1)
+
+
+## A pie: bajarse, andar y destapar un coche olvidado
+func _self_test_walk(g: Roam) -> void:
+	var f: Dictionary = g.street.finds[0]
+	var dir := Vector3(cos(f.yaw), 0, -sin(f.yaw))
+	await g.travel(Transform3D(Basis.looking_at(Vector3.RIGHT), f.pos + dir * 7.0 + Vector3(0, 0.6, 0)))
+	var nap := func(s: float) -> void:
+		while s > 0.0:
+			await get_tree().process_frame
+			s -= get_process_delta_time()
+	await nap.call(1.0)
+	g.player.linear_velocity = Vector3.ZERO
+	await get_tree().physics_frame
+	g.foot.toggle()
+	await nap.call(2.0)
+	var from := g.foot.pos()
+	var off := from - g.player.global_position      # alejándose del coche
+	g.foot.pilot = {"want": Vector2(off.x, off.z).normalized(), "fast": false}
+	await nap.call(1.5)
+	g.foot.pilot = {}
+	var way := from.distance_to(g.foot.pos())
+	var t := 0.0
+	while f.node == null and t < 30.0:
+		await nap.call(0.2)
+		t += 0.2
+	var car := f.node != null and (f.lot.parts as Dictionary).size() > 30
+	if car: g.street.uncover(f)
+	await nap.call(2.0)
+	var ok: bool = car and g.foot.on and way > 0.8 and not f.node.cloth.visible
+	print("AUTOPRUEBA A PIE %s · %s · %.1f m andados · bajo la lona, %s con %d piezas" % ["CORRECTA" if ok else "FALLIDA", OS.get_name(), way, VehicleSpec.peek(f.lot.id).display_name() if f.has("lot") else "nada", (f.lot.parts as Dictionary).size() if f.has("lot") else 0])
+	if not Settings.is_web(): get_tree().quit(0 if ok else 1)
+
+
 func _self_test_world() -> void:
 	var cfg := Roam.default_roam()
 	cfg.merge({"trial": true, "uid": 0, "start": 4, "hour": 12.0, "hour_speed": 0.0, "weather": 0, "seed": 3}, true)
@@ -426,6 +498,9 @@ func _self_test_world() -> void:
 		if arg.begins_with("ilegal="):
 			await _self_test_outlaw(g, arg.get_slice("=", 1), secs)
 			return
+	if "pie" in OS.get_cmdline_user_args():
+		await _self_test_walk(g)
+		return
 	if "quedada" in OS.get_cmdline_user_args():
 		var o: Dictionary = g.meets.open[0]
 		await g.travel(g.meets.gate(o))
