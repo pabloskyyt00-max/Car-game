@@ -37,7 +37,7 @@ func _banco() -> void:
 		for k in String(opt.up).split(","): tune.up[k.get_slice(":", 0)] = int(k.get_slice(":", 1))
 	var l := []
 	for i in ids.size():
-		var c := VehicleBody.new()
+		var c: VehicleBody = Moto.new() if VehicleSpec.is_bike(ids[i]) else VehicleBody.new()
 		var cs := CollisionShape3D.new()
 		var bx := BoxShape3D.new()
 		var sp := Perf.tuned(ids[i], tune)
@@ -72,6 +72,7 @@ func _banco() -> void:
 			var x := -c.global_position.z
 			if t < 2.0: q.z = x
 			if opt.has("traza") and t > 1.95 and t < 5.0 and int(t * 120.0) % 12 == 0: print("%.2f  %.1f m  %.1f m/s  g %.2f  marcha %d  %d rpm  embrague %.2f %s gas %.2f soplo %.2f tc %s  desliz %.2f/%.2f  carga %d temp %d" % [t, x - q.z, c.speed, c.g_long, c.gear, roundi(c.rpm()), c.clutch, c.clutch_locked, c.throttle_eff, c.boost, c.tc_active, c.wheels[0].kappa / c.wheels[0].kp, c.wheels[2].kappa / c.wheels[2].kp, roundi(c.wheels[2].load_n), roundi(c.wheels[2].temp)])
+			if opt.has("traza") and c is Moto and t > 1.95 and t < 5.0 and int(t * 120.0) % 12 == 0: print("      cabeceo %.3f sentada %.3f giro %.2f delante %s gas %.2f" % [c.pitch, c._squat(), c.angular_velocity.dot(c.global_basis.x), c.wheels[0].contact, c.throttle_eff])
 			q.peor = maxf(q.peor, absf(c.global_position.x - l.find(q) * 12.0))
 			var d: float = x - q.z - Drag.ROLL
 			if q.t0 < 0.0 and d >= 0.0: q.t0 = t - d / maxf(c.speed, 0.1)

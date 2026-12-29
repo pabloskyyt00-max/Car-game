@@ -159,12 +159,14 @@ func _simulate_drivetrain(dt: float, thr: float, brk: float, hb: float) -> void:
 		_cvt = move_toward(_cvt, clampf(want / om / spec.final_drive, 1.0, spec.cvt), dt * 1.6)
 	var up_ask := input.nitro and speed > 3.0 and absf(lean) < 0.30 and not spec.no_wheelie      # el piloto tira del manillar a propósito
 	if tc_level > 0.0 and not up_ask:
-		var over := pitch - _road_pitch() - 0.035
+		var over := pitch - _road_pitch() - 0.035 - _squat()
 		var rate := angular_velocity.dot(global_basis.x)
 		if clutch_locked and gear > 0:      # primero, no pedir más de lo que cabe; luego, corregir
-			var full := spec.torque_at(rpm()) * total_ratio(gear) * 0.92
+			var full := spec.torque_at(rpm())
+			var drag := spec.friction_base + spec.friction_rpm * rpm()
+			var geared := total_ratio(gear) * spec.efficiency
 			var busy := clampf(maxf(absf(lean_v) * 0.6, absf(lean_to - lean) * 3.0), 0.0, 1.0)      # cambiando de lado hace falta la rueda de delante en el suelo
-			if full > 1.0: thr = minf(thr, (push_cap() * (1.08 - 0.55 * busy) + 0.6 * spec.cda * speed * speed * spec.wheel_radius) / full)
+			if full > 1.0: thr = minf(thr, ((push_cap() * (1.0 - 0.5 * busy) + 0.6 * spec.cda * speed * speed * spec.wheel_radius) / geared + drag) / (full + drag))
 		if not wheels[0].contact and absf(lean_to) > 0.12: thr *= 0.35
 		if over > 0.0 or rate > 0.25: thr *= clampf(1.10 - maxf(0.0, over) * 6.0 - maxf(0.0, rate) * 0.75, 0.0, 1.0)
 	elif up_ask:
@@ -194,6 +196,11 @@ func hold_cap(ratio: float) -> float:
 
 
 func total_ratio(g: int) -> float: return super(g) * (_cvt if g > 0 else 1.0)
+
+
+## Lo que se sienta de atrás y se estira de delante al acelerar: con mucho recorrido se nota, y eso todavía no es un caballito
+func _squat() -> float:
+	return maxf(0.0, (wheels[2].compression - wheels[2].preload_comp + wheels[0].preload_comp - wheels[0].compression) / (spec.rear_z - spec.front_z))
 
 
 ## Pendiente de lo que pisa

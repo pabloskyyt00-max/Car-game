@@ -13,7 +13,9 @@ static func strip(sp: VehicleSpec, nitro := false, temp := 1.0) -> Dictionary:
 	var wb := sp.rear_z - sp.front_z
 	var n := sp.ratios.size()
 	var gear := 0
-	var hold := lerpf(sp.idle_rpm * 1.2, sp.redline * 0.62, 1.0)
+	var hold := sp.redline * 0.62
+	var up := sp.mass * g * wb * sp.weight_front / sp.cg_height * (0.91 - maxf(0.0, sp.travel - 0.115) * 1.3) if sp.bike else INF      # con más empuje, una moto se pone de manos; las de suspensión larga, antes
+	var best := sp.peak_power().y
 	var v := 0.0
 	var x := 0.0
 	var t := 0.0
@@ -26,11 +28,13 @@ static func strip(sp: VehicleSpec, nitro := false, temp := 1.0) -> Dictionary:
 	var slip := true
 	var strain := 0.0
 	var press := sp.map_load * (1.0 + sp.nos_cv / maxf(20.0, sp.peak_power().x)) / sp.forge - 1.0
-	var tk := minf(1.0, sp.turbo_share * 1.7)
+	var tk := maxf(minf(1.0, sp.turbo_share * 1.7), sp.rev_launch)
+	var lr := sp.launch_rpm if sp.bike else 0.5
 	var out := {"t": [], "v": []}
 	var dt := 0.01
 	while t < 60.0:
 		var k := sp.ratios[gear] * sp.final_drive
+		if sp.cvt > 1.0: k *= clampf(best * 0.98 / maxf(v / sp.wheel_radius * k * 60.0 / TAU, 1.0), 1.0, sp.cvt)
 		var road := v / sp.wheel_radius * k * 60.0 / TAU
 		if gear < n - 1 and road > sp.redline * 0.985 and since > 0.35:
 			gear += 1
@@ -67,11 +71,11 @@ static func strip(sp: VehicleSpec, nitro := false, temp := 1.0) -> Dictionary:
 		var most := on * sp.mu_long * temp * (0.90 if sp.drivetrain == "AWD" else 1.05)
 		var f := te * k * sp.efficiency / sp.wheel_radius
 		if slip:      # el embrague patina: pasa lo que agarran las ruedas mientras el motor no se venga abajo, y el volante devuelve lo que llevaba
-			var room := clampf((om - lerpf(sp.idle_rpm * 0.9, sp.redline * 0.31, tk)) / lerpf(sp.idle_rpm * 0.35, sp.redline * 0.175, tk), 0.0, 1.0)
+			var room := clampf((om - lerpf(sp.idle_rpm * 0.9, sp.redline * lr * 0.62, tk)) / lerpf(sp.idle_rpm * 0.35, sp.redline * lr * 0.35, tk), 0.0, 1.0)
 			var tc := minf(most * sp.wheel_radius / k, sp.clutch_torque) * room
-			om = clampf(om + (te - tc) / sp.engine_inertia * dt * 60.0 / TAU, sp.idle_rpm * 0.6, sp.redline * 0.64)
+			om = clampf(om + (te - tc) / sp.engine_inertia * dt * 60.0 / TAU, sp.idle_rpm * 0.6, sp.redline * (maxf(0.64, lr + 0.02) if sp.bike else 0.64))
 			f = tc * k / sp.wheel_radius
-		f = minf(f, most)
+		f = minf(f, minf(most, up + q * sp.cda))
 		var m := sp.mass + (4.0 * sp.wheel_inertia + (0.0 if slip or cut > 0.0 else sp.engine_inertia * k * k)) / (sp.wheel_radius * sp.wheel_radius)
 		acc = lerpf(acc, (f - q * sp.cda - sp.mass * g * 0.013) / m, 0.35 if x < 8.0 else 1.0)
 		cut -= dt
