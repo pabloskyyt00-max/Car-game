@@ -46,14 +46,19 @@ var _hold := 0.0                  ## 0 sigue la trazada, 1 va paralelo a la calz
 var _dodging := false
 var hazards: Array = []           ## tráfico ajeno a la carrera: [avance, lateral, velocidad, medio largo, medio ancho, velocidad lateral]
 var street := false          ## carretera abierta y estrecha: arrimarse al borde se hace con más tiento que en un circuito
+var moto: Moto               ## la misma, si lo que lleva es una moto
+var _loose := 0.0
+var _wide := 1.0             ## una moto ocupa menos y se pasa por huecos más estrechos
 var lead := 1.0              ## cuánto se adelanta al corregir el lateral: en caminos estrechos y revirados, menos
 ## Ganancias del pilotaje (ajustadas con tests/ai_test.gd)
-static var G := {"w": 1.8, "wl": 0.5, "z": 0.9, "yaw": 0.12, "yi": 0.6, "us": 0.0016, "pace": 1.0, "brk": 0.1, "aero": 0.07}
+static var G := {"w": 1.8, "wl": 0.5, "z": 0.9, "yaw": 0.12, "yi": 0.6, "us": 0.0016, "pace": 1.0, "brk": 0.1, "aero": 0.07, "mt": 0.28, "mw": 1.5, "mz": 0.9, "mg": 1.04, "ml": 0.6, "mb": 0.16}
 
 
 func setup(c: Car, d: TrackData, sk: float, aggr: float, cons: float, seed_: int) -> void:
 	if c.spec.swapped != "" and not c.is_player: c.esc_on = true      # con un motor que no es el suyo, corre con el control de estabilidad
 	car = c
+	moto = c as Moto
+	_wide = 0.6 if moto else 1.0
 	data = d
 	skill = sk
 	aggression = aggr
@@ -83,6 +88,14 @@ func fresh() -> void:
 
 ## others: lista de coches en pista (incluido el propio)
 func drive(dt: float, others: Array) -> void:
+	if moto:
+		moto.lat_ask = INF
+		if moto.down:      # por los suelos no se conduce
+			car.input.throttle = 0.0
+			car.input.brake = 0.0
+			car.input.steer = 0.0
+			fresh()
+			return
 	var s := car.track_s
 	var v := maxf(car.speed, 0.0)
 	var inp := car.input
@@ -97,7 +110,7 @@ func drive(dt: float, others: Array) -> void:
 	var look := clampf(5.5 + v * 0.36, 7.0, 42.0)
 
 	# --- Tráfico -------------------------------------------------------------
-	var hw := data.sample(data.half_width, s + look) - 1.25
+	var hw := data.sample(data.half_width, s + look) - 1.25 * _wide
 	var ideal := data.sample(data.line, s + look)
 	var speed_cap := pit_cap
 	var want_bias := home_bias
@@ -114,8 +127,8 @@ func drive(dt: float, others: Array) -> void:
 		if absf(ds) > 90.0: continue
 		var dl := o.track_lat - car.track_lat
 		if absf(ds) < 5.2:
-			if dl < 0.0 and dl > -3.6: beside_l = true
-			if dl > 0.0 and dl < 3.6: beside_r = true
+			if dl < 0.0 and dl > -3.6 * _wide: beside_l = true
+			if dl > 0.0 and dl < 3.6 * _wide: beside_r = true
 		if ds > 0.5 and ds < gap_a and absf(dl) < 6.5:
 			gap_a = ds
 			ahead = o
@@ -156,8 +169,8 @@ func drive(dt: float, others: Array) -> void:
 				_pass_side = 0.0
 				if go:
 					var inside := signf(corner.y) if brake_zone else 0.0
-					var score_r := room_r + 2.6 * maxf(inside, 0.0) - (4.0 if beside_r else 0.0) - absf(o_lat + 2.6 - car.track_lat) * 0.4
-					var score_l := room_l + 2.6 * maxf(-inside, 0.0) - (4.0 if beside_l else 0.0) - absf(o_lat - 2.6 - car.track_lat) * 0.4
+					var score_r := room_r + 2.6 * maxf(inside, 0.0) - (4.0 if beside_r else 0.0) - absf(o_lat + 2.6 * _wide - car.track_lat) * 0.4
+					var score_l := room_l + 2.6 * maxf(-inside, 0.0) - (4.0 if beside_l else 0.0) - absf(o_lat - 2.6 * _wide - car.track_lat) * 0.4
 					_pass_side = 1.0 if score_r > score_l else -1.0
 					if (room_r if _pass_side > 0.0 else room_l) < 2.5: _pass_side = -_pass_side
 					if (room_r if _pass_side > 0.0 else room_l) < 2.5: _pass_side = 0.0
@@ -165,13 +178,13 @@ func drive(dt: float, others: Array) -> void:
 						overtakes_tried += 1
 						_pass_hold = 3.0 if brake_zone else 5.0
 			if _pass_side != 0.0:
-				want_bias = clampf(o_lat + _pass_side * 2.8, -hw, hw) - ideal
+				want_bias = clampf(o_lat + _pass_side * 2.8 * _wide, -hw, hw) - ideal
 				state = "adelantando"
 			elif corner.x > 40.0 and gap_a < 40.0:
 				want_bias = clampf(o_lat, -hw, hw) - ideal                    # se coloca justo detrás para coger rebufo
 			# No embestir: si no hay hueco lateral, ajusta la velocidad a la del de delante.
-			if absf(dl) < 2.15:
-				var safe := 5.4 + v * 0.045
+			if absf(dl) < 2.15 * _wide:
+				var safe := (5.4 if moto == null else 3.4) + v * 0.045
 				var room_brake := maxf(0.0, gap_a - safe)
 				speed_cap = minf(pit_cap, ahead.speed + sqrt(2.0 * 2.6 * room_brake))      # frenada relativa al de delante
 				if gap_a < safe: speed_cap = maxf(ahead.speed - (safe - gap_a) * 0.8, 0.0)
@@ -235,8 +248,8 @@ func drive(dt: float, others: Array) -> void:
 	# Dinámica de segundo orden para volver a la trazada, expresada como curvatura y limitada por el agarre.
 	var vs := maxf(v, 6.0)
 	var cap := _cap(v)
-	var a_lim := 9.81 * 1.22 * _grip_est * cap
-	var w0 := float(G.w) * lerpf(float(G.wl), 1.0, clampf((a_lim - 3.5) / 5.0, 0.0, 1.0))      # con poco agarre, correcciones más suaves: si no, serpentea
+	var a_lim := 9.81 * (1.22 if moto == null else 1.06) * _grip_est * cap
+	var w0 := float(G.w) * lerpf(float(G.wl), 1.0, clampf((a_lim - 3.5) / 5.0, 0.0, 1.0))     # con poco agarre, correcciones más suaves: si no, serpentea
 	var a_corr := clampf(w0 * w0 * e + 2.0 * float(G.z) * w0 * vs * sin(clampf(psi, -1.2, 1.2)), -7.5, 7.5)
 	var a_want := vs * vs * k + a_corr
 	dbg_a = a_want
@@ -251,12 +264,13 @@ func drive(dt: float, others: Array) -> void:
 	# Parado o casi, la corrección lateral no gasta agarre: sin este mínimo, con lluvia no arrancaban de la parrilla.
 	if v > 8.0 and absf(a_want) > a_lim * 1.05: speed_cap = minf(speed_cap, v * clampf(sqrt(a_lim * 1.05 / absf(a_want)), 0.95, 1.0))
 	inp.steer = clampf(ang / car.spec.steer_lock, -1.0, 1.0)
+	if moto: _ride(s, v, hw, a_lim)
 
 	# --- Velocidad ----------------------------------------------------------------
-	var pace := lerpf(0.84, float(G.pace), skill) * _aero_pace
+	var pace := lerpf(0.84, float(G.pace), skill) * _aero_pace * (1.0 if moto == null else float(G.mg))
 	var g := sqrt(_grip_est / data.known_grip(s, car.spec)) * pace
 	var tv := INF
-	var brake_a := 9.3 * _grip_est * cap * lerpf(0.80, 1.0, skill)
+	var brake_a := (9.3 if moto == null else 7.6) * _grip_est * cap * lerpf(0.80, 1.0, skill)
 	if state == "adelantando": brake_a *= 1.0 + 0.10 * aggression      # apura la frenada
 	var dd := 0.0
 	while dd < 230.0:                                    # mira la pista por delante y calcula dónde hay que frenar
@@ -273,10 +287,10 @@ func drive(dt: float, others: Array) -> void:
 	tv = minf(tv, speed_cap)
 	var err := tv - v
 	# Frenada anticipada: la deceleración que pide el perfil de velocidad, más la corrección del error.
-	var s1 := s + v * float(G.brk)
+	var s1 := s + v * float(G.brk if moto == null else G.mb)
 	var v1 := data.sample(prof, s1) * g
 	var v2 := data.sample(prof, s1 + 10.0) * g
-	var need := maxf(0.0, (v1 * v1 - v2 * v2) / 20.0) / (10.5 * maxf(_grip_est, 0.3) * cap)
+	var need := maxf(0.0, (v1 * v1 - v2 * v2) / 20.0) / ((10.5 if moto == null else 8.8) * maxf(_grip_est, 0.3) * cap)
 	if speed_cap < v: need = maxf(need, clampf((v - speed_cap) * 0.12, 0.0, 0.5))
 	need -= maxf(0.0, err) * 0.16
 	if err > 0.0 and need < 0.08:
@@ -290,6 +304,7 @@ func drive(dt: float, others: Array) -> void:
 		var room := sqrt(maxf(0.0, 1.0 - lat_use * lat_use))
 		inp.brake = clampf(need * float(need > 0.08) + (-err - 0.2) * 0.30, 0.0, clampf(room + 0.12 + maxf(0.0, -err - 1.5) * 0.12, 0.12, 1.0))
 		if absf(beta) > 0.09: inp.brake *= clampf(1.0 - (absf(beta) - 0.09) * 6.0, 0.15, 1.0)
+	if _loose > 0.0 and v > 8.0: inp.brake = minf(inp.brake, 0.14)
 	inp.handbrake = 0.0
 	if stop_at < INF:
 		if v < 1.0 and speed_cap < 1.5:      # aparcado: con el freno de mano, que el de pie metería la marcha atrás
@@ -298,6 +313,45 @@ func drive(dt: float, others: Array) -> void:
 			inp.handbrake = 1.0
 		return
 	_recover(dt, v, inp)
+
+
+## Llevar una moto: tumbar tarda, así que se piensa en dónde estará y hacia dónde irá cuando la inclinación que se pide ahora haga efecto,
+## y se pide la que hace falta allí.
+func _ride(s: float, v: float, hw: float, a_lim: float) -> void:
+	if v < 2.0:
+		moto.lat_ask = INF
+		return
+	var td := float(G.mt)
+	var vel := car.linear_velocity
+	var dir := Vector3(vel.x, 0, vel.z).normalized()
+	var side := Vector3(-dir.z, 0, dir.x)
+	var a_now := 9.81 * tan(clampf(lerpf(moto.lean, moto.lean_to, float(G.ml)), -1.1, 1.1))      # cuenta con lo que ya está tumbando
+	var far := v * td + 0.5 * clampf(car.g_long, -1.2, 0.6) * 9.81 * td * td
+	var v1 := maxf(v + clampf(car.g_long, -1.2, 0.6) * 9.81 * td, 3.0)
+	var at := car.global_position + dir * far + side * (0.5 * a_now * td * td)
+	var sp := s + far
+	var tan_v := data.point(sp + 2.0, _aim(sp + 2.0, hw)) - data.point(sp - 2.0, _aim(sp - 2.0, hw))
+	tan_v.y = 0.0
+	tan_v = tan_v.normalized()
+	var e := clampf((data.point(sp, _aim(sp, hw)) - at).dot(Vector3(-tan_v.z, 0, tan_v.x)), -5.0, 5.0)
+	var psi := wrapf(atan2(tan_v.x, -tan_v.z) - atan2(dir.x, -dir.z) - a_now / maxf(v, 4.0) * td, -PI, PI)
+	var k := lerpf(data.sample(data.line_curv, sp), data.sample(data.curv, sp), _hold)
+	var w := float(G.mw) * clampf(v / 9.0, 0.6, 1.0)
+	var a := v1 * v1 * k + clampf(w * w * e + 2.0 * float(G.mz) * w * v1 * sin(clampf(psi, -1.0, 1.0)), -7.0, 7.0)
+	dbg_a = a
+	moto.lat_ask = clampf(a, -a_lim * 1.1, a_lim * 1.1)
+	if car.wheels[0].surface != Surfaces.ASPHALT and car.wheels[0].contact:      # con la de delante en el piano o en la hierba, nada de tocar el freno ni de tumbar más
+		_loose = 1.0
+	_loose = maxf(0.0, _loose - 0.03)
+	if _loose > 0.0 and v > 8.0: moto.lat_ask = clampf(moto.lat_ask, -a_lim * 0.55, a_lim * 0.55)
+
+
+## Por dónde quiere ir en ese punto
+func _aim(s: float, hw: float) -> float:
+	if _hold > 0.5: return _abs
+	var l := data.sample(data.line, s) + _bias
+	if _mistake > 0.0 and _mistake_kind == 1: l += 1.4 * signf(0.01 - l)
+	return _edge(l, hw + 0.4)
 
 
 ## Límite de la calzada con llegada suave: cerca del borde el objetivo se frena poco a poco en vez de clavarse
@@ -487,7 +541,14 @@ func _recover(dt: float, v: float, inp: DriverInput) -> void:
 	var facing := -car.global_basis.z.dot(fwd)
 	if v < 1.5 and _reverse <= 0.0: _stuck += dt
 	else: _stuck = maxf(0.0, _stuck - dt * 2.0)
-	if _stuck > 1.8:
+	if moto and _stuck > 2.4:      # baja un pie, la empuja y la pone mirando a la pista
+		_stuck = 0.0
+		stuck_count += 1
+		var at := car.global_position
+		var side := data.right(car.track_s) * -signf(car.track_lat)
+		car.place(Transform3D(Basis.looking_at(Vector3(fwd.x, 0, fwd.z) + side * 0.25, Vector3.UP), at + side * minf(1.2, absf(car.track_lat)) + Vector3(0, 0.05, 0)))
+		return
+	if _stuck > 1.8 and moto == null:
 		_reverse = 2.6
 		stuck_count += 1
 		_stuck = 0.0
@@ -499,6 +560,7 @@ func _recover(dt: float, v: float, inp: DriverInput) -> void:
 		inp.steer = -inp.steer if facing > 0.0 else inp.steer
 	elif facing < 0.2:
 		state = "recuperando"
+		if moto: moto.lat_ask = INF
 		inp.throttle = 0.45
 		inp.brake = 0.0
 		inp.steer = 1.0 if car.global_basis.x.dot(fwd) > 0.0 else -1.0

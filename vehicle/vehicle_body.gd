@@ -200,6 +200,10 @@ func total_ratio(g: int) -> float:
 	return spec.ratios[g - 1] * spec.final_drive
 
 
+## Par en la rueda que se puede dar sin que se levante el morro (solo manda en las motos)
+func push_cap() -> float: return INF
+
+
 func total_damage() -> float:
 	return clampf(maxf(damage.engine, maxf(damage.gearbox, maxf(damage.aero, absf(damage.suspension)))), 0.0, 1.0)
 
@@ -501,11 +505,11 @@ func _simulate_drivetrain(dt: float, thr: float, brk: float, hb: float) -> void:
 			if sh > 0.0 and w.contact:
 				trac += w.load_n * spec.mu_long * w.grip * spec.wheel_radius
 				over = maxf(over, w.kappa * signf(ratio) / w.kp)
-		var want := trac / maxf(absf(ratio), 0.1) * clampf(thr * 1.1, 0.0, 1.0)
+		var want := minf(trac, push_cap()) / maxf(absf(ratio), 0.1) * clampf(thr * 1.1, 0.0, 1.0)
 		if launch == 1: want *= 2.4      # aquí se trata de que patinen
 		elif launch == 2 and tc_level > 0.0: want *= clampf(1.05 - _bite(share_f, share_r) * 0.4 * tc_level, 0.25, 1.05)      # control de salida
 		elif tc_level > 0.0 and over > 1.2: want *= clampf(1.0 - (over - 1.2) * 0.5 * tc_level, 0.35, 1.0)
-		var hold := lerpf(idle_om * 1.3, spec.redline * TAU / 60.0 * 0.5, thr)
+		var hold := lerpf(idle_om * 1.3, spec.redline * TAU / 60.0 * spec.launch_rpm, thr)
 		# No calar el motor; con turbo, además, dejarlo subir de vueltas antes de soltar el embrague.
 		var tk := maxf(minf(1.0, spec.turbo_share * 1.7), spec.rev_launch) * thr
 		var room := clampf((engine_omega - lerpf(idle_om * 0.9, hold * 0.62, tk)) / lerpf(idle_om * 0.35, hold * 0.35, tk), 0.0, 1.0)

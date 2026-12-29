@@ -150,10 +150,19 @@ func _physics_process(dt: float) -> void:
 
 ## Con tanto gas la rueda delantera se levanta y con tanto freno, la trasera: la electrónica lo corta antes, si está puesta.
 func _simulate_drivetrain(dt: float, thr: float, brk: float, hb: float) -> void:
+	if spec.cvt > 1.0:      # el variador busca el régimen de más potencia y va alargando
+		var om := maxf(wheels[2].omega, 0.1)
+		var best := spec.peak_power().y if _best <= 0.0 else _best
+		_best = best
+		var want := lerpf(spec.idle_rpm * 1.9, best * 0.98, sqrt(clampf(thr, 0.0, 1.0))) * TAU / 60.0
+		_cvt = move_toward(_cvt, clampf(want / om / spec.final_drive, 1.0, spec.cvt), dt * 1.6)
 	var up_ask := input.nitro and speed > 3.0 and absf(lean) < 0.30 and not spec.no_wheelie      # el piloto tira del manillar a propósito
 	if tc_level > 0.0 and not up_ask:
 		var over := pitch - _road_pitch() - 0.035
 		var rate := angular_velocity.dot(global_basis.x)
+		if clutch_locked and gear > 0:      # primero, no pedir más de lo que cabe; luego, corregir
+			var full := spec.torque_at(rpm()) * total_ratio(gear) * 0.92
+			if full > 1.0: thr = minf(thr, (push_cap() * 1.08 + 0.6 * spec.cda * speed * speed * spec.wheel_radius) / full)
 		if over > 0.0 or rate > 0.25: thr *= clampf(1.10 - maxf(0.0, over) * 6.0 - maxf(0.0, rate) * 0.75, 0.0, 1.0)
 	elif up_ask:
 		var e := _road_pitch() + spec.wheelie_at - pitch
@@ -164,6 +173,17 @@ func _simulate_drivetrain(dt: float, thr: float, brk: float, hb: float) -> void:
 		if rear < 0.08: brk *= clampf(0.80 + rear * 2.5 - maxf(0.0, -angular_velocity.dot(global_basis.x)) * 0.9 - maxf(0.0, _road_pitch() - pitch - 0.06) * 5.0, 0.15, 1.0)
 	if gear < 0: thr *= clampf((speed + 1.6) * 1.5, 0.0, 0.5)      # marcha atrás: a empujones con los pies
 	super(dt, thr, brk, hb)
+
+
+var _cvt := 1.0
+var _best := 0.0
+
+
+## Par en la rueda trasera con el que la delantera empieza a despegarse
+func push_cap() -> float: return spec.mass * 9.81 * (spec.rear_z - spec.front_z) * spec.weight_front / spec.cg_height * spec.wheel_radius * 0.97
+
+
+func total_ratio(g: int) -> float: return super(g) * (_cvt if g > 0 else 1.0)
 
 
 ## Pendiente de lo que pisa
@@ -271,7 +291,7 @@ func _stunts(dt: float) -> void:
 
 func _check(b: Basis) -> void:
 	if not can_fall: return
-	if absf(lean) > minf(1.22, spec.lean_max + 0.24) and (wheels[0].contact or wheels[2].contact): fall("trazada")
+	if absf(lean) > minf(1.22, spec.lean_max + 0.24) and (wheels[0].contact or wheels[2].contact or (_miss > 0.12 and absf(linear_velocity.y) < 2.0)): fall("trazada")
 	elif pitch > 1.12 or (pitch < -1.0 and _miss < 0.05): fall("vuelco")
 	elif b.y.y < 0.15: fall("vuelco")
 

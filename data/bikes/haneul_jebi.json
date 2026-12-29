@@ -147,6 +147,8 @@
   "lean_max": 45,
   "lean_rate": 2.1,
   "turn_min": 2.8,
+  "launch": 0.5,
+  "cvt": 2.6,
   "wheelie_deg": 0
  },
  "cameras": {

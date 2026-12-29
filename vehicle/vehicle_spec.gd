@@ -41,6 +41,8 @@ var lean_rate := 2.5       ## lo deprisa que cambia de lado, rad/s
 var turn_min := 3.0        ## radio de giro más corto, en metros
 var wheelie_at := 0.5      ## a qué ángulo aguanta el caballito
 var no_wheelie := false
+var launch_rpm := 0.5      ## régimen de la salida, respecto a la línea roja
+var cvt := 1.0             ## recorrido del variador (scooters)
 var rev_launch := 0.0      ## 1: sale con el motor alto de vueltas, patinando embrague
 
 var idle_rpm: float
@@ -325,6 +327,8 @@ func _apply(d: Dictionary) -> void:
 		no_wheelie = float(d.moto.wheelie_deg) <= 0.0
 		rev_launch = 0.9
 		wheelie_at = deg_to_rad(d.moto.wheelie_deg)
+		launch_rpm = d.moto.get("launch", 0.5)
+		cvt = d.moto.get("cvt", 1.0)
 	cam_cockpit = _v3(d.cameras.cockpit); cam_hood = _v3(d.cameras.hood)
 	chase_dist = d.cameras.chase_dist; chase_height = d.cameras.chase_height
 

@@ -97,8 +97,8 @@ func speed_profile(spec: VehicleSpec) -> PackedFloat64Array:
 	var ln: PackedFloat64Array = _geo[0]
 	var gr: PackedFloat64Array = _geo[1]
 	var vc: PackedFloat64Array = _geo[2]
-	var m := spec.mass + 70.0
-	var f0 := 1.0 - (spec.load_sens - 0.10) * 0.35 - maxf(0.0, spec.cg_height - 0.44) * 0.22      # los coches altos y de rueda estrecha pierden más en apoyo
+	var m := spec.mass + (0.0 if spec.bike else 70.0)
+	var f0 := 1.0 - (spec.load_sens - 0.10) * 0.35 - (0.0 if spec.bike else maxf(0.0, spec.cg_height - 0.44) * 0.22)      # los coches altos y de rueda estrecha pierden más en apoyo
 	var mu := spec.mu_lat * (spec.grip_front + spec.grip_rear) * 0.5 * 0.90 * f0
 	var ka := 0.6 * (spec.cla_front + spec.cla_rear) / m
 	var kd := 0.6 * spec.cda / m
@@ -112,7 +112,14 @@ func speed_profile(spec: VehicleSpec) -> PackedFloat64Array:
 	if spec.drivetrain == "FWD": tr = wf * 0.80
 	elif spec.drivetrain == "AWD": tr = 0.95
 	else: tr = minf(0.92, (1.0 - wf) * 1.39)
-	var top := minf(95.0, spec.redline * TAU / 60.0 / (spec.ratios[-1] * spec.final_drive) * spec.wheel_radius)
+	var up := INF      # una moto no puede tirar más de lo que levanta la rueda de delante, ni frenar más de lo que levanta la de atrás
+	var over := INF
+	if spec.bike:
+		tr = 0.90
+		var q0 := (spec.rear_z - spec.front_z) / spec.cg_height
+		up = wf * q0 * 0.93
+		over = (1.0 - wf) * q0 * 0.84
+	var top := minf(110.0 if spec.bike else 95.0, spec.redline * TAU / 60.0 / (spec.ratios[-1] * spec.final_drive) * spec.wheel_radius)
 	var v := PackedFloat64Array()
 	v.resize(n)
 	for i in n:
@@ -130,7 +137,7 @@ func speed_profile(spec: VehicleSpec) -> PackedFloat64Array:
 			var w2 := v[j] * v[j]
 			var gn := 9.81 + ka * w2
 			var ay := minf(1.0, w2 * absf(line_curv[j]) / (mu * gk[j] * gn))
-			var ax := 1.04 * mu * gk[j] * gn * sqrt(1.0 - ay * ay) * 0.93 + kd * w2 + 9.81 * gr[a]
+			var ax := minf(1.04 * mu * gk[j] * sqrt(1.0 - ay * ay) * 0.93, over) * gn + kd * w2 + 9.81 * gr[a]
 			var c := w2 + 2.0 * maxf(ax, 1.0) * ln[a]
 			if v[a] * v[a] > c: v[a] = sqrt(c)
 		for i0 in range(2 * n):
@@ -139,7 +146,7 @@ func speed_profile(spec: VehicleSpec) -> PackedFloat64Array:
 			var w2 := v[a] * v[a]
 			var gn := 9.81 + ka * w2
 			var ay := minf(1.0, w2 * absf(line_curv[a]) / (mu * gk[a] * gn))
-			var ax := minf(tr * mu * gk[a] * gn * sqrt(1.0 - ay * ay), pw / maxf(v[a], 8.0)) - kd * w2 - 9.81 * gr[a] - 0.12
+			var ax := minf(minf(tr * mu * gk[a] * sqrt(1.0 - ay * ay), up) * gn, pw / maxf(v[a], 8.0)) - kd * w2 - 9.81 * gr[a] - 0.12
 			var c := maxf(w2 + 2.0 * ax * ln[a], 25.0)
 			if v[j] * v[j] > c: v[j] = sqrt(c)
 	return v
