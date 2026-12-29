@@ -159,6 +159,7 @@ func say(k: String, rank := 1) -> void:
 		_p.stream = load(VOICE % k)
 		_p.play()
 		_talk = _p.stream.get_length()
+		Radio.hush(_talk + 0.4)
 	said_t = _talk + 0.9
 
 

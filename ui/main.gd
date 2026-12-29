@@ -63,6 +63,7 @@ func _ready() -> void:
 	theme = Kit.theme()
 	get_tree().quit_on_go_back = false
 	CarAudio.ensure_buses()
+	Radio.main = self
 	Settings.apply_viewport(get_viewport())
 	Settings.changed.connect(_on_settings)
 	track_ref = TrackData.load_id(Circuits.HOME)
@@ -1355,7 +1356,13 @@ func _tab_sound(c: Container) -> void:
 	_s_pct(c, "Motores", "vol_engine", 0.0, 1.0)
 	_s_pct(c, "Neumáticos, viento y ambiente", "vol_fx", 0.0, 1.0)
 	_s_pct(c, "Menús", "vol_ui", 0.0, 1.0)
+	_s_pct(c, "Radio del coche", "vol_radio", 0.0, 1.0)
+	_s_pct(c, "Música de los menús", "vol_menu", 0.0, 1.0)
 	_s_pct(c, "Música de las quedadas", "vol_music", 0.0, 1.0)
+	_gap(c, 8)
+	c.add_child(Kit.row("Emisora en el mundo abierto", Kit.option(Radio.names(), int(Settings.data.radio_roam), func(i: int) -> void: Settings.setv("radio_roam", i))))
+	c.add_child(Kit.row("Emisora en las carreras", Kit.option(Radio.names(), int(Settings.data.radio_race), func(i: int) -> void: Settings.setv("radio_race", i))))
+	c.add_child(Kit.flow(Kit.label("También se cambia conduciendo: %s." % ("con el botón RADIO de la pantalla" if Kit.big() else "tecla %s, o el botón de la radio del mando" % ControlPages.key_name(PlayerInput.keys_of("radio")[0])), 21, Kit.DIM)))
 
 
 func _tab_save(c: Container) -> void:
@@ -1428,7 +1435,8 @@ func page_credits() -> void:
 		["Marcas", "Todos los fabricantes, los modelos, los circuitos y los patrocinadores son ficticios. Los demás coches son diseños originales de este juego."],
 		["Motor", "Hecho con Godot Engine (licencia MIT) y Jolt Physics (licencia MIT). https://godotengine.org/license"],
 		["Multijugador", "Las salas usan PeerJS (peerjs.com), un servicio gratuito ajeno a este juego, para presentar a los jugadores; después se conectan entre sí. En PC y móvil la conexión la pone webrtc-native (MIT), con libdatachannel y libjuice (MPL 2.0, código en github.com/paullouisageneau), usrsctp y libsrtp (BSD), Mbed TLS (Apache 2.0) y plog (MIT)."],
-		["Copiloto, emisora de la policía y subastador", "Voz sintetizada con SVOX Pico, de SVOX AG (licencia Apache 2.0) y retocada para este juego."],
+		["Copiloto, instructora, radio, policía y subastador", "Voz sintetizada con SVOX Pico, de SVOX AG (licencia Apache 2.0) y retocada para este juego."],
+		["Música", "Las canciones de la radio, sus grupos y el tema del menú son originales: están compuestos y sintetizados para este juego. Ningún artista ni emisora existe de verdad."],
 		["Tipografía", "Inter, de Rasmus Andersson, con licencia SIL Open Font License 1.1."],
 		["Letras de los vinilos", "Racing Sans One (Pablo Impallari y Rodrigo Fuenzalida), Black Ops One (The Black-Ops Project Authors), Bebas Neue (Dharma Type), Audiowide (Astigmatic), Bungee (The Bungee Project Authors), Pacifico (The Pacifico Project Authors), UnifrakturCook (j. «mach» wust y Peter Wiegel) y Press Start 2P (The Press Start 2P Project Authors), con licencia SIL Open Font License 1.1; y Permanent Marker (Font Diner), con licencia Apache 2.0."],
 		["Circuito, sonido y texturas", "Generados por código expresamente para este juego."],

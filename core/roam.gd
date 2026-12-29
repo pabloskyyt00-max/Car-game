@@ -146,6 +146,7 @@ func build(c: Dictionary) -> void:
 	hud = RoamHud.new()
 	ui.add_child(hud)
 	hud.setup(self)
+	_radio_tag()
 	touch = TouchControls.new()
 	touch.roam = self
 	ui.add_child(touch)

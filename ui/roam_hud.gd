@@ -163,7 +163,7 @@ func _draw() -> void:
 	_draw_turn(Vector2(W * 0.5, 66.0))
 	if roam.session is DragSession: _draw_drag(W, H, L)
 	elif roam.session: _draw_race(W, H, L)
-	else: _draw_free(W, L)
+	else: _draw_free(W, L, touch)
 	if roam.foot.on:
 		_draw_foot(W, H, touch)
 		_draw_msg(W, H)
@@ -352,10 +352,15 @@ func _draw_radio(W: float) -> void:
 
 
 ## Conducción libre: dinero, hora y reto en marcha
-func _draw_free(W: float, L: float) -> void:
+func _draw_free(W: float, L: float, touch := false) -> void:
 	_t(Vector2(L, 62), Career.fmt(Career.money()), 34, Color.WHITE, _fk)
-	_t(Vector2(L, 92), "%s   ·   Carreteras %d%%   ·   Carteles %d/%d" % [Kit.hhmm(roam.atmo.hour), roundi(roam.goals.road_share() * 100.0), roam.net.meta.boards.size() - roam.goals.boards_left(), roam.net.meta.boards.size()], 20, SUB, _fm)
-	_draw_pops(L, 126.0)
+	var road := "%s   ·   Carreteras %d%%" % [Kit.hhmm(roam.atmo.hour), roundi(roam.goals.road_share() * 100.0)]
+	var signs := "Carteles %d/%d" % [roam.net.meta.boards.size() - roam.goals.boards_left(), roam.net.meta.boards.size()]
+	if touch:      # en dos renglones, que al lado están los botones
+		_t(Vector2(L, 92), road, 20, SUB, _fm)
+		_t(Vector2(L, 118), signs, 20, SUB, _fm)
+	else: _t(Vector2(L, 92), road + "   ·   " + signs, 20, SUB, _fm)
+	_draw_pops(L, 152.0 if touch else 126.0)
 	if roam.police and roam.police.busy(): _draw_police(Vector2(W * 0.5, 34.0 if roam.turn.is_empty() else 110.0))
 	elif roam.jobs and roam.jobs.on(): _draw_job(Vector2(W * 0.5, 34.0 if roam.turn.is_empty() else 110.0))
 	else: _draw_goal(Vector2(W * 0.5, 34.0 if roam.turn.is_empty() else 110.0))

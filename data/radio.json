@@ -1,0 +1,29 @@
+{"stations": [
+ {"id": "neon", "name": "Neón 88", "dial": "88.0", "col": "#ff3f8e", "songs": [
+  {"f": "neon_autopista", "t": "Autopista de cristal", "a": "Cabo Eléctrico"}, {"f": "neon_freno", "t": "Luz de freno", "a": "Marea Digital"}, {"f": "neon_kilometro", "t": "Kilómetro cero", "a": "Cabo Eléctrico"}, {"f": "@neon", "t": "Semáforo en ámbar", "a": "Doble Pletina", "x": 3}]},
+ {"id": "gasolina", "name": "Gasolina FM", "dial": "95.4", "col": "#ff7a1a", "songs": [
+  {"f": "gasolina_polvo", "t": "Polvo y válvulas", "a": "Los Culatazos"}, {"f": "gasolina_segunda", "t": "Segunda a fondo", "a": "Bidón de Reserva"}, {"f": "gasolina_sinfrenos", "t": "Sin frenos", "a": "Los Alerones"}, {"f": "@rock", "t": "Doce compases y un pinchazo", "a": "Bidón de Reserva", "x": 3}]},
+ {"id": "costa", "name": "Costa Sur", "dial": "101.7", "col": "#29c7ac", "songs": [
+  {"f": "costa_verano", "t": "Verano en el arcén", "a": "Orquesta Ventanilla"}, {"f": "costa_balcon", "t": "Balcón al mar", "a": "Nerea y el Salitre"}, {"f": "costa_rumba", "t": "Rumba del retrovisor", "a": "Los de la Cuneta"}, {"f": "@casa", "t": "Palmera de plástico", "a": "Orquesta Ventanilla", "x": 3}]},
+ {"id": "madrugada", "name": "Madrugada", "dial": "106.2", "col": "#8a9bff", "songs": [
+  {"f": "madrugada_farolas", "t": "Farolas", "a": "Trío Ralentí"}, {"f": "madrugada_gasolinera", "t": "Gasolinera 24 horas", "a": "Humo Lento"}, {"f": "madrugada_despacio", "t": "Volver despacio", "a": "Irene Valdoria"}, {"f": "@soul", "t": "Último café", "a": "Trío Ralentí", "x": 3}]}],
+"ids": {
+ "neon": ["Neón ochenta y ocho. Luces largas y volumen arriba.", "Estás en Neón ochenta y ocho. La noche es nuestra.", "Neón ochenta y ocho. Si lo oyes de lejos, acércate."],
+ "gasolina": ["Gasolina efe eme. Aquí se arranca a la primera.", "Gasolina efe eme. Guitarras, grasa y kilómetros.", "Esto es Gasolina efe eme. Sube el volumen y baja la ventanilla."],
+ "costa": ["Costa Sur. Siempre hay sitio junto al mar.", "Costa Sur. La radio que huele a sal.", "Costa Sur. Ventanilla abierta y codo fuera."],
+ "madrugada": ["Madrugada. Para los que vuelven despacio.", "Estás en Madrugada. No hay ninguna prisa.", "Madrugada. La radio de los que no duermen."]},
+"news": {
+ "lluvia": "Llueve en la comarca. Frena antes y olvídate de las prisas.",
+ "tormenta": "Tormenta encima de la comarca. Si no hace falta salir, quédate en el garaje.",
+ "nieve": "Nieva en la comarca. Marcha larga, manos quietas y mucho sitio por delante.",
+ "niebla": "Hay niebla en la comarca. Luces cortas, que las largas solo alumbran la pared.",
+ "noche": "Ya es de noche. Mira tus luces antes de salir a la autopista.",
+ "quedada": "Hay quedada en la comarca. Lleva el coche limpio, que allí se levanta el capó.",
+ "policia": "Nos avisan de una persecución. Si ves luces azules detrás, y no van por ti, apártate.",
+ "ilegal": "Dicen que esta noche se corre por la ciudad. Nosotros no hemos dicho nada.",
+ "semana": "Hay retos nuevos esta semana. Echa un vistazo antes de que caduquen.",
+ "desguace": "Ha entrado género en el desguace. Quien llega primero, se lleva la pieza.",
+ "subasta": "Sale otro lote a subasta. Ponte un límite, y cúmplelo.",
+ "trafico": "Tráfico tranquilo en toda la comarca. A ver cuánto dura.",
+ "consejo1": "Consejo del taller. Un neumático frío no agarra. Dale un par de curvas antes de apretar.",
+ "consejo2": "Consejo del taller. Si huele a quemado y no estás comiendo, para el coche."}}

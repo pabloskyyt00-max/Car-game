@@ -58,7 +58,8 @@ func keys() -> Array:
 		"buttons": k.append_array(["left", "right"])
 	if not Settings.data.auto_gears or by_hand: k.append_array(["up", "down"])
 	if nitro or editing: k.append("nos")
-	if roam and roam.session == null or editing: k.append_array(["horn", "radio"])
+	if roam and roam.session == null or editing: k.append("horn")
+	if roam or editing or int(Settings.data.radio_race) > 0: k.append("radio")
 	if roam and roam.session == null and absf(roam.player.speed) < 1.5 or editing: k.append("exit")
 	return k
 

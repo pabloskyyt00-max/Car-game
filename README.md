@@ -2,7 +2,7 @@
 
 Juego nativo hecho con **Godot 4.8** (GDScript, Vulkan/Metal, Jolt Physics). El mismo proyecto genera las tres versiones.
 
-## Estado: versión 0.24.0
+## Estado: versión 0.25.0
 
 | Fase | Contenido | Estado |
 |---|---|---|
@@ -355,7 +355,8 @@ Una compilación exportada se comprueba sola con `Vertice.exe -- --autoprueba`. 
 
 - Geometría del Tarvos Seren GT, y neumáticos, discos y pinzas de los demás coches, derivados de **«Car Concept»**, de Eric Chadwick y Darmstadt Graphics Group GmbH para Khronos (glTF Sample Assets), licencia **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/), basado en un modelo CC0 de Unity Fan. Cambios: proporciones, logotipos eliminados, piezas reagrupadas, luces traseras, matrícula, escapes y materiales nuevos. Esta atribución es obligatoria si distribuyes el juego.
 - Multijugador en PC y móvil: webrtc-native 1.1.0 (MIT) con libdatachannel, libjuice (MPL 2.0), usrsctp, libsrtp (BSD), Mbed TLS (Apache 2.0) y plog (MIT). Los textos están en `addons/webrtc/`.
-- Voces del copiloto, de la emisora de la policía y del subastador sintetizadas con SVOX Pico, de SVOX AG (Apache 2.0).
+- Música de la radio y de los menús: original, compuesta y sintetizada con `tools/musica/` para este juego.
+- Voces del copiloto, la instructora, la radio, la emisora de la policía y el subastador sintetizadas con SVOX Pico, de SVOX AG (Apache 2.0).
 - Letras de los vinilos: Racing Sans One, Black Ops One, Bebas Neue, Audiowide, Bungee, Pacifico, UnifrakturCook y Press Start 2P (SIL OFL 1.1) y Permanent Marker (Apache 2.0). Los textos completos están en `assets/fonts/vinilos/LICENCIAS.txt`.
 - Tipografía Inter (SIL OFL 1.1). Godot Engine y Jolt Physics (MIT).
 - Los demás coches son diseños originales, generados con `tools/cars/`.

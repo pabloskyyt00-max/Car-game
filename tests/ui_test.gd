@@ -57,6 +57,7 @@ func _ready() -> void:
 	elif "tramo" in a: await _stage_flow()
 	elif "entreno" in a: await _drill_flow()
 	elif "escuela" in a: await _school_flow(a)
+	elif "radio" in a: await _radio_flow(a)
 	elif "motores" in a: await _swap_flow()
 	elif "prueba" in a: await _skill_flow()
 	elif "desguace" in a: await _yard_flow()
@@ -1147,6 +1148,166 @@ func _cup_pages() -> Array:
 		_open(m.cups.page_cup.bind("primer_volante")).call()
 	return [["copa", _open(m.cups.page_cup.bind("primer_volante"))], ["copa a medias", half], ["copa sin coche", _open(m.cups.page_cup.bind("mundial"))],
 		["copa monomarca", _open(m.cups.page_cup.bind("modelo_hoshiro_sori"))], ["copa monomarca sin coche", _open(m.cups.page_cup.bind("modelo_kessin_k90s"))], ["copa por caballos", _open(m.cups.page_cup.bind("cv_cv110"))], ["resistencia", _open(m.cups.page_cup.bind("res_landas"))], ["evento del día", _open(m.cups.page_cup.bind("dia:2027-01-05"))], ["duelo", _open(m.cups.page_cup.bind("duelo_imp"))]]
+
+
+## Radio y música: menús, mundo abierto, a pie, carrera, pausa, canciones que se acaban y ajustes
+func _radio_flow(a: PackedStringArray) -> void:
+	if _pics != "":
+		_dark = true
+		RenderingServer.render_loop_enabled = false
+	SaveGame.new_game()
+	SaveGame.data.money = 90000
+	Career.buy("hoshiro_kanna", 5)
+	Settings.data.quality = 0
+	if "tactil" in a: Settings.data.touch_force = true
+	var secs := func(t: float) -> void: for i in int(t * 60.0): await get_tree().process_frame
+	var vol := func(v: Radio.Voice) -> float: return db_to_linear(v.p.volume_db) if v.on and not v.p.stream_paused else 0.0
+	for s: Dictionary in Radio.stations:
+		for q: Dictionary in s.songs:
+			var st: AudioStream = load(Radio.LOOP % String(q.f).substr(1) if String(q.f).begins_with("@") else Radio.DIR % q.f)
+			if st == null or absf(st.get_length() - float(Radio.secs[q.f])) > 0.1: _ok("«%s» existe y dura lo que dice" % q.t, false)
+		for i in Radio.ids[s.id].size(): if not ResourceLoader.exists(Radio.DIR % ("id_%s_%d" % [s.id, i])): _ok("sintonía %s %d" % [s.id, i], false)
+	for k in Radio.news_text: if not ResourceLoader.exists(Radio.DIR % ("n_" + k)): _ok("boletín " + k, false)
+	_ok("16 canciones, 12 sintonías y %d boletines en su sitio" % Radio.news_text.size(), true)
+	m.stack = [m.page_home]
+	m._rebuild()
+	await secs.call(3.0)
+	_ok("en los menús suena el tema del juego", Radio._m.on and Radio._m.file == Radio.THEME and vol.call(Radio._m) > 0.8 and not Radio._r.on)
+	Settings.setv("vol_menu", 0.0)
+	_ok("y se puede quitar", AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Menus")) < -70.0)
+	Settings.setv("vol_menu", 0.5)
+	if "carrera" in a:
+		await _radio_race(secs, vol)
+		return
+	await _click("Mundo abierto")
+	await _click("Salir a la carretera")
+	await _wait_game()
+	var g := m.game as Roam
+	await secs.call(2.5)
+	_ok("al volante calla el menú y entra Neón 88", not Radio._m.on and Radio.at == 1 and Radio.station().name == "Neón 88" and vol.call(Radio._r) > 0.9)
+	var tag := g.ui.find_children("*", "RadioTag", true, false)[0] as RadioTag
+	_ok("con su rótulo en pantalla", tag != null and not Radio.now.is_empty())
+	print("  suena ", Radio.now, " por ", snappedf(Radio.clock, 0.1))
+	if "tactil" in a:
+		_ok("el botón RADIO está", "radio" in g.touch.keys())
+		g.touch._press("radio")
+	else:
+		var ev := InputEventAction.new()
+		ev.action = "radio"
+		ev.pressed = true
+		Input.parse_input_event(ev)
+	await secs.call(1.0)
+	_ok("se cambia a Gasolina FM y se recuerda", Radio.at == 2 and int(Settings.data.radio_roam) == 2 and tag._t > 1.0)
+	if _pics != "":
+		tag.show_for(5.0)
+		await _snap(_pics, "radio_mundo", 8)
+	var was: Dictionary = Radio._st[0].duplicate(true)
+	Radio.step(-1)
+	_ok("Neón 88 ha seguido emitiendo mientras tanto", Radio.at == 1 and (Radio.clock >= float(was.t) and Radio._st[0].k == was.k or Radio._st[0].k != was.k))
+	# acaba la canción: locución, y otra distinta
+	var one: String = Radio.now.f
+	Radio.clock = float(Radio.now.len) - 0.5
+	await secs.call(1.0)
+	_ok("al acabar habla la emisora: «%s»" % Radio.now.t, Radio.now.talk)
+	if _pics != "":
+		Radio._talk("n_quedada", Radio.news_text.quedada)
+		await _snap(_pics, "radio_boletin", 8)
+	for i in 60 * 25:
+		if not Radio.now.talk: break
+		await get_tree().process_frame
+	_ok("y sigue con otra canción: %s" % Radio.now.t, not Radio.now.talk and Radio.now.f != one and Radio.clock < 1.0)
+	# toda la rueda sin repetir dos seguidas
+	var bad := 0
+	var seen := {}
+	for i in 24:
+		var f: String = Radio.now.f
+		Radio._queue.clear()
+		Radio._advance(Radio._st[0])
+		Radio._song()
+		if Radio.now.f == f: bad += 1
+		seen[Radio.now.f] = 1
+	_ok("van saliendo todas sin repetir dos seguidas", bad == 0 and seen.size() == 4)
+	Radio.hush(2.0)
+	await secs.call(1.0)
+	_ok("si alguien habla, baja (%.2f)" % vol.call(Radio._r), vol.call(Radio._r) < 0.45)
+	await secs.call(3.5)
+	_ok("y vuelve a subir", vol.call(Radio._r) > 0.85)
+	# pausa
+	m.pause()
+	await secs.call(0.3)
+	var c := Radio.clock
+	await secs.call(0.5)
+	_ok("en pausa se queda esperando", Radio._r.p.stream_paused and Radio.clock == c)
+	await _click("Ajustes")
+	await _click("Sonido")
+	if _pics != "": await _snap(_pics, "radio_ajustes", 8)
+	_ok("los ajustes tienen las dos emisoras", _has("Emisora en el mundo abierto") and _has("Emisora en las carreras"))
+	Settings.setv("radio_roam", 4)
+	m.stack.clear()
+	m.resume()
+	await secs.call(0.5)
+	_ok("lo elegido ahí vale al volver", Radio.at == 4 and vol.call(Radio._r) > 0.3)
+	# a pie
+	g.player.linear_velocity = Vector3.ZERO
+	g.foot.toggle()
+	await secs.call(3.0)
+	var by := AudioServer.get_bus_index("Radio")
+	_ok("al bajarte se oye desde fuera del coche (%.2f)" % vol.call(Radio._r), g.foot.on and vol.call(Radio._r) < 0.6 and vol.call(Radio._r) > 0.3 and AudioServer.is_bus_effect_enabled(by, 0))
+	Radio.step(1)
+	_ok("de pie en la calle no se cambia de emisora", Radio.at == 4)
+	g.foot.body.global_position += Vector3(40, 0, 0)
+	await secs.call(1.5)
+	_ok("y de lejos no se oye", vol.call(Radio._r) < 0.02)
+	g.foot.home()
+	await secs.call(2.0)
+	_ok("al volver al coche, otra vez clara", vol.call(Radio._r) > 0.8 and not AudioServer.is_bus_effect_enabled(by, 0))
+	# boletín según lo que pasa
+	g.atmo.rain = 0.5
+	g.atmo.snow = false
+	g.atmo.night = 0.0
+	Radio._said.clear()
+	_ok("si llueve, el boletín puede contarlo", "lluvia" in Radio.news())
+	g.atmo.rain = 0.0
+	g.atmo.night = 1.0
+	_ok("y de noche, otra cosa", "noche" in Radio.news() and not "lluvia" in Radio.news())
+	var twice := false
+	for i in 40:
+		var l := Radio.news()
+		if l.is_empty(): break
+		var k: String = l[0]
+		if k in Radio._said: twice = true
+		Radio._said.append(k)
+		if Radio._said.size() > 4: Radio._said.pop_front()
+	_ok("sin repetirse", not twice)
+	Settings.setv("radio_roam", 0)
+	await secs.call(0.3)
+	_ok("se puede apagar", not Radio._r.on and Radio.at == 0)
+	m.quit_to_menu()
+	await secs.call(3.0)
+	_ok("al salir vuelve la música del menú", Radio._m.on and vol.call(Radio._m) > 0.8)
+	print("RESULTADO RADIO: ", "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
+
+
+func _radio_race(secs: Callable, vol: Callable) -> void:
+	m.play(School.config("e_pedales"))
+	await _wait_game()
+	await secs.call(3.0)
+	_ok("en pista la radio empieza apagada", Radio.place == Radio.RACE and Radio.at == 0 and not Radio._r.on and not Radio._m.on)
+	Radio.step(1)
+	await secs.call(1.5)
+	if _pics != "": await _snap(_pics, "radio_carrera", 8)
+	_ok("se enciende con el mismo botón, y es aparte de la del mundo abierto", Radio.at == 1 and int(Settings.data.radio_race) == 1 and int(Settings.data.radio_roam) == 1)
+	Settings.setv("radio_roam", 3)
+	await secs.call(0.2)
+	_ok("cambiar la del mundo abierto no toca la de carrera", Radio.at == 1)
+	var le := m.game.skill as Lesson
+	le.say("frena", 3)
+	await secs.call(0.5)
+	_ok("cuando habla la instructora, la música baja (%.2f)" % vol.call(Radio._r), vol.call(Radio._r) < 0.5)
+	Settings.setv("radio_race", 0)
+	await secs.call(0.2)
+	_ok("apagada", not Radio._r.on)
+	print("RESULTADO RADIO: ", "TODO CORRECTO" if fails == 0 else "%d FALLOS" % fails)
 
 
 func _wait_game() -> void:

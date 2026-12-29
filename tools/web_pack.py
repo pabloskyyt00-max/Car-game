@@ -20,6 +20,11 @@ def font(w):      # Inter Display (licencia OFL) reducida a los caracteres de la
     f = subset.load_font(os.path.join(R, "assets", "fonts", "InterDisplay-%s.otf" % w), o)
     s = subset.Subsetter(o); s.populate(unicodes=[*range(32, 127), *map(ord, "ÁÉÍÓÚÑÜáéíóúñü¿¡…·%«»")]); s.subset(f)
     b = io.BytesIO(); subset.save_font(f, b, o); return b64(b.getvalue())
+import glob, subprocess      # la música, en MP3: la reproduce la página y ese lo entienden todos los navegadores
+os.makedirs(os.path.join(out, "datos", "radio"), exist_ok=True)
+for f in glob.glob(os.path.join(R, "assets", "audio", "radio", "*.ogg")) + glob.glob(os.path.join(R, "assets", "shop", "musica_*.ogg")):
+    n = os.path.basename(f)[:-4]; n = "bucle_" + n[7:] if n.startswith("musica_") else n
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f, "-c:a", "libmp3lame", "-q:a", "6", os.path.join(out, "datos", "radio", n + ".mp3")], check=True)
 a, w = cut("index.pck", "p", 12 << 20), cut("index.wasm", "w", 16 << 20)
 css = "".join("@font-face{font-family:Inter;font-weight:%d;src:url(data:font/woff;base64,%s)}" % (n, font(k)) for n, k in ((500, "Medium"), (700, "Bold"), (900, "Black")))
 page = read(R, "web", "index.html").decode().replace("/*LETRA*/", css)

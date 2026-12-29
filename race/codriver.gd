@@ -49,5 +49,6 @@ func _next() -> void:
 		if not ResourceLoader.exists(f): continue
 		_p.stream = load(f)
 		_p.play()
+		Radio.hush(_p.stream.get_length() + 0.5)
 		said += 1
 		return

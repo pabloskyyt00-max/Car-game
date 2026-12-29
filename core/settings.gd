@@ -37,7 +37,7 @@ const PRESETS := {
 var data := {
 	"cfg_ver": 0, "quality": -1, "edition_seen": false, "gfx": {}, "fullscreen": true, "vsync": true, "fps_cap": 0,
 	"dynamic_res": false, "target_fps": 60, "thermal": true,
-	"vol_master": 0.9, "vol_engine": 0.9, "vol_fx": 0.9, "vol_ui": 0.7, "vol_music": 0.7,
+	"vol_master": 0.9, "vol_engine": 0.9, "vol_fx": 0.9, "vol_ui": 0.7, "vol_music": 0.7, "vol_radio": 0.55, "vol_menu": 0.5, "radio_roam": 1, "radio_race": 0,
 	"auto_gears": true, "abs": true, "tc": 1.0, "esc": true, "steer_assist": 1.0, "drift_aid": true,
 	"racing_line": true, "damage": true, "dents": true, "wear": true,
 	"fov": 62.0, "camera": 0, "foot_view": 0, "foot_sens": 1.0, "foot_invert": false, "units": "kmh", "ghost": true, "codriver": true, "notes_hud": true,
@@ -164,7 +164,7 @@ const MIX_HEADROOM := -6.0      # seis coches a la vez sumaban el doble del máx
 
 
 func apply_audio() -> void:
-	for pair in [["Master", "vol_master"], ["Motor", "vol_engine"], ["Efectos", "vol_fx"], ["Interfaz", "vol_ui"], ["Musica", "vol_music"]]:
+	for pair in [["Master", "vol_master"], ["Motor", "vol_engine"], ["Efectos", "vol_fx"], ["Interfaz", "vol_ui"], ["Musica", "vol_music"], ["Radio", "vol_radio"], ["Menus", "vol_menu"]]:
 		var i := AudioServer.get_bus_index(pair[0])
 		if i >= 0: AudioServer.set_bus_volume_db(i, linear_to_db(maxf(0.0001, float(data[pair[1]]))) + float({"Motor": engine_trim, "Master": MIX_HEADROOM - (2.0 if is_web() else 0.0)}.get(pair[0], 0.0)))
 

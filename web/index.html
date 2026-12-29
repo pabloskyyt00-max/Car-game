@@ -129,8 +129,29 @@ async function baja() {
 		(document.fullscreenEnabled ? $('completa') : $('jugar')).focus();
 	} catch (e) { falla(e); }
 }
+// La radio y la música de los menús van por dos reproductores de la página: se bajan según suenan. Hay que abrirlos con la pulsación
+// de «Jugar» porque el navegador no deja sonar nada sin que la persona toque algo antes.
+const radio = { c: {}, x: null, abre() {
+	try {
+		const A = window.AudioContext || window.webkitAudioContext; this.x = new A();
+		for (const k of ['r', 'm']) {
+			const e = new Audio(), f = this.x.createBiquadFilter(), g = this.x.createGain();
+			f.type = 'lowpass'; f.frequency.value = 20000; g.gain.value = 0; this.x.createMediaElementSource(e).connect(f); f.connect(g); g.connect(this.x.destination);
+			this.c[k] = { e, f, g, on: false }; e.src = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA=='; e.play().catch(() => {});
+		}
+		this.x.resume();
+		document.addEventListener('visibilitychange', () => { for (const q of Object.values(this.c)) if (q.on) document.hidden ? q.e.pause() : q.e.play().catch(() => {}); });
+	} catch (e) { console.warn('sin música', e); }
+}, pon(k, u, t, bucle) {
+	const q = this.c[k]; if (!q) return;
+	q.on = true; q.e.loop = bucle; q.e.src = u; q.e.onloadedmetadata = () => { if (t > 0) q.e.currentTime = t; };
+	if (!document.hidden) q.e.play().catch(e => { if (e.name !== 'AbortError') console.warn('radio', u, e.message); });
+}, quita(k) { const q = this.c[k]; if (q) { q.on = false; q.e.pause(); q.g.gain.value = 0; } },
+para(k, si) { const q = this.c[k]; if (q) { q.on = !si; si ? q.e.pause() : q.e.play().catch(() => {}); } },
+vol(k, v, corte) { const q = this.c[k]; if (q) { const t = this.x.currentTime; q.g.gain.setTargetAtTime(v, t, .05); q.f.frequency.setTargetAtTime(corte, t, .08); } } };
 async function arranca(full) {
 	if (motor) return;
+	radio.abre();
 	if (full) { try { await document.documentElement.requestFullscreen(); navigator.keyboard?.lock?.(['Escape']).catch(() => {}); screen.orientation?.lock?.('landscape').catch(() => {}); } catch (e) { console.warn(e); } }
 	$('jugar').hidden = $('completa').hidden = true;
 	say('Arrancando el motor…');
@@ -147,7 +168,7 @@ async function arranca(full) {
 		const raf = window.requestAnimationFrame.bind(window), cola = new Map(); let nr = 0, reloj = null;
 		window.requestAnimationFrame = f => { const i = ++nr, g = t => { if (cola.delete(i)) f(t); }; cola.set(i, g); raf(g); return i; };
 		window.cancelAnimationFrame = i => { cola.delete(i); };
-		window.VTX = { enSala(si) {
+		window.VTX = { radio, enSala(si) {
 			if (si && !reloj) {
 				reloj = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),40)'])));
 				reloj.onmessage = () => { if (document.hidden) for (const g of [...cola.values()]) g(performance.now()); };

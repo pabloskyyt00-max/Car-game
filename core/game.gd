@@ -168,6 +168,7 @@ func build(c: Dictionary) -> void:
 	hud = Hud.new()
 	ui.add_child(hud)
 	hud.setup(self)
+	_radio_tag()
 	touch = TouchControls.new()
 	ui.add_child(touch)
 	touch.visible = _touch_on()
@@ -445,6 +446,12 @@ func apply_settings() -> void:
 
 
 ## Las ayudas a la conducción, como las tiene puestas el jugador
+func _radio_tag() -> void:
+	var t := RadioTag.new()
+	ui.add_child(t)
+	t.setup(self)
+
+
 func aids() -> void:
 	var d := Settings.data
 	player.auto_gears = d.auto_gears

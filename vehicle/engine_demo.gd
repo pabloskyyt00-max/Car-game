@@ -66,6 +66,7 @@ func _process(dt: float) -> void:
 	if _t >= _score[-1][0] or not _live.call():
 		queue_free()
 		return
+	Radio.hush(0.6)
 	var f := clampf((_t - a) / (float(k[0]) - a), 0.0, 1.0)
 	_rpm = lerpf(_idle, _top, lerpf(from, k[1], sqrt(f) if k[1] < from else f))
 	_load = lerpf(_load, k[2], 1.0 - exp(-dt * 18.0))

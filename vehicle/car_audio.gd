@@ -38,7 +38,7 @@ static func ensure_buses() -> void:
 		var lim := AudioEffectHardLimiter.new()
 		lim.ceiling_db = -0.5
 		AudioServer.add_bus_effect(0, lim)
-	for n in ["Motor", "Efectos", "Interfaz", "Musica"]:
+	for n in ["Motor", "Efectos", "Interfaz", "Musica", "Radio", "Menus"]:
 		if AudioServer.get_bus_index(n) < 0:
 			AudioServer.add_bus()
 			AudioServer.set_bus_name(AudioServer.bus_count - 1, n)
@@ -46,6 +46,9 @@ static func ensure_buses() -> void:
 				var lp := AudioEffectLowPassFilter.new()
 				lp.cutoff_hz = 20000
 				AudioServer.add_bus_effect(AudioServer.bus_count - 1, lp)
+			elif n == "Radio":      # solo se enciende al bajarse del coche
+				AudioServer.add_bus_effect(AudioServer.bus_count - 1, AudioEffectLowPassFilter.new())
+				AudioServer.set_bus_effect_enabled(AudioServer.bus_count - 1, 0, false)
 	Settings.apply_audio()
 
 

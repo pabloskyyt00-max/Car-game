@@ -706,6 +706,7 @@ func say(k: String, force := false) -> void:
 	if Packs.has("policia"):
 		_radio.stream = load(PoliceKit.PATH + "r_%s.ogg" % k)
 		_radio.play()
+		Radio.hush(_radio.stream.get_length() + 0.3)
 	radio.emit(RADIO[k])
 
 
