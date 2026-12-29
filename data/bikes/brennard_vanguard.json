@@ -7,13 +7,13 @@
  "category": "Moto clásica",
  "price": 16500,
  "measured": {
-  "t_0_100": 0,
-  "t_0_200": 0,
-  "v_max": 0,
-  "brake": 0,
-  "lat_g": 0,
-  "lap": 0,
-  "index": 0
+  "brake": 47.6,
+  "index": 336,
+  "lap": 141.83,
+  "lat_g": 0.86,
+  "t_0_100": 6.17,
+  "t_0_200": 0.0,
+  "v_max": 172
  },
  "description": "Cromados, depósito en gota y tambor delante. Vibra, gotea un poco de aceite y se conduce anticipando las frenadas: así se corría en los sesenta.",
  "tech": {

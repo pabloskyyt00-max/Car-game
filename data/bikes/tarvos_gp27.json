@@ -7,13 +7,13 @@
  "category": "Moto de carreras",
  "price": 240000,
  "measured": {
-  "t_0_100": 0,
-  "t_0_200": 0,
-  "v_max": 0,
-  "brake": 0,
-  "lat_g": 0,
-  "lap": 0,
-  "index": 0
+  "brake": 43.9,
+  "index": 852,
+  "lap": 103.12,
+  "lat_g": 1.43,
+  "t_0_100": 3.42,
+  "t_0_200": 7.07,
+  "v_max": 356
  },
  "description": "Prototipo puro: carbono, alerones por todas partes, caja sin interrupción y casi dos caballos por kilo. Lo más rápido que hay sobre dos ruedas.",
  "tech": {

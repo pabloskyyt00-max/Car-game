@@ -204,6 +204,10 @@ func total_ratio(g: int) -> float:
 func push_cap() -> float: return INF
 
 
+## Par de retención que deja pasar el embrague al reducir
+func hold_cap(_ratio: float) -> float: return INF
+
+
 func total_damage() -> float:
 	return clampf(maxf(damage.engine, maxf(damage.gearbox, maxf(damage.aero, absf(damage.suspension)))), 0.0, 1.0)
 
@@ -525,6 +529,7 @@ func _simulate_drivetrain(dt: float, thr: float, brk: float, hb: float) -> void:
 	var acc_fy := [0.0, 0.0, 0.0, 0.0]
 	var inv_drive := share_f * share_f * 0.5 / iw + share_r * share_r * 0.5 / iw
 
+	var hop := hold_cap(absf(ratio))
 	for _s in SUB:
 		# Motor
 		var erpm := engine_omega * 60.0 / TAU
@@ -551,7 +556,7 @@ func _simulate_drivetrain(dt: float, thr: float, brk: float, hb: float) -> void:
 			if share_r > 0.0: om_d += share_r * 0.5 * (wheels[RL].omega + wheels[RR].omega)
 			var rel := engine_omega - ratio * om_d
 			var j := rel / (1.0 / ie + ratio * ratio * inv_drive)
-			j = clampf(j, -tcl * h, tcl * h)
+			j = clampf(j, -minf(tcl, hop) * h, tcl * h)
 			engine_omega -= j / ie
 			var jw := j * ratio
 			axle_torque = jw / h
@@ -778,7 +783,7 @@ func _heat_and_wear(w: WheelState, dt: float) -> void:
 	var flex := w.load_n * absf(w.vx) * 0.0095  # histéresis de la carcasa
 	var cool := (w.temp - ambient_temp - 8.0) * (24.0 + 3.1 * absf(w.vx)) * (1.0 + 2.2 * wetness)
 	if launch == 1: pw *= 3.0      # quieto sobre su propio charco de goma, el calor no se va a ningún sitio
-	w.temp = clampf(w.temp + (pw * 0.62 + flex - cool) / 13500.0 * dt, ambient_temp, 190.0)
+	w.temp = clampf(w.temp + ((pw * 0.62 + flex) / spec.tyre_bulk - cool) / 13500.0 * dt, ambient_temp, 190.0)
 	if wear_enabled:
 		var hot := 1.0 + maxf(0.0, w.temp - spec.temp_opt - 25.0) * 0.04
 		w.wear = minf(1.0, w.wear + pw * hot * spec.wear_rate * wear_k * dt * 2.6e-9)

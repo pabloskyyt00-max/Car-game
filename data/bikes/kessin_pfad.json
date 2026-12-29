@@ -7,13 +7,13 @@
  "category": "Moto trail",
  "price": 18900,
  "measured": {
-  "t_0_100": 0,
-  "t_0_200": 0,
-  "v_max": 0,
-  "brake": 0,
-  "lat_g": 0,
-  "lap": 0,
-  "index": 0
+  "brake": 45.9,
+  "index": 512,
+  "lap": 128.58,
+  "lat_g": 0.97,
+  "t_0_100": 4.21,
+  "t_0_200": 12.57,
+  "v_max": 222
  },
  "description": "Maletas, cardan y dos cilindros asomando a los lados. Cruza medio mapa sin cansarse y, cuando el asfalto se acaba, sigue.",
  "tech": {

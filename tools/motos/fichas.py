@@ -3,7 +3,10 @@ import json, math, os
 from datos import W, TY, curve
 import gen_lite_motos as gm; from kit import A
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); RIDER = 78; rd = lambda v, n=3: round(float(v), n)
-M = json.load(open(R + '/tools/motos/medidas.json')) if os.path.exists(R + '/tools/motos/medidas.json') else {}
+import glob
+F = R + '/tools/motos/medidas.json'; M = json.load(open(F)) if os.path.exists(F) else {}
+for f in glob.glob(R + '/tools/motos/medidas_*.json'): M.update(json.load(open(f))); os.remove(f)      # lo que dejan los procesos del banco
+if M: json.dump(M, open(F, 'w'), indent=1, sort_keys=True)
 os.makedirs(R + '/data/bikes', exist_ok=True)
 rep = [i for i in W if os.path.exists(f'{R}/data/vehicles/{i}.json')]      # motos y coches comparten carpeta de versiones ligeras: un nombre repetido pisaría la del coche
 if rep: raise SystemExit(f'Ya hay un coche con ese nombre: {rep}')

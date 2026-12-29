@@ -7,13 +7,13 @@
  "category": "Moto de carreras",
  "price": 38000,
  "measured": {
-  "t_0_100": 0,
-  "t_0_200": 0,
-  "v_max": 0,
-  "brake": 0,
-  "lat_g": 0,
-  "lap": 0,
-  "index": 0
+  "brake": 47.9,
+  "index": 805,
+  "lap": 106.64,
+  "lat_g": 1.57,
+  "t_0_100": 5.16,
+  "t_0_200": 11.23,
+  "v_max": 256
  },
  "description": "Dos tiempos de Gran Premio de finales de los ochenta: por debajo de 9.000 vueltas no hay nadie y por encima todo ocurre a la vez. Cien kilos de nervio.",
  "tech": {

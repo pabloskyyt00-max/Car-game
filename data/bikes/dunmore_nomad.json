@@ -7,13 +7,13 @@
  "category": "Moto custom",
  "price": 22400,
  "measured": {
-  "t_0_100": 0,
-  "t_0_200": 0,
-  "v_max": 0,
-  "brake": 0,
-  "lat_g": 0,
-  "lap": 0,
-  "index": 0
+  "brake": 43.6,
+  "index": 203,
+  "lap": 151.8,
+  "lat_g": 0.67,
+  "t_0_100": 5.58,
+  "t_0_200": 0.0,
+  "v_max": 186
  },
  "description": "Un V2 enorme que late a ritmo de paseo. Larga, baja y pesada: roza las estriberas pronto y te recuerda que has venido a mirar el paisaje.",
  "tech": {

@@ -7,13 +7,13 @@
  "category": "Moto eléctrica",
  "price": 21900,
  "measured": {
-  "t_0_100": 0,
-  "t_0_200": 0,
-  "v_max": 0,
-  "brake": 0,
-  "lat_g": 0,
-  "lap": 0,
-  "index": 0
+  "brake": 41.6,
+  "index": 686,
+  "lap": 115.52,
+  "lat_g": 1.21,
+  "t_0_100": 3.07,
+  "t_0_200": 8.58,
+  "v_max": 217
  },
  "description": "Sin embrague, sin marchas y sin ruido: solo un zumbido y los brazos estirándose. Todo el par está ahí desde parado, así que el puño se trata con respeto.",
  "tech": {

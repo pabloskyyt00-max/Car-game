@@ -7,13 +7,13 @@
  "category": "Moto superdeportiva",
  "price": 27500,
  "measured": {
-  "t_0_100": 0,
-  "t_0_200": 0,
-  "v_max": 0,
-  "brake": 0,
-  "lat_g": 0,
-  "lap": 0,
-  "index": 0
+  "brake": 44.6,
+  "index": 717,
+  "lap": 113.22,
+  "lat_g": 1.26,
+  "t_0_100": 3.19,
+  "t_0_200": 6.84,
+  "v_max": 307
  },
  "description": "Basculante monobrazo, alerones en el carenado y un V4 que empuja como si la recta fuese cuesta abajo. Bellísima, cara y nada paciente.",
  "tech": {

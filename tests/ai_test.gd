@@ -27,6 +27,7 @@ func _ready() -> void:
 		var c := Car.create(ids[i % ids.size()].get_slice("+", 0), i, false, RaceSession.NAMES[i], {"eng": ids[i % ids.size()].get_slice("+", 1)} if "+" in ids[i % ids.size()] else {})
 		cars.append(c); add_child(c); off[c] = 0.0
 		c.collided.connect(func(dv: float, _p: Vector3) -> void: if dv > 1.0: hits += 1)
+	for c in cars: if c is Moto: c.fell.connect(func(k: String) -> void: print("CAÍDA %s %s s=%d v=%d lean=%.0f° pide %.1f freno %.2f gas %.2f lat %.1f sup %d/%d slip %.2f/%.2f pitch %.2f" % [c.spec.id, k, c.track_s, c.speed * 3.6, rad_to_deg(c.lean), c.lat_ask, c.input.brake, c.input.throttle, c.track_lat, c.wheels[0].surface, c.wheels[2].surface, c.wheels[0].slip, c.wheels[2].slip, c.pitch]))
 	ses = RaceSession.new(); add_child(ses)
 	ses.start(RaceSession.Mode.RACE, tr, null, cars, null, laps, diff, 11)
 	if a.size() > 4: for c in cars: c.wetness = float(a[4])

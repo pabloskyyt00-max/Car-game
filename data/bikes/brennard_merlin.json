@@ -7,13 +7,13 @@
  "category": "Moto naked",
  "price": 10900,
  "measured": {
-  "t_0_100": 0,
-  "t_0_200": 0,
-  "v_max": 0,
-  "brake": 0,
-  "lat_g": 0,
-  "lap": 0,
-  "index": 0
+  "brake": 44.1,
+  "index": 675,
+  "lap": 116.36,
+  "lat_g": 1.1,
+  "t_0_100": 3.71,
+  "t_0_200": 10.94,
+  "v_max": 236
  },
  "description": "Tres cilindros con bajos de bicilíndrica y alta de tetracilíndrica. Manillar ancho, poco peso y un gusto por levantar la rueda delantera que hay que vigilar.",
  "tech": {

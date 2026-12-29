@@ -7,13 +7,13 @@
  "category": "Moto de turismo",
  "price": 28900,
  "measured": {
-  "t_0_100": 0,
-  "t_0_200": 0,
-  "v_max": 0,
-  "brake": 0,
-  "lat_g": 0,
-  "lap": 0,
-  "index": 0
+  "brake": 40.7,
+  "index": 481,
+  "lap": 130.91,
+  "lat_g": 0.91,
+  "t_0_100": 4.04,
+  "t_0_200": 12.18,
+  "v_max": 230
  },
  "description": "Seis cilindros, dos maletas, baúl, pantalla y asiento de sofá. Pesa como dos motos normales y aun así, lanzada, traza con una dulzura que nadie espera.",
  "tech": {

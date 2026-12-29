@@ -162,7 +162,9 @@ func _simulate_drivetrain(dt: float, thr: float, brk: float, hb: float) -> void:
 		var rate := angular_velocity.dot(global_basis.x)
 		if clutch_locked and gear > 0:      # primero, no pedir más de lo que cabe; luego, corregir
 			var full := spec.torque_at(rpm()) * total_ratio(gear) * 0.92
-			if full > 1.0: thr = minf(thr, (push_cap() * 1.08 + 0.6 * spec.cda * speed * speed * spec.wheel_radius) / full)
+			var busy := clampf(maxf(absf(lean_v) * 0.6, absf(lean_to - lean) * 3.0), 0.0, 1.0)      # cambiando de lado hace falta la rueda de delante en el suelo
+			if full > 1.0: thr = minf(thr, (push_cap() * (1.08 - 0.55 * busy) + 0.6 * spec.cda * speed * speed * spec.wheel_radius) / full)
+		if not wheels[0].contact and absf(lean_to) > 0.12: thr *= 0.35
 		if over > 0.0 or rate > 0.25: thr *= clampf(1.10 - maxf(0.0, over) * 6.0 - maxf(0.0, rate) * 0.75, 0.0, 1.0)
 	elif up_ask:
 		var e := _road_pitch() + spec.wheelie_at - pitch
@@ -181,6 +183,13 @@ var _best := 0.0
 
 ## Par en la rueda trasera con el que la delantera empieza a despegarse
 func push_cap() -> float: return spec.mass * 9.81 * (spec.rear_z - spec.front_z) * spec.weight_front / spec.cg_height * spec.wheel_radius * 0.97
+
+
+## Embrague antirrebote: al reducir de golpe patina antes de que la trasera, casi en el aire, se bloquee
+func hold_cap(ratio: float) -> float:
+	var w := wheels[2]
+	var k := clampf(1.0 + minf(w.kappa, 0.0) * 14.0, 0.0, 1.0)
+	return maxf(2.0, w.load_n * 2.0 * spec.mu_long * w.grip * spec.wheel_radius * 0.45 * k) / maxf(ratio, 0.1)
 
 
 func total_ratio(g: int) -> float: return super(g) * (_cvt if g > 0 else 1.0)

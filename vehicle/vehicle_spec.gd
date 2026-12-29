@@ -88,6 +88,7 @@ var alpha_peak: float
 var relax_long: float
 var relax_lat: float
 var temp_opt: float
+var tyre_bulk := 1.0       ## goma que hay que calentar, respecto a la de un coche
 var temp_width: float
 var wear_rate: float
 var compound: String
@@ -327,6 +328,7 @@ func _apply(d: Dictionary) -> void:
 		no_wheelie = float(d.moto.wheelie_deg) <= 0.0
 		rev_launch = 0.9
 		wheelie_at = deg_to_rad(d.moto.wheelie_deg)
+		tyre_bulk = 0.20
 		launch_rpm = d.moto.get("launch", 0.5)
 		cvt = d.moto.get("cvt", 1.0)
 	cam_cockpit = _v3(d.cameras.cockpit); cam_hood = _v3(d.cameras.hood)

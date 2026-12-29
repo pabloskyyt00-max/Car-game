@@ -7,6 +7,9 @@ var arg := {}
 var kinds := []
 
 
+var home := TrackData.load_id("valdoria")
+
+
 func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		var q := a.split("=")
@@ -57,7 +60,7 @@ func _run() -> void:
 	for id: String in ids:
 		await _one(id, out)
 	if arg.has("medir"):
-		var f := FileAccess.open("res://tools/motos/medidas.json", FileAccess.WRITE)
+		var f := FileAccess.open("res://tools/motos/medidas_%s.json" % ids[0], FileAccess.WRITE)      # una por proceso; fichas.py las junta
 		f.store_string(JSON.stringify(out, " "))
 		f.close()
 	print("MOTOS %d · FALLOS %d" % [ids.size(), fails])
@@ -191,4 +194,6 @@ func _one(id: String, out: Dictionary) -> void:
 	car.collided.emit(6.0, Vector3(-0.3, 0.7, 0))
 	check(id + " golpe", not soft and car.down, "%s %s" % [soft, car.down])
 	print("%-18s 0-100 %.2f  0-200 %.2f  Vmax %.0f  frenada %.1f m  %.2f g  %.0f CV %.0f Nm" % [id, t100, t200, vmax, dist, yaw, sp.peak_power().x, sp.peak_torque().x])
-	out[id] = {"t_0_100": snappedf(t100, 0.01), "t_0_200": snappedf(t200, 0.01), "v_max": roundi(vmax), "brake": snappedf(dist, 0.1), "lat_g": snappedf(yaw, 0.01), "lap": 0, "index": 0}
+	out[id] = {"t_0_100": snappedf(t100, 0.01), "t_0_200": snappedf(t200, 0.01), "v_max": roundi(vmax), "brake": snappedf(dist, 0.1), "lat_g": snappedf(yaw, 0.01), "lap": snappedf(Perf.lap(sp, home), 0.01), "index": Perf.index(sp, home)}
+	var calc := Perf.sprint(sp)
+	print("%-18s cálculo 0-100 %.2f (%.2f)  Vmax %.0f (%.0f)  índice %d  vuelta %.1f" % [id, calc[0], t100, calc[2], vmax, out[id].index, out[id].lap])

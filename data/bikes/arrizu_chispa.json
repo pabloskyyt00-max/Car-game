@@ -7,13 +7,13 @@
  "category": "Supermoto",
  "price": 11600,
  "measured": {
-  "t_0_100": 0,
-  "t_0_200": 0,
-  "v_max": 0,
-  "brake": 0,
-  "lat_g": 0,
-  "lap": 0,
-  "index": 0
+  "brake": 48.2,
+  "index": 620,
+  "lap": 120.46,
+  "lat_g": 1.15,
+  "t_0_100": 4.99,
+  "t_0_200": 0.0,
+  "v_max": 197
  },
  "description": "Una moto de campo con ruedas de calle: altísima, ligera y descarada. En una carretera de curvas cerradas humilla a máquinas con el triple de potencia.",
  "tech": {

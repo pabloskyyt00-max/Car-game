@@ -98,9 +98,9 @@ func speed_profile(spec: VehicleSpec) -> PackedFloat64Array:
 	var gr: PackedFloat64Array = _geo[1]
 	var vc: PackedFloat64Array = _geo[2]
 	var m := spec.mass + (0.0 if spec.bike else 70.0)
-	var f0 := 1.0 - (spec.load_sens - 0.10) * 0.35 - (0.0 if spec.bike else maxf(0.0, spec.cg_height - 0.44) * 0.22)      # los coches altos y de rueda estrecha pierden más en apoyo
+	var f0 := 1.0 - (spec.load_sens - 0.10) * 0.35 - (0.10 if spec.bike else maxf(0.0, spec.cg_height - 0.44) * 0.22)      # los coches altos y de rueda estrecha pierden más en apoyo
 	var mu := spec.mu_lat * (spec.grip_front + spec.grip_rear) * 0.5 * 0.90 * f0
-	var ka := 0.6 * (spec.cla_front + spec.cla_rear) / m
+	var ka := 0.6 * (spec.cla_front + spec.cla_rear) / m * (0.0 if spec.bike else 1.0)      # tumbada, la carga de una moto empuja hacia fuera tanto como aplasta
 	var kd := 0.6 * spec.cda / m
 	var pw := spec.peak_power().x * 735.5 * 0.907 / m * (1.0 - 0.10 * spec.turbo_share)
 	var wf := spec.weight_front

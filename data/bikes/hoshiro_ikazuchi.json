@@ -7,13 +7,13 @@
  "category": "Moto superdeportiva",
  "price": 19800,
  "measured": {
-  "t_0_100": 0,
-  "t_0_200": 0,
-  "v_max": 0,
-  "brake": 0,
-  "lat_g": 0,
-  "lap": 0,
-  "index": 0
+  "brake": 44.8,
+  "index": 717,
+  "lap": 113.24,
+  "lat_g": 1.28,
+  "t_0_100": 3.45,
+  "t_0_200": 7.27,
+  "v_max": 300
  },
  "description": "Cuatro cilindros que gritan hasta 14.000 vueltas y una parte ciclo de carreras con matrícula. Muy rápida para quien sabe esperar con el gas; implacable con quien no.",
  "tech": {

@@ -7,13 +7,13 @@
  "category": "Moto custom",
  "price": 14200,
  "measured": {
-  "t_0_100": 0,
-  "t_0_200": 0,
-  "v_max": 0,
-  "brake": 0,
-  "lat_g": 0,
-  "lap": 0,
-  "index": 0
+  "brake": 45.1,
+  "index": 293,
+  "lap": 145.02,
+  "lat_g": 0.76,
+  "t_0_100": 5.28,
+  "t_0_200": 0.0,
+  "v_max": 184
  },
  "description": "Un asiento, dos ruedas gordas y nada que sobre. Guardabarros recortados, manillar bajo y un par motor que sale desde el primer milímetro de puño.",
  "tech": {

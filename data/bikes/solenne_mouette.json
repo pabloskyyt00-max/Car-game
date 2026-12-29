@@ -7,13 +7,13 @@
  "category": "Scooter",
  "price": 3400,
  "measured": {
-  "t_0_100": 0,
-  "t_0_200": 0,
-  "v_max": 0,
-  "brake": 0,
-  "lat_g": 0,
-  "lap": 0,
-  "index": 0
+  "brake": 46.8,
+  "index": 50,
+  "lap": 176.42,
+  "lat_g": 0.85,
+  "t_0_100": 20.33,
+  "t_0_200": 0.0,
+  "v_max": 108
  },
  "description": "El escúter de ir a por el pan: chapa redonda, ruedas pequeñas y variador. No corre nada, aparca en cualquier hueco y le cae bien a todo el mundo.",
  "tech": {

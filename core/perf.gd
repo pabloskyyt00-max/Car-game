@@ -35,13 +35,15 @@ static func sprint(sp: VehicleSpec) -> Array:
 	var wb := sp.rear_z - sp.front_z
 	var gear := 0
 	var cut := 0.0
+	var best := sp.peak_power().y
 	while t < 90.0:
 		var w := v / sp.wheel_radius * sp.final_drive * 60.0 / TAU
 		if gear < sp.ratios.size() - 1 and w * sp.ratios[gear] > sp.redline:
 			gear += 1
 			cut = sp.shift_time
-		var n := maxf(w * sp.ratios[gear], minf(sp.idle_rpm * 2.6, sp.redline * 0.55) if gear == 0 else 0.0)      # al salir, el embrague patina
-		var f := 0.0 if cut > 0.0 or n > sp.limiter else sp.torque_at(n) * sp.ratios[gear] * sp.final_drive * sp.efficiency / sp.wheel_radius
+		var ratio := sp.ratios[gear] * (clampf(best * 0.98 / maxf(w, 1.0), 1.0, sp.cvt) if sp.cvt > 1.0 else 1.0)
+		var n := maxf(w * ratio, minf(sp.idle_rpm * 2.6, sp.redline * 0.55) if gear == 0 else 0.0)      # al salir, el embrague patina
+		var f := 0.0 if cut > 0.0 or n > sp.limiter else sp.torque_at(n) * ratio * sp.final_drive * sp.efficiency / sp.wheel_radius
 		var down := 0.6125 * v * v
 		var front := sp.weight_front * sp.mass * 9.81 - sp.mass * acc * sp.cg_height / wb
 		var rear := (1.0 - sp.weight_front) * sp.mass * 9.81 + sp.mass * acc * sp.cg_height / wb
@@ -56,6 +58,7 @@ static func sprint(sp: VehicleSpec) -> Array:
 			var q := clampf(sp.awd_front_split, 0.05, 0.95)
 			on = minf(gf / q, gr / (1.0 - q))
 		f = minf(f, maxf(0.0, on) * sp.mu_long)
+		if sp.bike: f = minf(f, sp.mass * 9.81 * wb * sp.weight_front / sp.cg_height * 1.02 + down * sp.cda)      # si tira más, se levanta
 		acc = (f - down * sp.cda - sp.mass * 9.81 * 0.013) / sp.mass
 		if acc < 0.02 and cut <= 0.0 and v > 5.0: break
 		cut -= 0.02

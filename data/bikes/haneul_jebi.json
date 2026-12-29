@@ -7,13 +7,13 @@
  "category": "Scooter",
  "price": 11800,
  "measured": {
-  "t_0_100": 0,
-  "t_0_200": 0,
-  "v_max": 0,
-  "brake": 0,
-  "lat_g": 0,
-  "lap": 0,
-  "index": 0
+  "brake": 41.3,
+  "index": 365,
+  "lap": 139.65,
+  "lat_g": 0.89,
+  "t_0_100": 5.52,
+  "t_0_200": 0.0,
+  "v_max": 171
  },
  "description": "Megaescúter afilado como un avión de papel. Caben dos cascos bajo el asiento, protege del viento y en ciudad sale de los semáforos por delante de casi todos.",
  "tech": {

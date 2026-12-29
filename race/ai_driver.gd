@@ -51,7 +51,7 @@ var _loose := 0.0
 var _wide := 1.0             ## una moto ocupa menos y se pasa por huecos más estrechos
 var lead := 1.0              ## cuánto se adelanta al corregir el lateral: en caminos estrechos y revirados, menos
 ## Ganancias del pilotaje (ajustadas con tests/ai_test.gd)
-static var G := {"w": 1.8, "wl": 0.5, "z": 0.9, "yaw": 0.12, "yi": 0.6, "us": 0.0016, "pace": 1.0, "brk": 0.1, "aero": 0.07, "mt": 0.28, "mw": 1.5, "mz": 0.9, "mg": 1.04, "ml": 0.6, "mb": 0.16}
+static var G := {"w": 1.8, "wl": 0.5, "z": 0.9, "yaw": 0.12, "yi": 0.6, "us": 0.0016, "pace": 1.0, "brk": 0.1, "aero": 0.07, "mt": 0.28, "mw": 1.5, "mz": 0.9, "mg": 1.0, "ml": 0.6, "mb": 0.16, "ma": 8.8}
 
 
 func setup(c: Car, d: TrackData, sk: float, aggr: float, cons: float, seed_: int) -> void:
@@ -66,10 +66,10 @@ func setup(c: Car, d: TrackData, sk: float, aggr: float, cons: float, seed_: int
 	rng.seed = seed_
 	prof = c.pace_profile(d)
 	_mu = c.spec.mu_lat * (c.spec.grip_front + c.spec.grip_rear) * 0.5 / 1.254
-	_ka = 0.6 * (c.spec.cla_front + c.spec.cla_rear) / (c.spec.mass * 9.81)
+	_ka = 0.6 * (c.spec.cla_front + c.spec.cla_rear) / (c.spec.mass * 9.81) if moto == null else 0.0
 	_aero_pace = 1.0 - float(G.aero) * clampf((_ka - 0.00034) / 0.0001, 0.0, 1.0)      # con tanta carga aerodinámica el margen se acaba de golpe
 	_next_mistake = rng.randf_range(12.0, 50.0) * (0.4 + consistency)
-	car.steer_assist = 0.0
+	car.steer_assist = 0.0 if moto == null else 1.0      # en moto es el tacto del piloto: no tumba más de lo que agarra
 	car.auto_gears = true
 	car.abs_on = true
 	car.tc_level = 1.0
@@ -270,7 +270,7 @@ func drive(dt: float, others: Array) -> void:
 	var pace := lerpf(0.84, float(G.pace), skill) * _aero_pace * (1.0 if moto == null else float(G.mg))
 	var g := sqrt(_grip_est / data.known_grip(s, car.spec)) * pace
 	var tv := INF
-	var brake_a := (9.3 if moto == null else 7.6) * _grip_est * cap * lerpf(0.80, 1.0, skill)
+	var brake_a := (9.3 if moto == null else float(G.ma)) * _grip_est * cap * lerpf(0.80, 1.0, skill)
 	if state == "adelantando": brake_a *= 1.0 + 0.10 * aggression      # apura la frenada
 	var dd := 0.0
 	while dd < 230.0:                                    # mira la pista por delante y calcula dónde hay que frenar
@@ -290,7 +290,7 @@ func drive(dt: float, others: Array) -> void:
 	var s1 := s + v * float(G.brk if moto == null else G.mb)
 	var v1 := data.sample(prof, s1) * g
 	var v2 := data.sample(prof, s1 + 10.0) * g
-	var need := maxf(0.0, (v1 * v1 - v2 * v2) / 20.0) / ((10.5 if moto == null else 8.8) * maxf(_grip_est, 0.3) * cap)
+	var need := maxf(0.0, (v1 * v1 - v2 * v2) / 20.0) / ((10.5 if moto == null else 9.6) * maxf(_grip_est, 0.3) * cap)
 	if speed_cap < v: need = maxf(need, clampf((v - speed_cap) * 0.12, 0.0, 0.5))
 	need -= maxf(0.0, err) * 0.16
 	if err > 0.0 and need < 0.08:
@@ -304,6 +304,9 @@ func drive(dt: float, others: Array) -> void:
 		var room := sqrt(maxf(0.0, 1.0 - lat_use * lat_use))
 		inp.brake = clampf(need * float(need > 0.08) + (-err - 0.2) * 0.30, 0.0, clampf(room + 0.12 + maxf(0.0, -err - 1.5) * 0.12, 0.12, 1.0))
 		if absf(beta) > 0.09: inp.brake *= clampf(1.0 - (absf(beta) - 0.09) * 6.0, 0.15, 1.0)
+	if moto and inp.brake > 0.0 and v > 8.0 and moto.lat_ask < INF:      # tumbado se frena lo que sobra: lo primero es que gire
+		var turn := clampf(maxf(absf(moto.lat_ask) * 0.9, absf(car.g_lat) * 9.81) / a_lim, 0.0, 1.0)
+		inp.brake = minf(inp.brake, sqrt(1.0 - turn * turn) * 0.92 + 0.06)
 	if _loose > 0.0 and v > 8.0: inp.brake = minf(inp.brake, 0.14)
 	inp.handbrake = 0.0
 	if stop_at < INF:

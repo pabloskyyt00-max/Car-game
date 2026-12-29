@@ -7,13 +7,13 @@
  "category": "Moto de campo",
  "price": 9900,
  "measured": {
-  "t_0_100": 0,
-  "t_0_200": 0,
-  "v_max": 0,
-  "brake": 0,
-  "lat_g": 0,
-  "lap": 0,
-  "index": 0
+  "brake": 54.3,
+  "index": 290,
+  "lap": 145.24,
+  "lat_g": 0.84,
+  "t_0_100": 7.41,
+  "t_0_200": 0.0,
+  "v_max": 145
  },
  "description": "Treinta centímetros de suspensión, tacos y poco más de cien kilos. En tierra vuela; en asfalto las ruedas cantan y pide paciencia.",
  "tech": {
