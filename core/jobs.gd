@@ -41,6 +41,7 @@ const SAY := {
 const TRIP := ["Al teatro", "Al mercado", "A una boda", "Al hospital a ver a su hermana", "A una entrevista de trabajo", "A la playa", "A coger el barco", "A un examen", "A casa después de un turno doble", "Al faro", "A conocer a sus suegros", "A un partido"]
 const CRIME := ["Ha desvalijado una joyería del centro", "Se ha llevado la recaudación del mercado", "Conduce un coche que no es suyo", "Se ha saltado tres controles esta semana", "Lleva piezas robadas en el maletero", "Ha chocado y se ha dado a la fuga"]
 const NOT_CARS := ["Monoplaza", "Monoplaza clásico", "Prototipo", "Prototipo de montaña", "Stock car", "Camión de raid", "Servicio público", "Buggy", "Hot rod"]
+const BIKE_KG := 45      ## lo que cabe en la mochila y atado al asiento
 const ONE_SEAT := ["Monoplaza", "Monoplaza clásico", "Prototipo", "Prototipo de montaña", "Stock car", "Time attack", "GT3", "GT de carreras", "Turismo de carreras", "Rallycross"]
 
 
@@ -145,6 +146,10 @@ static func pay(o: Dictionary, r := -1) -> int:
 static func cannot(o: Dictionary, sp: VehicleSpec) -> String:
 	if rank() < int(o.rank): return "Pide rango «%s»" % RANK[int(o.rank)]
 	if taken(o): return "Ya lo has hecho"
+	if sp.bike:
+		if o.kind == "viaje": return "En moto no: tu viajero no lleva casco"
+		if o.kind == "captura": return "En moto no: hay que cerrarle el paso con un coche"
+		if o.kind == "carga" and int(o.cargo.kg) > BIKE_KG: return "No cabe en la moto: son %d kg y como mucho lleva %d" % [int(o.cargo.kg), BIKE_KG]
 	if o.kind == "viaje" and sp.category in ONE_SEAT: return "Tu coche no lleva asiento para nadie más"
 	return ""
 

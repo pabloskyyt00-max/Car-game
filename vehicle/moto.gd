@@ -174,6 +174,13 @@ func _simulate_drivetrain(dt: float, thr: float, brk: float, hb: float) -> void:
 		thr = clampf(0.45 + e * 2.2 - angular_velocity.dot(global_basis.x) * 0.55, 0.0, 1.0) * maxf(thr, 0.6)
 	if abs_on and brk > 0.0 and speed > 2.0:
 		var weight := spec.mass * 9.81
+		# ABS en curva: tumbada solo se frena con el agarre que deja libre la curva
+		var g := 9.0
+		for i in [0, 2]: if wheels[i].contact: g = minf(g, wheels[i].grip)
+		if g < 9.0 and absf(lean) > 0.12:
+			var use := clampf(tan(absf(lean)) / maxf(0.1, spec.mu_lat * g), 0.0, 1.0)
+			brk = minf(brk, maxf(0.10, sqrt(1.0 - use * use)) * spec.mu_long * g * weight * spec.wheel_radius / spec.brake_torque)
+			if wheels[0].slip > 0.9: brk *= clampf(2.8 - wheels[0].slip * 2.0, 0.0, 1.0)
 		var rear := wheels[2].load_n * 2.0 / weight
 		if rear < 0.08: brk *= clampf(0.80 + rear * 2.5 - maxf(0.0, -angular_velocity.dot(global_basis.x)) * 0.9 - maxf(0.0, _road_pitch() - pitch - 0.06) * 5.0, 0.15, 1.0)
 	if gear < 0: thr *= clampf((speed + 1.6) * 1.5, 0.0, 0.5)      # marcha atrás: a empujones con los pies
@@ -247,12 +254,14 @@ func _update_steering(dt: float, vel: Vector3, b: Basis) -> void:
 	# En marcha la rueda delantera se alinea sola con hacia dónde va (avance de la dirección) y el piloto solo corrige lo que falta
 	# de giro: así contravolantea por sí misma cuando la de atrás se va.
 	var err := turn + angular_velocity.y
-	_turn_i = clampf(_turn_i + err * 0.35 * dt, -0.05, 0.05) * (1.0 if fast > 0.0 else 0.0)
+	# Si la de delante ya resbala, girarla más solo la pierde: se abre hasta que vuelve a agarrar
+	var bite := clampf(2.6 - wheels[0].slip * 1.6, -0.35, 1.0) if wheels[0].contact and steer_assist > 0.0 else 1.0
+	_turn_i = clampf(_turn_i * (1.0 - (1.0 - bite) * minf(1.0, dt * 12.0)) + err * 0.35 * dt * bite, -0.05, 0.05) * (1.0 if fast > 0.0 else 0.0)
 	var n := wheels[0].normal if wheels[0].contact else Vector3.UP
 	var f := (-b.z - n * (-b.z).dot(n)).normalized()
 	var fv := vel + Vector3(0, angular_velocity.y, 0).cross(b * (Vector3(0, 0, spec.front_z) - _cg))
 	var drift := atan2(fv.dot(f.cross(n)), maxf(fv.dot(f), 1.0))
-	var free := clampf(drift, -0.5, 0.5) + clampf(err * 0.16, -0.09, 0.09) + _turn_i
+	var free := clampf(drift, -0.5, 0.5) + clampf(err * 0.16, -0.09, 0.09) * bite + _turn_i
 	var ang := clampf(atan(tan(lerpf(atan(wb * k), free, fast)) / maxf(cos(lean), 0.35)), -spec.steer_lock, spec.steer_lock)
 	if speed < -0.1: ang = _slow * spec.steer_lock * 0.8
 	steer_state = ang / spec.steer_lock

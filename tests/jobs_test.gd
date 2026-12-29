@@ -8,6 +8,8 @@ var info := {}
 var goal: Callable
 var cap := 1.0           ## parte del límite a la que conduce
 var top := 0.0
+var trail := []
+var was_y := 0.0
 
 
 class Driver extends Chauffeur:
@@ -81,6 +83,7 @@ func world(extra := {}) -> void:
 	await g.build(cfg)
 	g.jobs.ended.connect(func(q: Dictionary) -> void: info = q)
 	if o.has("ver"): g.player.collided.connect(func(dv: float, _p: Vector3) -> void: if dv > 0.35: print("      golpe %.2f a %.0f km/h · %s · cerca %s · cuidado %.0f" % [dv, g.player.speed * 3.6, g.place, g.traffic.cars.map(func(c: Node3D) -> String: return "%.0f" % c.global_position.distance_to(g.player.global_position)).filter(func(x: String) -> bool: return float(x) < 8.0), g.jobs.care]))
+	if g.player is Moto: (g.player as Moto).fell.connect(_fell)
 	drv = Driver.new()
 	drv.g = g
 	drv.net = g.net
@@ -88,8 +91,14 @@ func world(extra := {}) -> void:
 	drv.nerve = 0.0
 	g.pilot = true
 	g.pilot_input = [0.0, 0.0, 0.0]
-	g.player.steer_assist = 0.0
+	g.player.steer_assist = 0.6 if g.player is Moto else 0.0
 	g.player.auto_gears = true
+
+
+func _fell(k: String) -> void:
+	var m := g.player as Moto
+	print("      CAÍDA (%s) a %.0f km/h, tumbada %.0f°, pendiente %.0f %%" % [k, m.speed * 3.6, rad_to_deg(m.lean), m.global_basis.z.y * 100.0])
+	for i in range(0, trail.size(), 10): print(trail[i])
 
 
 ## Conduce de verdad hasta que se cumpla algo o pase el tiempo; devuelve los segundos
@@ -113,6 +122,21 @@ func drive(until: Callable, secs: float, style := "suave") -> float:
 		top = maxf(top, g.player.speed * 3.6)
 		await get_tree().physics_frame
 		t += 1.0 / 120.0
+		if o.has("ver") and g.player is Moto:
+			var m := g.player as Moto
+			var f := m.wheels[0]
+			var r := m.wheels[2]
+			var ty := 0.0
+			for w in m.wheels:
+				if not w.contact: continue
+				var fw := (-m.global_basis.z).rotated(m.global_basis.y, -w.steer)
+				fw = (fw - w.normal * fw.dot(w.normal)).normalized()
+				ty += (w.point - m.global_position - m.global_basis * m.center_of_mass).cross(fw * w.fx + fw.cross(w.normal) * w.fy + w.normal * w.load_n).y
+			var wy := m.angular_velocity.y
+			trail.append("          par %.0f  acel %.1f  w %s  fy %s" % [ty, (wy - was_y) * 120.0, m.angular_velocity * m.global_basis, m.wheels.map(func(w: WheelState) -> int: return roundi(w.fy))])
+			was_y = wy
+			trail.append("        v %.1f lean %.0f° a %.0f° pide %.1f freno %.2f | del: ang %.2f cae %.2f lon %.2f carga %.0f fy %.0f fx %.0f agarre %.2f | tras: ang %.2f cae %.2f lon %.2f carga %.0f fy %.0f | giro %.2f manillar %.2f suelo %d/%d toca %s sitio %.1f %.1f" % [m.speed, rad_to_deg(m.lean), rad_to_deg(m.lean_to), m.lat_ask, m.input.brake, f.alpha / f.ap, f.camber, f.kappa / f.kp, f.load_n, f.fy, f.fx, f.grip, r.alpha / r.ap, r.camber, r.kappa / r.kp, r.load_n, r.fy, m.angular_velocity.y, f.steer, f.surface, r.surface, m.get_colliding_bodies().map(func(q: Node) -> String: return str(q.name)), m.global_position.x, m.global_position.z])
+			while trail.size() > 220: trail.pop_front()
 		if o.has("ver") and t - seen >= 4.0:
 			seen = t
 			print("   %3d s · fase %d · %3.0f km/h (quiere %3.0f, atasco %.0f) · a %4.0f m · cuidado %3.0f · reloj %.0f/%.0f%s" % [t, g.jobs.phase, g.player.speed * 3.6, drv._want * 3.6, drv._jam, g.player.global_position.distance_to(drv.to) if drv.to != Vector3.INF else 0.0, g.jobs.care, g.jobs.t, g.jobs.limit, "" if g.jobs.man == null else " · fugitivo a %.0f m, %.0f km/h, aguante %.2f, encierro %.1f, modo %d" % [g.jobs.man.dist, g.jobs.man.car.speed * 3.6, g.jobs.man.hp, g.jobs.man.box, g.jobs.man.mode]])

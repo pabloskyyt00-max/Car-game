@@ -257,7 +257,7 @@ func _carry(dt: float) -> void:
 	if t > limit * 2.0 + 30.0:
 		fail("Has tardado demasiado")
 		return
-	var g := Vector2(c.g_lat, c.g_long).length()
+	var g := Vector2(c.g_lat * (0.3 if c.spec.bike else 1.0), c.g_long).length()      # una moto tumba: la carga casi no nota la curva
 	if c.global_basis.y.y < 0.3: care -= 30.0 * dt
 	match job.kind:
 		"carga": care -= maxf(0.0, g - float(job.cargo.g)) * float(job.cargo.rate) * dt

@@ -5,9 +5,9 @@ const BASE_BANKS := ["i4_16v", "i4_diesel"]
 func _init() -> void:
 	var out: String = OS.get_cmdline_user_args()[0]
 	var idx := {}
-	for f in DirAccess.get_files_at("res://data/vehicles"):
+	for f in Array(DirAccess.get_files_at("res://data/vehicles")).map(func(q: String) -> String: return "res://data/vehicles/" + q) + Array(DirAccess.get_files_at("res://data/bikes")).map(func(q: String) -> String: return "res://data/bikes/" + q):
 		if f.ends_with(".json"):
-			var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/vehicles/" + f))
+			var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(f))
 			idx["coches/" + String(d.id)] = _pack(out, "coches/" + String(d.id), [d.scene])
 			idx["ligeros/" + String(d.id)] = _pack(out, "ligeros/" + String(d.id), ["res://assets/car/lite/%s.glb" % d.id])
 	for f in DirAccess.get_files_at("res://assets/audio"):      # un paquete por motor; los que usa también el tráfico van en el paquete base

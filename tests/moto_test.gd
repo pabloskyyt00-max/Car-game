@@ -49,6 +49,7 @@ func start(v := 0.0) -> void:
 	car.input = DriverInput.new()
 	car.input.analog_steer = true
 	car.lat_ask = INF
+	car.esc_on = true      # las ayudas, como las lleva quien juega
 	kinds.clear()
 
 
@@ -138,6 +139,21 @@ func _one(id: String, out: Dictionary) -> void:
 		amax = maxf(amax, car.lean)
 		amin = minf(amin, car.lean)
 	check(id + " cambia de lado", kinds.is_empty() and amax > 0.35 and amin < -0.35, "de %.0f° a %.0f° %s" % [rad_to_deg(amin), rad_to_deg(amax), kinds])
+	# Con las ayudas puestas, frenar o abrir gas de golpe en plena curva no puede tirar a nadie
+	var falls := []
+	for v: float in [6.0, 9.0, 14.0, 22.0]:
+		for act in ["freno", "gas", "cierra"]:
+			if v > vmax / 3.6 * 0.8: continue
+			start(v)
+			for i in 420:
+				var go := i > 200
+				car.input.steer = 1.0 if i > 10 and (act != "cierra" or go) else 0.0
+				car.input.brake = 1.0 if go and act != "gas" else 0.0
+				car.input.throttle = 1.0 if go and act == "gas" else (0.0 if go else clampf(0.2 + (v - car.speed) * 0.5, 0, 1))
+				await step()
+				if kinds.size(): break
+			if kinds.size(): falls.append("%s a %d km/h" % [act, roundi(v * 3.6)])
+	check(id + " aguanta freno y gas tumbada", falls.is_empty(), ", ".join(falls))
 	# Despacio, cerrando
 	start(0.0)
 	var turned := 0.0

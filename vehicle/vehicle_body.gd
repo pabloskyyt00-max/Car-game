@@ -452,7 +452,7 @@ func _simulate_drivetrain(dt: float, thr: float, brk: float, hb: float) -> void:
 	# Control de estabilidad: si el coche rota más de lo pedido, corta gas.
 	_esc_l = 0.0
 	_esc_r = 0.0
-	if esc_on and speed > 8.0:
+	if esc_on and speed > 8.0 and not spec.bike:      # una moto no tiene lados que frenar
 		var beta := atan2(linear_velocity.dot(global_basis.x), maxf(speed, 1.0))
 		var b0 := 0.07 + 0.26 * float(Surfaces.SOFT[wheels[RL].surface])      # en tierra ir cruzado es lo normal: solo corta si se pasa mucho
 		if absf(beta) > b0: tc *= clampf(1.0 - (absf(beta) - b0) * 7.0, 0.0, 1.0)

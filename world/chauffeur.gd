@@ -161,6 +161,7 @@ func _drive(dt: float) -> void:
 	var l := car.global_transform.affine_inverse() * _aim
 	l.x += _side
 	var a := atan2(l.x, -l.z)
+	if car is Moto: (car as Moto).lat_ask = INF
 	if mode == REVERSE:
 		var sr := atan(2.0 * (car.spec.rear_z - car.spec.front_z) * l.x / maxf(9.0, l.x * l.x + l.z * l.z))
 		inp.steer = clampf(sr / car.spec.steer_lock * 1.6, -1.0, 1.0) if v < -0.5 else 0.0
@@ -194,6 +195,9 @@ func _drive(dt: float) -> void:
 	var beta := atan2(car.linear_velocity.dot(car.global_basis.x), maxf(vf, 2.0))
 	ang += signf(beta) * maxf(0.0, absf(beta) - 0.075) * 1.1
 	inp.steer = clampf(ang / sp.steer_lock, -1.0, 1.0)
+	if car is Moto:      # no se gira el manillar: se tumba lo que pide la curva
+		(car as Moto).lat_ask = k * maxf(vf * vf, 4.0)
+		want = minf(want, sqrt(5.5 / maxf(absf(k), 0.004)))
 	if want < 0.3 and vf < 1.0:
 		inp.throttle = 0.0
 		inp.brake = 0.25 if vf > 0.25 else 0.0

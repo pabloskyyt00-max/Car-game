@@ -37,6 +37,7 @@ func _new(g: Game, over: Dictionary) -> void:
 	game = g
 	add_child(g)
 	var c: Dictionary = Game.default_config() if not g is Roam else Roam.default_roam()
+	for a in OS.get_cmdline_user_args(): if a.begins_with("coche="): c.merge({"vehicle": a.get_slice("=", 1), "trial": true, "uid": 0}, true)
 	c.merge(over, true)
 	await g.build(c)
 	rp = g.replay

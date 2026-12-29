@@ -241,6 +241,7 @@ func _hold(c: Car, back: bool) -> void:
 		_was[c] = {"xf": c.global_transform, "v": c.linear_velocity, "w": c.angular_velocity, "frz": c.freeze, "mode": c.freeze_mode, "lay": c.collision_layer, "msk": c.collision_mask, "vis": c.visible,
 			"lights": c.visual.lights_on, "gear": c.gear, "om": c.engine_omega, "thr": c.throttle_eff, "brk": c.input.brake, "st": c.steer_state, "fc": c.frozen_controls, "cut": c.fuel_cut, "nos": c.nos_on, "boost": c.boost,
 			"eng": c.damage.engine, "ws": ws, "pp": c.is_physics_processing(), "p": c.is_processing(), "int": c.physics_interpolation_mode, "dirt": c.visual.dirt, "speed": c.speed, "hits": c.hits().duplicate(true)}
+	if c is Moto: (c as Moto).ghostly = true
 	c.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 	c.freeze = true
 	c.collision_layer = 0
@@ -273,6 +274,7 @@ func close() -> void:
 	for c: Car in _was:
 		if not is_instance_valid(c): continue
 		var q: Dictionary = _was[c]
+		if c is Moto: (c as Moto).ghostly = false
 		c.physics_interpolation_mode = q.int
 		c.global_transform = q.xf
 		c.freeze = q.frz
