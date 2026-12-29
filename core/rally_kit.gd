@@ -30,6 +30,7 @@ static func factory(sp: VehicleSpec) -> bool: return sp.category in ["Rally", "R
 
 ## Por qué un coche no sirve para rally ("" si sirve)
 static func why_not(sp: VehicleSpec) -> String:
+	if sp.bike: return "Es una moto, y los rallies son de coches"
 	if sp.is_electric(): return "El reglamento de rally solo admite motores de combustión"
 	if sp.category in TRACK_ONLY: return "Es un coche de circuito: va a ras de suelo y sin recorrido de suspensión"
 	if sp.category in TOO_LOW: return "Va demasiado bajo: se dejaría la panza en la primera piedra"

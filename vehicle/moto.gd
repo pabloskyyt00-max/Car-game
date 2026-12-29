@@ -4,6 +4,7 @@ extends Car
 ## que pide la curva y los neumáticos hacen el resto; si falta agarre, se va al suelo de verdad.
 signal fell(kind: String)      ## "trazada" (se va la rueda), "golpe", "vuelco" (caballito o invertido de más)
 signal remounted
+signal stunt(m: float)          ## acaba un caballito: metros sobre la rueda de atrás
 
 const RIDER := 78.0
 const DOWN_MIN := 1.7
@@ -271,7 +272,8 @@ func _balance(dt: float, b: Basis, fwd: Vector3) -> void:
 		var fo := f * w.fx + s * w.fy + w.normal * w.load_n
 		ext += (w.point - global_position - com).cross(fo).dot(fwd)
 	var want := lean_to
-	if foot > 0.5 and absf(speed) < 1.0: want = -0.035      # parada, descansa un poco sobre el pie izquierdo
+	if asleep: want = 0.0      # sobre la pata: la inclinación la pone el modelo
+	elif foot > 0.5 and absf(speed) < 1.0: want = -0.035      # parada, descansa un poco sobre el pie izquierdo
 	var i := inertia.z
 	var wn := 9.0 if on > 0 else 4.0
 	var tq := i * (wn * wn * clampf(want - lean, -0.5, 0.5) - 2.0 * 0.95 * wn * lean_v)
@@ -293,6 +295,7 @@ func _stunts(dt: float) -> void:
 		wheelie += dt
 		wheelie_m += speed * dt
 	elif wheels[0].contact:
+		if wheelie > 0.8: stunt.emit(wheelie_m)
 		wheelie = 0.0
 		wheelie_m = 0.0
 	stoppie = stoppie + dt if wheels[0].contact and not wheels[2].contact and speed > 2.0 else 0.0
@@ -352,6 +355,7 @@ func _lying(dt: float) -> void:
 		w.omega *= 1.0 - 0.6 * dt
 		w.angle = fposmod(w.angle + w.omega * dt, TAU)
 	if vel.length() < 12.0: angular_velocity *= 1.0 - 1.2 * dt
+	if asleep: return      # la han tirado estando aparcada: ahí se queda hasta que alguien la levante
 	if down_t > DOWN_MIN and (vel.length() < 1.2 or down_t > DOWN_MAX): remount()
 
 

@@ -118,7 +118,7 @@ func show_car(id: String, look: Variant) -> void:
 	if stance > 0: RallyKit.apply(sp, {"susp": stance})      # la altura con la que queda
 	car.setup(sp)
 	add_child(car)
-	visual = CarVisual.new()
+	visual = CarVisual.make(sp)
 	car.add_child(visual)
 	visual.setup(car, look, true)
 	visual.set_lights(true)
@@ -275,7 +275,7 @@ func _process(dt: float) -> void:
 	if person:
 		_ph = fposmod(_ph + dt * 1.4, TAU)
 		Avatar.pose(person, _ph, 0.0, 0)
-	var away := dist * (0.30 if stand else 0.52 if person else lerpf(1.0, 0.56, _near)) * _back
+	var away := dist * (0.30 if stand else 0.52 if person else lerpf(1.0, 0.56, _near) * (0.60 if car.spec.bike else 1.0)) * _back      # una moto es la mitad de grande
 	var o := Vector3(sin(yaw) * cos(pitch), sin(pitch), -cos(yaw) * cos(pitch)) * away
 	var t := Vector3(0, 0.60, 0) if stand else Vector3(0, 0.90, 0) if person else Vector3(0, car.spec.dimensions.y * 0.48, (float(car.spec.vis.z_front) + float(car.spec.vis.z_rear)) * 0.5)
 	if stand == null and person == null: t = t.lerp(_look_at, _near * 0.85)

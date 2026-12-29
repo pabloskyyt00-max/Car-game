@@ -459,7 +459,8 @@ func _draw_cluster(o: Vector2, c: Car) -> void:
 	_t(o + Vector2(-120, 48), str(roundi(v)), 72, Color.WHITE, _fk, HORIZONTAL_ALIGNMENT_CENTER, 240)
 	_t(o + Vector2(-100, 78), "mph" if mph else "km/h", 21, SUB, _fb, HORIZONTAL_ALIGNMENT_CENTER, 200)
 	var xs := -64.0
-	for it in [["ABS", c.abs_on, c.abs_active], ["TC", c.tc_level > 0.0, c.tc_active], ["ESC", c.esc_on, c._esc_l + c._esc_r > 0.0]]:
+	var bike := c as Moto
+	for it in [["ABS", c.abs_on, c.abs_active], ["TC", c.tc_level > 0.0, c.tc_active], ["ESC", c.esc_on, c._esc_l + c._esc_r > 0.0]] if bike == null else [["ABS", c.abs_on, c.abs_active], ["%d°" % roundi(rad_to_deg(absf(bike.lean))), true, absf(bike.lean) > c.spec.lean_max * 0.9], ["TC", c.tc_level > 0.0, c.tc_active]]:
 		if it[1]: _t(o + Vector2(xs - 30, 108), it[0], 18, Color(1.0, 0.75, 0.15) if it[2] else Color(1, 1, 1, 0.30), _fb, HORIZONTAL_ALIGNMENT_CENTER, 60)
 		xs += 64.0
 	# pedales
@@ -467,6 +468,9 @@ func _draw_cluster(o: Vector2, c: Car) -> void:
 	draw_rect(Rect2(o + Vector2(-rad - 40, 70 - 120.0 * c.throttle_eff), Vector2(9, 120.0 * c.throttle_eff)), Kit.OK)
 	draw_rect(Rect2(o + Vector2(-rad - 56, 70), Vector2(9, -120)), Color(1, 1, 1, 0.12))
 	draw_rect(Rect2(o + Vector2(-rad - 56, 70 - 120.0 * clampf(c.input.brake, 0, 1)), Vector2(9, 120.0 * clampf(c.input.brake, 0, 1))), Kit.BAD)
+	if bike and not bike.spec.no_wheelie and bike.wheelie > 0.3:
+		_plate(Rect2(o + Vector2(-122, -rad - 60.0), Vector2(244, 40)), 0.5)
+		_t(o + Vector2(-122, -rad - 32.0), "CABALLITO  %d m" % roundi(bike.wheelie_m), 22, Kit.ACC, _fb, HORIZONTAL_ALIGNMENT_CENTER, 244)
 	_draw_press(o + Vector2(0, -rad - 22.0), c)
 
 
@@ -518,18 +522,21 @@ static func _dmg(v: float) -> Color:
 ## En pantallas táctiles va sin texto: solo la silueta, que cambia de color, para no invadir los pedales.
 func _draw_car_state(o: Vector2, c: Car, compact := false) -> void:
 	_plate(Rect2(o, Vector2(118 if compact else 286, 152)))
+	var bike := c is Moto      # dos ruedas en línea en vez de cuatro en las esquinas
 	for i in 4:
+		if bike and i % 2 == 1: continue
 		var w := c.wheels[i]
-		var p := o + Vector2(18 if i % 2 == 0 else 78, 18 if i < 2 else 86)
+		var p := o + Vector2(48 if bike else 18 if i % 2 == 0 else 78, 14 if bike and i < 2 else 90 if bike else 18 if i < 2 else 86)
 		var col := Color(0.25, 0.55, 1.0).lerp(Kit.OK, clampf((w.temp - 40.0) / 25.0, 0, 1)).lerp(Kit.BAD, clampf((w.temp - 100.0) / 30.0, 0, 1))
 		draw_style_box(Kit.dbox(Color(1, 1, 1, 0.13), 4), Rect2(p, Vector2(22, 48)))
 		var h := 48.0 * (1.0 - w.wear)
 		draw_style_box(Kit.dbox(col, 4), Rect2(p + Vector2(0, 48.0 - h), Vector2(22, h)))
-	if compact: draw_style_box(Kit.dbox(_dmg(maxf(float(c.damage.engine), maxf(float(c.damage.gearbox), maxf(float(c.damage.aero), absf(float(c.damage.suspension)))))), 7), Rect2(o + Vector2(45, 12), Vector2(28, 128)))
+	if bike: draw_style_box(Kit.dbox(_dmg(float(c.damage.aero) if not compact else maxf(float(c.damage.engine), maxf(float(c.damage.gearbox), absf(float(c.damage.suspension))))), 5), Rect2(o + Vector2(53, 66), Vector2(12, 20)))
+	elif compact: draw_style_box(Kit.dbox(_dmg(maxf(float(c.damage.engine), maxf(float(c.damage.gearbox), maxf(float(c.damage.aero), absf(float(c.damage.suspension)))))), 7), Rect2(o + Vector2(45, 12), Vector2(28, 128)))
 	if compact: return
-	draw_style_box(Kit.dbox(_dmg(float(c.damage.aero)) * Color(1, 1, 1, 0.55), 7), Rect2(o + Vector2(45, 12), Vector2(28, 128)))
+	if not bike: draw_style_box(Kit.dbox(_dmg(float(c.damage.aero)) * Color(1, 1, 1, 0.55), 7), Rect2(o + Vector2(45, 12), Vector2(28, 128)))
 	var yy := 34.0
-	for it in [["Motor", c.damage.engine], ["Cambio", c.damage.gearbox], ["Aero", c.damage.aero], ["Dirección", absf(float(c.damage.suspension))]]:
+	for it in [["Motor", c.damage.engine], ["Cambio", c.damage.gearbox], ["Carenado" if bike else "Aero", c.damage.aero], ["Horquilla" if bike else "Dirección", absf(float(c.damage.suspension))]]:
 		_t(o + Vector2(114, yy), it[0], 19, _dmg(float(it[1])), _fm)
 		_t(o + Vector2(114, yy), "%d%%" % roundi(100.0 * (1.0 - clampf(float(it[1]), 0, 1))), 19, _dmg(float(it[1])), _fb, HORIZONTAL_ALIGNMENT_RIGHT, 158)
 		yy += 32.0

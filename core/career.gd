@@ -15,7 +15,7 @@ const DIFF_FACTOR := [0.70, 1.0, 1.35, 1.75]
 const LICENCES := {"D": [0, 1], "C": [0, 1], "B": [4000, 3], "A": [10000, 6], "S": [35000, 12], "R": [90000, 18]}
 ## medalla: nombre, tiempo máximo respecto a la vuelta de referencia calculada para tu coche, premio en vueltas de premio
 const MEDALS := [["Bronce", 1.26, 1.0], ["Plata", 1.16, 2.0], ["Oro", 1.09, 4.0]]
-const TYRE_PRICE := {"Económico": 320, "Clásico": 420, "Todoterreno": 480, "Deportivo": 640, "Altas prestaciones": 980, "Semislick": 1500, "Slick": 2600, "Lluvia": 1200, "Invierno": 760, "Drag": 2900, "Rally asfalto": 1450, "Tierra blanda": 1150, "Tierra dura": 1250, "Nieve con clavos": 1350}
+const TYRE_PRICE := {"Económico": 320, "Clásico": 420, "Todoterreno": 480, "Deportivo": 640, "Altas prestaciones": 980, "Semislick": 1500, "Slick": 2600, "Lluvia": 1200, "Invierno": 760, "Drag": 2900, "Moto calle": 260, "Moto deportiva": 420, "Moto slick": 1100, "Moto lluvia": 640, "Moto mixta": 300, "Moto tacos": 280, "Moto custom": 340, "Rally asfalto": 1450, "Tierra blanda": 1150, "Tierra dura": 1250, "Nieve con clavos": 1350}
 const PARTS := [["engine", "Motor", 900, 0.10], ["gearbox", "Cambio", 600, 0.06], ["aero", "Carrocería", 400, 0.05], ["suspension", "Dirección y suspensión", 350, 0.035]]
 
 
@@ -74,7 +74,7 @@ static func fmt(n: int) -> String:
 
 # --- Garaje --------------------------------------------------------------------------------------
 static func new_car(id: String, paint: int) -> Dictionary:
-	var sp := VehicleSpec.load_id(id) if id in VehicleSpec.list_ids() else null
+	var sp := VehicleSpec.load_id(id) if VehicleSpec.exists(id) else null
 	var comp := sp.stock_compound if sp else "Deportivo"
 	var n := {"uid": 0, "id": id, "paint": paint, "km": 0.0, "races": 0, "wins": 0, "paid": 0,
 		"dmg": {"engine": 0.0, "gearbox": 0.0, "aero": 0.0, "suspension": 0.0, "wheels": [0.0, 0.0, 0.0, 0.0]},
@@ -104,6 +104,17 @@ static func car(uid: int) -> Dictionary:
 
 static func current() -> Dictionary:
 	return car(int(SaveGame.data.current))
+
+
+## Apunta un caballito; true si es el más largo hasta ahora
+static func wheelie(m: float) -> bool:
+	var s: Dictionary = SaveGame.data.stats
+	if m <= float(s.get("wheelie", 0.0)): return false
+	s.wheelie = snappedf(m, 0.1)
+	return true
+
+
+static func is_bike(c: Dictionary) -> bool: return VehicleSpec.is_bike(str(c.get("id", "")))
 
 
 static func owns(id: String) -> bool:
@@ -143,7 +154,7 @@ static func cannot_buy(id: String, extra := 0) -> String:
 
 
 static func buy(id: String, paint: int) -> int:
-	if not id in VehicleSpec.list_ids(): return 0
+	if not VehicleSpec.exists(id): return 0
 	var sp := VehicleSpec.load_id(id)
 	var extra := paint_surcharge(paint)
 	if cannot_buy(id, extra) != "" or not spend(sp.price + extra, "Compra: " + sp.display_name()): return 0
@@ -180,7 +191,7 @@ static func cheapest() -> int:
 static func cannot_sell(c: Dictionary) -> String:
 	if Rally.locked(int(c.uid), true): return "Está inscrito en un rally"
 	if not Sponsors.of_car(int(c.uid)).is_empty(): return "Lleva publicidad contratada"
-	if garage().size() <= 1 and money() + sell_value(c) < cheapest(): return "Es tu único coche y no podrías comprar otro"
+	if not is_bike(c) and garage().filter(func(q: Dictionary) -> bool: return not is_bike(q)).size() <= 1 and money() + sell_value(c) < cheapest(): return "Es tu único coche y no podrías comprar otro"
 	return ""
 
 
@@ -292,6 +303,7 @@ static func upgrade_level(c: Dictionary, k: String) -> int:
 static func upgrade_price(c: Dictionary, k: String, to := -1) -> int:
 	var worth: float = Engines.worth(c) if k in VehicleSpec.IN_ENGINE else float(VehicleSpec.peek(c.id).price)
 	var ls: Array = VehicleSpec.upgrade(k)[2]
+	if is_bike(c): for u in VehicleSpec.peek(c.id).upgrades(): if u[0] == k: ls = u[2]
 	var from := upgrade_level(c, k)
 	var t := 0.0
 	for i in range(from, clampi(to if to >= 0 else from + 1, from, ls.size())): t += ls[i][1] + worth * ls[i][2]
@@ -321,7 +333,7 @@ static func tyre_price(sp: VehicleSpec, compound: String) -> int:
 
 static func buy_tyres(uid: int, compound: String) -> bool:
 	var c := car(uid)
-	if c.is_empty() or not TYRE_PRICE.has(compound) or (VehicleSpec.RALLY_TYRES.has(compound) and not RallyKit.has_kit(c)): return false
+	if c.is_empty() or not TYRE_PRICE.has(compound) or VehicleSpec.BIKE_TYRES.has(compound) != is_bike(c) or (VehicleSpec.RALLY_TYRES.has(compound) and not RallyKit.has_kit(c)): return false
 	if not spend(tyre_price(VehicleSpec.load_id(c.id), compound), "Neumáticos: " + compound): return false
 	c.sets[compound] = [0.0, 0.0, 0.0, 0.0]
 	c.compound = compound

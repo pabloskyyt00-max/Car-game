@@ -60,6 +60,23 @@ const LIST := [
 		"rounds": [["sierra", 4, 0, 19.0, 0.0]]},
 	{"id": "diluvio", "kind": "event", "name": "Diluvio en Kurohane", "about": "Tormenta, de noche y sin ver el vértice. Casi todo el agarre que tengas lo pones tú.", "limit": 700, "rivals": 7, "prize": 26000,
 		"rounds": [["kurohane", 5, 3, 21.5, 0.0]]},
+
+	{"id": "moto_mouette", "kind": "moto", "bike": true, "name": "Trofeo Mouette", "about": "El mismo scooter para todos y a todo gas, que son noventa por hora. Más codos que en ninguna otra carrera.", "limit": 999, "filter": {"model": "solenne_mouette"}, "tyre": "Moto calle", "rivals": 7, "prize": 3000,
+		"rounds": [["puerto", 2, 0, 11.0, 0.0], ["kurohane", 2, 0, 17.0, 0.0]]},
+	{"id": "moto_primera", "kind": "moto", "bike": true, "name": "Copa Primera Moto", "about": "Clásicas, custom y de campo, sin prisas. Para aprender a frenar recto y a tumbar sin miedo.", "limit": 400, "rivals": 5, "prize": 7500,
+		"rounds": [["valdoria", 2, 0, 10.5, 0.0], ["kurohane", 3, 0, 15.0, 0.0], ["puerto", 3, 1, 18.0, 0.0]]},
+	{"id": "moto_jebi", "kind": "moto", "bike": true, "name": "Copa Jebi", "about": "El mismo megaescúter para todos, dos cascos bajo el asiento y ninguna excusa.", "limit": 999, "filter": {"model": "haneul_jebi"}, "tyre": "Moto deportiva", "rivals": 9, "prize": 12000,
+		"rounds": [["kurohane", 3, 0, 9.5, 0.0], ["valdoria", 3, 0, 13.0, 0.0], ["puerto", 4, 0, 19.0, 0.0]]},
+	{"id": "moto_media", "kind": "moto", "bike": true, "name": "Trofeo Carretera y Manta", "about": "Trail, turismo y supermoto por los trazados de curvas. Una de las citas, lloviendo.", "limit": 640, "rivals": 7, "prize": 22000,
+		"rounds": [["sierra", 2, 0, 10.0, 0.0], ["kurohane", 4, 2, 16.0, 0.0], ["valdoria", 3, 0, 18.5, 0.0], ["puerto", 4, 0, 21.0, 0.0]]},
+	{"id": "moto_super", "kind": "moto", "bike": true, "name": "Superbikes VÉRTICE", "about": "Doscientos caballos entre las rodillas y cinco citas. La rueda de delante toca el suelo cuando quiere.", "limit": 740, "rivals": 9, "prize": 85000,
+		"rounds": [["valdoria", 4, 0, 11.0, 0.0], ["montebravo", 4, 0, 14.0, 0.0], ["kurohane", 5, 0, 17.0, 0.0], ["landas", 3, 1, 12.0, 0.0], ["sierra", 3, 0, 19.0, 0.0]]},
+	{"id": "moto_gp", "kind": "moto", "bike": true, "name": "Gran Premio de Motociclismo", "about": "Prototipos sin matrícula ni límite. No hay nada más rápido sobre dos ruedas.", "limit": 999, "filter": {"from_ix": 700}, "rivals": 9, "prize": 220000,
+		"rounds": [["montebravo", 5, 0, 13.0, 0.0], ["valdoria", 5, 0, 15.0, 0.0], ["kurohane", 6, 0, 10.0, 0.0], ["landas", 4, 0, 17.5, 0.0], ["puerto", 6, 0, 20.5, 0.0]]},
+	{"id": "moto_duelo", "kind": "moto", "bike": true, "name": "Duelo: la Vanguard del 71", "about": "Una clásica impecable y su dueño, que no la ha soltado en la vida. Gánale en su puerto y te da las llaves.", "limit": 420, "rivals": 1, "rival": "brennard_vanguard", "prize": 3000, "rule": DUEL, "level": 1, "gift": "brennard_vanguard",
+		"rounds": [["sierra", 2, 0, 18.5, 0.0]]},
+	{"id": "moto_diluvio", "kind": "moto", "bike": true, "name": "Con agua y dos ruedas", "about": "Lluvia en Valdoria. Quien toque el freno de delante tumbado, al suelo.", "limit": 740, "rivals": 6, "prize": 24000,
+		"rounds": [["valdoria", 4, 2, 16.5, 0.0]]},
 ]
 
 
@@ -94,6 +111,10 @@ static func best(id: String) -> int:
 	return int(state().best.get(id, 0))
 
 
+## Campeonato por puntos, sea de coches, de un grupo o de motos
+static func series(d: Dictionary) -> bool: return d.kind in ["champ", "group"] or d.kind == "moto" and d.rounds.size() > 1
+
+
 static func rule(d: Dictionary) -> int:
 	return int(d.get("rule", NORMAL))
 
@@ -110,11 +131,14 @@ static func class_for(d: Dictionary) -> String:
 static func terms(d: Dictionary) -> String:
 	if loan(d) != "": return "Coche prestado: %s" % VehicleSpec.peek(loan(d)).display_name()
 	if d.kind == "group": return _group_terms(d)
+	if d.get("bike", false) and d.get("filter", {}).has("model"): return "Solo %s · preparación de la copa, igual para todos" % VehicleSpec.peek(d.filter.model).display_name()
 	var o := ["Índice máximo %d" % int(d.limit) if int(d.limit) < 999 else "Sin límite de prestaciones"]
 	var f: Dictionary = d.get("filter", {})
 	if f.has("drive"): o.append("tracción %s" % ", ".join(f.drive.map(func(x: String) -> String: return Career.DRIVES[x])))
 	if f.has("brand"): o.append("solo %s" % ", ".join(f.brand))
 	if f.has("until"): o.append("hasta %d" % int(f.until))
+	if f.has("from_ix"): o.append("de serie, %d o más" % int(f.from_ix))
+	if d.get("bike", false): o.push_front("Solo motos")
 	return " · ".join(o)
 
 
@@ -127,7 +151,9 @@ static func _group_terms(d: Dictionary) -> String:
 
 ## ¿Cumple el modelo las reglas que no dependen de cómo esté preparado?
 static func fits(d: Dictionary, sp: VehicleSpec) -> bool:
+	if bool(d.get("bike", false)) != sp.bike: return false
 	var f: Dictionary = d.get("filter", {})
+	if f.has("from_ix") and sp.index < int(f.from_ix): return false
 	if f.has("drive") and not sp.drivetrain in f.drive: return false
 	if f.has("brand") and not sp.manufacturer in f.brand: return false
 	if f.has("until") and sp.year > int(f.until): return false
@@ -140,10 +166,11 @@ static func fits(d: Dictionary, sp: VehicleSpec) -> bool:
 ## Por qué no puede correr ese coche ("" si puede). ix: índice tal y como está montado
 static func why_not(d: Dictionary, car: Dictionary, ix: int) -> String:
 	if loan(d) != "": return ""
-	if car.is_empty(): return "Necesitas un coche"
+	if car.is_empty(): return "Necesitas una moto" if d.get("bike", false) else "Necesitas un coche"
+	if d.get("bike", false) != Career.is_bike(car): return "Es una carrera de motos" if d.get("bike", false) else "Es una carrera de coches"
 	var sp := VehicleSpec.peek(car.id) if d.get("filter", {}).has("model") else Engines.base_of(car)      # en una monomarca la organización pone el motor
 	if not fits(d, sp):
-		if d.kind != "group": return "No cumple: %s" % terms(d).to_lower()
+		if d.kind != "group" and not d.get("filter", {}).has("model"): return "No cumple: %s" % terms(d).to_lower()
 		var g: Dictionary = d.filter
 		if g.has("model"): return "Hace falta un %s" % VehicleSpec.peek(g.model).display_name()
 		if g.has("brand") and not sp.manufacturer in g.brand: return "No es un %s" % g.brand[0]
@@ -160,7 +187,7 @@ static func why_not(d: Dictionary, car: Dictionary, ix: int) -> String:
 ## Modelos del catálogo que cumplen las reglas, del más cercano al límite al más lejano
 static func eligible(d: Dictionary) -> Array:
 	var l := []
-	for id in VehicleSpec.list_ids():
+	for id in VehicleSpec.list_bikes() if d.get("bike", false) else VehicleSpec.list_ids():
 		var sp := VehicleSpec.peek(id)
 		if fits(d, sp) and sp.index <= int(d.limit): l.append([int(d.limit) - sp.index, id])
 	l.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
@@ -270,7 +297,7 @@ static func _pool(d: Dictionary, rng: RandomNumberGenerator) -> Array:
 		var me := Engines.base_of(Career.current()).index
 		l.sort_custom(func(a: String, b: String) -> bool: return absi(VehicleSpec.peek(a).index - me) < absi(VehicleSpec.peek(b).index - me))
 		l = l.slice(0, int(d.rivals) + 2)
-	elif not d.has("filter"): l = l.slice(0, maxi(int(d.rivals) + 3, 8))
+	elif not d.has("filter"): l = l.slice(0, maxi(int(d.rivals) + 3, 8))      # de motos hay menos: se repiten modelos
 	GridBuilder._shuffle(l, rng)
 	return l
 
@@ -378,7 +405,7 @@ static func round_done(id: String, order: Array, fast := -1, out := []) -> Dicti
 		if first: res.gift = d.get("gift", "")
 		var st: Dictionary = SaveGame.data.stats
 		if d.kind == "group" and pos == 1 and first: st.group_titles = int(st.get("group_titles", 0)) + 1
-		if d.kind in ["champ", "group"] and pos == 1: st.titles = int(st.titles) + 1
+		if series(d) and pos == 1: st.titles = int(st.titles) + 1
 		if d.kind == "endu" and pos <= 3: st.endurance = int(st.endurance) + 1
 	res.table = table(a)
 	res.done = a.duplicate(true)
@@ -406,4 +433,4 @@ static func _give(car: String, from: String, look := {}) -> Array:
 
 
 static func titles() -> int:
-	return (of_kind("champ") + CupGroups.all()).filter(func(d: Dictionary) -> bool: return best(d.id) == 1).size()
+	return (of_kind("champ") + of_kind("moto").filter(series) + CupGroups.all()).filter(func(d: Dictionary) -> bool: return best(d.id) == 1).size()

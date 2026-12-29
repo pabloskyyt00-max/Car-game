@@ -410,6 +410,7 @@ func is_electric() -> bool:
 
 ## Mejoras que admite este coche: un eléctrico no lleva turbo ni caja que preparar
 func upgrades() -> Array:
+	if bike: return _bike_upgrades()
 	if not is_electric(): return UPGRADES
 	var r := []
 	for u in UPGRADES:
@@ -418,6 +419,57 @@ func upgrades() -> Array:
 			r.append(["engine", "Motor eléctrico", [["Inversor revisado", 1200, 0.05], ["Batería de alta descarga", 3200, 0.10], ["Bobinado especial", 7500, 0.19]], "Más par en toda la gama y más régimen"])
 		else: r.append(u)
 	return r
+
+
+## Lo que se le hace a una moto. Las claves y los niveles son los mismos que en un coche; cambian las piezas.
+const BIKE_UPGRADES := {
+	"engine": ["Motor", ["Línea de escape", "Árboles de levas", "Motor preparado"], "Más par en toda la gama y más régimen"],
+	"gear": ["Cambio", ["Embrague reforzado", "Cambio rápido", "Cambio de carreras"], "Sube marchas sin soltar el gas y pierde menos fuerza"],
+	"weight": ["Aligerado", ["Batería y tornillería", "Llantas forjadas", "Carbono"], "Cada kilo se nota el triple que en un coche"],
+	"brakes": ["Frenos", ["Pastillas deportivas", "Bomba radial", "De competición"], "Muerden más y aguantan mejor el calor"],
+	"susp": ["Suspensión", ["Muelles progresivos", "Regulable", "Cartucho de carreras"], "Más firme: aguanta la trazada y se hunde menos al frenar"],
+	"width": ["Goma", ["Un punto más ancha", "Dos puntos más"], "Más neumático apoyado cuando vas tumbado"],
+	"forged": ["Interiores forjados", ["Bielas reforzadas", "Pistones forjados", "Motor de carreras"], "Aguanta más: lo que hace falta para apretar la centralita"],
+	"ecu": ["Centralita", ["Programable"], "Deja tocar encendido y tope de vueltas en el banco de potencia"],
+}
+
+
+func _bike_upgrades() -> Array:
+	var r := []
+	for u in UPGRADES:
+		if not BIKE_UPGRADES.has(u[0]) or is_electric() and u[0] in ELECTRIC_NO: continue
+		var b: Array = BIKE_UPGRADES[u[0]]
+		var nm: Array = b[1]
+		if is_electric() and u[0] == "engine": nm = ["Inversor revisado", "Batería de alta descarga", "Bobinado especial"]
+		var ls := []
+		for i in u[2].size(): ls.append([nm[i], int(u[2][i][1] * 0.055) * 10, u[2][i][2]])
+		r.append([u[0], b[0], ls, b[2]])
+	return r
+
+
+## Reglajes que tiene: una moto no lleva estabilizadoras ni diferencial
+func setups() -> Array:
+	if not bike: return SETUP.filter(func(q: Array) -> bool: return has_aero() or not String(q[0]).begins_with("aero"))
+	var r := []
+	for q in SETUP:
+		if not q[0] in ["spring_f", "spring_r", "damp", "ride", "bias", "final"]: continue
+		var c: Array = q.duplicate()
+		c[1] = {"spring_f": "Horquilla", "spring_r": "Muelle trasero"}.get(q[0], q[1])
+		c[6] = {"spring_f": "Más dura: se hunde menos al frenar", "spring_r": "Más duro: se agacha menos al acelerar", "ride": "Más baja: le cuesta más levantar la rueda"}.get(q[0], q[6])
+		r.append(c)
+	return r
+
+
+## Neumáticos de calle y de circuito que se le pueden montar
+func tyres() -> Dictionary: return BIKE_TYRES if bike else TYRES
+## El de agua que le toca
+func rain_tyre() -> String: return "Moto lluvia" if bike else "Lluvia"
+
+
+## Datos de cualquier compuesto
+static func tyre(c: String) -> Array:
+	for t: Dictionary in [TYRES, RALLY_TYRES, BIKE_TYRES]: if t.has(c): return t[c]
+	return TYRES["Deportivo"]
 
 
 static func upgrade(k: String) -> Array:
@@ -453,7 +505,10 @@ func apply_upgrades(u: Dictionary) -> void:
 	shift_time *= [1.0, 0.72, 0.48, 0.28][g]
 	efficiency = minf(0.97, efficiency + 0.006 * g)
 	var w: int = lv.call("weight")
-	mass *= [1.0, 0.96, 0.92, 0.87][w]
+	if bike:      # el piloto pesa lo que pesa
+		mass -= curb * [0.0, 0.03, 0.065, 0.11][w]
+		curb *= [1.0, 0.97, 0.935, 0.89][w]
+	else: mass *= [1.0, 0.96, 0.92, 0.87][w]
 	cg_height -= 0.004 * w
 	var b: int = lv.call("brakes")
 	brake_torque *= [1.0, 1.10, 1.22, 1.36][b]
@@ -549,6 +604,14 @@ func body_roof() -> bool:
 
 func power_to_weight() -> float:
 	return peak_power().x / (mass / 1000.0)
+
+
+## «coche» o «moto», para los textos
+func noun() -> String: return "moto" if bike else "coche"
+
+
+## Lo que pone en la ficha: en una moto, sin contar a quien la lleva
+func weight() -> float: return curb if bike else mass
 
 
 func display_name() -> String:

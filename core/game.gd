@@ -169,9 +169,11 @@ func build(c: Dictionary) -> void:
 	ui.add_child(hud)
 	hud.setup(self)
 	_radio_tag()
+	_ride()
 	touch = TouchControls.new()
 	ui.add_child(touch)
 	touch.visible = _touch_on()
+	touch.wheelie = player is Moto and not player.spec.no_wheelie
 	PlayerInput.device_changed.connect(_on_device)
 	PlayerInput.camera_pressed.connect(_on_camera)
 	PlayerInput.pause_pressed.connect(func() -> void: pause_requested.emit())
@@ -459,6 +461,18 @@ func aids() -> void:
 	player.tc_level = float(d.tc)
 	player.esc_on = d.esc
 	player.steer_assist = float(d.steer_assist)
+	if player is Moto: (player as Moto).can_fall = d.bike_falls
+
+
+## Lo que solo pasa en moto: las caídas y los caballitos
+func _ride() -> void:
+	if not player is Moto: return
+	var b := player as Moto
+	b.fell.connect(func(k: String) -> void:
+		if b.asleep: return
+		hud.show_message({"trazada": "Se te ha ido la rueda", "golpe": "¡Al suelo!"}.get(k, "¡Has volcado!"), "warn")
+		PlayerInput.rumble(1.0, 1.0, 0.45))
+	b.stunt.connect(func(d: float) -> void: if d >= 15.0: hud.show_message("Caballito: %d m" % roundi(d), "record" if Career.wheelie(d) else "go"))
 
 
 ## Lo que solo tiene la edición Ultra: reflejos del entorno en la pintura y sombras de los faros propios
@@ -496,7 +510,7 @@ func _build_ghost() -> void:
 		look = session.chased.look
 		at = [Vector3(-o.track_half, o.wheel_radius, o.front_z), Vector3(o.track_half, o.wheel_radius, o.front_z), Vector3(-o.track_half, o.wheel_radius, o.rear_z), Vector3(o.track_half, o.wheel_radius, o.rear_z)]
 		sp = o
-	var g := CarLite.new()
+	var g: CarLite = BikeLite.new() if sp.bike else CarLite.new()
 	ghost.add_child(g)
 	g.setup(sp, look, at)
 	var m := StandardMaterial3D.new()
@@ -559,7 +573,7 @@ func _process(dt: float) -> void:
 	if _slow_tick > 0.1:
 		_slow_tick = 0.0
 		track.set_night(atmo.night)
-		player.visual.cabin_light.light_energy = atmo.cabin
+		if player.visual.cabin_light: player.visual.cabin_light.light_energy = atmo.cabin
 		track.update_lamps(player.track_s)
 		if track is Stage: (track as Stage).cheer(player.global_position)
 		if Settings.data.racing_line and not skill is DriftRun: track.update_line(player.track_s, maxf(player.speed, 0.0), Surfaces.grip(0, atmo.wetness) * lerpf(1.0, player.spec.wet_factor, atmo.wetness), player.pace_profile(track.data), 8.4 * player.spec.mu_long)

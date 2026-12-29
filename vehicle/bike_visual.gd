@@ -154,7 +154,7 @@ func set_look(l: Dictionary, first := false) -> void:
 	if solid_far: return
 	Look.apply(paint_mat, l, sp)
 	glass_mat.set_shader_parameter("tintv", [0.0, 0.45, 0.75, 1.0][l.tint])
-	for q in [["Brake", l.caliper], ["Interior 3 Carmine", l.accent], ["Rim1", l.rimc]]:
+	for q in [["Brake", l.caliper], ["Interior 3 Carmine", l.accent], ["Rim1" if "Rim1" in sp.vis.get("mats", []) else "Rim2", l.rimc]]:
 		var m: StandardMaterial3D = _mats[q[0]]
 		if not m.has_meta("stock"): m.set_meta("stock", m.albedo_color)
 		m.albedo_color = Look.COLORS[q[1]][1] if int(q[1]) >= 0 else m.get_meta("stock")
@@ -211,13 +211,17 @@ var inside := false
 func eye() -> Vector3: return rider.eye() if rider and not rider.fallen else body.spec.cam_cockpit
 
 
+## Con la pata puesta: en exposición, aparcada o porque su dueño se ha bajado
+func resting() -> bool: return parked or showroom or body.asleep
+
+
 ## ¿Va alguien encima?
 func _seat_check() -> void:
-	var on := not (parked or alone or showroom)
+	var on := not (alone or resting())
 	if rider and not rider.fallen: rider.visible = on
 	if _bike_lite: _bike_lite.rider.visible = on and not down
-	if _stand: _stand.visible = parked or showroom
-	var tip := float(body.spec.vis.get("stand", -0.12)) if parked or showroom else 0.0
+	if _stand: _stand.visible = resting() and not down
+	var tip := float(body.spec.vis.get("stand", -0.12)) if resting() and not down else 0.0
 	if tip != _tip:
 		_tip = tip
 		for n: Node3D in [model, far, dash if dash and dash.get_parent() == self else null]: if n: n.rotation.z = -tip
@@ -238,11 +242,11 @@ func _physics_process(dt: float) -> void:
 		var right := flat.normalized().cross(Vector3.UP)
 		lean = atan2(bs.y.dot(right), bs.y.y)
 	pitch = asin(clampf(fwd.y, -1.0, 1.0))
-	steer = w0.steer if not (parked or showroom) else -0.42 * signf(absf(_tip))
+	steer = w0.steer if not resting() else -0.42 * signf(absf(_tip))
 	_fall_check()
 	var f := w0.compression - w0.preload_comp
 	var r := w2.compression - w2.preload_comp
-	if parked or showroom:
+	if resting():
 		f = 0.0
 		r = 0.0
 	squat = r
@@ -282,8 +286,8 @@ func _fall_check() -> void:
 
 ## La sombra de contacto se queda en el suelo aunque la moto tumbe
 func _ground(w0: WheelState, w2: WheelState) -> void:
-	if parked or showroom or down or not (w0.contact or w2.contact):
-		contact.visible = parked or showroom
+	if resting() or down or not (w0.contact or w2.contact):
+		contact.visible = resting() and not down
 		contact.transform = Transform3D(Basis(), Vector3(0, 0.02, 0))
 		return
 	contact.visible = true
@@ -297,7 +301,7 @@ func _ground(w0: WheelState, w2: WheelState) -> void:
 
 func _process(dt: float) -> void:
 	if body == null: return
-	var braking := (body.input.brake > 0.05 or body.frozen_controls) and not (showroom or parked)
+	var braking := (body.input.brake > 0.05 or body.frozen_controls) and not resting()
 	if far: far.set_lights(5.0 if lights_on else 0.25, 6.0 if braking else (1.2 if lights_on else 0.0))
 	if solid_far:
 		_brake_glow.light_energy = 0.0

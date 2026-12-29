@@ -3,7 +3,12 @@ import json, math, os
 from datos import W, TY, curve
 import gen_lite_motos as gm; from kit import A
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); RIDER = 78; rd = lambda v, n=3: round(float(v), n)
-import glob
+import glob, struct
+def mats(i):
+    """Materiales que tiene su modelo: el menú solo ofrece cambiar lo que se ve"""
+    p = f'{R}/assets/car/moto/{i}.glb'
+    if not os.path.exists(p): return []
+    b = open(p, 'rb').read(); return sorted(m['name'] for m in json.loads(b[20:20 + struct.unpack('<I', b[12:16])[0]])['materials'])
 F = R + '/tools/motos/medidas.json'; M = json.load(open(F)) if os.path.exists(F) else {}
 for f in glob.glob(R + '/tools/motos/medidas_*.json'): M.update(json.load(open(f))); os.remove(f)      # lo que dejan los procesos del banco
 if M: json.dump(M, open(F, 'w'), indent=1, sort_keys=True)
@@ -33,7 +38,7 @@ for i, q in W.items():
         tyres=dict(compound=t[0], mu_long=t[1], mu_lat=rd(min(t[2], math.tan(lean) * .99)), grip_front=1, grip_rear=1, load_sens=t[3], slip_ratio_peak=rd(.105 * t[4] / 6.4), slip_angle_peak_deg=t[4], relax_long=.13, relax_lat=rd(.24 * t[4] / 6.4), temp_opt=t[5], temp_width=65, wear_rate=t[6]),
         steering=dict(lock_deg=34, wheel_turns_deg=68), moto=dict(lean_max=q['lean'], lean_rate=q['rate'], turn_min=q['turn'], launch=.76 if q['snd'] == 'm_2t' else .62 if q['cat'] in ('Moto superdeportiva', 'Moto de carreras', 'Moto naked', 'Supermoto') else .5, cvt=2.6 if q['cat'] == 'Scooter' else 1, wheelie_deg=0 if q['cat'] in ('Scooter', 'Moto custom', 'Moto de turismo', 'Moto clásica') else 38 if q['cat'] in ('Moto de campo', 'Supermoto') else 30),
         cameras=dict(cockpit=[rd(v) for v in g['eye']], hood=[0, rd(g['lamp'][1] + .16), rd(g['lamp'][2] - .06)], chase_dist=rd(size[2] * .9 + 1.55, 2), chase_height=1.62),
-        visual=dict(gen=True, moto=True, hub_scale=1, lamp=[rd(v) for v in g['lamp']], tail=[rd(v) for v in g['tail']], column=[0, .42, .91], dash=[rd(v) for v in g['dash']], dash_type=g.get('dash_type', 'moto'), z_front=rd(g['zf']), z_rear=rd(g['zr']), belt=g['belt'], glass_front=-.45, glass_rear=.45, open=True, engine_z=0.0, colors=g.get('colors', {}),
+        visual=dict(gen=True, moto=True, mats=mats(i), hub_scale=1, lamp=[rd(v) for v in g['lamp']], tail=[rd(v) for v in g['tail']], column=[0, .42, .91], dash=[rd(v) for v in g['dash']], dash_type=g.get('dash_type', 'moto'), z_front=rd(g['zf']), z_rear=rd(g['zr']), belt=g['belt'], glass_front=-.45, glass_rear=.45, open=True, engine_z=0.0, colors=g.get('colors', {}),
             **{k_: g[k_] for k_ in ('piv', 'grip', 'peg', 'seat', 'mir', 'dash_node', 'rake', 'lean', 'knee', 'stand') if k_ in g}))
     s['visual']['helmet'] = 'cross' if q['cat'] in ('Moto de campo', 'Moto trail', 'Supermoto') else 'jet' if q['cat'] in ('Scooter', 'Moto custom', 'Moto clásica', 'Moto de media cilindrada') else 'integral'
     hb, hq = gm.rider(g); s['visual']['eye_head'] = [rd(v) for v in hb['Head'] + hq['Head'] @ A(0, .16, -.012)]; s['cameras']['cockpit'] = [rd(v) for v in hb['Head'] + hq['Head'] @ A(0, .135, -.10)]

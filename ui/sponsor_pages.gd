@@ -28,7 +28,10 @@ func page_sponsors() -> void:
 	var v: VBoxContainer = m._panel(minf(980.0, m.size.x - 2.0 * m.margin() - 2.0 * m._safe()), "Patrocinios", "Cobra por llevar publicidad en tus coches")
 	var c: VBoxContainer = m._scroll(v)
 	var car := Career.current()
-	if car.is_empty(): c.add_child(Kit.flow(Kit.label("Sin coche no hay dónde poner la publicidad.", 23, Kit.DIM)))
+	if Career.is_bike(car):
+		car = {}
+		c.add_child(Kit.flow(Kit.label("La publicidad se pega en coches, y ahora llevas una moto. Elige un coche en el garaje para firmar contratos.", 23, Kit.DIM)))
+	elif car.is_empty(): c.add_child(Kit.flow(Kit.label("Sin coche no hay dónde poner la publicidad.", 23, Kit.DIM)))
 	var act := Sponsors.active()
 	if act.size():
 		c.add_child(Kit.label("CONTRATOS EN MARCHA", 18, Kit.ACC, "Bold"))
@@ -90,7 +93,7 @@ func _offer(i: int, o: Dictionary, car: Dictionary) -> Control:
 func page_offer(i: int) -> void:
 	var of: Array = Sponsors.data().offers
 	var car := Career.current()
-	if i >= of.size() or car.is_empty():
+	if i >= of.size() or car.is_empty() or Career.is_bike(car):
 		page_sponsors()
 		return
 	var o: Dictionary = of[i]

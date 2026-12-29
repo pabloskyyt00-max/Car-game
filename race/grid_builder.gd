@@ -5,13 +5,14 @@ extends RefCounted
 enum Kind { BALANCED, ONE_MAKE, OPEN }
 const KIND_NAMES := ["Equilibrados", "Copa monomarca", "Sin equilibrar"]
 const RANGE := {"Clásico": ["Clásico", "Económico", "Deportivo"], "Todoterreno": ["Todoterreno", "Económico", "Deportivo"], "Slick": ["Slick", "Semislick"], "Semislick": ["Semislick", "Slick"]}
+const BIKE := ["Moto calle", "Moto deportiva", "Moto slick"]
 const ROAD := ["Económico", "Deportivo", "Altas prestaciones", "Semislick", "Slick"]
 
 
 ## Compuestos que montaría un equipo en ese coche
 static func compounds(sp: VehicleSpec, wet: float) -> Array:
-	var l: Array = RANGE.get(sp.stock_compound, ROAD).duplicate()
-	if wet > 0.25: l = l.filter(func(c: String) -> bool: return VehicleSpec.TYRES[c][6] > 0.9) + ["Lluvia"]
+	var l: Array = (BIKE + ([] if sp.stock_compound in BIKE else [sp.stock_compound])) if sp.bike else RANGE.get(sp.stock_compound, ROAD).duplicate()
+	if wet > 0.25: l = l.filter(func(c: String) -> bool: return VehicleSpec.tyre(c)[6] > 0.9) + [sp.rain_tyre()]
 	return l
 
 
@@ -87,7 +88,7 @@ static func pick(me: VehicleSpec, n: int, kind: int, wet: float, td: TrackData, 
 	if kind == Kind.ONE_MAKE:
 		pool.append({"id": me.id, "tune": {"compound": me.compound}, "lap": target})
 	else:
-		var ids := Array(VehicleSpec.list_ids())
+		var ids := Array(VehicleSpec.list_bikes() if me.bike else VehicleSpec.list_ids())      # las motos corren con motos
 		_shuffle(ids, rng)
 		# Primero los que andan cerca de por sí; en cuanto hay un modelo distinto por rival, no hace falta seguir probando.
 		var near := {}
@@ -101,7 +102,7 @@ static func pick(me: VehicleSpec, n: int, kind: int, wet: float, td: TrackData, 
 				if not b.is_empty(): e = {"id": ids[i], "tune": {"compound": b.compound, "bop": b.bop}, "lap": b.lap}
 			else:
 				var sp := VehicleSpec.load_id(ids[i])
-				var comp := sp.stock_compound if wet < 0.25 or sp.wet_factor > 0.9 else "Lluvia"
+				var comp := sp.stock_compound if wet < 0.25 or sp.wet_factor > 0.9 else sp.rain_tyre()
 				sp = Perf.tuned(ids[i], {"compound": comp})
 				var t := Perf.lap(sp, td, wet)
 				if absf(t - target) < target * 0.075: e = {"id": ids[i], "tune": {"compound": comp}, "lap": t}

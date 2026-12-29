@@ -90,6 +90,7 @@ static func title(o: Dictionary) -> String: return THEMES[o.theme][0]
 ## Si un coche pega con el tema de la noche
 static func fits(c: Dictionary, theme: String) -> bool:
 	var sp := VehicleSpec.peek(c.id)
+	if sp.bike: return false
 	match theme:
 		"clasicos": return sp.year < 1990
 		"japon": return sp.manufacturer == "Hoshiro"

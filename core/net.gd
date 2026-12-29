@@ -120,7 +120,7 @@ static func clean_name(t: String) -> String:
 
 func _clean(d: Dictionary, id: int) -> Dictionary:
 	var car := String(d.get("car", ""))
-	if not VehicleSpec.list_ids().has(car): car = Practice.BASIC
+	if not VehicleSpec.exists(car): car = Practice.BASIC
 	var rc := String(d.get("rcar", ""))
 	if not rc in RallyKit.eligible(): rc = Rally.SCHOOL
 	return {"id": id, "name": clean_name(String(d.get("name", ""))), "car": car, "look": _clean_look(d.get("look")), "ix": clampi(int(d.get("ix", 0)), 0, 999), "rcar": rc, "rlook": _clean_look(d.get("rlook")), "rloan": d.get("rloan") == true, "ava": Avatar.checked(d.get("ava")), "slot": 0, "game": 0, "ping": 0}
@@ -139,7 +139,7 @@ func _clean_room(d: Dictionary) -> Dictionary:
 	for k in r: if typeof(d.get(k)) == typeof(r[k]): r[k] = d[k]
 	if not StageData.exists_id(r.stage): r.stage = "cortijo"
 	if not Circuits.exists(r.track): r.track = Circuits.HOME
-	if not VehicleSpec.list_ids().has(r.car): r.car = ""
+	if not VehicleSpec.exists(str(r.car)): r.car = ""
 	r.mode = clampi(r.mode, 0, Play.size() - 1)
 	r.laps = clampi(r.laps, 1, 20)
 	r.weather = clampi(r.weather, 0, Atmosphere.W_NAMES.size() - 1)

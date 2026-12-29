@@ -41,6 +41,7 @@ static func chain() -> int: return int(SaveGame.data.stats.get("chain", 0))
 ## Por qué un coche tuyo no puede ir ("" si puede)
 static func why_not(c: Dictionary) -> String:
 	if c.is_empty(): return "No tienes coche"
+	if Career.is_bike(c): return "Es una moto: aquí se derrapa en coche"
 	return "La tracción delantera no derrapa" if VehicleSpec.peek(c.id).drivetrain == "FWD" else ""
 
 

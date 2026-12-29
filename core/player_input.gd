@@ -29,7 +29,7 @@ const ACTIONS := [
 	["izq", "Girar a la izquierda", [KEY_A, KEY_LEFT], ["a", JOY_AXIS_LEFT_X, 0.0, -1.0]],
 	["der", "Girar a la derecha", [KEY_D, KEY_RIGHT], ["a", JOY_AXIS_LEFT_X, 0.0, 1.0]],
 	["freno_mano", "Freno de mano", [KEY_SPACE], ["b", JOY_BUTTON_B]],
-	["nitro", "Nitro", [KEY_N, KEY_TAB], ["b", JOY_BUTTON_RIGHT_SHOULDER]],
+	["nitro", "Nitro / caballito en moto", [KEY_N, KEY_TAB], ["b", JOY_BUTTON_RIGHT_SHOULDER]],
 	["subir_marcha", "Subir marcha", [KEY_E, KEY_SHIFT], ["b", JOY_BUTTON_A]],
 	["bajar_marcha", "Bajar marcha", [KEY_Q, KEY_CTRL], ["b", JOY_BUTTON_X]],
 	["camara", "Cambiar de cámara", [KEY_C], ["b", JOY_BUTTON_Y]],

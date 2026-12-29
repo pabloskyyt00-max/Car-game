@@ -178,7 +178,8 @@ static func _length(net: RoadNet, o: Dictionary) -> float:
 ## Un sitio donde arrimarse a la acera
 static func _spot(net: RoadNet, g: RandomNumberGenerator, city: bool) -> Dictionary:
 	var out := {}
-	for t in 200:
+	for t in 5000:
+		if t >= 200 and not out.is_empty(): break      # nada perfecto en doscientos intentos: vale lo último que se vio
 		var e: RoadNet.Edge = net.edges[g.randi() % net.edges.size()]
 		if e.lanes.is_empty() or (e.type > RoadNet.AVENUE if city else e.type != RoadNet.RURAL) or e.length < 70.0: continue
 		var s := g.randf_range(e.ia + 16.0, e.length - e.ib - 16.0) if e.length > e.ia + e.ib + 40.0 else e.length * 0.5

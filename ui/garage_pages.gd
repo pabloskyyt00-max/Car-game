@@ -7,6 +7,7 @@ var tab := 0
 ## pestañas del taller y el orden en que se ven
 const TABS := ["Reparar", "Mejoras", "Ruedas", "Rally", "Reglajes", "Motor"]
 const ORDER := [0, 1, 5, 2, 3, 4]
+const BIKE_ORDER := [0, 1, 2, 4]      ## a una moto no se le cambia el motor ni corre rallies
 
 
 func _init(main: Control) -> void:
@@ -18,7 +19,7 @@ func page_garage() -> void:
 	var v: VBoxContainer = m._panel(600, "Garaje", "%d de %d plazas ocupadas" % [Career.taken(), int(SaveGame.data.slots)])
 	if Career.car(sel).is_empty(): sel = int(SaveGame.data.current)
 	var c: VBoxContainer = m._scroll(v)
-	if l.is_empty(): c.add_child(Kit.flow(Kit.label("Todavía no tienes ningún coche.", 24, Kit.DIM)))
+	if l.is_empty(): c.add_child(Kit.flow(Kit.label("Todavía no tienes ningún coche ni moto.", 24, Kit.DIM)))
 	var strip: VBoxContainer = m._strip(600, 300) if l.size() else null
 	var rows := {}
 	for q in l:
@@ -91,8 +92,10 @@ func page_workshop(uid: int) -> void:
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 6)
 	v.add_child(tabs)
-	tabs.set_meta("tabs", ORDER.find(tab))      # el mando cambia de pestaña por el orden en que se ven
-	for i in ORDER:
+	var order := BIKE_ORDER if s.bike else ORDER
+	if not tab in order: tab = 0
+	tabs.set_meta("tabs", order.find(tab))      # el mando cambia de pestaña por el orden en que se ven
+	for i in order:
 		var b := Kit.button(TABS[i], func() -> void:
 			tab = i
 			m._rebuild(), 20, i == tab)
@@ -150,7 +153,7 @@ func _upgrades(v: VBoxContainer, c: Dictionary, _s: VehicleSpec) -> void:
 	top.add_theme_constant_override("separation", 18)
 	v.add_child(top)
 	top.add_child(Kit.badge(i0, 24))
-	var info := Kit.label("%d CV  ·  %d Nm  ·  %d kg" % [roundi(now.peak_power().x), roundi(now.peak_torque().x), roundi(now.mass)], 23, Kit.TXT, "Bold")
+	var info := Kit.label("%d CV  ·  %d Nm  ·  %d kg" % [roundi(now.peak_power().x), roundi(now.peak_torque().x), roundi(now.weight())], 23, Kit.TXT, "Bold")
 	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	top.add_child(info)
 	var bench := Kit.button("Banco de potencia", m.go.bind(m.drag.page_dyno.bind(uid)), 21)
@@ -220,7 +223,7 @@ func _tyres(v: VBoxContainer, c: Dictionary, s: VehicleSpec) -> void:
 	var b: VBoxContainer = m._scroll(v)
 	var uid := int(c.uid)
 	var pend := []
-	var all := VehicleSpec.TYRES.duplicate()
+	var all := s.tyres().duplicate()
 	if RallyKit.has_kit(c): all.merge(VehicleSpec.RALLY_TYRES)
 	for k: String in all:
 		var t: Array = all[k]
@@ -364,11 +367,10 @@ func _setup(v: VBoxContainer, c: Dictionary, s: VehicleSpec) -> void:
 		h.add_child(b)
 	var b: VBoxContainer = m._scroll(v)
 	if cur < 0:
-		b.add_child(Kit.flow(Kit.label("El coche sale con los reglajes de fábrica. Elige uno de los tres huecos para guardar los tuyos: se quedan con este coche.", 23, Kit.DIM)))
+		b.add_child(Kit.flow(Kit.label("Sale con los reglajes de fábrica. Elige uno de los tres huecos para guardar los tuyos: se quedan con él.", 23, Kit.DIM)))
 	else:
 		var st: Dictionary = c.setups[cur]
-		for q in VehicleSpec.SETUP:
-			if String(q[0]).begins_with("aero") and not s.has_aero(): continue
+		for q in s.setups():
 			var u: String = " " + q[5] if q[5] != "" else ""
 			b.add_child(Kit.row(q[1], Kit.slider(float(st.get(q[0], 0)), q[2], q[3], q[4], func(x: float) -> String: return "%s%d%s" % ["+" if x > 0.0 else "", int(x), u], func(x: float) -> void:
 				if int(x) == 0: st.erase(q[0])

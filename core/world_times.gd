@@ -184,4 +184,4 @@ static func rival(n: int) -> Dictionary:
 	var ms := int(r.body.get("ms", 0))
 	if g.size() < 350 or ms < 1000: return {"why": "Ese fantasma no se puede leer."}
 	var car := str(r.body.get("coche", ""))
-	return {"name": Net.clean_name(str(r.body.get("apodo", ""))), "ms": ms, "car": car if car in VehicleSpec.list_ids() else "", "look": look_from(str(r.body.get("aspecto", ""))), "ghost": g}
+	return {"name": Net.clean_name(str(r.body.get("apodo", ""))), "ms": ms, "car": car if VehicleSpec.exists(car) else "", "look": look_from(str(r.body.get("aspecto", ""))), "ghost": g}

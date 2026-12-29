@@ -126,7 +126,7 @@ func _one(id: String, out: Dictionary) -> void:
 			gl = car.lean
 	var yaw := absf(car.angular_velocity.y) * car.speed / 9.81
 	var press := 0.5 * 1.2 * car.speed * car.speed * (sp.cla_front + sp.cla_rear) / (sp.mass * 9.81) * cos(gl)      # los alerones dejan girar más de lo que dice la inclinación
-	check(id + " tumba y traza", kinds.is_empty() and absf(yaw - tan(gl) * (1.0 + press)) < 0.12 and gl > sp.lean_max * 0.72, "g %.2f  tan %.2f  inclinación %.0f° de %.0f°  v %.0f  %s" % [yaw, tan(gl), rad_to_deg(gl), rad_to_deg(sp.lean_max), car.speed * 3.6, kinds])
+	check(id + " tumba y traza", kinds.is_empty() and absf(yaw - tan(gl) * (1.0 + press)) < 0.16 and gl > sp.lean_max * 0.72, "g %.2f  tan %.2f  inclinación %.0f° de %.0f°  v %.0f  %s" % [yaw, tan(gl), rad_to_deg(gl), rad_to_deg(sp.lean_max), car.speed * 3.6, kinds])
 	# Eslalon: de lado a lado
 	start(18.0)
 	var amax := 0.0

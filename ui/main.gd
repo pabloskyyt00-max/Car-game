@@ -1208,7 +1208,7 @@ func page_setup(mode: int) -> void:
 		c.add_child(Kit.row("Rivales", Kit.slider(int(d.rivals), 1, 11, 1, func(x: float) -> String: return str(int(x)), func(x: float) -> void:
 			Settings.data.rivals = int(x)
 			upd[0].call(), 260)))
-		c.add_child(Kit.row("Coches rivales", Kit.option(GridBuilder.KIND_NAMES, int(d.rival_kind), func(i: int) -> void: Settings.data.rival_kind = i), "Equilibrados: modelos distintos, igualados al tuyo con potencia y lastre."))
+		c.add_child(Kit.row("Motos rivales" if sp.bike else "Coches rivales", Kit.option(GridBuilder.KIND_NAMES, int(d.rival_kind), func(i: int) -> void: Settings.data.rival_kind = i), "Equilibrados: modelos distintos, igualados al tuyo con potencia y lastre."))
 		c.add_child(Kit.row("Nivel de los rivales", Kit.option(RaceSession.DIFF.map(func(q: Array) -> String: return q[0]), int(d.difficulty), func(i: int) -> void:
 			Settings.data.difficulty = i
 			upd[0].call())))
@@ -1240,7 +1240,7 @@ func page_setup(mode: int) -> void:
 	var hb := HBoxContainer.new()
 	r.add_child(hb)
 	hb.add_child(Kit.badge(Perf.index(sp, track_ref), 24))
-	var ch := Kit.button("Cambiar de coche", go.bind(garage.page_garage), 21)
+	var ch := Kit.button("Cambiar de %s" % sp.noun(), go.bind(garage.page_garage), 21)
 	ch.custom_minimum_size.y = 52 if Kit.big() else 42
 	ch.size_flags_horizontal = SIZE_EXPAND_FILL
 	ch.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1379,6 +1379,7 @@ func _tab_driving(c: Container) -> void:
 	_s_toggle(c, "Daños", "damage", "Los golpes afectan a motor, cambio, aerodinámica y dirección.")
 	_s_toggle(c, "Golpes a la vista", "dents", "La chapa se hunde, los cristales se rompen y las piezas se sueltan. Con los daños activados se queda así hasta que lo repares.")
 	_s_toggle(c, "Desgaste de neumáticos", "wear")
+	_s_toggle(c, "Caídas en moto", "bike_falls", "Si te pasas, al suelo. Sin caídas, el piloto siempre consigue sujetarla.")
 	_s_toggle(c, "Fantasma en contrarreloj", "ghost")
 	_s_toggle(c, "Copiloto e instructora", "codriver", "Sus voces, en los tramos de rally y en la autoescuela. Lo escrito sale siempre.")
 	_s_toggle(c, "Notas del copiloto en pantalla", "notes_hud", "La próxima curva y las siguientes, con su dificultad de 1 a 6.")

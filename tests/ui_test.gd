@@ -59,6 +59,7 @@ func _ready() -> void:
 	elif "escuela" in a: await _school_flow(a)
 	elif "radio" in a: await _radio_flow(a)
 	elif "motores" in a: await _swap_flow()
+	elif "motos" in a: await _bikes_flow()
 	elif "prueba" in a: await _skill_flow()
 	elif "desguace" in a: await _yard_flow()
 	elif "negocio" in a: await _business_flow()
@@ -409,7 +410,8 @@ func _is_current(c: Button, title: String) -> bool:
 	if title.begins_with("vinilos") and c.text == Vinyl.ZONES[m.vinyls.zone] and not m.vinyls.turn: return true
 	if title.begins_with("formas") and c.get_parent().has_meta("tabs") and c.get_index() == m.vinyls.group: return true
 	if title.begins_with("ajustes") and c.text == ["Gráficos", "Conducción", "Controles", "Sonido", "Partida"][m._tab]: return true
-	if title.begins_with("competiciones") and c.text == CupPages.TABS[m.cups.tab][1]: return true
+	if (title.begins_with("competiciones") or title.begins_with("copas de motos")) and c.text == CupPages.TABS[m.cups.tab][1]: return true
+	if c.text.begins_with("Motos · " if m.dealer.bikes else "Coches · ") and c.get_parent().has_meta("tabs"): return true
 	if title.begins_with("negocio, ") and c.text.begins_with(BusinessPages.TABS[m.business.tab][1]): return true
 	if title.begins_with("rally") and c.text == RallyPages.TABS[m.rally.tab][1]: return true
 	if title.begins_with("equipo") and c.text == "Equipo": return true
@@ -475,6 +477,57 @@ func _seed() -> void:
 	m.dealer.sort = 0
 	m.dealer.cmp = ["solenne_pico", "hoshiro_sori", ""]
 	m.dealer.sel = "hoshiro_kanna"
+	m.dealer.bikes = false
+	if seed_bike: _seed_bike()
+
+
+## Con una moto en uso (la 3) y otra a medio gastar (la 4)
+var seed_bike := false
+func _seed_bike() -> void:
+	SaveGame.data.money = 200000
+	SaveGame.data.slots = 6
+	for id in ["hoshiro_ikazuchi", "dunmore_nomad"]: Career.buy(id, 4)
+	var c := Career.car(3)
+	c.dmg = {"engine": 0.2, "gearbox": 0.1, "aero": 0.5, "suspension": 0.2, "wheels": [0.1, 0.1, 0.0, 0.0]}
+	c.up = {"engine": 1, "ecu": 1}
+	c.sets["Moto slick"] = [0.3, 0.3, 0.4, 0.4]
+	c.setups[0] = {"final": 4, "spring_f": 2}
+	Career.set_setup(3, 0)
+	SaveGame.data.money = 90000
+	Career.select(3)
+	m.garage.sel = 3
+	m.dealer.bikes = true
+	m.dealer.flt = DealerPages.NO_FILTER.duplicate()
+	m.dealer.flt.price = 100000
+	m.dealer.cmp = ["hoshiro_ikazuchi", "dunmore_nomad", ""]
+	m.dealer.sel = "haneul_jebi"
+
+
+## Todos los menús que cambian llevando una moto
+func _bikes_flow() -> void:
+	seed_bike = true
+	await _page("inicio con moto", func() -> void:
+		m.stack = [m.page_home]
+		m._rebuild())
+	for q in [["carrera con moto", m.page_setup.bind(RaceSession.Mode.RACE)], ["contrarreloj con moto", m.page_setup.bind(RaceSession.Mode.TIME_TRIAL)], ["mundo con moto", m.roam.page_setup], ["sala de motos", m.dealer.page_dealer],
+		["filtros de motos", m.dealer.page_filters], ["ficha de moto", m.dealer.page_car.bind("haneul_jebi")], ["comparador de motos", m.dealer.page_compare], ["compra de moto", m.dealer.page_buy.bind("haneul_jebi")], ["garaje con moto", m.garage.page_garage],
+		["patrocinios con moto", m.sponsors.page_sponsors], ["copa de motos", m.cups.page_cup.bind("moto_super")], ["copa de un modelo de moto", m.cups.page_cup.bind("moto_mouette")], ["copa de coches con moto", m.cups.page_cup.bind("primer_volante")],
+		["entrenamiento con moto", m.practice.page_practice], ["progreso con moto", m.career.page_progress]]:
+		await _page(q[0], _open(q[1]))
+	await _page("copas de motos", func() -> void:
+		for i in CupPages.TABS.size(): if CupPages.TABS[i][0] == "moto": m.cups.tab = i
+		_open(m.cups.page_cups).call())
+	for t: int in GaragePages.BIKE_ORDER:
+		await _page("taller de moto %d" % t, func() -> void:
+			m.garage.tab = t
+			_open(m.garage.page_workshop.bind(3)).call())
+	for uid in [3, 4]: for t: int in CustomPages.BIKE_TABS:
+		await _page("personalizar moto %d, %d" % [uid, t], func() -> void:
+			m.custom.uid = uid
+			m.custom.tab = t
+			m.custom.draft = Look.of({"paint": 3, "hsv": [0.6, 0.8, 0.5], "finish": 1, "pattern": 1, "c2": 1, "c3": 4, "number": 27})
+			_open(m.custom.page.bind(uid)).call())
+	seed_bike = false
 
 
 ## El editor de vinilos en cada situación
@@ -2153,6 +2206,12 @@ func _photos(dir: String, a: PackedStringArray) -> void:
 			"progreso0": m.career.page_progress, "progreso1": m.career.page_progress, "progreso2": m.career.page_progress, "progreso4": m.career.page_progress,
 			"guardar": m.saves.page_saves, "teclas": m.controls.page_binds, "pruebamando": m.controls.page_test, "qr": m.saves.page_qr, "clave": m.saves.page_cloud, "enlace": m.saves.page_link, "aviso": m.saves.page_ask, "ajustes2": m.page_settings,
 			"copas0": m.cups.page_cups, "copas1": m.cups.page_cups, "copas2": m.cups.page_cups, "copas3": m.cups.page_cups, "copas4": m.cups.page_cups, "copamodelo": m.cups.page_cup.bind("modelo_kessin_k90s"), "copacv": m.cups.page_cup.bind("cv_cv110"), "copa": m.cups.page_cup.bind("mundial"), "copamedias": m.cups.page_cup.bind("primer_volante"), "resistencia": m.cups.page_cup.bind("res_landas"), "duelo": m.cups.page_cup.bind("duelo_imp")}
+		if "conmoto" in a:
+			seed_bike = true
+			pages.merge({"ficha": m.dealer.page_car.bind("haneul_jebi"), "compra": m.dealer.page_buy.bind("haneul_jebi"), "copa": m.cups.page_cup.bind("moto_super")}, true)
+			for i in 5:
+				pages["taller%d" % i] = m.garage.page_workshop.bind(3)
+				pages["color%d" % i] = m.custom.page.bind(3)
 		for q in ["salatramo", "salaentreno", "salaentrenando", "sala"]: pages[q] = null
 		for q in TEAMS: pages[q.replace(" ", "_")] = null
 		for q in DRILLS: pages[q.replace(" ", "_")] = null

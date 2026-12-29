@@ -1,7 +1,7 @@
 class_name CupPages
 extends RefCounted
 ## Competiciones: campeonatos, resistencia, eventos especiales y pruebas de habilidad. Reglas y premios están en Cups y Skill.
-const TABS := [["champ", "Campeonatos"], ["group", "Por grupos"], ["endu", "Resistencia"], ["event", "Especiales"], ["skill", "Pruebas"], ["drift", "Derrape"], ["drag", "Aceleración"]]
+const TABS := [["champ", "Campeonatos"], ["group", "Por grupos"], ["moto", "Motos"], ["endu", "Resistencia"], ["event", "Especiales"], ["skill", "Pruebas"], ["drift", "Derrape"], ["drag", "Aceleración"]]
 const RULES := {Cups.ELIM: "Eliminación", Cups.CHASE: "Persecución", Cups.DUEL: "Duelo"}
 var m: Control
 var tab := 0
@@ -106,14 +106,14 @@ func _status(d: Dictionary) -> Array:
 	if not a.is_empty(): return ["En curso · ronda %d de %d" % [int(a.round) + 1, d.rounds.size()] if d.rounds.size() > 1 else "Inscrito", Color(1.0, 0.72, 0.2)]
 	if d.kind == "dated": return ["Cobrado", Kit.OK] if Cups.dated_done(d.id) else ["Premio %s" % Career.fmt(int(d.prize)), Kit.TXT]
 	var b := Cups.best(d.id)
-	if b == 1: return ["Ganado" if not d.kind in ["champ", "group"] else "Campeón", Kit.OK]
+	if b == 1: return ["Ganado" if not Cups.series(d) else "Campeón", Kit.OK]
 	if b > 0 and b < 99: return ["Tu mejor puesto: %dº" % b, Kit.DIM]
 	return ["Premio %s" % Career.fmt(int(d.prize)), Kit.TXT]
 
 
 func _tag(d: Dictionary) -> String:
 	if RULES.has(Cups.rule(d)): return RULES[Cups.rule(d)]
-	if d.kind in ["champ", "group"]: return "%d rondas" % d.rounds.size()
+	if Cups.series(d): return "%d rondas" % d.rounds.size()
 	if d.kind == "endu": return "Resistencia · %d %s" % [int(d.stops), "parada" if int(d.stops) == 1 else "paradas"]
 	return "Carrera"
 
@@ -121,7 +121,7 @@ func _tag(d: Dictionary) -> String:
 func _card(d: Dictionary) -> Control:
 	var st := _status(d)
 	var foot := Cups.terms(d)
-	if d.has("gift"): foot += "  ·  coche de premio"
+	if d.has("gift"): foot += "  ·  %s de premio" % VehicleSpec.peek(d.gift).noun()
 	return _tile(_tag(d), st[0], st[1], d.name, d.about, foot, Cups.best(d.id) == 1 or d.kind == "dated" and Cups.dated_done(d.id), m.go.bind(page_cup.bind(d.id)))
 
 
@@ -167,8 +167,8 @@ func page_cup(id: String) -> void:
 ## Coches del garaje: los que valen se pueden elegir aquí mismo. Devuelve por qué no puede correr el coche en uso.
 func _garage(c: VBoxContainer, d: Dictionary) -> String:
 	m._gap(c, 6)
-	c.add_child(Kit.label("CON QUÉ COCHE", 18, Kit.ACC, "Bold"))
-	var why := "Necesitas un coche"
+	c.add_child(Kit.label("CON QUÉ MOTO" if d.get("bike", false) else "CON QUÉ COCHE", 18, Kit.ACC, "Bold"))
+	var why := "Necesitas una moto" if d.get("bike", false) else "Necesitas un coche"
 	var any := false
 	for q in Career.garage():
 		var ix := Perf.index(Career.spec_of(q), m.track_ref)
@@ -196,11 +196,11 @@ func _garage(c: VBoxContainer, d: Dictionary) -> String:
 		some.sort_custom(func(x: String, y: String) -> bool: return VehicleSpec.peek(x).price < VehicleSpec.peek(y).price)
 		if d.get("filter", {}).has("model"):
 			var id: String = d.filter.model
-			c.add_child(Kit.flow(Kit.label("Hace falta un %s (%s)." % [VehicleSpec.peek(id).display_name(), Career.fmt(VehicleSpec.peek(id).price)], 20, Kit.DIM)))
-			c.add_child(Kit.button("Ver el coche", m.go.bind(m.dealer.page_car.bind(id)), 22))
+			c.add_child(Kit.flow(Kit.label("Hace falta %s %s (%s)." % ["una" if d.get("bike", false) else "un", VehicleSpec.peek(id).display_name(), Career.fmt(VehicleSpec.peek(id).price)], 20, Kit.DIM)))
+			c.add_child(Kit.button("Ver la moto" if d.get("bike", false) else "Ver el coche", m.go.bind(m.dealer.page_car.bind(id)), 22))
 			return why
 		if some.size(): c.add_child(Kit.flow(Kit.label("Valen, por ejemplo: %s." % ", ".join(some.slice(0, 3).map(func(id: String) -> String: return "%s (%s)" % [VehicleSpec.peek(id).display_name(), Career.fmt(VehicleSpec.peek(id).price)])), 20, Kit.DIM)))
-		c.add_child(Kit.button("Ir al concesionario", m.go.bind(m.dealer.page_dealer), 22))
+		c.add_child(Kit.button("Ir al concesionario", m.go.bind(m.dealer.page_hall.bind(d.get("bike", false))), 22))
 	return why
 
 
@@ -295,7 +295,7 @@ func page_after() -> void:
 	var fin := int(res.final)
 	var a: Dictionary = res.done if res.has("done") else Cups.active(id)
 	var ttl := d.name as String
-	if fin == 1: ttl = "¡Campeón!" if d.kind in ["champ", "group"] else "¡Ganado!"
+	if fin == 1: ttl = "¡Campeón!" if Cups.series(d) else "¡Ganado!"
 	elif fin > 0 and fin < 99: ttl = "Terminas %dº" % fin
 	elif fin == 99: ttl = "Sin clasificar"
 	var v: VBoxContainer = m._panel(minf(980.0, m.size.x - 2.0 * m.margin() - 2.0 * m._safe()), ttl, d.name if fin > 0 else "Ronda %d de %d completada" % [int(a.round), d.rounds.size()])

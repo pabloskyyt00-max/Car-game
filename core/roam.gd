@@ -147,7 +147,9 @@ func build(c: Dictionary) -> void:
 	ui.add_child(hud)
 	hud.setup(self)
 	_radio_tag()
+	_ride()
 	touch = TouchControls.new()
+	touch.wheelie = player is Moto and not player.spec.no_wheelie
 	touch.roam = self
 	ui.add_child(touch)
 	touch.visible = _touch_on()
@@ -775,7 +777,7 @@ func _process(dt: float) -> void:
 			CarAudio.set_echo(roof)
 		world.set_night(atmo.night)
 		world.update_lamps(p, -cam.global_basis.z)
-		player.visual.cabin_light.light_energy = atmo.cabin
+		if player.visual.cabin_light: player.visual.cabin_light.light_energy = atmo.cabin
 		if _auto_lights:
 			var want := atmo.night > 0.3 or atmo.rain > 0.25 or atmo.fog > 0.004 or roof > 0.0
 			for c in cars: if not c is RemoteCar and c.visual.lights_on != (want and not c.asleep): c.visual.set_lights(want and not c.asleep)

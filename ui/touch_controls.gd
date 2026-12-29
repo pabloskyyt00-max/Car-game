@@ -21,6 +21,7 @@ var _stick_o := Vector2.ZERO
 var _stick_p := Vector2.ZERO
 var _look := -1
 var _run := false
+var wheelie := false        ## en moto, el botón del nitro levanta la rueda
 var nitro := false          ## el coche lleva botella y aquí se puede usar
 var selected := ""
 var _fing := {}          # dedo -> mando
@@ -57,7 +58,7 @@ func keys() -> Array:
 		"wheel": k.append("wheel")
 		"buttons": k.append_array(["left", "right"])
 	if not Settings.data.auto_gears or by_hand: k.append_array(["up", "down"])
-	if nitro or editing: k.append("nos")
+	if nitro or wheelie or editing: k.append("nos")
 	if roam and roam.session == null or editing: k.append("horn")
 	if roam or editing or int(Settings.data.radio_race) > 0: k.append("radio")
 	if roam and roam.session == null and absf(roam.player.speed) < 1.5 or editing: k.append("exit")
@@ -299,4 +300,4 @@ func _draw() -> void:
 
 func _label(k: String) -> String:
 	if foot: return {"exit": "SUBIR", "reset": "COCHE", "light": "LINT."}.get(k, DEF[k][2])
-	return DEF[k][2]
+	return "RUEDA" if k == "nos" and wheelie else DEF[k][2]

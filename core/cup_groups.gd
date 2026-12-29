@@ -107,4 +107,4 @@ static func _rounds(key: String, ix: int, n: int) -> Array:
 
 ## Preparación única de una copa monomarca: neumáticos de la organización (de lluvia si llueve) y todo lo demás de serie
 static func same(d: Dictionary, weather: int) -> Dictionary:
-	return {"compound": "Lluvia" if weather in [2, 3] and VehicleSpec.TYRES[d.tyre][6] < 0.9 else String(d.tyre)}
+	return {"compound": ("Moto lluvia" if d.get("bike", false) else "Lluvia") if weather in [2, 3] and VehicleSpec.tyre(d.tyre)[6] < 0.9 else String(d.tyre)}

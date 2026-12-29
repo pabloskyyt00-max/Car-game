@@ -28,6 +28,7 @@ static func _world() -> Dictionary:
 
 ## ¿Vale ese coche para lo que se pide?
 static func fits(need: Dictionary, sp: VehicleSpec) -> bool:
+	if sp.bike and not need.is_empty(): return false      # los retos con condiciones piden un coche
 	if need.has("mass") and sp.mass >= float(need.mass): return false
 	if need.has("until") and sp.year > int(need.until): return false
 	if need.has("from") and sp.year < int(need.from): return false

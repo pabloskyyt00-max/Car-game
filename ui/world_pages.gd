@@ -129,7 +129,7 @@ func _row(c: Container, r: Dictionary, why: String) -> void:
 	h.add_child(a)
 	a.add_child(CircuitPages._fit(Kit.label(Net.clean_name(str(r.get("apodo", ""))) + ("  ·  tú" if r.get("tuyo", false) else ""), 25, Kit.TXT, "Bold")))
 	var id := str(r.get("coche", ""))
-	a.add_child(CircuitPages._fit(Kit.label("%s · clase %s · %s" % [VehicleSpec.peek(id).display_name() if id in VehicleSpec.list_ids() else "Otro coche", str(r.get("clase", "")).left(2), SavePages.ago(int(r.get("fecha", 0)))], 19, Kit.DIM)))
+	a.add_child(CircuitPages._fit(Kit.label("%s · clase %s · %s" % [VehicleSpec.peek(id).display_name() if VehicleSpec.exists(id) else "Otro coche", str(r.get("clase", "")).left(2), SavePages.ago(int(r.get("fecha", 0)))], 19, Kit.DIM)))
 	var t := Kit.label(LapTimer.fmt(int(r.get("ms", 0)) / 1000.0), 28, Kit.BEST, "Bold")
 	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(t)

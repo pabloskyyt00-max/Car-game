@@ -144,6 +144,7 @@ func _batch() -> void:
 	var pays := {}
 	for ed in 60:
 		var l := Jobs.list(net, 500 + ed)
+		if Jobs.list(net, int(Time.get_unix_time_from_system() / Jobs.PERIOD) + ed).size() != Jobs.PLAN.size(): ok(false, "la tanda de verdad %d sale entera" % ed)
 		if l.size() != Jobs.PLAN.size(): bad.append("tanda corta")
 		for q in l:
 			n += 1

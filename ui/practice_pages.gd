@@ -37,11 +37,12 @@ func page_practice() -> void:
 	c.add_child(Kit.row("Hora", Kit.slider(float(o.hour), 0, 23.75, 0.25, Kit.hhmm, func(x: float) -> void: o.hour = x, 240)))
 	var speeds := [0.0, 10.0 / 3600.0, 60.0 / 3600.0]
 	c.add_child(Kit.row("Paso del tiempo", Kit.option(["Detenido", "10 veces más rápido", "60 veces más rápido"], maxi(0, speeds.find(o.speed)), func(i: int) -> void: o.speed = speeds[i], 300)))
-	var ty: Array = (VehicleSpec.RALLY_TYRES if place == 1 else VehicleSpec.TYRES).keys()
-	c.add_child(Kit.row("Neumáticos", Kit.option(["Los del coche" if place == 0 else "Los que pide el tramo"] + ty, ty.find(o.tyre) + 1, func(i: int) -> void: o.tyre = "" if i == 0 else ty[i - 1], 300), "Prueba cualquiera, los tengas o no."))
-	v.add_child(Kit.button("Volver", m.back))
 	var r := Practice.ride(o.pick, _stage())
 	var sp := VehicleSpec.peek(r.vehicle)
+	var ty: Array = (VehicleSpec.RALLY_TYRES if place == 1 else sp.tyres()).keys()
+	if not o.tyre in ty: o.tyre = ""      # se ha pasado de coche a moto, o al revés
+	c.add_child(Kit.row("Neumáticos", Kit.option([("Los de la moto" if sp.bike else "Los del coche") if place == 0 else "Los que pide el tramo"] + ty, ty.find(o.tyre) + 1, func(i: int) -> void: o.tyre = "" if i == 0 else ty[i - 1], 300), "Prueba cualquiera, los tengas o no."))
+	v.add_child(Kit.button("Volver", m.back))
 	var p: VBoxContainer = m._panel(rw, sp.display_name(), "", true)
 	var h := HBoxContainer.new()
 	p.add_child(h)
@@ -72,8 +73,8 @@ func page_practice() -> void:
 
 
 static func whose(r: Dictionary, stage: bool) -> String:
-	if not r.loan: return "Tu coche"
-	if stage and not Career.current().is_empty() and r.vehicle == Rally.SCHOOL: return "El de la escuela: el tuyo no lleva jaula"
+	if not r.loan: return "Tu moto" if VehicleSpec.is_bike(r.vehicle) else "Tu coche"
+	if stage and not Career.current().is_empty() and r.vehicle == Rally.SCHOOL: return "El de la escuela: con moto no se corren rallies" if Career.is_bike(Career.current()) else "El de la escuela: el tuyo no lleva jaula"
 	return "Prestado"
 
 
@@ -107,7 +108,9 @@ func pick_page(getter: Callable, setter: Callable, stage: bool) -> Callable:
 
 func page_pick() -> void:
 	var D: DealerPages = m.dealer
-	var v: VBoxContainer = m._panel(600, "Elige coche", "Todo el catálogo, prestado.")
+	var v: VBoxContainer = m._panel(600, "Elige con qué", "Todo el catálogo, prestado.")
+	if _rally: D.bikes = false
+	else: D.hall_tabs(v)
 	var h := HBoxContainer.new()
 	v.add_child(h)
 	var nf := D.active_filters()
@@ -131,11 +134,11 @@ func page_pick() -> void:
 		var mine := VehicleSpec.peek(Career.current().id)
 		var lb := Kit.list_button(now == "", func() -> void: choose.call(""))
 		rows[""] = lb[0]
-		D._row(lb[1], mine, "", Kit.TXT, "el tuyo" if not _rally or RallyKit.has_kit(Career.current()) else "el tuyo, pero no lleva jaula")
+		D._row(lb[1], mine, "", Kit.TXT, "el tuyo" if not _rally or RallyKit.has_kit(Career.current()) else "la tuya, pero aquí se corre en coche" if mine.bike else "el tuyo, pero no lleva jaula")
 		c.add_child(lb[0])
 	var l := D.filtered().filter(func(s: VehicleSpec) -> bool: return not _rally or s.id in RallyKit.eligible())
 	if l.is_empty():
-		c.add_child(Kit.flow(Kit.label("Ningún coche cumple esos filtros.", 24, Kit.DIM)))
+		c.add_child(Kit.flow(Kit.label("Nada cumple esos filtros.", 24, Kit.DIM)))
 		c.add_child(Kit.button("Quitar filtros", D._clear, 25))
 	for s: VehicleSpec in l:
 		var lb := Kit.list_button(s.id == now, func() -> void: choose.call(s.id))
@@ -161,7 +164,7 @@ func _strip_fill(v: VBoxContainer, id: String) -> void:
 	h.add_child(nm)
 	h.add_child(Kit.badge(s.index, 24))
 	v.add_child(DealerPages.bars(s))
-	v.add_child(Kit.button("Usar este coche", func() -> void:
+	v.add_child(Kit.button("Usar esta moto" if s.bike else "Usar este coche", func() -> void:
 		_set.call(id)
 		m.back(), 27, true))
 
@@ -184,7 +187,7 @@ func page_pause() -> void:
 
 ## Entrenando, el coche se arregla cuando se quiere y gratis
 func fix_button() -> Button:
-	return Kit.button("Coche nuevo: ruedas y golpes", func() -> void:
+	return Kit.button("Dejarlo como nuevo: ruedas y golpes", func() -> void:
 		var p: Car = m.game.player
 		p.fit_new_tyres()
 		p.repair()

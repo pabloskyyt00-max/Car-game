@@ -171,6 +171,26 @@
  "visual": {
   "gen": true,
   "moto": true,
+  "mats": [
+   "Brakelight",
+   "Chrome",
+   "Dashboard",
+   "Disc",
+   "Gold",
+   "Hardware",
+   "Headlight",
+   "Interior 1",
+   "Interior 2",
+   "Lens",
+   "Livery",
+   "Material_2",
+   "Mirror",
+   "Paint 1 Carmine",
+   "Plate",
+   "Signallight",
+   "Tireside",
+   "Tiretread"
+  ],
   "hub_scale": 1,
   "lamp": [
    0.0,

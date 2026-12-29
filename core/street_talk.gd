@@ -113,6 +113,7 @@ static func count(what: String, roam: Roam = null, at := Vector3.INF) -> int:
 
 
 static func fits(sp: VehicleSpec, want: String) -> bool:
+	if sp.bike: return false      # preguntan por coches
 	match want:
 		"viejo": return sp.year < 1990
 		"500": return sp.peak_power().x > 500.0

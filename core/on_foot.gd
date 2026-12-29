@@ -61,17 +61,18 @@ func why_not() -> String:
 	if roam.session: return "En plena carrera no puedes bajarte"
 	if roam.wanted(): return "Con la policía detrás no puedes bajarte"
 	if roam.goals.route.size() > 0: return "Termina antes la ruta"
-	if absf(c.speed) > 1.5 or c.linear_velocity.length() > 2.0: return "Para el coche para bajarte"
+	if c is Moto and (c as Moto).down: return "Espera a levantarte"
+	if absf(c.speed) > 1.5 or c.linear_velocity.length() > 2.0: return "Para %s para bajarte" % ("la moto" if c.spec.bike else "el coche")
 	if c.global_position.y < -0.2: return "Aquí hay demasiada agua"
-	_seat = _door(c.global_position + c.global_basis.x * float(signf(c.spec.cam_cockpit.x)))
-	return "" if _seat.size() else "No hay sitio para abrir la puerta"
+	_seat = _door(c.global_position + c.global_basis.x * (-1.0 if c.spec.bike else float(signf(c.spec.cam_cockpit.x))))      # de una moto se baja por el lado de la pata
+	return "" if _seat.size() else "No hay sitio para bajarse" if c.spec.bike else "No hay sitio para abrir la puerta"
 
 
 ## La puerta más cercana a un punto que tenga sitio delante: {at (suelo), dir (hacia fuera), y (rumbo)}
 func _door(near: Vector3) -> Dictionary:
 	var c := roam.player
 	var hw := c.spec.dimensions.x * 0.5
-	var z: float = c.spec.cam_cockpit.z - 0.15
+	var z: float = c.spec.cam_cockpit.z - 0.15 if not c.spec.bike else 0.15
 	var l := c.to_local(near)
 	var s := 1.0 if l.x >= 0.0 else -1.0
 	for q in [[s, z, 0.42], [-s, z, 0.42], [s, z, 0.75], [-s, z, 0.75], [0.0, float(c.spec.vis.z_rear) + 0.55, 0.0], [0.0, float(c.spec.vis.z_front) - 0.55, 0.0]]:
@@ -82,6 +83,11 @@ func _door(near: Vector3) -> Dictionary:
 		d.y = 0.0
 		return {"at": f, "dir": d.normalized()}
 	return {}
+
+
+## De un coche se sale agachado y pegado a la puerta; de una moto, de pie y pasando la pierna
+func _low() -> float: return 0.72 if roam.player.spec.bike else 0.1
+func _step() -> float: return 0.42 if roam.player.spec.bike else 0.18
 
 
 func floor_at(p: Vector3, up := 1.6, down := 3.0) -> Vector3:
@@ -111,7 +117,7 @@ func toggle() -> void:
 		else: roam.hud.show_message(no, "warn")
 	elif state == WALK:
 		if _near_car(4.5): enter()
-		else: roam.hud.show_message("Acércate a tu coche para subir", "info")
+		else: roam.hud.show_message("Acércate a tu %s para subir" % roam.player.spec.noun(), "info")
 
 
 func leave() -> void:
@@ -129,13 +135,13 @@ func leave() -> void:
 	body.process_mode = Node.PROCESS_MODE_INHERIT
 	body.visible = true
 	body.still = true
-	body.stand = 0.1
+	body.stand = _low()
 	body.pose = 0
-	body.place(_seat.at - d * 0.18, atan2(-d.x, -d.z))
+	body.place(_seat.at - d * _step(), atan2(-d.x, -d.z))
 	yaw = atan2(c.global_basis.z.x, c.global_basis.z.z) if view_now < 2 else body.yaw
 	pitch = -0.10
 	_dry = _seat.at
-	_noise("puerta_abre", _seat.at)
+	_noise("t_clac" if c.spec.bike else "puerta_abre", _seat.at)
 	c.asleep = true
 	roam._more.foot = body
 	walked = minf(walked, 9.0) if walked > 0.0 else 0.0
@@ -249,9 +255,9 @@ func _physics_process(dt: float) -> void:
 	match state:
 		OUT:
 			var k := smoothstep(0.0, 0.62, _t)
-			body.stand = lerpf(0.1, 1.0, k)
-			body.global_position = (_seat.at as Vector3) - (_seat.dir as Vector3) * 0.18 * (1.0 - k)
-			if _t > 0.55 and _t - dt <= 0.55: _noise("puerta_cierra", _seat.at)
+			body.stand = lerpf(_low(), 1.0, k)
+			body.global_position = (_seat.at as Vector3) - (_seat.dir as Vector3) * _step() * (1.0 - k)
+			if not roam.player.spec.bike and _t > 0.55 and _t - dt <= 0.55: _noise("puerta_cierra", _seat.at)
 			if _t > 0.75:
 				state = WALK
 				body.still = false
@@ -286,13 +292,14 @@ func _get_in(dt: float) -> void:
 		body._animate(dt, 2.4)
 		if to.length() < 0.14: _to = Vector3.INF
 		return
-	if body.stand > 0.99: _noise("puerta_abre", _seat.at)
-	body.stand = move_toward(body.stand, 0.1, dt * 2.6)
+	var bike := roam.player.spec.bike
+	if body.stand > 0.99: _noise("t_clac" if bike else "puerta_abre", _seat.at)
+	body.stand = move_toward(body.stand, _low(), dt * (1.0 if bike else 2.6))
 	body.yaw = rotate_toward(body.yaw, atan2(-_seat.dir.x, -_seat.dir.z), dt * 12.0)
 	body.fig.rotation.y = body.yaw
-	body.global_position += (-(_seat.dir as Vector3)) * dt * 0.45
-	if body.stand <= 0.11:
-		_noise("puerta_cierra", _seat.at)
+	body.global_position += (-(_seat.dir as Vector3)) * dt * (1.2 if bike else 0.45)
+	if body.stand <= _low() + 0.01:
+		if not bike: _noise("puerta_cierra", _seat.at)
 		home()
 
 
@@ -364,7 +371,7 @@ func _look_for() -> void:
 	if state != WALK or roam.stopped(): return
 	var p := body.global_position
 	var l: Array = []
-	if _near_car(1.7): l.append({"at": roam.player.global_position, "r": 9.0, "text": "Subir al coche", "act": enter, "pri": 0.6, "car": true})
+	if _near_car(1.7): l.append({"at": roam.player.global_position, "r": 9.0, "text": "Subir a la moto" if roam.player.spec.bike else "Subir al coche", "act": enter, "pri": 0.6, "car": true})
 	for s in sources: l.append_array(s.call(p))
 	var best := INF
 	var f := Vector3(-sin(yaw), 0, -cos(yaw))

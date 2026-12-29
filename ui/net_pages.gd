@@ -207,9 +207,9 @@ func _options(o: VBoxContainer) -> void:
 	o.add_child(Kit.row("Hora", Kit.slider(float(q.hour), 0, 23.75, 0.25, Kit.hhmm, func(x: float) -> void: Net.set_room("hour", x), 190)))
 	if play == Net.Play.STAGE: o.add_child(Kit.flow(Kit.label("Salís de uno en uno, cada %d segundos. Os veis, pero no os podéis tocar." % int(Net.STAGGER), 20, Kit.DIM)))
 	else: o.add_child(Kit.row("Choques entre coches", Kit.toggle(bool(q.contact), func(b: bool) -> void: Net.set_room("contact", b)), "Sin choques, los coches se atraviesan."))
-	var cars := Array(VehicleSpec.list_ids() if play != Net.Play.STAGE else RallyKit.eligible())
+	var cars := Array(VehicleSpec.list_all() if play != Net.Play.STAGE else RallyKit.eligible())
 	cars.sort_custom(func(a: String, b: String) -> bool: return VehicleSpec.peek(a).index < VehicleSpec.peek(b).index)
-	o.add_child(Kit.row("Coches", Kit.option(["Cada uno el que quiera"] + cars.map(func(x: String) -> String: return "%s · %d" % [VehicleSpec.peek(x).display_name(), VehicleSpec.peek(x).index]), cars.find(q.car) + 1, func(i: int) -> void: Net.set_room("car", "" if i == 0 else cars[i - 1]), 330), "O el mismo para todos."))
+	o.add_child(Kit.row("Coches y motos" if play != Net.Play.STAGE else "Coches", Kit.option(["Cada uno el que quiera"] + cars.map(func(x: String) -> String: return "%s · %d" % [VehicleSpec.peek(x).display_name(), VehicleSpec.peek(x).index]), cars.find(q.car) + 1, func(i: int) -> void: Net.set_room("car", "" if i == 0 else cars[i - 1]), 330), "O el mismo para todos."))
 
 
 func _summary(o: VBoxContainer) -> void:

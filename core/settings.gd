@@ -39,7 +39,7 @@ var data := {
 	"dynamic_res": false, "target_fps": 60, "thermal": true,
 	"vol_master": 0.9, "vol_engine": 0.9, "vol_fx": 0.9, "vol_ui": 0.7, "vol_music": 0.7, "vol_radio": 0.55, "vol_menu": 0.5, "radio_roam": 1, "radio_race": 0,
 	"auto_gears": true, "abs": true, "tc": 1.0, "esc": true, "steer_assist": 1.0, "drift_aid": true,
-	"racing_line": true, "damage": true, "dents": true, "wear": true,
+	"racing_line": true, "damage": true, "dents": true, "wear": true, "bike_falls": true,
 	"fov": 62.0, "camera": 0, "foot_view": 0, "foot_sens": 1.0, "foot_invert": false, "units": "kmh", "ghost": true, "codriver": true, "notes_hud": true,
 	"steer_device": "auto", "steer_sens": 1.0, "deadzone": 0.08, "trig_dead": 0.04, "steer_curve": 1.55, "rumble": 1.0, "pad_look": true, "pad_icons": 0, "bind_keys": {}, "bind_pad": {}, "cloud_asked": false,
 	"drag_pedal": 0, "touch_mode": "wheel", "touch_sens": 1.0, "tilt_sens": 1.0, "touch_opacity": 0.55, "touch_force": false,

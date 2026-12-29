@@ -129,7 +129,7 @@ func _from_v1(d: Dictionary) -> Dictionary:
 
 ## Descarta coches que ya no existan en el catálogo y completa los campos que falten
 func _clean_garage() -> void:
-	var ids := VehicleSpec.list_ids()
+	var ids := VehicleSpec.list_all()
 	var ok := []
 	for c in data.garage: if _whole(c, ids, ok): ok.append(c)
 	data.garage = ok

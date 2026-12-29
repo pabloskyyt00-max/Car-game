@@ -7,6 +7,7 @@ var tab := 0
 var draft := {}
 var _foot: VBoxContainer
 const TABS := ["Pintura", "Vinilos", "Llantas", "Carrocería", "Detalles"]
+const BIKE_TABS := [0, 1, 4]      ## una moto no lleva alerones ni juego de llantas: el color de las suyas está en Detalles
 
 
 func _init(main: Control) -> void:
@@ -24,8 +25,11 @@ func page(u: int) -> void:
 	var v: VBoxContainer = m._panel(700, "Personalizar", DealerPages.spec(c.id).display_name(), true)
 	var tabs := HFlowContainer.new()
 	v.add_child(tabs)
-	tabs.set_meta("tabs", tab)
-	for i in TABS.size():
+	var bike := Career.is_bike(c)
+	var order := BIKE_TABS if bike else range(TABS.size())
+	if not tab in order: tab = 0
+	tabs.set_meta("tabs", order.find(tab))
+	for i: int in order:
 		var b := Kit.button(TABS[i], func() -> void:
 			tab = i
 			m._rebuild(), 21, i == tab)
@@ -72,7 +76,7 @@ func _total() -> void:
 	var why := "Nada que cambiar" if same else ("" if Career.money() >= n else "Cuesta %s" % Career.fmt(n))
 	h.add_child(Kit.expand(Kit.guarded("Aplicar · %s" % ("gratis" if n == 0 else Career.fmt(n)), why, func() -> void:
 		if Career.apply_look(uid, draft):
-			m.toast("Coche personalizado")
+			m.toast("Moto personalizada" if Career.is_bike(Career.car(uid)) else "Coche personalizado")
 			m._rebuild(), 25)))
 	if not same: h.add_child(Kit.button("Deshacer", func() -> void:
 		_spare()
@@ -147,7 +151,7 @@ func _vinyl(b: Container, _c: Dictionary) -> void:
 	_head(b, "Tu propio diseño")
 	var n := Vinyl.count(draft.art)
 	b.add_child(Kit.button("Crear un diseño" if n == 0 else "Editar el diseño · %d %s" % [n, "capa" if n == 1 else "capas"], m.vinyls.open, 26, true))
-	b.add_child(Kit.flow(Kit.label("Formas, letras y colores por capas, en cualquier parte del coche. Se comparte con un enlace.", 20, Kit.DIM)))
+	b.add_child(Kit.flow(Kit.label("Formas, letras y colores por capas, en cualquier parte de la carrocería. Se comparte con un enlace.", 20, Kit.DIM)))
 	if n > 0: b.add_child(Kit.button("Quitar el diseño", func() -> void: _put("art", "", true), 23))
 	_head(b, "Vinilo de catálogo")
 	b.add_child(Kit.option(Look.PATTERNS.map(func(p: Array) -> String: return p[0] if p[1] == 0 else "%s · %s" % [p[0], Career.fmt(p[1])]), draft.pattern, func(i: int) -> void: _put("pattern", i, true), 420))
@@ -156,7 +160,7 @@ func _vinyl(b: Container, _c: Dictionary) -> void:
 		_colors(b, "c2")
 		_head(b, "Color de detalle")
 		_colors(b, "c3")
-	_head(b, "Dorsal en las puertas", 150)
+	_head(b, "Dorsal" if Career.is_bike(_c) else "Dorsal en las puertas", 150)
 	b.add_child(Kit.row("Llevar dorsal", Kit.toggle(draft.number >= 0, func(x: bool) -> void: _put("number", 7 if x else -1, true))))
 	if draft.number >= 0: b.add_child(Kit.row("Número", Kit.slider(draft.number, 0, 99, 1, func(x: float) -> String: return str(int(x)), func(x: float) -> void: _put("number", int(x)), 260)))
 
@@ -196,17 +200,27 @@ func _body(b: Container, c: Dictionary) -> void:
 		_choices(b, q[0], idx.call(q[2]), func(i: int) -> int: return roundi(q[2][i][1] * k / 10.0) * 10, load_.call(q[0], q[2]))
 
 
-func _details(b: Container, _c: Dictionary) -> void:
-	_head(b, "Lunas")
-	b.add_child(Kit.option(Look.TINTS.map(func(p: Array) -> String: return p[0] if p[1] == 0 else "%s · %s" % [p[0], Career.fmt(p[1])]), draft.tint, func(i: int) -> void: _put("tint", i), 420))
-	_head(b, "Faros", 240)
-	b.add_child(Kit.option(Look.HEADS.map(func(p: Array) -> String: return p[0]), draft.head, func(i: int) -> void: _put("head", i), 420))
-	_head(b, "Pinzas de freno", 180)
-	_colors(b, "caliper", "De serie")
-	_head(b, "Luz bajo el coche", 650)
+func _details(b: Container, c: Dictionary) -> void:
+	var bike := Career.is_bike(c)
+	var has: Array = DealerPages.spec(c.id).vis.get("mats", [])      # en una moto, solo lo que su modelo tiene
+	if bike and ("Rim1" in has or "Rim2" in has):
+		_head(b, "Color de las llantas", 280)
+		_colors(b, "rimc", "De serie")
+	if not bike or "Glass" in has:
+		_head(b, "Cúpula" if bike else "Lunas")
+		b.add_child(Kit.option(Look.TINTS.map(func(p: Array) -> String: return p[0] if p[1] == 0 else "%s · %s" % [p[0], Career.fmt(p[1])]), draft.tint, func(i: int) -> void: _put("tint", i), 420))
+	if not bike or "Headlight" in has:
+		_head(b, "Faro" if bike else "Faros", 240)
+		b.add_child(Kit.option(Look.HEADS.map(func(p: Array) -> String: return p[0]), draft.head, func(i: int) -> void: _put("head", i), 420))
+	if not bike or "Brake" in has:
+		_head(b, "Pinzas de freno", 180)
+		_colors(b, "caliper", "De serie")
+	_head(b, "Luz bajo la moto" if bike else "Luz bajo el coche", 650)
 	_colors(b, "neon", "Sin luz")
-	_head(b, "Interior", 520)
-	_colors(b, "accent", "De serie")
+	if not bike or "Interior 3 Carmine" in has:
+		_head(b, "Detalles de color" if bike else "Interior", 520)
+		_colors(b, "accent", "De serie")
+	if bike and not "Plate" in has: return
 	_head(b, "Matrícula", 90)
 	var e := LineEdit.new()
 	e.text = draft.plate
