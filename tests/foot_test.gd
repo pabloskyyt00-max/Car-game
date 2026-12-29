@@ -1,5 +1,5 @@
 extends Node
-## Bajar del coche y andar, sin dibujar. prueba=basico | tactil | atropello | agua   [coche=id] [en=x,z] [salida=png hora=17 vista=0]
+## Bajar del coche y andar, sin dibujar. prueba=basico | tactil | atropello | agua | vistas   [coche=id] [en=x,z] [salida=png hora=17 vista=0]
 var bad := 0
 var g: Roam
 var o := {"prueba": "basico", "coche": "kessin_340c", "en": "0,1010", "hora": "14", "salida": "", "calidad": "2", "vista": "0", "trafico": "1"}
@@ -290,3 +290,27 @@ func saludo() -> void:
 	ok(f.body.pose == 0 and q.pose != 9, "y cada uno a lo suyo")
 	var n: int = g.people.hear(q.pos, Vector3.FORWARD)
 	ok(n >= 1 and q.hail > 0.0, "a un bocinazo se vuelven %d" % n)
+
+
+## Las vistas a pie, para mirarlas en foto: linterna de noche, primera persona y catalejo
+func vistas() -> void:
+	g.foot.toggle()
+	await secs(1.6)
+	ok(g.foot.state == OnFoot.WALK, "a pie")
+	g.street.step(true)
+	await secs(0.4)
+	if not o.has("catalejo"):
+		if o.has("luz"): g.foot.torch()
+		await secs(0.4)
+		await shot("vista")
+	else:
+		var l: Array = g.street.things.filter(func(q: Dictionary) -> bool: return q.kind == "catalejo" and q.node != null)
+		ok(l.size() > 0, "hay catalejos cargados: %d" % l.size())
+		if l.is_empty(): return
+		g.foot.body.place(l[0].pos + Vector3(0, 0, -1.0), 0.0)
+		await secs(0.5)
+		ok(g.foot.spot.get("text", "") == "Mirar por el catalejo", "el catalejo a mano: " + String(g.foot.spot.get("text", "")))
+		g.foot.use()
+		await secs(0.8)
+		ok(g.foot.state == OnFoot.SIT, "mirando")
+		await shot("catalejo")

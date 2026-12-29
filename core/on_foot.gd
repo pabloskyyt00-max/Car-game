@@ -188,7 +188,7 @@ func _make() -> void:
 	lamp = SpotLight3D.new()
 	lamp.spot_range = 22.0
 	lamp.spot_angle = 30.0
-	lamp.light_energy = 5.0
+	lamp.light_energy = 11.0
 	lamp.light_color = Color(1.0, 0.96, 0.88)
 	lamp.shadow_enabled = false
 	lamp.visible = false

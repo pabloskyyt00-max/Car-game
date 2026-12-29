@@ -80,8 +80,8 @@ func _cut(cb: Callable) -> void:
 		cb.call()
 		_busy = false
 		for i in 6: await m.get_tree().physics_frame
-		await _fade(sh, 0.0, 0.45)
-	_busy = false
+		await _fade(sh, 0.0, 0.45)      # mientras aclara ya se puede empezar otra cosa: no se toca _busy al acabar
+	else: _busy = false
 	sh.queue_free()
 
 

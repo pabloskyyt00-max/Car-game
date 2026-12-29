@@ -284,7 +284,8 @@ func _paseo() -> void:
 	await get_tree().create_timer(float(arg.get("segundos", "20"))).timeout
 	if not is_instance_valid(g): return      # el anfitrión ya ha terminado la partida
 	print("CIELO %s hora %.4f nubes %.3f lluvia %.3f mojado %.3f a %.1f" % [arg.nombre, g.atmo.hour, g.atmo.cover, g.atmo.rain, g.atmo.wetness, Net.now() - float(g.cfg.t0)])
-	ok(g.mate_dots().size() == g.mates.size(), "todos en el mapa")
+	var named: Array = g.mate_dots().filter(func(q: Array) -> bool: return q.size() > 2).map(func(q: Array) -> String: return str(q[2]))      # en el mapa hay más puntos: retadores, encargos, policía
+	ok(g.mates.values().all(func(c: RemoteCar) -> bool: return c.driver_name in named), "todos en el mapa")
 	g.pilot = false
 	if Net.is_host():
 		await get_tree().create_timer(12.0).timeout

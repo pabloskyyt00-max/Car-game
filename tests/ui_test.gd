@@ -4311,6 +4311,7 @@ func _talk_flow(what: String) -> void:
 	var reset := func(p: Array) -> void:
 		await _wait(func() -> bool: return not m.talk._busy and not m._loading, 10.0)
 		if g.session: g.end_race()
+		if g.replay and g.replay.on: g.replay.close()      # la repetición abierta desde la pausa
 		s.clear()
 		m.stack.clear()
 		m.talk.q = {}
