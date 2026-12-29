@@ -237,6 +237,13 @@ func eye() -> Vector3:
 	return Vector3(e.x, e.y, clampf(z, e.z, e.z + 0.26))
 
 
+## Cuánto baja la vista, en grados, para que asomen las manos en el manillar sin dejar de ver lejos
+func gaze() -> float:
+	var e := eye()
+	var g := (e.y - grip.y) / maxf(0.15, Vector2(grip.x, grip.z - e.z).length())
+	return -clampf(rad_to_deg(atan(g)) - 26.0, 8.0, 15.0)
+
+
 ## Sale por encima de la moto con la velocidad que llevaba
 func throw(v: Vector3) -> void:
 	if fallen: return

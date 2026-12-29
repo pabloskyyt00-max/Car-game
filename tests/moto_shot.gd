@@ -74,9 +74,9 @@ func _ready() -> void:
 				if v == "ojos":
 					c.visual.set_inside(true)
 					for i in 3: await get_tree().process_frame
-					cam.fov = 66
+					cam.fov = 69; print(id, " baja la vista ", (c.visual as BikeVisual).gaze())
 					cam.near = 0.05
-					cam.global_transform = c.global_transform * Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-10)), (c.visual as BikeVisual).eye())
+					cam.global_transform = c.global_transform * Transform3D(Basis(Vector3.RIGHT, deg_to_rad((c.visual as BikeVisual).gaze())), (c.visual as BikeVisual).eye())
 				else: cam.look_at_from_position(at + d.normalized() * (9.0 if pose == "suelo" else (3.0 if v == "cerca" else 5.0)), at)
 				RenderingServer.render_loop_enabled = true
 				for i in 3: await get_tree().process_frame

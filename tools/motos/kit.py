@@ -107,7 +107,7 @@ def turn(out, prof, a, d, mat, node='Body', n=28, mirror=False, crease=.6):
     """Pieza torneada: prof [(avance, radio)] sobre el eje que sale de a en la dirección d."""
     o = Out(); lathe(o, 'S', 'a', prof, n=n, crease=crease); V, N, U, T = o.get('S', 'a'); d = _n(A(*d)); u = A(0, 1, 0) if abs(d[1]) < .9 else A(0, 0, 1); X = _n(np.cross(d, u)); Y = np.cross(X, d); M = np.stack([d, X, Y])
     c = (N * (V - [np.mean([q[0] for q in prof]), 0, 0])).sum(1)
-    if c.mean() < 0: N = -N
+    if (N[:, 0].mean() if np.ptp([q[0] for q in prof]) < 1e-9 else c.mean()) < 0: N = -N      # un disco plano mira hacia d
     out.add(node, mat, V @ M + a, N @ M, T, mirror=mirror)
 
 

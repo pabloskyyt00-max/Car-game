@@ -131,7 +131,7 @@ func _process(dt: float) -> void:
 			if bike:      # la cabeza se queda más derecha que la moto y mira hacia dentro de la curva
 				b = b * Basis(Vector3.BACK, bike.lean * (0.42 if mode == COCKPIT else 0.25))
 				look = -bike.lean * 0.20
-				dip = -10.0 if mode == COCKPIT else -3.0
+				dip = bike.gaze() if mode == COCKPIT else -3.0
 				_g.x = 0.0
 			var bb := b * Basis(Vector3.UP, look - _look.x * 1.75 + (PI if back else 0.0)) * Basis(Vector3.RIGHT, deg_to_rad(dip) - _look.y * 0.45)
 			if back: p = Vector3(0, 1.25, 1.0)

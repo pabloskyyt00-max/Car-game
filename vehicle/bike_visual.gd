@@ -97,6 +97,9 @@ func _bike_materials() -> Dictionary:
 	d["Gold"] = _mat(tint.call("gold", Color(0.78, 0.52, 0.14)), 0.24, 1.0)
 	d["Frame"] = _mat(tint.call("frame", Color(0.035, 0.036, 0.038)), 0.42, 0.55)
 	for k in ["Chrome", "Gold", "Frame"]: if lite: Lite.cheapen(d[k])
+	var sm := ShaderMaterial.new()
+	sm.shader = preload("res://shaders/bike_mirror.gdshader")
+	d["Mirror"] = sm
 	d["Exhaust"].albedo_color = tint.call("exhaust", Color(0.46, 0.42, 0.39))
 	return d
 
@@ -209,6 +212,7 @@ var inside := false
 
 ## Los ojos del piloto, respecto a la moto
 func eye() -> Vector3: return rider.eye() if rider and not rider.fallen else body.spec.cam_cockpit
+func gaze() -> float: return rider.gaze() if rider and not rider.fallen else -10.0
 
 
 ## Con la pata puesta: en exposición, aparcada o porque su dueño se ha bajado
