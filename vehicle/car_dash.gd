@@ -88,6 +88,9 @@ func setup(v: CarVisual) -> void:
 	body = v.body
 	var vs: Dictionary = body.spec.vis
 	var d: Array = vs.dash
+	if String(vs.dash_type).begins_with("moto"):
+		_moto(String(vs.dash_type), d)
+		return
 	var classic: bool = vs.dash_type == "classic"
 	var tall := 256 if classic else 208
 	_aspect = tall / 512.0
@@ -123,6 +126,81 @@ func setup(v: CarVisual) -> void:
 		mi.layers = 3
 		add_child(mi)
 		mi.name = "Pantalla%d" % i
+
+## Cuadros de moto: pantalla con la inclinación, un reloj o dos
+func _moto(kind: String, d: Array) -> void:
+	var dials := {"moto": 0, "moto1": 1, "moto2": 2}[kind] as int
+	var r := float(d[5]) / 1.6 * 0.90
+	_aspect = float(d[5]) / float(d[4]) if dials == 0 else (1.0 if dials == 1 else 0.5)
+	vp = SubViewport.new()
+	var tall := roundi(512 * _aspect)
+	vp.size_2d_override = Vector2i(512, tall)
+	vp.size_2d_override_stretch = true
+	vp.transparent_bg = dials > 0
+	_fit()
+	vp.disable_3d = true
+	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	add_child(vp)
+	panel = MotoPanel.new() if dials == 0 else (OneDial.new() if dials == 1 else DialPanel.new())
+	panel.b = body
+	panel.size = Vector2(512, tall)
+	vp.add_child(panel)
+	var gap := float(d[4]) / 1.7 * 0.62
+	for i in maxi(1, dials):
+		var mi := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(float(d[4]) * 0.94, float(d[5]) * 0.94) if dials == 0 else Vector2(r, r) * 2.0
+		mi.mesh = q
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_texture = vp.get_texture()
+		m.albedo_color = Color(0.85, 0.85, 0.85) if dials > 0 else Color(1.25, 1.25, 1.25)
+		if dials > 0:
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+			if dials == 2:
+				m.uv1_scale = Vector3(0.5, 1, 1)
+				m.uv1_offset = Vector3(0.5 * i, 0, 0)
+		q.material = m
+		mi.position = Vector3(float(d[0]) + (gap * (2 * i - 1) if dials == 2 else 0.0), d[1], d[2])
+		mi.rotation.x = deg_to_rad(-float(d[3]))
+		mi.layers = 3
+		add_child(mi)
+
+
+## Pantalla de moto: régimen, marcha, velocidad e inclinación
+class MotoPanel extends DashPanel:
+	func _draw() -> void:
+		if b == null or b.spec == null: return
+		var f := ThemeDB.fallback_font
+		var h := size.y
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.004, 0.006, 0.010))
+		var r := clampf(b.rpm() / b.spec.limiter, 0.0, 1.0)
+		var top := b.spec.redline / b.spec.limiter
+		for i in 32:
+			var t := float(i) / 32
+			var c := Color(0.95, 0.97, 1.0) if t < top - 0.16 else (Color(1.0, 0.65, 0.1) if t < top else Color(1.0, 0.12, 0.08))
+			var k := 0.10 + 0.10 * t
+			draw_rect(Rect2(14 + i * 15.2, h * 0.26 - h * k, 12, h * k), c if t < r else Color(c, 0.13))
+		draw_string(f, Vector2(190, h * 0.84), b.gear_label(), HORIZONTAL_ALIGNMENT_CENTER, 132, int(h * 0.54), Color.WHITE if b.rpm() < b.spec.redline else Color(1, 0.2, 0.1))
+		draw_string(f, Vector2(326, h * 0.66), str(int(absf(b.speed) * 3.6)), HORIZONTAL_ALIGNMENT_CENTER, 176, int(h * 0.30), Color.WHITE)
+		draw_string(f, Vector2(326, h * 0.80), "km/h", HORIZONTAL_ALIGNMENT_CENTER, 176, int(h * 0.09), Color(0.6, 0.7, 0.8))
+		var ln: float = (b.get("visual") as BikeVisual).lean if b.get("visual") is BikeVisual else 0.0
+		var c0 := Vector2(100, h * 0.86)
+		draw_arc(c0, h * 0.40, PI * 1.12, PI * 1.88, 30, Color(0.35, 0.42, 0.5), 4.0, true)
+		var a := -PI * 0.5 + clampf(ln, -1.2, 1.2)
+		draw_line(c0, c0 + Vector2(cos(a), sin(a)) * h * 0.40, Color(0.15, 0.75, 1.0), 7.0, true)
+		draw_string(f, Vector2(20, h * 0.60), "%d°" % int(absf(rad_to_deg(ln))), HORIZONTAL_ALIGNMENT_CENTER, 160, int(h * 0.17), Color(0.85, 0.95, 1.0))
+		draw_string(f, Vector2(326, h * 0.95), lap if lap != "" else ("TC" if b.tc_active else ("ABS" if b.abs_active else "")), HORIZONTAL_ALIGNMENT_CENTER, 176, int(h * 0.12), Color(1, 0.7, 0.1))
+
+
+## Un solo reloj, con la marcha dentro
+class OneDial extends DialPanel:
+	func _draw() -> void:
+		if b == null or b.spec == null: return
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(2, 2))
+		_dial(Vector2(128, 128), ceilf(b.spec.v_max * 1.08 / 20.0) * 20.0, 20.0, 2, absf(b.speed) * 3.6, "km/h", 0.0, 1.0)
+		draw_string(ThemeDB.fallback_font, Vector2(98, 218), b.gear_label(), HORIZONTAL_ALIGNMENT_CENTER, 60, 30, Color(0.92, 0.90, 0.82))
+
 
 ## La textura se dibuja al tamaño que ocupa de verdad en la ventana, para que los números salgan nítidos.
 func _fit() -> void:

@@ -1,0 +1,277 @@
+{
+ "id": "edelhorn_zorn",
+ "kind": "moto",
+ "manufacturer": "Edelhorn",
+ "model": "Zorn 1300",
+ "year": 2023,
+ "category": "Moto naked",
+ "price": 19200,
+ "measured": {
+  "t_0_100": 0,
+  "t_0_200": 0,
+  "v_max": 0,
+  "brake": 0,
+  "lat_g": 0,
+  "lap": 0,
+  "index": 0
+ },
+ "description": "Una superdeportiva a la que le han arrancado el carenado y los modales. Dos pistones como cubos, un manillar ancho y muy mal genio.",
+ "tech": {
+  "engine": "V2 a 75° · 1.3",
+  "aspiration": "Atmosférico",
+  "position": "Entre las piernas",
+  "gearbox": "6 marchas",
+  "drive": "Cadena"
+ },
+ "scene": "res://assets/car/moto/edelhorn_zorn.glb",
+ "sound_bank": "m_v75",
+ "tone": 1.0,
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 272,
+ "curb": 194,
+ "weight_front": 0.46,
+ "cg_height": 0.683,
+ "dimensions": [
+  0.817,
+  1.138,
+  2.12
+ ],
+ "wheelbase_front_z": -0.748,
+ "wheelbase_rear_z": 0.748,
+ "track_half": 0.0,
+ "wheel_radius": 0.325,
+ "radius_front": 0.3,
+ "tyre_front": 0.122,
+ "tyre_rear": 0.198,
+ "wheel_y": 0.325,
+ "wheel_inertia": 0.415,
+ "engine": {
+  "idle": 1300,
+  "redline": 10300,
+  "limiter": 10700,
+  "inertia": 0.0304,
+  "friction_base": 5.6,
+  "friction_rpm": 0.00148,
+  "torque": [
+   [
+    1170,
+    73.1
+   ],
+   [
+    3502,
+    101.5
+   ],
+   [
+    5751,
+    126.0
+   ],
+   [
+    8000,
+    141
+   ],
+   [
+    8800,
+    138.4
+   ],
+   [
+    9600,
+    133.2
+   ],
+   [
+    10300,
+    119.8
+   ],
+   [
+    10950,
+    106.5
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.196,
+   2.485,
+   2.074,
+   1.766,
+   1.521,
+   1.32
+  ],
+  "reverse": 7.67,
+  "final": 3.526,
+  "shift_time": 0.06,
+  "efficiency": 0.93,
+  "clutch_torque": 268.0
+ },
+ "differential": {
+  "preload": 0,
+  "power_lock": 0,
+  "coast_lock": 0
+ },
+ "suspension": {
+  "freq_front": 2.3,
+  "freq_rear": 2.4,
+  "damp_bump": 0.45,
+  "damp_rebound": 0.75,
+  "travel": 0.13,
+  "arb_front": 0,
+  "arb_rear": 0
+ },
+ "brakes": {
+  "torque": 1179.0,
+  "bias": 0.74,
+  "handbrake": 238.0
+ },
+ "aero": {
+  "cda": 0.41,
+  "cla_front": 0,
+  "cla_rear": 0
+ },
+ "tyres": {
+  "compound": "Moto deportiva",
+  "mu_long": 1.26,
+  "mu_lat": 1.26,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.095,
+  "slip_angle_peak_deg": 5.8,
+  "relax_long": 0.13,
+  "relax_lat": 0.217,
+  "temp_opt": 78,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 34,
+  "wheel_turns_deg": 68
+ },
+ "moto": {
+  "lean_max": 55,
+  "lean_rate": 2.7,
+  "turn_min": 3.2,
+  "wheelie_deg": 30
+ },
+ "cameras": {
+  "cockpit": [
+   0.0,
+   1.517,
+   -0.131
+  ],
+  "hood": [
+   0,
+   1.02,
+   -0.73
+  ],
+  "chase_dist": 3.46,
+  "chase_height": 1.62
+ },
+ "visual": {
+  "gen": true,
+  "moto": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.03,
+   0.86,
+   -0.67
+  ],
+  "tail": [
+   0.0,
+   0.945,
+   0.7
+  ],
+  "column": [
+   0,
+   0.42,
+   0.91
+  ],
+  "dash": [
+   0.0,
+   1.025,
+   -0.468,
+   40.0,
+   0.136,
+   0.074
+  ],
+  "dash_type": "moto",
+  "z_front": -1.048,
+  "z_rear": 1.073,
+  "belt": 0.835,
+  "glass_front": -0.45,
+  "glass_rear": 0.45,
+  "open": true,
+  "engine_z": 0.0,
+  "colors": {
+   "caliper": [
+    0.6,
+    0.6,
+    0.58
+   ],
+   "rim": [
+    0.6,
+    0.16,
+    0.0
+   ],
+   "livery": [
+    0.7,
+    0.19,
+    0.0
+   ],
+   "accent": [
+    0.6,
+    0.16,
+    0.0
+   ]
+  },
+  "piv": {
+   "Fork": [
+    0.0,
+    0.9300000000000002,
+    -0.3930403898194138
+   ],
+   "ForkLow": [
+    0.0,
+    0.3,
+    -0.7475
+   ],
+   "Swing": [
+    0.0,
+    0.43,
+    0.17
+   ]
+  },
+  "grip": [
+   0.3285020062354309,
+   1.0370209114533622,
+   -0.2952931893682444
+  ],
+  "peg": [
+   0.245,
+   0.41,
+   0.255
+  ],
+  "seat": [
+   0.835,
+   0.2
+  ],
+  "mir": [
+   0.4195231726236728,
+   1.099742993868063,
+   -0.2777926174283842
+  ],
+  "dash_node": "Fork",
+  "rake": 25.0,
+  "lean": 25.0,
+  "knee": 0.0,
+  "stand": -0.12,
+  "helmet": "integral",
+  "eye_head": [
+   0.0,
+   1.555,
+   -0.047
+  ]
+ },
+ "paint": 7
+}

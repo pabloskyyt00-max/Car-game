@@ -1,0 +1,272 @@
+{
+ "id": "brennard_merlin",
+ "kind": "moto",
+ "manufacturer": "Brennard",
+ "model": "Merlin 900",
+ "year": 2022,
+ "category": "Moto naked",
+ "price": 10900,
+ "measured": {
+  "t_0_100": 0,
+  "t_0_200": 0,
+  "v_max": 0,
+  "brake": 0,
+  "lat_g": 0,
+  "lap": 0,
+  "index": 0
+ },
+ "description": "Tres cilindros con bajos de bicilíndrica y alta de tetracilíndrica. Manillar ancho, poco peso y un gusto por levantar la rueda delantera que hay que vigilar.",
+ "tech": {
+  "engine": "3 cilindros en línea · 0.9",
+  "aspiration": "Atmosférico",
+  "position": "Entre las piernas",
+  "gearbox": "6 marchas",
+  "drive": "Cadena"
+ },
+ "scene": "res://assets/car/moto/brennard_merlin.glb",
+ "sound_bank": "m_i3",
+ "tone": 1.0,
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 270,
+ "curb": 192,
+ "weight_front": 0.452,
+ "cg_height": 0.682,
+ "dimensions": [
+  0.808,
+  1.11,
+  2.048
+ ],
+ "wheelbase_front_z": -0.715,
+ "wheelbase_rear_z": 0.715,
+ "track_half": 0.0,
+ "wheel_radius": 0.318,
+ "radius_front": 0.3,
+ "tyre_front": 0.12,
+ "tyre_rear": 0.18,
+ "wheel_y": 0.318,
+ "wheel_inertia": 0.353,
+ "engine": {
+  "idle": 1200,
+  "redline": 11000,
+  "limiter": 11400,
+  "inertia": 0.0235,
+  "friction_base": 3.7,
+  "friction_rpm": 0.000976,
+  "torque": [
+   [
+    1080,
+    50.9
+   ],
+   [
+    3740,
+    70.7
+   ],
+   [
+    5370,
+    84.5
+   ],
+   [
+    7000,
+    93
+   ],
+   [
+    8500,
+    89.2
+   ],
+   [
+    10000,
+    83.6
+   ],
+   [
+    11000,
+    73.3
+   ],
+   [
+    11650,
+    66.9
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   2.858,
+   2.294,
+   1.959,
+   1.702,
+   1.494,
+   1.32
+  ],
+  "reverse": 6.859,
+  "final": 4.273,
+  "shift_time": 0.08,
+  "efficiency": 0.93,
+  "clutch_torque": 177.0
+ },
+ "differential": {
+  "preload": 0,
+  "power_lock": 0,
+  "coast_lock": 0
+ },
+ "suspension": {
+  "freq_front": 2.1,
+  "freq_rear": 2.2,
+  "damp_bump": 0.45,
+  "damp_rebound": 0.75,
+  "travel": 0.137,
+  "arb_front": 0,
+  "arb_rear": 0
+ },
+ "brakes": {
+  "torque": 1095.0,
+  "bias": 0.74,
+  "handbrake": 232.0
+ },
+ "aero": {
+  "cda": 0.42,
+  "cla_front": 0,
+  "cla_rear": 0
+ },
+ "tyres": {
+  "compound": "Moto deportiva",
+  "mu_long": 1.26,
+  "mu_lat": 1.26,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.095,
+  "slip_angle_peak_deg": 5.8,
+  "relax_long": 0.13,
+  "relax_lat": 0.217,
+  "temp_opt": 78,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 34,
+  "wheel_turns_deg": 68
+ },
+ "moto": {
+  "lean_max": 53,
+  "lean_rate": 2.9,
+  "turn_min": 2.9,
+  "wheelie_deg": 30
+ },
+ "cameras": {
+  "cockpit": [
+   0.0,
+   1.516,
+   -0.122
+  ],
+  "hood": [
+   0,
+   0.96,
+   -0.77
+  ],
+  "chase_dist": 3.39,
+  "chase_height": 1.62
+ },
+ "visual": {
+  "gen": true,
+  "moto": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.0,
+   0.8,
+   -0.71
+  ],
+  "tail": [
+   0.0,
+   0.885,
+   0.71
+  ],
+  "column": [
+   0,
+   0.42,
+   0.91
+  ],
+  "dash": [
+   0.0,
+   1.005,
+   -0.462,
+   38.0,
+   0.128,
+   0.072
+  ],
+  "dash_type": "moto",
+  "z_front": -1.015,
+  "z_rear": 1.033,
+  "belt": 0.83,
+  "glass_front": -0.45,
+  "glass_rear": 0.45,
+  "open": true,
+  "engine_z": 0.0,
+  "colors": {
+   "caliper": [
+    0.5,
+    0.36,
+    0.06
+   ],
+   "rim": [
+    0.025,
+    0.025,
+    0.027
+   ],
+   "livery": [
+    0.6,
+    0.47,
+    0.1
+   ]
+  },
+  "piv": {
+   "Fork": [
+    0.0,
+    0.8999999999999999,
+    -0.3811221138553677
+   ],
+   "ForkLow": [
+    0.0,
+    0.3,
+    -0.715
+   ],
+   "Swing": [
+    0.0,
+    0.43,
+    0.16
+   ]
+  },
+  "grip": [
+   0.3237833436051896,
+   1.009893366895495,
+   -0.28033183574505527
+  ],
+  "peg": [
+   0.24,
+   0.4,
+   0.245
+  ],
+  "seat": [
+   0.83,
+   0.2
+  ],
+  "mir": [
+   0.4144338591729557,
+   1.0715704328680224,
+   -0.26145961510219795
+  ],
+  "dash_node": "Fork",
+  "rake": 24.5,
+  "lean": 24.0,
+  "knee": 0.0,
+  "stand": -0.12,
+  "helmet": "integral",
+  "eye_head": [
+   0.0,
+   1.554,
+   -0.039
+  ]
+ },
+ "paint": 4
+}

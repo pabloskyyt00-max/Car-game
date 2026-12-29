@@ -1,0 +1,267 @@
+{
+ "id": "haneul_jebi",
+ "kind": "moto",
+ "manufacturer": "Haneul",
+ "model": "Jebi 550",
+ "year": 2023,
+ "category": "Scooter",
+ "price": 11800,
+ "measured": {
+  "t_0_100": 0,
+  "t_0_200": 0,
+  "v_max": 0,
+  "brake": 0,
+  "lat_g": 0,
+  "lap": 0,
+  "index": 0
+ },
+ "description": "Megaescúter afilado como un avión de papel. Caben dos cascos bajo el asiento, protege del viento y en ciudad sale de los semáforos por delante de casi todos.",
+ "tech": {
+  "engine": "2 cilindros paralelos · 0.55",
+  "aspiration": "Atmosférico",
+  "position": "Bajo el asiento",
+  "gearbox": "Variador",
+  "drive": "Correa"
+ },
+ "scene": "res://assets/car/moto/haneul_jebi.glb",
+ "sound_bank": "m_p2",
+ "tone": 1.22,
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 292,
+ "curb": 214,
+ "weight_front": 0.441,
+ "cg_height": 0.618,
+ "dimensions": [
+  0.808,
+  1.33,
+  2.145
+ ],
+ "wheelbase_front_z": -0.787,
+ "wheelbase_rear_z": 0.787,
+ "track_half": 0.0,
+ "wheel_radius": 0.275,
+ "radius_front": 0.28,
+ "tyre_front": 0.12,
+ "tyre_rear": 0.16,
+ "wheel_y": 0.275,
+ "wheel_inertia": 0.203,
+ "engine": {
+  "idle": 1300,
+  "redline": 8000,
+  "limiter": 8300,
+  "inertia": 0.0301,
+  "friction_base": 2.2,
+  "friction_rpm": 0.000588,
+  "torque": [
+   [
+    1170,
+    33.9
+   ],
+   [
+    2720,
+    47.0
+   ],
+   [
+    3985,
+    52.6
+   ],
+   [
+    5250,
+    56
+   ],
+   [
+    6375,
+    51.0
+   ],
+   [
+    7500,
+    45.0
+   ],
+   [
+    8000,
+    40.7
+   ],
+   [
+    8550,
+    36.0
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   1.0
+  ],
+  "reverse": 6.0,
+  "final": 4.946,
+  "shift_time": 0.2,
+  "efficiency": 0.93,
+  "clutch_torque": 106.0
+ },
+ "differential": {
+  "preload": 0,
+  "power_lock": 0,
+  "coast_lock": 0
+ },
+ "suspension": {
+  "freq_front": 1.9,
+  "freq_rear": 2.0,
+  "damp_bump": 0.45,
+  "damp_rebound": 0.75,
+  "travel": 0.161,
+  "arb_front": 0,
+  "arb_rear": 0
+ },
+ "brakes": {
+  "torque": 930.0,
+  "bias": 0.62,
+  "handbrake": 217.0
+ },
+ "aero": {
+  "cda": 0.45,
+  "cla_front": 0,
+  "cla_rear": 0
+ },
+ "tyres": {
+  "compound": "Moto calle",
+  "mu_long": 1.12,
+  "mu_lat": 0.99,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.11,
+  "slip_ratio_peak": 0.105,
+  "slip_angle_peak_deg": 6.4,
+  "relax_long": 0.13,
+  "relax_lat": 0.24,
+  "temp_opt": 65,
+  "temp_width": 65,
+  "wear_rate": 0.8
+ },
+ "steering": {
+  "lock_deg": 34,
+  "wheel_turns_deg": 68
+ },
+ "moto": {
+  "lean_max": 45,
+  "lean_rate": 2.1,
+  "turn_min": 2.8,
+  "wheelie_deg": 0
+ },
+ "cameras": {
+  "cockpit": [
+   0.0,
+   1.505,
+   0.011
+  ],
+  "hood": [
+   0,
+   0.93,
+   -0.96
+  ],
+  "chase_dist": 3.48,
+  "chase_height": 1.62
+ },
+ "visual": {
+  "gen": true,
+  "moto": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.12,
+   0.77,
+   -0.9
+  ],
+  "tail": [
+   0.0,
+   0.83,
+   0.99
+  ],
+  "column": [
+   0,
+   0.42,
+   0.91
+  ],
+  "dash": [
+   0.0,
+   1.005,
+   -0.503,
+   40.0,
+   0.196,
+   0.08
+  ],
+  "dash_type": "moto",
+  "z_front": -1.067,
+  "z_rear": 1.077,
+  "belt": 0.795,
+  "glass_front": -0.45,
+  "glass_rear": 0.45,
+  "open": true,
+  "engine_z": 0.0,
+  "colors": {
+   "caliper": [
+    0.06,
+    0.22,
+    0.45
+   ],
+   "rim": [
+    0.05,
+    0.05,
+    0.053
+   ],
+   "livery": [
+    0.05,
+    0.05,
+    0.055
+   ]
+  },
+  "piv": {
+   "Fork": [
+    0.0,
+    0.9,
+    -0.4239126883630306
+   ],
+   "ForkLow": [
+    0.0,
+    0.28,
+    -0.7875
+   ],
+   "Swing": [
+    0.0,
+    0.33,
+    0.28
+   ]
+  },
+  "grip": [
+   0.32396540731085,
+   1.023301810610432,
+   -0.31640953228677715
+  ],
+  "peg": [
+   0.16,
+   0.385,
+   -0.25
+  ],
+  "seat": [
+   0.795,
+   0.28
+  ],
+  "mir": [
+   0.375,
+   1.075,
+   -0.57
+  ],
+  "dash_node": "Body",
+  "rake": 26.0,
+  "lean": 0.0,
+  "knee": 0.22,
+  "stand": -0.12,
+  "helmet": "jet",
+  "eye_head": [
+   0.0,
+   1.54,
+   0.096
+  ]
+ },
+ "paint": 20
+}

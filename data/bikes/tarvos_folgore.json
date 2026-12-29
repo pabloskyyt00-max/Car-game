@@ -1,0 +1,272 @@
+{
+ "id": "tarvos_folgore",
+ "kind": "moto",
+ "manufacturer": "Tarvos",
+ "model": "Folgore V4",
+ "year": 2024,
+ "category": "Moto superdeportiva",
+ "price": 27500,
+ "measured": {
+  "t_0_100": 0,
+  "t_0_200": 0,
+  "v_max": 0,
+  "brake": 0,
+  "lat_g": 0,
+  "lap": 0,
+  "index": 0
+ },
+ "description": "Basculante monobrazo, alerones en el carenado y un V4 que empuja como si la recta fuese cuesta abajo. Bellísima, cara y nada paciente.",
+ "tech": {
+  "engine": "V4 a 90° · 1.1",
+  "aspiration": "Atmosférico",
+  "position": "Entre las piernas",
+  "gearbox": "6 marchas",
+  "drive": "Cadena"
+ },
+ "scene": "res://assets/car/moto/tarvos_folgore.glb",
+ "sound_bank": "m_v4",
+ "tone": 1.0,
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 275,
+ "curb": 197,
+ "weight_front": 0.504,
+ "cg_height": 0.678,
+ "dimensions": [
+  0.714,
+  1.11,
+  2.088
+ ],
+ "wheelbase_front_z": -0.73,
+ "wheelbase_rear_z": 0.73,
+ "track_half": 0.0,
+ "wheel_radius": 0.328,
+ "radius_front": 0.3,
+ "tyre_front": 0.122,
+ "tyre_rear": 0.204,
+ "wheel_y": 0.328,
+ "wheel_inertia": 0.439,
+ "engine": {
+  "idle": 1250,
+  "redline": 14200,
+  "limiter": 14600,
+  "inertia": 0.028,
+  "friction_base": 5.0,
+  "friction_rpm": 0.001302,
+  "torque": [
+   [
+    1125,
+    58.9
+   ],
+   [
+    4828,
+    81.8
+   ],
+   [
+    7414,
+    108.0
+   ],
+   [
+    10000,
+    124
+   ],
+   [
+    11750,
+    119.4
+   ],
+   [
+    13500,
+    112.4
+   ],
+   [
+    14200,
+    103.1
+   ],
+   [
+    14850,
+    89.9
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   2.534,
+   2.105,
+   1.843,
+   1.636,
+   1.465,
+   1.32
+  ],
+  "reverse": 6.082,
+  "final": 4.33,
+  "shift_time": 0.045,
+  "efficiency": 0.93,
+  "clutch_torque": 236.0
+ },
+ "differential": {
+  "preload": 0,
+  "power_lock": 0,
+  "coast_lock": 0
+ },
+ "suspension": {
+  "freq_front": 2.5,
+  "freq_rear": 2.6,
+  "damp_bump": 0.45,
+  "damp_rebound": 0.75,
+  "travel": 0.12,
+  "arb_front": 0,
+  "arb_rear": 0
+ },
+ "brakes": {
+  "torque": 1239.0,
+  "bias": 0.74,
+  "handbrake": 243.0
+ },
+ "aero": {
+  "cda": 0.31,
+  "cla_front": 0.09,
+  "cla_rear": 0.03
+ },
+ "tyres": {
+  "compound": "Moto deportiva",
+  "mu_long": 1.26,
+  "mu_lat": 1.26,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.095,
+  "slip_angle_peak_deg": 5.8,
+  "relax_long": 0.13,
+  "relax_lat": 0.217,
+  "temp_opt": 78,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 34,
+  "wheel_turns_deg": 68
+ },
+ "moto": {
+  "lean_max": 59,
+  "lean_rate": 2.7,
+  "turn_min": 3.6,
+  "wheelie_deg": 30
+ },
+ "cameras": {
+  "cockpit": [
+   0.0,
+   1.408,
+   -0.282
+  ],
+  "hood": [
+   0,
+   1.01,
+   -0.89
+  ],
+  "chase_dist": 3.43,
+  "chase_height": 1.62
+ },
+ "visual": {
+  "gen": true,
+  "moto": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.12,
+   0.85,
+   -0.83
+  ],
+  "tail": [
+   0.0,
+   0.955,
+   0.73
+  ],
+  "column": [
+   0,
+   0.42,
+   0.91
+  ],
+  "dash": [
+   0.0,
+   0.966,
+   -0.513,
+   42.0,
+   0.136,
+   0.072
+  ],
+  "dash_type": "moto",
+  "z_front": -1.03,
+  "z_rear": 1.058,
+  "belt": 0.845,
+  "glass_front": -0.45,
+  "glass_rear": 0.45,
+  "open": true,
+  "engine_z": 0.0,
+  "colors": {
+   "caliper": [
+    0.35,
+    0.01,
+    0.01
+   ],
+   "rim": [
+    0.42,
+    0.29,
+    0.08
+   ],
+   "livery": [
+    0.02,
+    0.02,
+    0.022
+   ]
+  },
+  "piv": {
+   "Fork": [
+    0.0,
+    0.8699999999999999,
+    -0.41601465405630184
+   ],
+   "ForkLow": [
+    0.0,
+    0.3,
+    -0.73
+   ],
+   "Swing": [
+    0.0,
+    0.43,
+    0.16
+   ]
+  },
+  "grip": [
+   0.27676557975004396,
+   0.9106418703429922,
+   -0.3636656396554017
+  ],
+  "peg": [
+   0.24,
+   0.42,
+   0.285
+  ],
+  "seat": [
+   0.845,
+   0.2
+  ],
+  "mir": [
+   0.33,
+   0.985,
+   -0.56
+  ],
+  "dash_node": "Body",
+  "rake": 24.000000000000004,
+  "lean": 45.0,
+  "knee": 0.0,
+  "stand": -0.12,
+  "helmet": "integral",
+  "eye_head": [
+   0.0,
+   1.456,
+   -0.204
+  ]
+ },
+ "paint": 15
+}

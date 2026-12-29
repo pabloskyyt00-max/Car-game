@@ -1,0 +1,272 @@
+{
+ "id": "baiyan_shandian",
+ "kind": "moto",
+ "manufacturer": "Baiyan",
+ "model": "Shandian E",
+ "year": 2024,
+ "category": "Moto eléctrica",
+ "price": 21900,
+ "measured": {
+  "t_0_100": 0,
+  "t_0_200": 0,
+  "v_max": 0,
+  "brake": 0,
+  "lat_g": 0,
+  "lap": 0,
+  "index": 0
+ },
+ "description": "Sin embrague, sin marchas y sin ruido: solo un zumbido y los brazos estirándose. Todo el par está ahí desde parado, así que el puño se trata con respeto.",
+ "tech": {
+  "engine": "Motor eléctrico · 21 kWh",
+  "aspiration": "Eléctrico",
+  "position": "Entre las piernas",
+  "gearbox": "1 marcha directa",
+  "drive": "Correa"
+ },
+ "scene": "res://assets/car/moto/baiyan_shandian.glb",
+ "sound_bank": "electrico_agudo",
+ "tone": 1.0,
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 309,
+ "curb": 231,
+ "weight_front": 0.465,
+ "cg_height": 0.62,
+ "dimensions": [
+  0.787,
+  1.098,
+  2.113
+ ],
+ "wheelbase_front_z": -0.725,
+ "wheelbase_rear_z": 0.725,
+ "track_half": 0.0,
+ "wheel_radius": 0.322,
+ "radius_front": 0.3,
+ "tyre_front": 0.122,
+ "tyre_rear": 0.186,
+ "wheel_y": 0.322,
+ "wheel_inertia": 0.379,
+ "engine": {
+  "idle": 300,
+  "redline": 12000,
+  "limiter": 12400,
+  "inertia": 0.0517,
+  "friction_base": 8.2,
+  "friction_rpm": 0.002152,
+  "torque": [
+   [
+    300,
+    205
+   ],
+   [
+    3083.491158429662,
+    205
+   ],
+   [
+    5139.151930716103,
+    201.925
+   ],
+   [
+    6680.897509930935,
+    157.69230769230768
+   ],
+   [
+    8736.558282217375,
+    120.58823529411767
+   ],
+   [
+    10792.219054503817,
+    94.69047619047619
+   ],
+   [
+    12000,
+    79.01446093476008
+   ],
+   [
+    12600,
+    58.529230322044505
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   1.0
+  ],
+  "reverse": 6.0,
+  "final": 6.793,
+  "shift_time": 0.05,
+  "efficiency": 0.93,
+  "clutch_torque": 390.0
+ },
+ "differential": {
+  "preload": 0,
+  "power_lock": 0,
+  "coast_lock": 0
+ },
+ "suspension": {
+  "freq_front": 2.2,
+  "freq_rear": 2.3,
+  "damp_bump": 0.45,
+  "damp_rebound": 0.75,
+  "travel": 0.128,
+  "arb_front": 0,
+  "arb_rear": 0
+ },
+ "brakes": {
+  "torque": 1269.0,
+  "bias": 0.74,
+  "handbrake": 268.0
+ },
+ "aero": {
+  "cda": 0.41,
+  "cla_front": 0,
+  "cla_rear": 0
+ },
+ "tyres": {
+  "compound": "Moto deportiva",
+  "mu_long": 1.26,
+  "mu_lat": 1.26,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.095,
+  "slip_angle_peak_deg": 5.8,
+  "relax_long": 0.13,
+  "relax_lat": 0.217,
+  "temp_opt": 78,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 34,
+  "wheel_turns_deg": 68
+ },
+ "moto": {
+  "lean_max": 52,
+  "lean_rate": 2.4,
+  "turn_min": 3.0,
+  "wheelie_deg": 30
+ },
+ "cameras": {
+  "cockpit": [
+   0.0,
+   1.487,
+   -0.119
+  ],
+  "hood": [
+   0,
+   0.975,
+   -0.71
+  ],
+  "chase_dist": 3.45,
+  "chase_height": 1.62
+ },
+ "visual": {
+  "gen": true,
+  "moto": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.0,
+   0.815,
+   -0.65
+  ],
+  "tail": [
+   0.0,
+   0.885,
+   0.755
+  ],
+  "column": [
+   0,
+   0.42,
+   0.91
+  ],
+  "dash": [
+   0.0,
+   0.985,
+   -0.437,
+   38.0,
+   0.145,
+   0.067
+  ],
+  "dash_type": "moto",
+  "z_front": -1.025,
+  "z_rear": 1.088,
+  "belt": 0.81,
+  "glass_front": -0.45,
+  "glass_rear": 0.45,
+  "open": true,
+  "engine_z": 0.0,
+  "colors": {
+   "caliper": [
+    0.01,
+    0.3,
+    0.42
+   ],
+   "rim": [
+    0.7,
+    0.7,
+    0.69
+   ],
+   "livery": [
+    0.012,
+    0.013,
+    0.015
+   ],
+   "accent": [
+    0.02,
+    0.22,
+    0.3
+   ]
+  },
+  "piv": {
+   "Fork": [
+    0.0,
+    0.8999999999999999,
+    -0.3911221138553677
+   ],
+   "ForkLow": [
+    0.0,
+    0.3,
+    -0.725
+   ],
+   "Swing": [
+    0.0,
+    0.4,
+    0.18
+   ]
+  },
+  "grip": [
+   0.3132824907965338,
+   0.9971117520593806,
+   -0.29822720497095595
+  ],
+  "peg": [
+   0.235,
+   0.4,
+   0.27
+  ],
+  "seat": [
+   0.81,
+   0.22
+  ],
+  "mir": [
+   0.40459286006459244,
+   1.059818564562027,
+   -0.28212775185588035
+  ],
+  "dash_node": "Fork",
+  "rake": 24.5,
+  "lean": 26.0,
+  "knee": 0.0,
+  "stand": -0.12,
+  "helmet": "integral",
+  "eye_head": [
+   0.0,
+   1.526,
+   -0.036
+  ]
+ },
+ "paint": 5
+}

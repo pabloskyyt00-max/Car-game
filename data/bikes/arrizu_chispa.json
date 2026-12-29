@@ -1,0 +1,272 @@
+{
+ "id": "arrizu_chispa",
+ "kind": "moto",
+ "manufacturer": "Arrizu",
+ "model": "Chispa 690",
+ "year": 2022,
+ "category": "Supermoto",
+ "price": 11600,
+ "measured": {
+  "t_0_100": 0,
+  "t_0_200": 0,
+  "v_max": 0,
+  "brake": 0,
+  "lat_g": 0,
+  "lap": 0,
+  "index": 0
+ },
+ "description": "Una moto de campo con ruedas de calle: altísima, ligera y descarada. En una carretera de curvas cerradas humilla a máquinas con el triple de potencia.",
+ "tech": {
+  "engine": "1 cilindro · 0.69",
+  "aspiration": "Atmosférico",
+  "position": "Entre las piernas",
+  "gearbox": "6 marchas",
+  "drive": "Cadena"
+ },
+ "scene": "res://assets/car/moto/arrizu_chispa.glb",
+ "sound_bank": "m_mono",
+ "tone": 0.84,
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 229,
+ "curb": 151,
+ "weight_front": 0.439,
+ "cg_height": 0.764,
+ "dimensions": [
+  0.839,
+  1.238,
+  2.082
+ ],
+ "wheelbase_front_z": -0.735,
+ "wheelbase_rear_z": 0.735,
+ "track_half": 0.0,
+ "wheel_radius": 0.312,
+ "radius_front": 0.3,
+ "tyre_front": 0.12,
+ "tyre_rear": 0.16,
+ "wheel_y": 0.312,
+ "wheel_inertia": 0.297,
+ "engine": {
+  "idle": 1600,
+  "redline": 9000,
+  "limiter": 9400,
+  "inertia": 0.0207,
+  "friction_base": 3.0,
+  "friction_rpm": 0.000777,
+  "torque": [
+   [
+    1440,
+    42.6
+   ],
+   [
+    3060,
+    59.2
+   ],
+   [
+    4780,
+    68.4
+   ],
+   [
+    6500,
+    74
+   ],
+   [
+    7250,
+    70.6
+   ],
+   [
+    8000,
+    65.8
+   ],
+   [
+    9000,
+    56.5
+   ],
+   [
+    9650,
+    52.7
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.023,
+   2.388,
+   2.016,
+   1.734,
+   1.507,
+   1.32
+  ],
+  "reverse": 7.255,
+  "final": 4.169,
+  "shift_time": 0.08,
+  "efficiency": 0.93,
+  "clutch_torque": 141.0
+ },
+ "differential": {
+  "preload": 0,
+  "power_lock": 0,
+  "coast_lock": 0
+ },
+ "suspension": {
+  "freq_front": 1.7,
+  "freq_rear": 1.8,
+  "damp_bump": 0.45,
+  "damp_rebound": 0.75,
+  "travel": 0.23,
+  "arb_front": 0,
+  "arb_rear": 0
+ },
+ "brakes": {
+  "torque": 897.0,
+  "bias": 0.74,
+  "handbrake": 193.0
+ },
+ "aero": {
+  "cda": 0.44,
+  "cla_front": 0,
+  "cla_rear": 0
+ },
+ "tyres": {
+  "compound": "Moto deportiva",
+  "mu_long": 1.26,
+  "mu_lat": 1.26,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.095,
+  "slip_angle_peak_deg": 5.8,
+  "relax_long": 0.13,
+  "relax_lat": 0.217,
+  "temp_opt": 78,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 34,
+  "wheel_turns_deg": 68
+ },
+ "moto": {
+  "lean_max": 52,
+  "lean_rate": 3.4,
+  "turn_min": 2.4,
+  "wheelie_deg": 38
+ },
+ "cameras": {
+  "cockpit": [
+   0.0,
+   1.628,
+   -0.016
+  ],
+  "hood": [
+   0,
+   1.16,
+   -0.67
+  ],
+  "chase_dist": 3.42,
+  "chase_height": 1.62
+ },
+ "visual": {
+  "gen": true,
+  "moto": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.0,
+   1.0,
+   -0.61
+  ],
+  "tail": [
+   0.0,
+   0.912,
+   0.715
+  ],
+  "column": [
+   0,
+   0.42,
+   0.91
+  ],
+  "dash": [
+   0.0,
+   1.115,
+   -0.457,
+   38.0,
+   0.093,
+   0.054
+  ],
+  "dash_type": "moto",
+  "z_front": -1.035,
+  "z_rear": 1.047,
+  "belt": 0.89,
+  "glass_front": -0.45,
+  "glass_rear": 0.45,
+  "open": true,
+  "engine_z": 0.0,
+  "colors": {
+   "caliper": [
+    0.55,
+    0.55,
+    0.56
+   ],
+   "rim": [
+    0.7,
+    0.25,
+    0.01
+   ],
+   "livery": [
+    0.02,
+    0.02,
+    0.021
+   ]
+  },
+  "piv": {
+   "Fork": [
+    0.0,
+    1.0,
+    -0.32925945830256254
+   ],
+   "ForkLow": [
+    0.0,
+    0.3,
+    -0.735
+   ],
+   "Swing": [
+    0.0,
+    0.43,
+    0.17
+   ]
+  },
+  "grip": [
+   0.33925683459142764,
+   1.1367921806056551,
+   -0.2174020390503338
+  ],
+  "peg": [
+   0.235,
+   0.39,
+   0.19
+  ],
+  "seat": [
+   0.89,
+   0.16
+  ],
+  "mir": [
+   0.42928354457414997,
+   1.1995667703185675,
+   -0.19579482735499876
+  ],
+  "dash_node": "Fork",
+  "rake": 26.2,
+  "lean": 8.0,
+  "knee": 0.0,
+  "stand": -0.12,
+  "helmet": "cross",
+  "eye_head": [
+   0.0,
+   1.657,
+   0.07
+  ]
+ },
+ "paint": 6
+}

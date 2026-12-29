@@ -1,0 +1,272 @@
+{
+ "id": "hoshiro_ikazuchi",
+ "kind": "moto",
+ "manufacturer": "Hoshiro",
+ "model": "Ikazuchi 1000",
+ "year": 2023,
+ "category": "Moto superdeportiva",
+ "price": 19800,
+ "measured": {
+  "t_0_100": 0,
+  "t_0_200": 0,
+  "v_max": 0,
+  "brake": 0,
+  "lat_g": 0,
+  "lap": 0,
+  "index": 0
+ },
+ "description": "Cuatro cilindros que gritan hasta 14.000 vueltas y una parte ciclo de carreras con matrícula. Muy rápida para quien sabe esperar con el gas; implacable con quien no.",
+ "tech": {
+  "engine": "4 cilindros en línea · 1.0",
+  "aspiration": "Atmosférico",
+  "position": "Entre las piernas",
+  "gearbox": "6 marchas",
+  "drive": "Cadena"
+ },
+ "scene": "res://assets/car/moto/hoshiro_ikazuchi.glb",
+ "sound_bank": "m_i4",
+ "tone": 1.0,
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 279,
+ "curb": 201,
+ "weight_front": 0.498,
+ "cg_height": 0.666,
+ "dimensions": [
+  0.703,
+  1.115,
+  2.042
+ ],
+ "wheelbase_front_z": -0.71,
+ "wheelbase_rear_z": 0.71,
+ "track_half": 0.0,
+ "wheel_radius": 0.322,
+ "radius_front": 0.3,
+ "tyre_front": 0.122,
+ "tyre_rear": 0.196,
+ "wheel_y": 0.322,
+ "wheel_inertia": 0.399,
+ "engine": {
+  "idle": 1300,
+  "redline": 14000,
+  "limiter": 14400,
+  "inertia": 0.0264,
+  "friction_base": 4.5,
+  "friction_rpm": 0.001186,
+  "torque": [
+   [
+    1170,
+    48.8
+   ],
+   [
+    4760,
+    67.8
+   ],
+   [
+    7880,
+    95.8
+   ],
+   [
+    11000,
+    113
+   ],
+   [
+    12100,
+    112.7
+   ],
+   [
+    13200,
+    110.1
+   ],
+   [
+    14000,
+    100.2
+   ],
+   [
+    14650,
+    88.1
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   2.515,
+   2.094,
+   1.835,
+   1.632,
+   1.463,
+   1.32
+  ],
+  "reverse": 6.036,
+  "final": 4.277,
+  "shift_time": 0.05,
+  "efficiency": 0.93,
+  "clutch_torque": 215.0
+ },
+ "differential": {
+  "preload": 0,
+  "power_lock": 0,
+  "coast_lock": 0
+ },
+ "suspension": {
+  "freq_front": 2.35,
+  "freq_rear": 2.45,
+  "damp_bump": 0.45,
+  "damp_rebound": 0.75,
+  "travel": 0.125,
+  "arb_front": 0,
+  "arb_rear": 0
+ },
+ "brakes": {
+  "torque": 1199.0,
+  "bias": 0.74,
+  "handbrake": 242.0
+ },
+ "aero": {
+  "cda": 0.3,
+  "cla_front": 0.03,
+  "cla_rear": 0.02
+ },
+ "tyres": {
+  "compound": "Moto deportiva",
+  "mu_long": 1.26,
+  "mu_lat": 1.26,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.1,
+  "slip_ratio_peak": 0.095,
+  "slip_angle_peak_deg": 5.8,
+  "relax_long": 0.13,
+  "relax_lat": 0.217,
+  "temp_opt": 78,
+  "temp_width": 65,
+  "wear_rate": 1.0
+ },
+ "steering": {
+  "lock_deg": 34,
+  "wheel_turns_deg": 68
+ },
+ "moto": {
+  "lean_max": 58,
+  "lean_rate": 2.9,
+  "turn_min": 3.4,
+  "wheelie_deg": 30
+ },
+ "cameras": {
+  "cockpit": [
+   0.0,
+   1.402,
+   -0.276
+  ],
+  "hood": [
+   0,
+   1.02,
+   -0.86
+  ],
+  "chase_dist": 3.39,
+  "chase_height": 1.62
+ },
+ "visual": {
+  "gen": true,
+  "moto": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.11,
+   0.86,
+   -0.8
+  ],
+  "tail": [
+   0.0,
+   0.91,
+   0.77
+  ],
+  "column": [
+   0,
+   0.42,
+   0.91
+  ],
+  "dash": [
+   0.0,
+   0.966,
+   -0.493,
+   42.0,
+   0.128,
+   0.072
+  ],
+  "dash_type": "moto",
+  "z_front": -1.01,
+  "z_rear": 1.032,
+  "belt": 0.832,
+  "glass_front": -0.45,
+  "glass_rear": 0.45,
+  "open": true,
+  "engine_z": 0.0,
+  "colors": {
+   "livery": [
+    0.72,
+    0.73,
+    0.74
+   ],
+   "caliper": [
+    0.55,
+    0.06,
+    0.01
+   ],
+   "rim": [
+    0.03,
+    0.03,
+    0.032
+   ]
+  },
+  "piv": {
+   "Fork": [
+    0.0,
+    0.8600000000000001,
+    -0.40653080929868873
+   ],
+   "ForkLow": [
+    0.0,
+    0.3,
+    -0.71
+   ],
+   "Swing": [
+    0.0,
+    0.42,
+    0.16
+   ]
+  },
+  "grip": [
+   0.27142488320671343,
+   0.900576459831476,
+   -0.3588369621914923
+  ],
+  "peg": [
+   0.235,
+   0.405,
+   0.275
+  ],
+  "seat": [
+   0.832,
+   0.2
+  ],
+  "mir": [
+   0.3,
+   0.985,
+   -0.545
+  ],
+  "dash_node": "Body",
+  "rake": 23.5,
+  "lean": 44.0,
+  "knee": 0.0,
+  "stand": -0.12,
+  "helmet": "integral",
+  "eye_head": [
+   0.0,
+   1.45,
+   -0.198
+  ]
+ },
+ "paint": 12
+}

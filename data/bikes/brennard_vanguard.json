@@ -1,0 +1,270 @@
+{
+ "id": "brennard_vanguard",
+ "kind": "moto",
+ "manufacturer": "Brennard",
+ "model": "Vanguard 650",
+ "year": 1967,
+ "category": "Moto clásica",
+ "price": 16500,
+ "measured": {
+  "t_0_100": 0,
+  "t_0_200": 0,
+  "v_max": 0,
+  "brake": 0,
+  "lat_g": 0,
+  "lap": 0,
+  "index": 0
+ },
+ "description": "Cromados, depósito en gota y tambor delante. Vibra, gotea un poco de aceite y se conduce anticipando las frenadas: así se corría en los sesenta.",
+ "tech": {
+  "engine": "2 cilindros paralelos · 0.65",
+  "aspiration": "Carburadores",
+  "position": "Entre las piernas",
+  "gearbox": "4 marchas",
+  "drive": "Cadena"
+ },
+ "scene": "res://assets/car/moto/brennard_vanguard.glb",
+ "sound_bank": "m_p2",
+ "tone": 1.0,
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 261,
+ "curb": 183,
+ "weight_front": 0.444,
+ "cg_height": 0.653,
+ "dimensions": [
+  0.794,
+  1.213,
+  2.11
+ ],
+ "wheelbase_front_z": -0.7,
+ "wheelbase_rear_z": 0.7,
+ "track_half": 0.0,
+ "wheel_radius": 0.325,
+ "radius_front": 0.335,
+ "tyre_front": 0.095,
+ "tyre_rear": 0.108,
+ "wheel_y": 0.325,
+ "wheel_inertia": 0.226,
+ "engine": {
+  "idle": 950,
+  "redline": 7000,
+  "limiter": 7300,
+  "inertia": 0.0178,
+  "friction_base": 2.2,
+  "friction_rpm": 0.000567,
+  "torque": [
+   [
+    855,
+    28.0
+   ],
+   [
+    2380,
+    38.9
+   ],
+   [
+    3790,
+    48.3
+   ],
+   [
+    5200,
+    54
+   ],
+   [
+    5950,
+    52.2
+   ],
+   [
+    6700,
+    49.3
+   ],
+   [
+    7000,
+    45.5
+   ],
+   [
+    7550,
+    39.4
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.392,
+   2.274,
+   1.705,
+   1.32
+  ],
+  "reverse": 8.141,
+  "final": 3.718,
+  "shift_time": 0.24,
+  "efficiency": 0.93,
+  "clutch_torque": 103.0
+ },
+ "differential": {
+  "preload": 0,
+  "power_lock": 0,
+  "coast_lock": 0
+ },
+ "suspension": {
+  "freq_front": 1.9,
+  "freq_rear": 2.2,
+  "damp_bump": 0.45,
+  "damp_rebound": 0.75,
+  "travel": 0.161,
+  "arb_front": 0,
+  "arb_rear": 0
+ },
+ "brakes": {
+  "torque": 716.0,
+  "bias": 0.74,
+  "handbrake": 229.0
+ },
+ "aero": {
+  "cda": 0.44,
+  "cla_front": 0,
+  "cla_rear": 0
+ },
+ "tyres": {
+  "compound": "Moto calle",
+  "mu_long": 1.12,
+  "mu_lat": 0.923,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.11,
+  "slip_ratio_peak": 0.105,
+  "slip_angle_peak_deg": 6.4,
+  "relax_long": 0.13,
+  "relax_lat": 0.24,
+  "temp_opt": 65,
+  "temp_width": 65,
+  "wear_rate": 0.8
+ },
+ "steering": {
+  "lock_deg": 34,
+  "wheel_turns_deg": 68
+ },
+ "moto": {
+  "lean_max": 43,
+  "lean_rate": 2.1,
+  "turn_min": 2.9,
+  "wheelie_deg": 30
+ },
+ "cameras": {
+  "cockpit": [
+   0.0,
+   1.529,
+   0.005
+  ],
+  "hood": [
+   0,
+   0.96,
+   -0.62
+  ],
+  "chase_dist": 3.45,
+  "chase_height": 1.62
+ },
+ "visual": {
+  "gen": true,
+  "moto": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.0,
+   0.8,
+   -0.56
+  ],
+  "tail": [
+   0.0,
+   0.705,
+   1.0
+  ],
+  "column": [
+   0,
+   0.42,
+   0.91
+  ],
+  "dash": [
+   0.0,
+   0.935,
+   -0.427,
+   38.0,
+   0.145,
+   0.064
+  ],
+  "dash_type": "moto2",
+  "z_front": -1.035,
+  "z_rear": 1.075,
+  "belt": 0.795,
+  "glass_front": -0.45,
+  "glass_rear": 0.45,
+  "open": true,
+  "engine_z": 0.0,
+  "colors": {
+   "caliper": [
+    0.4,
+    0.4,
+    0.4
+   ],
+   "rim": [
+    0.6,
+    0.6,
+    0.61
+   ],
+   "livery": [
+    0.66,
+    0.6,
+    0.46
+   ]
+  },
+  "piv": {
+   "Fork": [
+    0.0,
+    0.86,
+    -0.370771195945535
+   ],
+   "ForkLow": [
+    0.0,
+    0.335,
+    -0.7
+   ],
+   "Swing": [
+    0.0,
+    0.36,
+    0.2
+   ]
+  },
+  "grip": [
+   0.31701686837324594,
+   0.9893894972731245,
+   -0.22896516037334735
+  ],
+  "peg": [
+   0.225,
+   0.315,
+   0.06
+  ],
+  "seat": [
+   0.795,
+   0.2
+  ],
+  "mir": [
+   0.31798933072234825,
+   1.1650197380713627,
+   -0.24630006528310283
+  ],
+  "dash_node": "Fork",
+  "rake": 27.0,
+  "lean": 10.0,
+  "knee": 0.0,
+  "stand": -0.12,
+  "helmet": "jet",
+  "eye_head": [
+   0.0,
+   1.559,
+   0.091
+  ]
+ },
+ "paint": 18
+}

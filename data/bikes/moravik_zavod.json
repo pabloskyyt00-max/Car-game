@@ -1,0 +1,273 @@
+{
+ "id": "moravik_zavod",
+ "kind": "moto",
+ "manufacturer": "Moravik",
+ "model": "Závod 250",
+ "year": 1989,
+ "category": "Moto de carreras",
+ "price": 38000,
+ "measured": {
+  "t_0_100": 0,
+  "t_0_200": 0,
+  "v_max": 0,
+  "brake": 0,
+  "lat_g": 0,
+  "lap": 0,
+  "index": 0
+ },
+ "description": "Dos tiempos de Gran Premio de finales de los ochenta: por debajo de 9.000 vueltas no hay nadie y por encima todo ocurre a la vez. Cien kilos de nervio.",
+ "tech": {
+  "engine": "V2 de dos tiempos · 0.25",
+  "aspiration": "Carburadores",
+  "position": "Entre las piernas",
+  "gearbox": "6 marchas",
+  "drive": "Cadena"
+ },
+ "scene": "res://assets/car/moto/moravik_zavod.glb",
+ "sound_bank": "m_2t",
+ "tone": 1.0,
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 180,
+ "curb": 102,
+ "weight_front": 0.485,
+ "cg_height": 0.709,
+ "dimensions": [
+  0.674,
+  1.07,
+  1.946
+ ],
+ "wheelbase_front_z": -0.67,
+ "wheelbase_rear_z": 0.67,
+ "track_half": 0.0,
+ "wheel_radius": 0.308,
+ "radius_front": 0.298,
+ "tyre_front": 0.115,
+ "tyre_rear": 0.165,
+ "wheel_y": 0.308,
+ "wheel_inertia": 0.294,
+ "engine": {
+  "idle": 2200,
+  "redline": 13000,
+  "limiter": 13400,
+  "inertia": 0.0175,
+  "friction_base": 2.1,
+  "friction_rpm": 0.000546,
+  "torque": [
+   [
+    1980,
+    12.7
+   ],
+   [
+    4420,
+    17.7
+   ],
+   [
+    8110,
+    31.4
+   ],
+   [
+    11800,
+    52
+   ],
+   [
+    12100,
+    52.0
+   ],
+   [
+    12400,
+    51.0
+   ],
+   [
+    13000,
+    46.9
+   ],
+   [
+    13650,
+    40.8
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   2.899,
+   2.318,
+   1.974,
+   1.71,
+   1.497,
+   1.32
+  ],
+  "reverse": 6.958,
+  "final": 4.412,
+  "shift_time": 0.06,
+  "efficiency": 0.93,
+  "clutch_torque": 99.0
+ },
+ "differential": {
+  "preload": 0,
+  "power_lock": 0,
+  "coast_lock": 0
+ },
+ "suspension": {
+  "freq_front": 2.5,
+  "freq_rear": 2.6,
+  "damp_bump": 0.45,
+  "damp_rebound": 0.75,
+  "travel": 0.115,
+  "arb_front": 0,
+  "arb_rear": 0
+ },
+ "brakes": {
+  "torque": 761.0,
+  "bias": 0.74,
+  "handbrake": 150.0
+ },
+ "aero": {
+  "cda": 0.26,
+  "cla_front": 0,
+  "cla_rear": 0
+ },
+ "tyres": {
+  "compound": "Moto slick",
+  "mu_long": 1.52,
+  "mu_lat": 1.56,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.09,
+  "slip_ratio_peak": 0.085,
+  "slip_angle_peak_deg": 5.2,
+  "relax_long": 0.13,
+  "relax_lat": 0.195,
+  "temp_opt": 90,
+  "temp_width": 65,
+  "wear_rate": 1.7
+ },
+ "steering": {
+  "lock_deg": 34,
+  "wheel_turns_deg": 68
+ },
+ "moto": {
+  "lean_max": 60,
+  "lean_rate": 3.6,
+  "turn_min": 3.4,
+  "wheelie_deg": 30
+ },
+ "cameras": {
+  "cockpit": [
+   0.0,
+   1.316,
+   -0.261
+  ],
+  "hood": [
+   0,
+   0.95,
+   -0.9
+  ],
+  "chase_dist": 3.3,
+  "chase_height": 1.62
+ },
+ "visual": {
+  "gen": true,
+  "moto": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.0,
+   0.79,
+   -0.84
+  ],
+  "tail": [
+   0.0,
+   0.88,
+   0.85
+  ],
+  "column": [
+   0,
+   0.42,
+   0.91
+  ],
+  "dash": [
+   0.0,
+   0.907,
+   -0.464,
+   48.0,
+   0.128,
+   0.061
+  ],
+  "dash_type": "moto2",
+  "z_front": -0.968,
+  "z_rear": 0.978,
+  "belt": 0.775,
+  "glass_front": -0.45,
+  "glass_rear": 0.45,
+  "open": true,
+  "engine_z": 0.0,
+  "colors": {
+   "caliper": [
+    0.45,
+    0.36,
+    0.08
+   ],
+   "rim": [
+    0.72,
+    0.72,
+    0.7
+   ],
+   "livery": [
+    0.82,
+    0.82,
+    0.8
+   ],
+   "accent": [
+    0.55,
+    0.02,
+    0.02
+   ]
+  },
+  "piv": {
+   "Fork": [
+    0.0,
+    0.8,
+    -0.40253322067262454
+   ],
+   "ForkLow": [
+    0.0,
+    0.298,
+    -0.67
+   ],
+   "Swing": [
+    0.0,
+    0.4,
+    0.15
+   ]
+  },
+  "grip": [
+   0.25714851718078646,
+   0.8299691906749145,
+   -0.3605213316243599
+  ],
+  "peg": [
+   0.225,
+   0.4,
+   0.305
+  ],
+  "seat": [
+   0.775,
+   0.24
+  ],
+  "mir": null,
+  "dash_node": "Body",
+  "rake": 22.5,
+  "lean": 48.0,
+  "knee": 0.0,
+  "stand": 0.0,
+  "helmet": "integral",
+  "eye_head": [
+   0.0,
+   1.365,
+   -0.184
+  ]
+ },
+ "paint": 12
+}

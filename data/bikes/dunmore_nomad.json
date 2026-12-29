@@ -1,0 +1,272 @@
+{
+ "id": "dunmore_nomad",
+ "kind": "moto",
+ "manufacturer": "Dunmore",
+ "model": "Nomad 1870",
+ "year": 2021,
+ "category": "Moto custom",
+ "price": 22400,
+ "measured": {
+  "t_0_100": 0,
+  "t_0_200": 0,
+  "v_max": 0,
+  "brake": 0,
+  "lat_g": 0,
+  "lap": 0,
+  "index": 0
+ },
+ "description": "Un V2 enorme que late a ritmo de paseo. Larga, baja y pesada: roza las estriberas pronto y te recuerda que has venido a mirar el paisaje.",
+ "tech": {
+  "engine": "V2 a 45° · 1.87",
+  "aspiration": "Atmosférico",
+  "position": "Entre las piernas",
+  "gearbox": "6 marchas",
+  "drive": "Correa"
+ },
+ "scene": "res://assets/car/moto/dunmore_nomad.glb",
+ "sound_bank": "m_v45",
+ "tone": 1.0,
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 396,
+ "curb": 318,
+ "weight_front": 0.448,
+ "cg_height": 0.533,
+ "dimensions": [
+  0.924,
+  1.269,
+  2.412
+ ],
+ "wheelbase_front_z": -0.84,
+ "wheelbase_rear_z": 0.84,
+ "track_half": 0.0,
+ "wheel_radius": 0.325,
+ "radius_front": 0.33,
+ "tyre_front": 0.132,
+ "tyre_rear": 0.184,
+ "wheel_y": 0.325,
+ "wheel_inertia": 0.386,
+ "engine": {
+  "idle": 850,
+  "redline": 5500,
+  "limiter": 5800,
+  "inertia": 0.0829,
+  "friction_base": 6.3,
+  "friction_rpm": 0.001659,
+  "torque": [
+   [
+    765,
+    102.4
+   ],
+   [
+    1870,
+    142.2
+   ],
+   [
+    2435,
+    152.0
+   ],
+   [
+    3000,
+    158
+   ],
+   [
+    3950,
+    147.8
+   ],
+   [
+    4900,
+    134.7
+   ],
+   [
+    5500,
+    115.8
+   ],
+   [
+    6050,
+    107.8
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.058,
+   2.408,
+   2.028,
+   1.741,
+   1.51,
+   1.32
+  ],
+  "reverse": 7.339,
+  "final": 2.825,
+  "shift_time": 0.2,
+  "efficiency": 0.93,
+  "clutch_torque": 300.0
+ },
+ "differential": {
+  "preload": 0,
+  "power_lock": 0,
+  "coast_lock": 0
+ },
+ "suspension": {
+  "freq_front": 1.75,
+  "freq_rear": 1.85,
+  "damp_bump": 0.45,
+  "damp_rebound": 0.75,
+  "travel": 0.184,
+  "arb_front": 0,
+  "arb_rear": 0
+ },
+ "brakes": {
+  "torque": 1263.0,
+  "bias": 0.62,
+  "handbrake": 347.0
+ },
+ "aero": {
+  "cda": 0.56,
+  "cla_front": 0,
+  "cla_rear": 0
+ },
+ "tyres": {
+  "compound": "Moto custom",
+  "mu_long": 1.06,
+  "mu_lat": 0.719,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.13,
+  "slip_ratio_peak": 0.115,
+  "slip_angle_peak_deg": 7.0,
+  "relax_long": 0.13,
+  "relax_lat": 0.262,
+  "temp_opt": 62,
+  "temp_width": 65,
+  "wear_rate": 0.6
+ },
+ "steering": {
+  "lock_deg": 34,
+  "wheel_turns_deg": 68
+ },
+ "moto": {
+  "lean_max": 36,
+  "lean_rate": 1.35,
+  "turn_min": 3.8,
+  "wheelie_deg": 0
+ },
+ "cameras": {
+  "cockpit": [
+   0.0,
+   1.414,
+   0.177
+  ],
+  "hood": [
+   0,
+   0.975,
+   -0.81
+  ],
+  "chase_dist": 3.72,
+  "chase_height": 1.62
+ },
+ "visual": {
+  "gen": true,
+  "moto": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.0,
+   0.815,
+   -0.75
+  ],
+  "tail": [
+   0.0,
+   0.7,
+   1.23
+  ],
+  "column": [
+   0,
+   0.42,
+   0.91
+  ],
+  "dash": [
+   0.0,
+   0.887,
+   -0.325,
+   72.0,
+   0.0,
+   0.077
+  ],
+  "dash_type": "moto1",
+  "z_front": -1.184,
+  "z_rear": 1.228,
+  "belt": 0.665,
+  "glass_front": -0.45,
+  "glass_rear": 0.45,
+  "open": true,
+  "engine_z": 0.0,
+  "colors": {
+   "caliper": [
+    0.45,
+    0.45,
+    0.46
+   ],
+   "rim": [
+    0.55,
+    0.55,
+    0.56
+   ],
+   "livery": [
+    0.62,
+    0.56,
+    0.42
+   ]
+  },
+  "piv": {
+   "Fork": [
+    0.0,
+    0.84,
+    -0.48204283310243207
+   ],
+   "ForkLow": [
+    0.0,
+    0.33,
+    -0.84
+   ],
+   "Swing": [
+    0.0,
+    0.32,
+    0.3
+   ]
+  },
+  "grip": [
+   0.38223202600630274,
+   1.0473562679950295,
+   -0.22683276083618928
+  ],
+  "peg": [
+   0.235,
+   0.285,
+   -0.17
+  ],
+  "seat": [
+   0.665,
+   0.22
+  ],
+  "mir": [
+   0.3953653902995203,
+   1.221113729893874,
+   -0.2649419346441272
+  ],
+  "dash_node": "Body",
+  "rake": 29.999999999999996,
+  "lean": -6.0,
+  "knee": 0.25,
+  "stand": -0.12,
+  "helmet": "jet",
+  "eye_head": [
+   0.0,
+   1.435,
+   0.266
+  ]
+ },
+ "paint": 18
+}

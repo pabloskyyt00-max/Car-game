@@ -1,0 +1,272 @@
+{
+ "id": "kessin_reise",
+ "kind": "moto",
+ "manufacturer": "Kessin",
+ "model": "Reise 1700",
+ "year": 2023,
+ "category": "Moto de turismo",
+ "price": 28900,
+ "measured": {
+  "t_0_100": 0,
+  "t_0_200": 0,
+  "v_max": 0,
+  "brake": 0,
+  "lat_g": 0,
+  "lap": 0,
+  "index": 0
+ },
+ "description": "Seis cilindros, dos maletas, baúl, pantalla y asiento de sofá. Pesa como dos motos normales y aun así, lanzada, traza con una dulzura que nadie espera.",
+ "tech": {
+  "engine": "6 cilindros en línea · 1.65",
+  "aspiration": "Atmosférico",
+  "position": "Entre las piernas",
+  "gearbox": "6 marchas",
+  "drive": "Cardan"
+ },
+ "scene": "res://assets/car/moto/kessin_reise.glb",
+ "sound_bank": "m_i6",
+ "tone": 1.0,
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 421,
+ "curb": 343,
+ "weight_front": 0.474,
+ "cg_height": 0.586,
+ "dimensions": [
+  0.863,
+  1.38,
+  2.285
+ ],
+ "wheelbase_front_z": -0.83,
+ "wheelbase_rear_z": 0.83,
+ "track_half": 0.0,
+ "wheel_radius": 0.325,
+ "radius_front": 0.3,
+ "tyre_front": 0.122,
+ "tyre_rear": 0.19,
+ "wheel_y": 0.325,
+ "wheel_inertia": 0.398,
+ "engine": {
+  "idle": 900,
+  "redline": 8300,
+  "limiter": 8600,
+  "inertia": 0.0361,
+  "friction_base": 7.2,
+  "friction_rpm": 0.00189,
+  "torque": [
+   [
+    810,
+    108.9
+   ],
+   [
+    2822,
+    151.2
+   ],
+   [
+    4036,
+    169.1
+   ],
+   [
+    5250,
+    180
+   ],
+   [
+    6000,
+    175.0
+   ],
+   [
+    6750,
+    166.5
+   ],
+   [
+    8300,
+    130.7
+   ],
+   [
+    8850,
+    133.2
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.133,
+   2.45,
+   2.053,
+   1.754,
+   1.516,
+   1.32
+  ],
+  "reverse": 7.519,
+  "final": 3.381,
+  "shift_time": 0.1,
+  "efficiency": 0.9,
+  "clutch_torque": 342.0
+ },
+ "differential": {
+  "preload": 0,
+  "power_lock": 0,
+  "coast_lock": 0
+ },
+ "suspension": {
+  "freq_front": 1.75,
+  "freq_rear": 1.85,
+  "damp_bump": 0.45,
+  "damp_rebound": 0.75,
+  "travel": 0.184,
+  "arb_front": 0,
+  "arb_rear": 0
+ },
+ "brakes": {
+  "torque": 1611.0,
+  "bias": 0.74,
+  "handbrake": 369.0
+ },
+ "aero": {
+  "cda": 0.5,
+  "cla_front": 0,
+  "cla_rear": 0
+ },
+ "tyres": {
+  "compound": "Moto calle",
+  "mu_long": 1.12,
+  "mu_lat": 0.956,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.11,
+  "slip_ratio_peak": 0.105,
+  "slip_angle_peak_deg": 6.4,
+  "relax_long": 0.13,
+  "relax_lat": 0.24,
+  "temp_opt": 65,
+  "temp_width": 65,
+  "wear_rate": 0.8
+ },
+ "steering": {
+  "lock_deg": 34,
+  "wheel_turns_deg": 68
+ },
+ "moto": {
+  "lean_max": 44,
+  "lean_rate": 1.6,
+  "turn_min": 3.6,
+  "wheelie_deg": 0
+ },
+ "cameras": {
+  "cockpit": [
+   0.0,
+   1.519,
+   0.045
+  ],
+  "hood": [
+   0,
+   1.01,
+   -0.99
+  ],
+  "chase_dist": 3.61,
+  "chase_height": 1.62
+ },
+ "visual": {
+  "gen": true,
+  "moto": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.14,
+   0.85,
+   -0.93
+  ],
+  "tail": [
+   0.0,
+   0.84,
+   0.96
+  ],
+  "column": [
+   0,
+   0.42,
+   0.91
+  ],
+  "dash": [
+   0.0,
+   1.054,
+   -0.587,
+   34.0,
+   0.255,
+   0.096
+  ],
+  "dash_type": "moto",
+  "z_front": -1.13,
+  "z_rear": 1.155,
+  "belt": 0.785,
+  "glass_front": -0.45,
+  "glass_rear": 0.45,
+  "open": true,
+  "engine_z": 0.0,
+  "colors": {
+   "caliper": [
+    0.35,
+    0.35,
+    0.36
+   ],
+   "rim": [
+    0.3,
+    0.3,
+    0.31
+   ],
+   "livery": [
+    0.03,
+    0.03,
+    0.032
+   ]
+  },
+  "piv": {
+   "Fork": [
+    0.0,
+    0.96,
+    -0.41984514387039523
+   ],
+   "ForkLow": [
+    0.0,
+    0.3,
+    -0.83
+   ],
+   "Swing": [
+    0.0,
+    0.41,
+    0.2
+   ]
+  },
+  "grip": [
+   0.3516018853149006,
+   1.0973846847350341,
+   -0.22622736331773713
+  ],
+  "peg": [
+   0.255,
+   0.375,
+   0.165
+  ],
+  "seat": [
+   0.785,
+   0.24
+  ],
+  "mir": [
+   0.415,
+   0.99,
+   -0.578
+  ],
+  "dash_node": "Body",
+  "rake": 27.8,
+  "lean": 10.0,
+  "knee": 0.0,
+  "stand": -0.12,
+  "helmet": "integral",
+  "eye_head": [
+   0.0,
+   1.549,
+   0.131
+  ]
+ },
+ "paint": 22
+}

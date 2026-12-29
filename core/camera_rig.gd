@@ -15,6 +15,7 @@ var _g := Vector3.ZERO
 var _tv := Vector3.ZERO
 var _tv_s := -1e9
 var _shake := 0.0
+var _roll := 0.0
 var _ready_cam := false
 var _fov := 62.0
 var _look := Vector2.ZERO
@@ -96,7 +97,10 @@ func _process(dt: float) -> void:
 	var jit := Vector3(sin(tm * 41.0) + sin(tm * 67.0), sin(tm * 53.0) + sin(tm * 79.0), 0.0) * 0.010 * sh
 	var back := PlayerInput.look_back and mode != TV
 	_look = _look.lerp(PlayerInput.look if mode != TV else Vector2.ZERO, 1.0 - exp(-dt * 9.0))
-	match mode if not high else -1:
+	var bike := car.visual as BikeVisual
+	var view := mode if not high else -1
+	if bike and bike.down and view in [COCKPIT, HOOD]: view = CHASE      # por los suelos se mira desde fuera
+	match view:
 		-1:
 			var fw := -b.z
 			fw.y = 0.0
@@ -121,9 +125,15 @@ func _process(dt: float) -> void:
 			# La cabeza del piloto se desplaza con la inercia.
 			var g := Vector3(clampf(-car.g_lat, -1.6, 1.6) * 0.020, 0.0, clampf(car.g_long, -1.4, 1.4) * 0.022)
 			_g = _g.lerp(g if mode == COCKPIT else g * 0.3, 1.0 - exp(-dt * 7.0))
-			var p := car.spec.cam_cockpit if mode == COCKPIT else car.spec.cam_hood
+			var p := (bike.eye() if bike else car.spec.cam_cockpit) if mode == COCKPIT else car.spec.cam_hood
 			var look := car.steer_state * -0.16 if mode == COCKPIT else 0.0
-			var bb := b * Basis(Vector3.UP, look - _look.x * 1.75 + (PI if back else 0.0)) * Basis(Vector3.RIGHT, deg_to_rad(-3.0 if mode == COCKPIT else -2.0) - _look.y * 0.45)
+			var dip := -3.0 if mode == COCKPIT else -2.0
+			if bike:      # la cabeza se queda más derecha que la moto y mira hacia dentro de la curva
+				b = b * Basis(Vector3.BACK, bike.lean * (0.42 if mode == COCKPIT else 0.25))
+				look = -bike.lean * 0.20
+				dip = -10.0 if mode == COCKPIT else -3.0
+				_g.x = 0.0
+			var bb := b * Basis(Vector3.UP, look - _look.x * 1.75 + (PI if back else 0.0)) * Basis(Vector3.RIGHT, deg_to_rad(dip) - _look.y * 0.45)
 			if back: p = Vector3(0, 1.25, 1.0)
 			cam.global_transform = Transform3D(bb.orthonormalized(), xf * (p + _g + jit))
 			_fov = lerpf(_fov, base + 4.0 + clampf(sp / 90.0, 0.0, 1.0) * 5.0, 0.2)
@@ -133,6 +143,10 @@ func _process(dt: float) -> void:
 			var f := -b.z
 			var dir := f
 			if sp > 4.0 and car.speed > 0.0: dir = (f * 0.62 + v.normalized() * 0.38)
+			var climb := asin(clampf(b.z.y, -1, 1))
+			if bike:      # un caballito no levanta la cámara, y con la moto en el suelo se sigue mirando hacia donde resbala
+				climb = clampf(-v.y / maxf(sp, 8.0), -0.4, 0.4)
+				if bike.down: dir = v if sp > 3.0 else Vector3(-sin(_yaw), 0, -cos(_yaw))
 			var yaw := atan2(-dir.x, -dir.z)
 			if not _ready_cam:
 				_yaw = yaw
@@ -145,9 +159,12 @@ func _process(dt: float) -> void:
 			_g.x = lerpf(_g.x, stretch, 1.0 - exp(-dt * 6.0)) if _g.x > 1.0 else stretch
 			var o := Vector3(sin(yy), 0, cos(yy)) * _g.x
 			var tgt := Vector3(xf.origin.x, _pos.y, xf.origin.z) + Vector3(0, 0.98, 0)
-			var cp := tgt + o + Vector3(0, hgt - 0.98 + sin(asin(clampf(b.z.y, -1, 1))) * _g.x * 0.85, 0)
+			var cp := tgt + o + Vector3(0, hgt - 0.98 + sin(climb) * _g.x * 0.85, 0)
 			cam.global_position = cp + b * jit * 1.6
 			cam.look_at(tgt - o.normalized() * 1.8 + Vector3(0, 0.05, 0), Vector3.UP)
+			if bike:
+				_roll = lerpf(_roll, 0.0 if bike.down else bike.lean * 0.22, 1.0 - exp(-dt * 5.0))
+				cam.rotate_object_local(Vector3.BACK, -_roll)
 			_fov = lerpf(_fov, base + clampf(sp / 85.0, 0.0, 1.0) * 13.0, 1.0 - exp(-dt * 4.0))
 		TV:
 			# Cámaras fijas a pie de pista que se relevan según avanza el coche.

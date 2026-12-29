@@ -12,17 +12,22 @@ var track_lat := 0.0
 
 ## tune: {"compound": nombre, "setup": {reglajes}, "damage": {...}, "wear": [4]} del coche del garaje; vacío = de serie
 static func create(vehicle_id: String, look: Variant, player: bool, dname := "", tune := {}) -> Car:
-	return fill(Car.new(), vehicle_id, look, player, dname, tune)
+	return fill(shell(vehicle_id), vehicle_id, look, player, dname, tune)
+
+
+## Un coche o una moto, según la ficha
+static func shell(id: String) -> Car: return Moto.new() if VehicleSpec.is_bike(id) else Car.new()
 
 
 ## Coche aparcado: el mismo de siempre, pero quieto, sin motor en marcha y sin gastar cálculo
 static func still(vehicle_id: String, look: Variant, dname := "", tune := {}) -> Car:
-	var c := fill(Car.new(), vehicle_id, look, false, dname, tune, false)
+	var c := fill(shell(vehicle_id), vehicle_id, look, false, dname, tune, false)
 	c.freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
 	c.freeze = true
 	c.set_physics_process(false)
 	c.frozen_controls = true
 	c.visual.showroom = true
+	if c.visual is BikeVisual: (c.visual as BikeVisual).parked = true
 	c.visual.set_process(false)
 	c.visual.set_physics_process(false)
 	return c
@@ -30,7 +35,7 @@ static func still(vehicle_id: String, look: Variant, dname := "", tune := {}) ->
 
 ## Ruedas, contacto y luces de un coche aparcado, puestos al día una sola vez
 func pose_still() -> void:
-	if visual.far:
+	if visual.far and not spec.bike:
 		for i in 4: visual.far.pose_wheel(i, wheels[i].anchor.y + wheels[i].compression, -wheels[i].steer, -wheels[i].angle)
 	visual._physics_process(0.0)
 	visual._process(0.0)
@@ -45,7 +50,7 @@ static func fill(c: Car, vehicle_id: String, look: Variant, player: bool, dname:
 	c.apply_condition(tune)
 	c.set_meta("tune", tune)
 	c._build_collider()
-	c.visual = CarVisual.new()
+	c.visual = CarVisual.make(sp)
 	c.add_child(c.visual)
 	c.visual.setup(c, look, player)
 	c.mended.connect(func() -> void: if c.visual.crash: c.visual.crash.clear())
@@ -63,7 +68,7 @@ static func fill(c: Car, vehicle_id: String, look: Variant, player: bool, dname:
 
 ## La física dice dónde y con cuánta fuerza; de ahí sale la abolladura
 func _crumple(dv: float, at: Vector3) -> void:
-	if dv < 0.7 or not CrashVisual.on(): return
+	if dv < 0.7 or spec.bike or not CrashVisual.on(): return
 	if hit_push.y > 0.75 and at.y < 0.45: return      # los bajos no se ven
 	dent(Crash.make(at, hit_push, hit_wide, dv, hit_rub, spec.armour))
 
@@ -83,7 +88,7 @@ func _scrape(at: Vector3, v: float) -> void:
 	var b := Bits.of(self)
 	if b and v > 9.0: b.sparks.call_deferred(global_transform * at, global_basis * hit_push, linear_velocity, clampi(int(v / 9.0), 1, 5))
 	var now := Time.get_ticks_msec() * 0.001
-	if now - _scuff_t < 0.6 or hit_push.y > 0.6 or not CrashVisual.on(): return
+	if spec.bike or now - _scuff_t < 0.6 or hit_push.y > 0.6 or not CrashVisual.on(): return
 	_scuff_t = now
 	var h := Crash.make(at, hit_push, hit_wide, 0.0, v)
 	dent.call_deferred(h)
@@ -115,6 +120,9 @@ func apply_condition(tune: Dictionary) -> void:
 
 ## Dos envolventes convexas (carrocería y habitáculo) con las medidas de cada modelo
 func _build_collider() -> void:
+	if spec.bike:
+		Moto.hull(self)
+		return
 	var d := spec.dimensions
 	var hx := d.x * 0.485
 	var f: float = spec.vis.z_front

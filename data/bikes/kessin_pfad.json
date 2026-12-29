@@ -1,0 +1,272 @@
+{
+ "id": "kessin_pfad",
+ "kind": "moto",
+ "manufacturer": "Kessin",
+ "model": "Pfad B12",
+ "year": 2022,
+ "category": "Moto trail",
+ "price": 18900,
+ "measured": {
+  "t_0_100": 0,
+  "t_0_200": 0,
+  "v_max": 0,
+  "brake": 0,
+  "lat_g": 0,
+  "lap": 0,
+  "index": 0
+ },
+ "description": "Maletas, cardan y dos cilindros asomando a los lados. Cruza medio mapa sin cansarse y, cuando el asfalto se acaba, sigue.",
+ "tech": {
+  "engine": "2 cilindros bóxer · 1.25",
+  "aspiration": "Atmosférico",
+  "position": "Entre las piernas",
+  "gearbox": "6 marchas",
+  "drive": "Cardan"
+ },
+ "scene": "res://assets/car/moto/kessin_pfad.glb",
+ "sound_bank": "m_boxer",
+ "tone": 1.0,
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 327,
+ "curb": 249,
+ "weight_front": 0.467,
+ "cg_height": 0.692,
+ "dimensions": [
+  0.902,
+  1.381,
+  2.185
+ ],
+ "wheelbase_front_z": -0.762,
+ "wheelbase_rear_z": 0.762,
+ "track_half": 0.0,
+ "wheel_radius": 0.33,
+ "radius_front": 0.33,
+ "tyre_front": 0.118,
+ "tyre_rear": 0.168,
+ "wheel_y": 0.33,
+ "wheel_inertia": 0.368,
+ "engine": {
+  "idle": 1050,
+  "redline": 9000,
+  "limiter": 9200,
+  "inertia": 0.0307,
+  "friction_base": 5.7,
+  "friction_rpm": 0.001502,
+  "torque": [
+   [
+    945,
+    82.4
+   ],
+   [
+    3060,
+    114.4
+   ],
+   [
+    4655,
+    132.1
+   ],
+   [
+    6250,
+    143
+   ],
+   [
+    7000,
+    134.5
+   ],
+   [
+    7750,
+    123.3
+   ],
+   [
+    9000,
+    102.4
+   ],
+   [
+    9450,
+    98.6
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.226,
+   2.502,
+   2.084,
+   1.771,
+   1.523,
+   1.32
+  ],
+  "reverse": 7.742,
+  "final": 3.772,
+  "shift_time": 0.1,
+  "efficiency": 0.9,
+  "clutch_torque": 272.0
+ },
+ "differential": {
+  "preload": 0,
+  "power_lock": 0,
+  "coast_lock": 0
+ },
+ "suspension": {
+  "freq_front": 1.75,
+  "freq_rear": 1.8,
+  "damp_bump": 0.45,
+  "damp_rebound": 0.75,
+  "travel": 0.2,
+  "arb_front": 0,
+  "arb_rear": 0
+ },
+ "brakes": {
+  "torque": 1313.0,
+  "bias": 0.74,
+  "handbrake": 291.0
+ },
+ "aero": {
+  "cda": 0.46,
+  "cla_front": 0,
+  "cla_rear": 0
+ },
+ "tyres": {
+  "compound": "Moto mixta",
+  "mu_long": 1.04,
+  "mu_lat": 1.0,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.12,
+  "slip_ratio_peak": 0.121,
+  "slip_angle_peak_deg": 7.4,
+  "relax_long": 0.13,
+  "relax_lat": 0.277,
+  "temp_opt": 62,
+  "temp_width": 65,
+  "wear_rate": 0.8
+ },
+ "steering": {
+  "lock_deg": 34,
+  "wheel_turns_deg": 68
+ },
+ "moto": {
+  "lean_max": 47,
+  "lean_rate": 2.1,
+  "turn_min": 3.2,
+  "wheelie_deg": 30
+ },
+ "cameras": {
+  "cockpit": [
+   0.0,
+   1.608,
+   0.024
+  ],
+  "hood": [
+   0,
+   1.185,
+   -0.68
+  ],
+  "chase_dist": 3.52,
+  "chase_height": 1.62
+ },
+ "visual": {
+  "gen": true,
+  "moto": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.055,
+   1.025,
+   -0.62
+  ],
+  "tail": [
+   0.0,
+   0.855,
+   0.85
+  ],
+  "column": [
+   0,
+   0.42,
+   0.91
+  ],
+  "dash": [
+   0.0,
+   1.098,
+   -0.461,
+   30.0,
+   0.162,
+   0.093
+  ],
+  "dash_type": "moto",
+  "z_front": -1.093,
+  "z_rear": 1.093,
+  "belt": 0.87,
+  "glass_front": -0.45,
+  "glass_rear": 0.45,
+  "open": true,
+  "engine_z": 0.0,
+  "colors": {
+   "caliper": [
+    0.45,
+    0.36,
+    0.1
+   ],
+   "rim": [
+    0.35,
+    0.26,
+    0.07
+   ],
+   "livery": [
+    0.02,
+    0.07,
+    0.25
+   ]
+  },
+  "piv": {
+   "Fork": [
+    0.0,
+    1.02,
+    -0.36938735814650475
+   ],
+   "ForkLow": [
+    0.0,
+    0.33,
+    -0.7625
+   ],
+   "Swing": [
+    0.0,
+    0.44,
+    0.17
+   ]
+  },
+  "grip": [
+   0.37092623799060437,
+   1.1658619002109516,
+   -0.23832906733373255
+  ],
+  "peg": [
+   0.255,
+   0.39,
+   0.175
+  ],
+  "seat": [
+   0.87,
+   0.2
+  ],
+  "mir": [
+   0.37560033083656197,
+   1.3220505800405071,
+   -0.24364639390918783
+  ],
+  "dash_node": "Body",
+  "rake": 25.700000000000003,
+  "lean": 8.0,
+  "knee": 0.0,
+  "stand": -0.12,
+  "helmet": "cross",
+  "eye_head": [
+   0.0,
+   1.637,
+   0.11
+  ]
+ },
+ "paint": 17
+}

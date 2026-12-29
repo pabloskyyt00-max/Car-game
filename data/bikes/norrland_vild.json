@@ -1,0 +1,267 @@
+{
+ "id": "norrland_vild",
+ "kind": "moto",
+ "manufacturer": "Norrland",
+ "model": "Vild 450",
+ "year": 2024,
+ "category": "Moto de campo",
+ "price": 9900,
+ "measured": {
+  "t_0_100": 0,
+  "t_0_200": 0,
+  "v_max": 0,
+  "brake": 0,
+  "lat_g": 0,
+  "lap": 0,
+  "index": 0
+ },
+ "description": "Treinta centímetros de suspensión, tacos y poco más de cien kilos. En tierra vuela; en asfalto las ruedas cantan y pide paciencia.",
+ "tech": {
+  "engine": "1 cilindro · 0.45",
+  "aspiration": "Atmosférico",
+  "position": "Entre las piernas",
+  "gearbox": "5 marchas",
+  "drive": "Cadena"
+ },
+ "scene": "res://assets/car/moto/norrland_vild.glb",
+ "sound_bank": "m_mono",
+ "tone": 1.0,
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 189,
+ "curb": 111,
+ "weight_front": 0.43,
+ "cg_height": 0.838,
+ "dimensions": [
+  0.849,
+  1.259,
+  2.195
+ ],
+ "wheelbase_front_z": -0.74,
+ "wheelbase_rear_z": 0.74,
+ "track_half": 0.0,
+ "wheel_radius": 0.325,
+ "radius_front": 0.345,
+ "tyre_front": 0.09,
+ "tyre_rear": 0.122,
+ "wheel_y": 0.325,
+ "wheel_inertia": 0.256,
+ "engine": {
+  "idle": 1800,
+  "redline": 11200,
+  "limiter": 11600,
+  "inertia": 0.017,
+  "friction_base": 1.9,
+  "friction_rpm": 0.000504,
+  "torque": [
+   [
+    1620,
+    25.6
+   ],
+   [
+    3808,
+    35.5
+   ],
+   [
+    5654,
+    43.3
+   ],
+   [
+    7500,
+    48
+   ],
+   [
+    8500,
+    45.5
+   ],
+   [
+    9500,
+    42.1
+   ],
+   [
+    11200,
+    34.5
+   ],
+   [
+    11850,
+    33.7
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   3.108,
+   2.326,
+   1.888,
+   1.568,
+   1.32
+  ],
+  "reverse": 7.459,
+  "final": 7.122,
+  "shift_time": 0.09,
+  "efficiency": 0.93,
+  "clutch_torque": 91.0
+ },
+ "differential": {
+  "preload": 0,
+  "power_lock": 0,
+  "coast_lock": 0
+ },
+ "suspension": {
+  "freq_front": 1.45,
+  "freq_rear": 1.5,
+  "damp_bump": 0.45,
+  "damp_rebound": 0.75,
+  "travel": 0.3,
+  "arb_front": 0,
+  "arb_rear": 0
+ },
+ "brakes": {
+  "torque": 663.0,
+  "bias": 0.74,
+  "handbrake": 166.0
+ },
+ "aero": {
+  "cda": 0.44,
+  "cla_front": 0,
+  "cla_rear": 0
+ },
+ "tyres": {
+  "compound": "Moto tacos",
+  "mu_long": 0.92,
+  "mu_lat": 0.86,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.13,
+  "slip_ratio_peak": 0.148,
+  "slip_angle_peak_deg": 9.0,
+  "relax_long": 0.13,
+  "relax_lat": 0.338,
+  "temp_opt": 58,
+  "temp_width": 65,
+  "wear_rate": 1.2
+ },
+ "steering": {
+  "lock_deg": 34,
+  "wheel_turns_deg": 68
+ },
+ "moto": {
+  "lean_max": 48,
+  "lean_rate": 3.0,
+  "turn_min": 2.4,
+  "wheelie_deg": 38
+ },
+ "cameras": {
+  "cockpit": [
+   0.0,
+   1.699,
+   0.022
+  ],
+  "hood": [
+   0,
+   1.125,
+   -0.68
+  ],
+  "chase_dist": 3.53,
+  "chase_height": 1.62
+ },
+ "visual": {
+  "gen": true,
+  "moto": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.0,
+   0.965,
+   -0.62
+  ],
+  "tail": [
+   0.0,
+   0.925,
+   0.96
+  ],
+  "column": [
+   0,
+   0.42,
+   0.91
+  ],
+  "dash": [
+   0.0,
+   1.144,
+   -0.467,
+   35.0,
+   0.071,
+   0.038
+  ],
+  "dash_type": "moto",
+  "z_front": -1.117,
+  "z_rear": 1.078,
+  "belt": 0.955,
+  "glass_front": -0.45,
+  "glass_rear": 0.45,
+  "open": true,
+  "engine_z": 0.0,
+  "colors": {
+   "caliper": [
+    0.35,
+    0.35,
+    0.36
+   ],
+   "rim": [
+    0.62,
+    0.4,
+    0.06
+   ],
+   "livery": [
+    0.8,
+    0.8,
+    0.78
+   ]
+  },
+  "piv": {
+   "Fork": [
+    0.0,
+    1.06,
+    -0.3220571290793233
+   ],
+   "ForkLow": [
+    0.0,
+    0.345,
+    -0.74
+   ],
+   "Swing": [
+    0.0,
+    0.42,
+    0.17
+   ]
+  },
+  "grip": [
+   0.3445384519758515,
+   1.211730391604577,
+   -0.20564836656944901
+  ],
+  "peg": [
+   0.225,
+   0.385,
+   0.175
+  ],
+  "seat": [
+   0.955,
+   0.16
+  ],
+  "mir": null,
+  "dash_node": "Fork",
+  "rake": 26.5,
+  "lean": 4.0,
+  "knee": 0.0,
+  "stand": -0.12,
+  "helmet": "cross",
+  "eye_head": [
+   0.0,
+   1.726,
+   0.109
+  ]
+ },
+ "paint": 16
+}

@@ -75,6 +75,9 @@ var _lamp_out := [0, 0, 0, 0]
 var _rim0 := {}            ## llanta de serie: malla y materiales
 
 
+static func make(sp: VehicleSpec) -> CarVisual: return BikeVisual.new() if sp.bike else CarVisual.new()
+
+
 ## Distancia a la que un rival pasa a la versión de dos mallas
 static func far_dist() -> float:
 	return [0.0, 16.0, 30.0, 60.0, 95.0][clampi(int(Settings.data.quality), 0, 4)]

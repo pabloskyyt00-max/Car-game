@@ -27,6 +27,7 @@ var temp := 70.0
 var wear := 0.0           # 0 nuevo, 1 gastado
 var damage := 0.0
 var flat := false         # pinchada
+var camber := 0.0         # empuje lateral por ir tumbada (solo motos), en unidades de deslizamiento
 var abs_cut := 1.0
 var k_spring := 0.0
 var c_bump := 0.0

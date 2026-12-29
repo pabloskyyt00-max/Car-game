@@ -1,0 +1,273 @@
+{
+ "id": "tarvos_gp27",
+ "kind": "moto",
+ "manufacturer": "Tarvos",
+ "model": "GP-27",
+ "year": 2027,
+ "category": "Moto de carreras",
+ "price": 240000,
+ "measured": {
+  "t_0_100": 0,
+  "t_0_200": 0,
+  "v_max": 0,
+  "brake": 0,
+  "lat_g": 0,
+  "lap": 0,
+  "index": 0
+ },
+ "description": "Prototipo puro: carbono, alerones por todas partes, caja sin interrupción y casi dos caballos por kilo. Lo más rápido que hay sobre dos ruedas.",
+ "tech": {
+  "engine": "V4 a 90° · 1.0",
+  "aspiration": "Atmosférico",
+  "position": "Entre las piernas",
+  "gearbox": "6 marchas",
+  "drive": "Cadena"
+ },
+ "scene": "res://assets/car/moto/tarvos_gp27.glb",
+ "sound_bank": "m_v4",
+ "tone": 1.16,
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 236,
+ "curb": 158,
+ "weight_front": 0.5,
+ "cg_height": 0.699,
+ "dimensions": [
+  0.713,
+  1.14,
+  2.074
+ ],
+ "wheelbase_front_z": -0.72,
+ "wheelbase_rear_z": 0.72,
+ "track_half": 0.0,
+ "wheel_radius": 0.334,
+ "radius_front": 0.3,
+ "tyre_front": 0.13,
+ "tyre_rear": 0.21,
+ "wheel_y": 0.334,
+ "wheel_inertia": 0.478,
+ "engine": {
+  "idle": 2500,
+  "redline": 17500,
+  "limiter": 18000,
+  "inertia": 0.0283,
+  "friction_base": 5.0,
+  "friction_rpm": 0.001323,
+  "torque": [
+   [
+    2250,
+    52.6
+   ],
+   [
+    5950,
+    73.1
+   ],
+   [
+    9725,
+    105.9
+   ],
+   [
+    13500,
+    126
+   ],
+   [
+    15250,
+    123.1
+   ],
+   [
+    17000,
+    117.7
+   ],
+   [
+    17500,
+    110.4
+   ],
+   [
+    18250,
+    94.2
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   2.751,
+   2.233,
+   1.921,
+   1.681,
+   1.484,
+   1.32
+  ],
+  "reverse": 6.602,
+  "final": 4.711,
+  "shift_time": 0.02,
+  "efficiency": 0.93,
+  "clutch_torque": 239.0
+ },
+ "differential": {
+  "preload": 0,
+  "power_lock": 0,
+  "coast_lock": 0
+ },
+ "suspension": {
+  "freq_front": 2.8,
+  "freq_rear": 2.9,
+  "damp_bump": 0.45,
+  "damp_rebound": 0.75,
+  "travel": 0.12,
+  "arb_front": 0,
+  "arb_rear": 0
+ },
+ "brakes": {
+  "torque": 1175.0,
+  "bias": 0.74,
+  "handbrake": 213.0
+ },
+ "aero": {
+  "cda": 0.27,
+  "cla_front": 0.22,
+  "cla_rear": 0.1
+ },
+ "tyres": {
+  "compound": "Moto slick",
+  "mu_long": 1.52,
+  "mu_lat": 1.56,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.09,
+  "slip_ratio_peak": 0.085,
+  "slip_angle_peak_deg": 5.2,
+  "relax_long": 0.13,
+  "relax_lat": 0.195,
+  "temp_opt": 90,
+  "temp_width": 65,
+  "wear_rate": 1.7
+ },
+ "steering": {
+  "lock_deg": 34,
+  "wheel_turns_deg": 68
+ },
+ "moto": {
+  "lean_max": 63,
+  "lean_rate": 3.1,
+  "turn_min": 4.2,
+  "wheelie_deg": 30
+ },
+ "cameras": {
+  "cockpit": [
+   0.0,
+   1.376,
+   -0.273
+  ],
+  "hood": [
+   0,
+   0.96,
+   -0.94
+  ],
+  "chase_dist": 3.42,
+  "chase_height": 1.62
+ },
+ "visual": {
+  "gen": true,
+  "moto": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.0,
+   0.8,
+   -0.88
+  ],
+  "tail": [
+   0.0,
+   0.9,
+   0.84
+  ],
+  "column": [
+   0,
+   0.42,
+   0.91
+  ],
+  "dash": [
+   0.0,
+   0.976,
+   -0.508,
+   42.0,
+   0.119,
+   0.064
+  ],
+  "dash_type": "moto",
+  "z_front": -1.02,
+  "z_rear": 1.054,
+  "belt": 0.85,
+  "glass_front": -0.45,
+  "glass_rear": 0.45,
+  "open": true,
+  "engine_z": 0.0,
+  "colors": {
+   "caliper": [
+    0.55,
+    0.42,
+    0.1
+   ],
+   "rim": [
+    0.58,
+    0.02,
+    0.012
+   ],
+   "livery": [
+    0.015,
+    0.015,
+    0.017
+   ],
+   "accent": [
+    0.8,
+    0.8,
+    0.78
+   ]
+  },
+  "piv": {
+   "Fork": [
+    0.0,
+    0.8600000000000001,
+    -0.42254428216533
+   ],
+   "ForkLow": [
+    0.0,
+    0.3,
+    -0.72
+   ],
+   "Swing": [
+    0.0,
+    0.44,
+    0.15
+   ]
+  },
+  "grip": [
+   0.2765814160879301,
+   0.8966958384250318,
+   -0.3753083396091802
+  ],
+  "peg": [
+   0.245,
+   0.44,
+   0.31
+  ],
+  "seat": [
+   0.85,
+   0.24
+  ],
+  "mir": null,
+  "dash_node": "Body",
+  "rake": 23.0,
+  "lean": 50.0,
+  "knee": 0.0,
+  "stand": 0.0,
+  "helmet": "integral",
+  "eye_head": [
+   0.0,
+   1.426,
+   -0.197
+  ]
+ },
+ "paint": 15
+}

@@ -8,6 +8,7 @@ var manufacturer: String
 var model: String
 var year: int
 var category: String
+var stock_paint := 0          ## color con el que viene de fábrica (motos)
 var price: int
 var t_0_100: float         ## medidas en el banco de pruebas (tests/physics_test)
 var v_max: float
@@ -28,6 +29,19 @@ var track_half: float
 var wheel_radius: float
 var wheel_y: float
 var wheel_inertia: float
+
+# Solo en las motos
+var bike := false
+var curb := 0.0            ## lo que pesa sin piloto
+var radius_f := 0.0
+var tyre_wf := 0.12
+var tyre_wr := 0.18
+var lean_max := 0.9        ## inclinación máxima, en radianes
+var lean_rate := 2.5       ## lo deprisa que cambia de lado, rad/s
+var turn_min := 3.0        ## radio de giro más corto, en metros
+var wheelie_at := 0.5      ## a qué ángulo aguanta el caballito
+var no_wheelie := false
+var rev_launch := 0.0      ## 1: sale con el motor alto de vueltas, patinando embrague
 
 var idle_rpm: float
 var redline: float
@@ -127,11 +141,22 @@ const RALLY_TYRES := {
 	"Tierra dura": [1.10, 1.05, 0.12, 8.8, 72, 1.0, 0.95],
 	"Nieve con clavos": [0.84, 0.80, 0.14, 10.0, 50, 1.6, 0.98],
 }
+## Neumáticos de moto, con las mismas columnas que TYRES
+const BIKE_TYRES := {
+	"Moto calle": [1.12, 1.10, 0.11, 6.4, 65, 0.8, 1.04],
+	"Moto deportiva": [1.26, 1.26, 0.10, 5.8, 78, 1.0, 0.94],
+	"Moto slick": [1.52, 1.56, 0.09, 5.2, 90, 1.7, 0.56],
+	"Moto lluvia": [1.10, 1.08, 0.12, 6.4, 50, 1.9, 1.32],
+	"Moto mixta": [1.04, 1.00, 0.12, 7.4, 62, 0.8, 1.05],
+	"Moto tacos": [0.92, 0.86, 0.13, 9.0, 58, 1.2, 1.02],
+	"Moto custom": [1.06, 1.00, 0.13, 7.0, 62, 0.6, 1.0],
+}
 ## Agarre lateral de cada compuesto en lo suelto: tierra seca, barro y nieve
 const LOOSE := {
 	"Económico": [0.66, 0.48, 0.26], "Clásico": [0.64, 0.47, 0.27], "Todoterreno": [0.82, 0.68, 0.40], "Deportivo": [0.63, 0.44, 0.22],
 	"Altas prestaciones": [0.60, 0.41, 0.20], "Semislick": [0.54, 0.34, 0.16], "Slick": [0.44, 0.25, 0.12], "Lluvia": [0.68, 0.54, 0.26], "Invierno": [0.72, 0.60, 0.50], "Drag": [0.46, 0.25, 0.12],
 	"Rally asfalto": [0.60, 0.42, 0.19], "Tierra blanda": [0.93, 0.86, 0.44], "Tierra dura": [0.97, 0.76, 0.38], "Nieve con clavos": [0.76, 0.64, 0.84],
+	"Moto calle": [0.62, 0.45, 0.22], "Moto deportiva": [0.54, 0.36, 0.17], "Moto slick": [0.42, 0.24, 0.12], "Moto lluvia": [0.64, 0.50, 0.24], "Moto mixta": [0.78, 0.62, 0.32], "Moto tacos": [0.98, 0.88, 0.46], "Moto custom": [0.58, 0.42, 0.20],
 }
 ## Mejoras mecánicas: clave, nombre, niveles [nombre, precio fijo, parte del precio del coche], qué hace
 const UPGRADES := [
@@ -185,7 +210,7 @@ static func load_file(path: String) -> VehicleSpec:
 
 
 static func load_id(vehicle_id: String) -> VehicleSpec:
-	return load_file("res://data/vehicles/%s.json" % vehicle_id)
+	return load_file("res://data/%s/%s.json" % ["bikes" if vehicle_id in list_bikes() else "vehicles", vehicle_id])
 
 
 static var _ids := PackedStringArray()
@@ -195,6 +220,28 @@ static var lock := Mutex.new()      ## los rivales se eligen en otro hilo mientr
 const ODD := ["Monoplaza", "Monoplaza clásico", "Clásico de preguerra", "Hot rod", "Camión de raid", "Servicio público"]
 
 
+static var _bikes := PackedStringArray()
+static var _bikes_read := false
+
+
+## Las motos van aparte: casi todo lo que recorre el catálogo (desguace, rally, copas, tráfico) es cosa de coches
+static func list_bikes() -> PackedStringArray:
+	lock.lock()
+	if not _bikes_read:
+		_bikes_read = true
+		for f in DirAccess.get_files_at("res://data/bikes"): if f.ends_with(".json"): _bikes.append(f.get_basename())
+	var l := _bikes
+	lock.unlock()
+	return l
+
+
+## Coches y motos
+static func list_all() -> PackedStringArray: return list_ids() + list_bikes()
+static func exists(vehicle_id: String) -> bool: return vehicle_id in list_ids() or vehicle_id in list_bikes()
+static func is_bike(vehicle_id: String) -> bool: return vehicle_id in list_bikes()
+
+
+## Solo coches
 static func list_ids() -> PackedStringArray:
 	lock.lock()
 	if _ids.is_empty():
@@ -262,25 +309,38 @@ func _apply(d: Dictionary) -> void:
 	cda = d.aero.cda; cla_front = d.aero.cla_front; cla_rear = d.aero.cla_rear
 	var t: Dictionary = d.tyres
 	compound = t.compound; stock_compound = compound
-	wet_factor = TYRES[compound][6]
+	wet_factor = (BIKE_TYRES if BIKE_TYRES.has(compound) else TYRES)[compound][6]
 	_loose = LOOSE[compound]
 	mu_long = t.mu_long; mu_lat = t.mu_lat; grip_front = t.grip_front; grip_rear = t.grip_rear; load_sens = t.load_sens
 	kappa_peak = t.slip_ratio_peak; alpha_peak = tan(deg_to_rad(t.slip_angle_peak_deg))
 	relax_long = t.relax_long; relax_lat = t.relax_lat
 	temp_opt = t.temp_opt; temp_width = t.temp_width; wear_rate = t.wear_rate
 	steer_lock = deg_to_rad(d.steering.lock_deg); wheel_turns = deg_to_rad(d.steering.wheel_turns_deg)
+	bike = str(d.get("kind", "")) == "moto"
+	stock_paint = int(d.get("paint", 0))
+	if bike:
+		curb = d.curb
+		radius_f = d.radius_front; tyre_wf = d.tyre_front; tyre_wr = d.tyre_rear
+		lean_max = deg_to_rad(d.moto.lean_max); lean_rate = d.moto.lean_rate; turn_min = d.moto.turn_min
+		no_wheelie = float(d.moto.wheelie_deg) <= 0.0
+		rev_launch = 0.9
+		wheelie_at = deg_to_rad(d.moto.wheelie_deg)
 	cam_cockpit = _v3(d.cameras.cockpit); cam_hood = _v3(d.cameras.hood)
 	chase_dist = d.cameras.chase_dist; chase_height = d.cameras.chase_height
 
 
 ## Monta otro compuesto. El reparto de anchura entre ejes es del coche y no cambia.
 func fit_compound(c: String) -> void:
-	if not TYRES.has(c) and not RALLY_TYRES.has(c): return
-	var t: Array = TYRES[c] if TYRES.has(c) else RALLY_TYRES[c]
+	var from: Dictionary = BIKE_TYRES if bike else (TYRES if TYRES.has(c) else RALLY_TYRES)
+	if not from.has(c): return
+	var t: Array = from[c]
 	_loose = LOOSE[c]
 	compound = c
 	mu_long = t[0]; mu_lat = t[1]; load_sens = t[2] * load_k; alpha_peak = tan(deg_to_rad(t[3])); kappa_peak = 0.105 * t[3] / 7.2
 	temp_opt = t[4]; wear_rate = t[5]; wet_factor = t[6]
+	if bike:
+		mu_lat = minf(mu_lat, tan(lean_max) * 0.99)      # por mucho que agarre, no tumba más de lo que da la moto
+		kappa_peak = 0.105 * float(t[3]) / 6.4
 
 
 ## Agarre en tierra o nieve respecto al que da este neumático en asfalto seco

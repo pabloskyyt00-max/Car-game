@@ -1,0 +1,272 @@
+{
+ "id": "solenne_mouette",
+ "kind": "moto",
+ "manufacturer": "Solenne",
+ "model": "Mouette 125",
+ "year": 2020,
+ "category": "Scooter",
+ "price": 3400,
+ "measured": {
+  "t_0_100": 0,
+  "t_0_200": 0,
+  "v_max": 0,
+  "brake": 0,
+  "lat_g": 0,
+  "lap": 0,
+  "index": 0
+ },
+ "description": "El escúter de ir a por el pan: chapa redonda, ruedas pequeñas y variador. No corre nada, aparca en cualquier hueco y le cae bien a todo el mundo.",
+ "tech": {
+  "engine": "1 cilindro · 0.125",
+  "aspiration": "Atmosférico",
+  "position": "Bajo el asiento",
+  "gearbox": "Variador",
+  "drive": "Cadena"
+ },
+ "scene": "res://assets/car/moto/solenne_mouette.glb",
+ "sound_bank": "m_scooter",
+ "tone": 1.0,
+ "drivetrain": "RWD",
+ "awd_front_split": 0,
+ "mass": 190,
+ "curb": 112,
+ "weight_front": 0.384,
+ "cg_height": 0.692,
+ "dimensions": [
+  0.727,
+  1.205,
+  1.879
+ ],
+ "wheelbase_front_z": -0.65,
+ "wheelbase_rear_z": 0.65,
+ "track_half": 0.0,
+ "wheel_radius": 0.225,
+ "radius_front": 0.225,
+ "tyre_front": 0.1,
+ "tyre_rear": 0.105,
+ "wheel_y": 0.225,
+ "wheel_inertia": 0.073,
+ "engine": {
+  "idle": 1600,
+  "redline": 9000,
+  "limiter": 9300,
+  "inertia": 0.0237,
+  "friction_base": 0.5,
+  "friction_rpm": 0.00012,
+  "torque": [
+   [
+    1440,
+    6.6
+   ],
+   [
+    3060,
+    9.1
+   ],
+   [
+    4530,
+    10.5
+   ],
+   [
+    6000,
+    11.4
+   ],
+   [
+    7000,
+    11.1
+   ],
+   [
+    8000,
+    10.5
+   ],
+   [
+    9000,
+    9.0
+   ],
+   [
+    9550,
+    8.4
+   ]
+  ],
+  "turbo_share": 0,
+  "turbo_lag": 0
+ },
+ "gearbox": {
+  "ratios": [
+   1.0
+  ],
+  "reverse": 6.0,
+  "final": 7.187,
+  "shift_time": 0.3,
+  "efficiency": 0.93,
+  "clutch_torque": 22.0
+ },
+ "differential": {
+  "preload": 0,
+  "power_lock": 0,
+  "coast_lock": 0
+ },
+ "suspension": {
+  "freq_front": 2.1,
+  "freq_rear": 2.3,
+  "damp_bump": 0.45,
+  "damp_rebound": 0.75,
+  "travel": 0.137,
+  "arb_front": 0,
+  "arb_rear": 0
+ },
+ "brakes": {
+  "torque": 419.0,
+  "bias": 0.62,
+  "handbrake": 115.0
+ },
+ "aero": {
+  "cda": 0.44,
+  "cla_front": 0,
+  "cla_rear": 0
+ },
+ "tyres": {
+  "compound": "Moto calle",
+  "mu_long": 1.12,
+  "mu_lat": 0.831,
+  "grip_front": 1,
+  "grip_rear": 1,
+  "load_sens": 0.11,
+  "slip_ratio_peak": 0.105,
+  "slip_angle_peak_deg": 6.4,
+  "relax_long": 0.13,
+  "relax_lat": 0.24,
+  "temp_opt": 65,
+  "temp_width": 65,
+  "wear_rate": 0.8
+ },
+ "steering": {
+  "lock_deg": 34,
+  "wheel_turns_deg": 68
+ },
+ "moto": {
+  "lean_max": 40,
+  "lean_rate": 2.5,
+  "turn_min": 2.0,
+  "wheelie_deg": 0
+ },
+ "cameras": {
+  "cockpit": [
+   0.0,
+   1.521,
+   0.121
+  ],
+  "hood": [
+   0,
+   1.184,
+   -0.492
+  ],
+  "chase_dist": 3.24,
+  "chase_height": 1.62
+ },
+ "visual": {
+  "gen": true,
+  "moto": true,
+  "hub_scale": 1,
+  "lamp": [
+   0.0,
+   1.024,
+   -0.432
+  ],
+  "tail": [
+   0.0,
+   0.64,
+   0.885
+  ],
+  "column": [
+   0,
+   0.42,
+   0.91
+  ],
+  "dash": [
+   0.0,
+   1.11,
+   -0.227,
+   60.0,
+   0.0,
+   0.064
+  ],
+  "dash_type": "moto1",
+  "z_front": -0.93,
+  "z_rear": 0.949,
+  "belt": 0.775,
+  "glass_front": -0.45,
+  "glass_rear": 0.45,
+  "open": true,
+  "engine_z": 0.0,
+  "colors": {
+   "caliper": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "rim": [
+    0.55,
+    0.55,
+    0.56
+   ],
+   "accent": [
+    0.24,
+    0.1,
+    0.035
+   ],
+   "livery": [
+    0.76,
+    0.72,
+    0.62
+   ]
+  },
+  "piv": {
+   "Fork": [
+    0.0,
+    0.86,
+    -0.2861844668121326
+   ],
+   "ForkLow": [
+    0.0,
+    0.225,
+    -0.65
+   ],
+   "Swing": [
+    0.0,
+    0.27,
+    0.28
+   ]
+  },
+  "grip": [
+   0.28347703188120593,
+   0.988401899629144,
+   -0.18751977713945917
+  ],
+  "peg": [
+   0.115,
+   0.3,
+   -0.27
+  ],
+  "seat": [
+   0.775,
+   0.24
+  ],
+  "mir": [
+   0.28023540316835593,
+   1.1566245312925094,
+   -0.19333996894143476
+  ],
+  "dash_node": "Fork",
+  "rake": 25.5,
+  "lean": 2.0,
+  "knee": 0.12,
+  "stand": -0.12,
+  "helmet": "jet",
+  "eye_head": [
+   0.0,
+   1.548,
+   0.209
+  ]
+ },
+ "paint": 19
+}

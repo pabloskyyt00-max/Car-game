@@ -243,42 +243,7 @@ func _physics_process(dt: float) -> void:
 	_update_gears(dt, thr)
 
 	# --- Suspensión y contacto -------------------------------------------------
-	var space := get_world_3d().direct_space_state
-	var r := spec.wheel_radius
-	var ray_len := r + 0.03
-	on_track_wheels = 0
-	_bump_phase += absf(speed) * dt
-	for w in wheels:
-		var a := xf * w.anchor
-		_query.from = a + up * 0.15
-		_query.to = a - up * ray_len
-		var hit := space.intersect_ray(_query)
-		w.comp_prev = w.compression
-		if hit.is_empty():
-			w.contact = false
-			w.compression = maxf(0.0, w.compression - 3.0 * dt)
-			w.load_n = 0.0
-			continue
-		var n: Vector3 = hit.normal
-		if n.dot(up) < 0.3:
-			w.contact = false
-			w.load_n = 0.0
-			continue
-		w.contact = true
-		w.normal = n
-		w.point = hit.position
-		w.surface = _surface_of(hit.collider)
-		if w.surface != Surfaces.GRASS and w.surface != Surfaces.GRAVEL: on_track_wheels += 1
-		var rough: float = Surfaces.ROUGH[w.surface]
-		var ph := _bump_phase * 2.1 + w.idx * 1.7 + (0.0 if w.front else 2.8 * 2.1)
-		var bump := rough * (sin(ph) + 0.6 * sin(ph * 2.37 + w.side) + 0.4 * sin(ph * 5.1))
-		var comp := r + bump - (a - w.point).dot(up) - (0.045 if w.flat else 0.0)
-		if comp <= 0.0:
-			w.contact = false
-			w.compression = 0.0
-			w.load_n = 0.0
-			continue
-		w.compression = minf(comp, spec.travel + 0.05)
+	_contacts(dt, xf, up)
 
 	if rough: _landing(dt, vel)
 	_apply_suspension(dt, up, b)
@@ -329,6 +294,46 @@ func _physics_process(dt: float) -> void:
 		_heat_and_wear(w, dt)
 
 	_apply_aero(xf, vel, fwd, up)
+
+
+## Dónde pisa cada rueda y cuánto va comprimida la suspensión
+func _contacts(dt: float, xf: Transform3D, up: Vector3) -> void:
+	var space := get_world_3d().direct_space_state
+	var r := spec.wheel_radius
+	var ray_len := r + 0.03
+	on_track_wheels = 0
+	_bump_phase += absf(speed) * dt
+	for w in wheels:
+		var a := xf * w.anchor
+		_query.from = a + up * 0.15
+		_query.to = a - up * ray_len
+		var hit := space.intersect_ray(_query)
+		w.comp_prev = w.compression
+		if hit.is_empty():
+			w.contact = false
+			w.compression = maxf(0.0, w.compression - 3.0 * dt)
+			w.load_n = 0.0
+			continue
+		var n: Vector3 = hit.normal
+		if n.dot(up) < 0.3:
+			w.contact = false
+			w.load_n = 0.0
+			continue
+		w.contact = true
+		w.normal = n
+		w.point = hit.position
+		w.surface = _surface_of(hit.collider)
+		if w.surface != Surfaces.GRASS and w.surface != Surfaces.GRAVEL: on_track_wheels += 1
+		var rough: float = Surfaces.ROUGH[w.surface]
+		var ph := _bump_phase * 2.1 + w.idx * 1.7 + (0.0 if w.front else 2.8 * 2.1)
+		var bump := rough * (sin(ph) + 0.6 * sin(ph * 2.37 + w.side) + 0.4 * sin(ph * 5.1))
+		var comp := r + bump - (a - w.point).dot(up) - (0.045 if w.flat else 0.0)
+		if comp <= 0.0:
+			w.contact = false
+			w.compression = 0.0
+			w.load_n = 0.0
+			continue
+		w.compression = minf(comp, spec.travel + 0.05)
 
 
 ## Caer de un salto castiga suspensión, llantas y bajos según la velocidad de caída contra el suelo
@@ -385,7 +390,7 @@ func _tyre(w: WheelState, h: float) -> void:
 	w.kappa = clampf((w.kappa + h * vs / rx) / (1.0 + h * avx / rx), -2.5, 2.5)
 	w.alpha = clampf((w.alpha + h * w.vy / ry) / (1.0 + h * avx / ry), -2.0, 2.0)
 	var kn := w.kappa / w.kp
-	var an := w.alpha / w.ap
+	var an := w.alpha / w.ap + w.camber
 	var rho := sqrt(kn * kn + an * an)
 	w.slip = rho
 	if rho < 1e-5:
@@ -428,7 +433,7 @@ func _simulate_drivetrain(dt: float, thr: float, brk: float, hb: float) -> void:
 			if (w.front and share_f > 0.0) or (not w.front and share_r > 0.0):
 				if w.contact:
 					var kn := maxf(0.0, w.kappa * signf(ratio) / w.kp)
-					var an := w.alpha / w.ap
+					var an := w.alpha / w.ap + w.camber
 					if kn > 0.15: worst = maxf(worst, sqrt(kn * kn + 0.65 * an * an))
 		var lim := lerpf(2.6, 1.05, tc_level) + 2.2 / (1.0 + absf(speed) * 0.35)  # en la salida se admite más deslizamiento
 		# Con el control de estabilidad puesto se queda antes del máximo agarre al ganar velocidad: a la trasera le sobra sujeción lateral
@@ -502,7 +507,7 @@ func _simulate_drivetrain(dt: float, thr: float, brk: float, hb: float) -> void:
 		elif tc_level > 0.0 and over > 1.2: want *= clampf(1.0 - (over - 1.2) * 0.5 * tc_level, 0.35, 1.0)
 		var hold := lerpf(idle_om * 1.3, spec.redline * TAU / 60.0 * 0.5, thr)
 		# No calar el motor; con turbo, además, dejarlo subir de vueltas antes de soltar el embrague.
-		var tk := minf(1.0, spec.turbo_share * 1.7) * thr
+		var tk := maxf(minf(1.0, spec.turbo_share * 1.7), spec.rev_launch) * thr
 		var room := clampf((engine_omega - lerpf(idle_om * 0.9, hold * 0.62, tk)) / lerpf(idle_om * 0.35, hold * 0.35, tk), 0.0, 1.0)
 		clutch = move_toward(clutch, clampf(want * room / spec.clutch_torque, 0.0, 1.0), dt * 9.0)
 		tcl = spec.clutch_torque * clutch
@@ -567,7 +572,7 @@ func _simulate_drivetrain(dt: float, thr: float, brk: float, hb: float) -> void:
 				if abs_on and absf(w.vx) > 2.5 and w.contact:
 					var rel_s := -w.kappa * signf(w.vx) / w.kp
 					# Reparto en curva (EBD): si el neumático ya trabaja de lado, admite menos frenada, sobre todo detrás.
-					var side_use := clampf(absf(w.alpha) / w.ap, 0.0, 1.0)
+					var side_use := clampf(absf(w.alpha / w.ap + w.camber), 0.0, 1.0)
 					var lim_s := 1.05 * sqrt(maxf(0.02 if not w.front else 0.12, 1.0 - side_use * side_use * (0.96 if not w.front else 0.75)))
 					if rel_s > lim_s:
 						w.abs_cut = maxf(0.12, w.abs_cut - h * 26.0)
