@@ -1,6 +1,6 @@
 extends Node
 ## Desguace y taller sin gráficos: todos los coches se rompen, se desmontan enteros, se arreglan y pasan la ITV; y las cuentas salen.
-## Uso: -- [parte 0-3]  (reparte los 44 coches para probar en paralelo)
+## Uso: -- [parte] [de cuántas]  (reparte los coches para probar en paralelo; con 38 partes, cuatro coches en cada una)
 var bad := 0
 
 
@@ -15,7 +15,7 @@ func _ready() -> void:
 	var part := int(a[0]) if a.size() else 0
 	SaveGame.data = SaveGame._defaults()
 	if part == 0: _yard()
-	_cars(part)
+	_cars(part, int(a[1]) if a.size() > 1 else 38)
 	print("PARTE %d: %s" % [part, "CORRECTA" if bad == 0 else "%d FALLOS" % bad])
 	get_tree().quit(bad)
 
@@ -82,13 +82,13 @@ func body(p: Dictionary) -> void:
 		ok(Scrap.zone_state(p, z).ok, "zona %d acabada" % z)
 
 
-func _cars(part: int) -> void:
+func _cars(part: int, of: int) -> void:
 	var ids := VehicleSpec.list_ids()
 	var st := Scrap.STORIES.keys()
 	var rel := {}
 	var n := 0
 	var t0 := Time.get_ticks_msec()
-	for i in range(part, ids.size(), 4):
+	for i in range(part, ids.size(), of):
 		var id: String = ids[i]
 		var defs := CarParts.of(id)
 		ok(defs.size() > 60, "%s tiene %d piezas" % [id, defs.size()])

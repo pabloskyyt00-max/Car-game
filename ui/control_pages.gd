@@ -17,7 +17,8 @@ func connected() -> String:
 
 
 static func key_name(k: int) -> String:
-	var q := DisplayServer.keyboard_get_keycode_from_physical(k as Key) if DisplayServer.get_name() != "headless" else k
+	# solo Windows, Linux y macOS saben qué letra hay en cada sitio del teclado; en los demás vale la del teclado estándar
+	var q := DisplayServer.keyboard_get_keycode_from_physical(k as Key) if DisplayServer.get_name() in ["Windows", "X11", "Wayland", "macOS"] else k
 	var s := OS.get_keycode_string(q if q != 0 else k)
 	return KEYS_ES.get(s, s)
 

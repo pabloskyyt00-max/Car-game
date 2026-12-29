@@ -355,6 +355,9 @@ func _pose() -> void:
 
 
 func _process(dt: float) -> void:
+	if bare:      # sin capó no hay nada que mover
+		set_process(false)
+		return
 	open = move_toward(open, target, dt * 1.5)
 	_pose()
 	if open != target: return

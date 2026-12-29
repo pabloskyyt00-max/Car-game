@@ -357,7 +357,7 @@ func _mundo(o: Dictionary) -> void:
 	g.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(g)
 	var c: Dictionary = Roam.default_roam()
-	c.merge({"seed": 4, "traffic": 1.0, "police": 0}, true)
+	c.merge({"seed": 4, "traffic": 1.0, "police": 0, "look": Look.of({})}, true)      # sin los golpes que traiga la partida
 	await g.build(c)
 	var p := g.player
 	ok(p.visual.crash != null and p.visual.crash.sheets.size() > 0, "la chapa se va leyendo al cargar")

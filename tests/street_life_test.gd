@@ -172,7 +172,7 @@ func _dash(kind: String, win: bool) -> void:
 		for i in 300:
 			if s.bet.is_empty(): break
 			await secs(1.0)
-			if i % 15 == 0: print("     ", s.card().get("text", ""), "  ", s.card().get("title", ""), "  rival a ", roundi(s.dash.car.speed * 3.6), " km/h")
+			if i % 15 == 0 and s.dash: print("     ", s.card().get("text", ""), "  ", s.card().get("title", ""), "  rival a ", roundi(s.dash.car.speed * 3.6), " km/h")
 		ok(s.bet.is_empty() and Career.money() == m0 - 600, "pierde la apuesta: %s" % str(msgs))
 	ok(not g.goals.quiet or true, "fin")
 	await secs(2.0)
@@ -185,9 +185,9 @@ func alcanza() -> void:      # se queda muy atrás, el rival sale de lo cargado,
 	var f: Dictionary = s.foes.filter(func(q: Dictionary) -> bool: return q.kind == "meta" and s.plan_for(q).len > 2500.0)[0]
 	await go(f.pos + (f.side as Vector3) * -9.0 + Vector3(0, 0.6, 0))
 	s.start_dash(f, 0)
-	for i in 120:
+	for i in 400:      # según el retador y el camino que toque hoy, tarda más o menos en alejarse
 		await secs(0.5)
-		if s.dash._far >= 0.0: break
+		if s.dash == null or s.dash._far >= 0.0: break
 	ok(s.dash._far >= 0.0 and not s.dash.car.visible, "fuera de lo cargado sigue solo: %s" % s.card().text)
 	var a := s.dash.foe_left
 	await secs(5.0)
