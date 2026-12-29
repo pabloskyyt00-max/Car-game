@@ -169,6 +169,11 @@ func _self_test() -> void:
 		else:
 			Cups.enter(id, 1)
 			cfg = Cups.config(id)
+			if Cups.loan(Cups.by_id(id)) == "" and not Cups.fits(Cups.by_id(id), VehicleSpec.peek(cfg.vehicle)):      # la partida de prueba no tiene con qué correrla
+				for v in VehicleSpec.list_all(): if Cups.fits(Cups.by_id(id), VehicleSpec.peek(v)):
+					_test_ride(cfg, v)
+					break
+	for arg in OS.get_cmdline_user_args(): if arg.begins_with("coche="): _test_ride(cfg, arg.get_slice("=", 1))
 	await start(cfg)
 	if game == null:
 		print("AUTOPRUEBA sin partida: ha vuelto al menú")
@@ -179,8 +184,13 @@ func _self_test() -> void:
 		if arg.begins_with("segundos="): secs = float(arg.get_slice("=", 1))
 	while game.session.clock < secs: await get_tree().process_frame
 	var ok := game.player.track_s > 0.0 and game.player.speed > 5.0 and game.cars.size() == int(cfg.rivals) + 1
-	print("AUTOPRUEBA %s · %s · %s · %.0f km/h · %d FPS" % ["CORRECTA" if ok else "FALLIDA", OS.get_name(), RenderingServer.get_video_adapter_name(), game.player.speed * 3.6, Engine.get_frames_per_second()])
+	print("AUTOPRUEBA %s · %s · %s · %s · %.0f km/h · %d FPS" % ["CORRECTA" if ok else "FALLIDA", OS.get_name(), game.player.spec.display_name(), RenderingServer.get_video_adapter_name(), game.player.speed * 3.6, Engine.get_frames_per_second()])
 	get_tree().quit(0 if ok else 1)
+
+
+## Con qué se corre la prueba, prestado y con su pintura de serie
+func _test_ride(cfg: Dictionary, id: String) -> void:
+	if VehicleSpec.exists(id): cfg.merge({"vehicle": id, "look": Look.of({"paint": VehicleSpec.peek(id).default_paint}), "uid": 0, "trial": true}, true)
 
 
 ## Corre un trozo, lo vuelve a ver comparándolo con lo que pasó, lo guarda, lo abre y lo borra
@@ -475,6 +485,7 @@ func _self_test_world() -> void:
 		if arg.begins_with("inicio="): cfg.start = int(arg.get_slice("=", 1))
 		if arg.begins_with("semilla="): cfg.seed = int(arg.get_slice("=", 1))
 		if arg == "policia": cfg.police = 2
+		if arg.begins_with("coche="): _test_ride(cfg, arg.get_slice("=", 1))
 		if arg.begins_with("ilegal="):
 			if Career.garage().size() > 0:      # apuesta dinero de verdad: solo con una partida sin estrenar
 				print("AUTOPRUEBA ILEGAL: hace falta una partida vacía")
