@@ -584,8 +584,12 @@ static func achievements() -> Array:
 	var dr := Drag.data()
 	var bz := Business.data()
 	var brands := {}
+	var bikes := {}
 	var top := 0
 	for c in garage():
+		if is_bike(c):
+			bikes[c.id] = true
+			continue
 		var sp := Engines.base_of(c)
 		brands[sp.manufacturer] = true
 		top = maxi(top, CLASSES.find(VehicleSpec.class_of(sp.index)))
@@ -626,6 +630,10 @@ static func achievements() -> Array:
 		["calle", "Dueño de la calle", "Gana una carrera urbana", 1, 4000, st.get("street_wins", 0)],
 		["calles", "Rey de Aldamar", "Gana todas las carreras urbanas", StreetData.index().size(), 60000, Goals.races_won(1)],
 		["leyenda", "Leyenda urbana", "Gana todas las carreras urbanas en el nivel Leyendas", StreetData.index().size(), 200000, Goals.races_won(3)],
+		["dos_ruedas", "Dos ruedas", "Ten una moto en el garaje", 1, 2000, bikes.size()],
+		["moto_garaje", "Olor a cuero", "Ten a la vez 6 motos distintas", 6, 30000, bikes.size()],
+		["caballito", "Mirando al cielo", "Haz un caballito de 100 metros", 100, 6000, int(st.get("wheelie", 0.0))],
+		["caballito_300", "Se le olvidó bajarla", "Haz un caballito de 300 metros", 300, 40000, int(st.get("wheelie", 0.0))],
 		["trasplante", "Trasplante", "Cambia el motor de un coche", 1, 2500, st.get("swaps", 0)],
 		["cirujano", "Cirujano de motores", "Haz 10 cambios de motor", 10, 25000, st.get("swaps", 0)],
 		["corazon", "Corazón demasiado grande", "Monta un motor con 300 CV más que el de serie", 300, 20000, st.get("swap_cv", 0)],

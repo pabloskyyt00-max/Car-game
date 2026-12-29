@@ -83,7 +83,7 @@ func build(c: Dictionary) -> void:
 	fx = TyreEffects.new()
 	if atmo.season == Season.WINTER: fx.dust = Color(0.80, 0.84, 0.90)
 	add_child(fx)
-	loading.emit("Sacando el coche", 0.88)
+	loading.emit("Sacando la moto" if VehicleSpec.is_bike(cfg.vehicle) else "Sacando el coche", 0.88)
 	await get_tree().process_frame
 	player = Car.create(cfg.vehicle, cfg.look, true, "Tú", cfg.get("tune", {}) if cfg.trial else Career.tune_of(Career.car(int(cfg.uid))))
 	cars = [player]
@@ -640,7 +640,7 @@ func _quit_chased() -> void:
 	if bet.size() and wanted():
 		var q := {}
 		_seize(police.level(), q)
-		if q.seized: notices.append(["Te han incautado el coche: %s" % q.car, 0])
+		if q.seized: notices.append(["Te han incautado: %s" % q.car, 0])
 		else: police.fine(police.level())
 	police.give_up(true)
 
@@ -913,7 +913,7 @@ func _on_camera() -> void:
 func _on_reset() -> void:
 	if stopped(): return
 	if foot.on:
-		hud.show_message("Tu coche te espera al lado" if foot.bring_car() else "Aquí no llega el coche: acércate a una calle", "info")
+		hud.show_message(("Tu moto te espera al lado" if player.spec.bike else "Tu coche te espera al lado") if foot.bring_car() else "Aquí no llega: acércate a una calle", "info")
 		return
 	if absf(player.speed) > 14.0:
 		hud.show_message("Reduce la velocidad para volver a la carretera", "warn")

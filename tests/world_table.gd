@@ -9,7 +9,7 @@ func _ready() -> void:
 		if a.begins_with("que="): what = a.trim_prefix("que=")
 	if what == "precios":
 		var o := []
-		for id in VehicleSpec.list_ids(): o.append("  %s: %d," % [id, VehicleSpec.load_id(id).price])
+		for id in VehicleSpec.list_all(): o.append("  %s: %d," % [id, VehicleSpec.load_id(id).price])
 		print("export const PRICES = {\n%s\n};" % "\n".join(o))
 		get_tree().quit()
 		return

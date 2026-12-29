@@ -1,7 +1,7 @@
 class_name PracticePages
 extends RefCounted
 ## Entrenamiento: cualquier coche del juego, en cualquier circuito o tramo, sin dinero, experiencia ni desgaste.
-const WHY := "Aquí no se gana ni se pierde nada: ni dinero, ni experiencia, ni récords. Y tu coche vuelve al garaje tal como estaba."
+const WHY := "Aquí no se gana ni se pierde nada: ni dinero, ni experiencia, ni récords. Y tu vehículo vuelve al garaje tal como estaba."
 var m: Control
 var o := {"pick": "", "stage": "", "rivals": 0, "level": 1, "weather": 0, "hour": 12.0, "speed": 0.0, "tyre": ""}
 var place := 0                  ## 0 circuito, 1 tramo de rally
@@ -21,7 +21,7 @@ func _stage() -> String: return track + ("_r" if back_way else "") if place == 1
 
 func page_practice() -> void:
 	var rw := 640.0 if m.size.x > 1560.0 else 540.0
-	var v: VBoxContainer = m._panel(minf(840.0, m.size.x - rw - 3.0 * m.margin() - 2.0 * m._safe()), "Entrenamiento", "Rueda lo que quieras, con el coche que quieras.")
+	var v: VBoxContainer = m._panel(minf(840.0, m.size.x - rw - 3.0 * m.margin() - 2.0 * m._safe()), "Entrenamiento", "Rueda lo que quieras, con el coche o la moto que quieras.")
 	var c: VBoxContainer = m._scroll(v)
 	c.add_child(Kit.row("Dónde", Kit.option(["Circuito", "Tramo de rally"], place, func(i: int) -> void:
 		place = i
@@ -47,7 +47,7 @@ func page_practice() -> void:
 	var h := HBoxContainer.new()
 	p.add_child(h)
 	h.add_child(Kit.badge(sp.index, 24))
-	var ch := Kit.button("Cambiar de coche", m.go.bind(pick_page(func() -> String: return o.pick, func(id: String) -> void: o.pick = id, place == 1)), 21)
+	var ch := Kit.button("Cambiar de coche" if place == 1 else "Cambiar de coche o moto", m.go.bind(pick_page(func() -> String: return o.pick, func(id: String) -> void: o.pick = id, place == 1)), 21)
 	ch.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ch.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	h.add_child(ch)
@@ -182,7 +182,7 @@ func page_pause() -> void:
 	c.add_child(m.photo.button(30))
 	board(c)
 	c.add_child(Kit.button("Ajustes", m.go.bind(m.page_settings), 30))
-	c.add_child(Kit.button("Cambiar de coche o de sitio", m.quit_to_menu, 30))
+	c.add_child(Kit.button("Cambiar de vehículo o de sitio", m.quit_to_menu, 30))
 
 
 ## Entrenando, el coche se arregla cuando se quiere y gratis

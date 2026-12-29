@@ -239,6 +239,7 @@ func _in_drift(d: Dictionary) -> bool:
 
 ## Puntos por derrapar: ángulo entre el morro y la trayectoria por la velocidad
 func _drifts(dt: float) -> void:
+	if player.spec.bike: return      # una moto no derrapa por puntos
 	if _drift.is_empty():
 		for d in net.meta.drifts:
 			if _in_drift(d) and player.speed > 6.0:

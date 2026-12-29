@@ -82,8 +82,8 @@ static func pot(r: Dictionary, k: int) -> int:
 
 ## Por qué no se puede correr con esa apuesta ("" si se puede)
 static func cannot(k: int, uid: int, trial := false) -> String:
-	if trial: return "Hace falta un coche tuyo"
-	if Career.car(uid).is_empty(): return "Hace falta un coche tuyo"
+	if trial: return "Hace falta un vehículo tuyo"
+	if Career.car(uid).is_empty(): return "Hace falta un vehículo tuyo"
 	if Rally.locked(uid): return "Está en parque cerrado de un rally"
 	if int(data().debt) > 0: return "Aún debes %s al depósito" % Career.fmt(int(data().debt))
 	if rank() < int(STAKES[k][2]): return "Hace falta «%s»" % RANKS[int(STAKES[k][2])][0]

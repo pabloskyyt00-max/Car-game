@@ -38,7 +38,7 @@ static func _num(v: Variant, a: float, b: float) -> float: return clampf(float(v
 
 ## Un coche que llega de fuera, rehecho pieza a pieza con lo que el juego conoce. Vacío si no se puede.
 static func checked(v: Variant) -> Dictionary:
-	if not v is Dictionary or not str(v.get("id", "")) in VehicleSpec.list_ids(): return {}
+	if not v is Dictionary or not VehicleSpec.exists(str(v.get("id", ""))): return {}
 	var sp := VehicleSpec.load_id(str(v.id))
 	var o := Career.new_car(sp.id, int(_num(v.get("paint"), 0, CarVisual.PAINTS.size() - 1)))
 	o.km = _num(v.get("km"), 0, 1e6)
@@ -78,7 +78,7 @@ static func checked(v: Variant) -> Dictionary:
 	var s: Variant = v.get("sets")
 	if s is Dictionary:
 		for k in s:
-			if not Career.TYRE_PRICE.has(k) or not s[k] is Array or s[k].size() != 4 or (VehicleSpec.RALLY_TYRES.has(k) and not RallyKit.has_kit(o)): continue
+			if VehicleSpec.BIKE_TYRES.has(k) != sp.bike or not Career.TYRE_PRICE.has(k) or not s[k] is Array or s[k].size() != 4 or (VehicleSpec.RALLY_TYRES.has(k) and not RallyKit.has_kit(o)): continue
 			o.sets[k] = s[k].map(func(x: Variant) -> float: return _num(x, 0, 1))
 	if o.sets.has(str(v.get("compound", ""))): o.compound = str(v.compound)
 	if v.get("rest") is Dictionary and Scrap.STORIES.has(str(v.rest.get("story", ""))):

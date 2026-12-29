@@ -55,6 +55,19 @@ func _v_vende() -> void:
 	ok(_slim(Career.garage()[-1]) == was, "vuelve idéntico, con su matrícula y sus reglajes")
 	if _slim(Career.garage()[-1]) != was: print("     ", was, "\n     ", _slim(Career.garage()[-1]))
 	a = int(Career.garage()[-1].uid)
+	# Una moto se vende igual que un coche
+	var mo := Career.buy("brennard_merlin", 2)
+	Career.set_upgrade(mo, "engine", 1)
+	Career.buy_tyres(mo, "Moto slick")
+	Career.car(mo).look = {"c2": 3}
+	Career.car(mo).km = 77.0
+	var bike := _slim(Career.car(mo))
+	ok(await Market.put(mo, roundi(Market.limits(Career.car(mo))[1] * 0.8)) == "" and Career.car(mo).is_empty() and Market.mine.size() == 1, "una moto a la venta")
+	await _open(m.market.page_mine)
+	await press_row(0)
+	await press("Recogerlo")
+	ok(await _settled() and _slim(Career.garage()[-1]) == bike, "y recogida, idéntica")
+	Career.sell(int(Career.garage()[-1].uid))
 	var url := Cloud.url
 	Cloud.url = "http://127.0.0.1:9"
 	ok((await Market.put(a, 12000)).begins_with("Sin conexión") and Career.car(a).is_empty() and Market.data().pend.size() == 1, "sin conexión queda apuntado")
@@ -136,7 +149,7 @@ func _junk() -> void:
 	var n := 0
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4
-	var ids := VehicleSpec.list_ids()
+	var ids := VehicleSpec.list_all()
 	for i in 400:
 		var c := {"id": ids[rng.randi() % ids.size()]}
 		for k in keys:

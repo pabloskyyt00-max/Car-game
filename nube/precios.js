@@ -1,4 +1,4 @@
-// Precio de catálogo de cada coche. Lo escribe tests/world_table.tscn -- que=precios
+// Precio de catálogo de cada coche y cada moto. Lo escribe tests/world_table.tscn -- que=precios
 export const PRICES = {
   arrizu_barqueta: 118000,
   arrizu_cierzo: 17200,
@@ -153,4 +153,20 @@ export const PRICES = {
   tarvos_serrano: 265000,
   tarvos_stella: 395000,
   tarvos_vento: 238000,
+  arrizu_chispa: 11600,
+  baiyan_shandian: 21900,
+  brennard_merlin: 10900,
+  brennard_vanguard: 16500,
+  dunmore_nomad: 22400,
+  dunmore_ranchero: 14200,
+  edelhorn_zorn: 19200,
+  haneul_jebi: 11800,
+  hoshiro_ikazuchi: 19800,
+  kessin_pfad: 18900,
+  kessin_reise: 28900,
+  moravik_zavod: 38000,
+  norrland_vild: 9900,
+  solenne_mouette: 3400,
+  tarvos_folgore: 27500,
+  tarvos_gp27: 240000,
 };
