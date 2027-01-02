@@ -181,8 +181,9 @@ func _draw_msg(W: float, H: float) -> void:
 		var mc := {"go": Kit.OK, "warn": Color(1.0, 0.72, 0.2), "record": Kit.BEST}.get(_msg_kind, Color.WHITE) as Color
 		var fs := 40 if _msg.length() > 34 else 46
 		var tw := _fk.get_string_size(_msg, 0, -1, fs).x + 70.0
-		_plate(Rect2(W * 0.5 - tw * 0.5, H * 0.235, tw, 78), 0.58 * a)
-		_t(Vector2(W * 0.5 - tw * 0.5, H * 0.235 + 54), _msg, fs, Color(mc, a), _fk, HORIZONTAL_ALIGNMENT_CENTER, tw)
+		var y := H * (0.31 if game.touch != null and game.touch.visible else 0.235)
+		_plate(Rect2(W * 0.5 - tw * 0.5, y, tw, 78), 0.58 * a)
+		_t(Vector2(W * 0.5 - tw * 0.5, y + 54), _msg, fs, Color(mc, a), _fk, HORIZONTAL_ALIGNMENT_CENTER, tw)
 
 
 ## A pie: lo que puedes hacer con lo que tienes delante, y las teclas la primera vez
@@ -361,9 +362,10 @@ func _draw_free(W: float, L: float, touch := false) -> void:
 		_t(Vector2(L, 118), signs, 20, SUB, _fm)
 	else: _t(Vector2(L, 92), road + "   ·   " + signs, 20, SUB, _fm)
 	_draw_pops(L, 152.0 if touch else 126.0)
-	if roam.police and roam.police.busy(): _draw_police(Vector2(W * 0.5, 34.0 if roam.turn.is_empty() else 110.0))
-	elif roam.jobs and roam.jobs.on(): _draw_job(Vector2(W * 0.5, 34.0 if roam.turn.is_empty() else 110.0))
-	else: _draw_goal(Vector2(W * 0.5, 34.0 if roam.turn.is_empty() else 110.0))
+	var at := Vector2(W * 0.5, 146.0 if touch else (34.0 if roam.turn.is_empty() else 110.0))      # con el dedo, debajo de los botones de arriba
+	if roam.police and roam.police.busy(): _draw_police(at)
+	elif roam.jobs and roam.jobs.on(): _draw_job(at)
+	else: _draw_goal(at)
 	_draw_radio(W)
 
 

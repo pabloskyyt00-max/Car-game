@@ -2,7 +2,7 @@
 
 Juego nativo hecho con **Godot 4.8** (GDScript, Vulkan/Metal, Jolt Physics). El mismo proyecto genera las tres versiones.
 
-## Estado: versión 0.26.0
+## Estado: versión 0.27.0
 
 | Fase | Contenido | Estado |
 |---|---|---|
@@ -13,7 +13,9 @@ Juego nativo hecho con **Godot 4.8** (GDScript, Vulkan/Metal, Jolt Physics). El 
 | 5 | Dinero, premios, medallas, desafíos, logros, nivel y licencias | Hecha |
 | 6 | Catálogo ampliado | Hecha: **153 coches**, cada uno con su carrocería, interior, ficha y físicas; 45 sonidos de motor |
 | 8 | Mejoras mecánicas y personalización visual (pintura, acabado, vinilos, dorsal, llantas, alerón) | Hecha |
-| 7 | Mundo abierto (comarca de Aldamar): tráfico, retos, mapa, navegador, viajes, peatones, túnel, puente, polígono industrial y 14 carreras por sus calles y carreteras | Hecha |
+| 7 | Mundo abierto (comarca de Aldamar): tráfico, retos, mapa, navegador, viajes, peatones, túnel, puente, polígono industrial y 27 carreras por sus calles y carreteras | Hecha |
+| 9 | Tipos de carrera: normal, eliminación, caza, por equipos, rey de la pista y contra el reloj, en eventos propios y en carrera rápida | Hecha |
+| 7 | «Tráfico al límite»: tres tramos de autovía en hora punta, con puntos por pasar cerca, multiplicador y medallas | Hecha |
 | 12 | Multijugador real: salas con código, carreras y paseo por el mundo abierto, hasta 8 personas | Hecha |
 | 10 | Tres ediciones gráficas (Ultra, Media y Baja) que se eligen dentro del juego | Hecha |
 | 9 | Competiciones: 10 campeonatos por puntos, 3 pruebas de resistencia con paradas obligatorias (los rivales también paran), 7 eventos especiales (eliminación, persecución, duelos, tormenta), evento del día y de la semana, y 12 pruebas de habilidad | Hecha |
@@ -41,6 +43,10 @@ Juego nativo hecho con **Godot 4.8** (GDScript, Vulkan/Metal, Jolt Physics). El 
 | 9 | Tabla mundial de tiempos por trazado, clase y suelo, con los fantasmas de los diez mejores | Hecha |
 | 6 | Mercado entre jugadores: vender y comprar coches con créditos del juego | Hecha |
 | 7 | Estaciones en el mundo abierto (la nieve cambia el agarre y hay neumáticos de invierno) y seis retos cada semana con un coche de premio | Hecha |
+| 6 | 16 motos con modelo, piloto que se mueve, física y sonido propios | Hecha |
+| 7 | Bajarse del coche y caminar: gente con la que hablar, retos, trueques y cosas que hacer a pie | Hecha |
+| — | Autoescuela con lecciones y premio; música original y emisoras de radio | Hecha |
+| — | Golpes que se ven: chapa hundida, cristales rotos y piezas que se sueltan | Hecha |
 
 No hay botones ni menús de lo que aún no existe.
 

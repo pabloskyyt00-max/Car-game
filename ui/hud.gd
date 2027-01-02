@@ -230,6 +230,7 @@ func _draw_notes(W: float, y: float) -> void:
 	var w0 := 132.0
 	var w1 := 84.0
 	var x := W * 0.5 - (w0 + (show_ - 1) * (w1 + 8.0)) * 0.5
+	if game.touch != null and game.touch.visible: x = maxf(x, W * 0.395 + 60.0)      # a la derecha de los botones de arriba
 	for k in show_:
 		var n: Array = ns[i + k]
 		var big := k == 0

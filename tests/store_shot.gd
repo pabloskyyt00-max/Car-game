@@ -33,7 +33,7 @@ func _ready() -> void:
 		"garaje": m.go(m.garage.page_garage)
 		"personalizar": m.go(m.custom.page.bind(int(Career.garage()[-1].uid)))
 		_:
-			var roam: bool = o.que in ["ciudad", "quedada"]
+			var roam: bool = o.que in ["ciudad", "quedada", "limite"]
 			var cfg: Dictionary = Roam.default_roam() if roam else Game.default_config()
 			cfg.merge({"weather": int(o.clima), "hour": float(o.hora), "hour_speed": 0.0, "track": o.pista, "rivals": 9, "laps": 2, "seed": 6, "traffic": 1.0}, true)
 			if o.que == "tramo": cfg = Rally.loose_cfg(o.pista, int(o.clima), float(o.hora), Career.garage()[-1])
@@ -43,7 +43,18 @@ func _ready() -> void:
 			var g: Game = m.game
 			if roam:
 				var w := g as Roam
-				if o.que == "quedada":
+				if o.que == "limite":      # la hora punta; con maqueta=1 se inventan los puntos, solo para mirar el marcador (no vale para la tienda)
+					var at: int = w.net.meta.routes.size() + int(o.sitio)
+					await w.travel(w.goals.start_pose(at))
+					w.goals.start_route(at)
+					while w.goals.route.state == 1: await get_tree().process_frame
+					var l: LimitRun = w.goals.route.limit
+					w.pilot = true
+					for i in int(float(o.seg) * 60.0):
+						if o.has("maqueta") and i % 120 == 0: l.score(0.9, w.player.speed * 3.6)
+						await get_tree().process_frame
+					o.seg = "0.3"
+				elif o.que == "quedada":
 					var k := int(o.sitio)
 					w.meets.ed = Meets.edition(w.meets.clock())
 					w.meets.open = [{"ed": 77, "place": k, "theme": "tuning", "seed": hash([77, k]), "key": "x"}]
