@@ -548,10 +548,10 @@ func _build_lights() -> void:
 	for sx in [-1.0, 1.0]:
 		var l := SpotLight3D.new()
 		l.position = Vector3(float(body.spec.vis.lamp[0]) * sx, body.spec.vis.lamp[1], float(body.spec.vis.lamp[2]) - 0.06)
-		l.rotation = Vector3(deg_to_rad(-3.2), deg_to_rad(-2.0 * sx), 0)
+		l.rotation = Vector3(deg_to_rad(-7.0), deg_to_rad(-2.0 * sx), 0)
 		l.spot_range = 130.0 if _is_player else 45.0
-		l.spot_angle = 32.0
-		l.spot_angle_attenuation = 1.6
+		l.spot_angle = 38.0
+		l.spot_angle_attenuation = 0.55      # se apaga poco a poco hacia el borde: con más, deja un disco recortado en las laderas
 		l.spot_attenuation = 1.05
 		l.light_color = Color(0.88, 0.94, 1.0)
 		l.light_energy = 0.0

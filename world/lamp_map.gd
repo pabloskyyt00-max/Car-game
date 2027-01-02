@@ -5,8 +5,9 @@ extends RefCounted
 
 const N := 320           ## lado del mapa, en puntos
 const M := 2.0           ## metros por punto
-const R := 20.0          ## hasta dónde llega una farola
-const TALL := 8.6
+const R := 34.0          ## hasta dónde llega una farola
+const WIDE := 13.0       ## una farola de calle reparte la luz a lo largo, no en un charco: a esta distancia queda la mitad
+const OUT := R / M + 2.0 ## margen alrededor del mapa: la de fuera también alumbra dentro
 const GLOW := 1.9        ## lo mismo que da el foco de verdad justo debajo
 
 static var _drops: Array[Image] = []      ## un charco por cada medio punto de desplazamiento
@@ -30,7 +31,7 @@ static func drops() -> Array[Image]:
 			for x in n:
 				var d := (Vector2(x + 0.5, y + 0.5) - c).length() * M
 				var k := clampf(1.0 - d * d / (R * R), 0.0, 1.0)
-				q.set_pixel(x, y, Color(1, 1, 1, pow(1.0 + d * d / (TALL * TALL), -1.5) * k * k))
+				q.set_pixel(x, y, Color(1, 1, 1, k * k / (1.0 + d * d / (WIDE * WIDE))))
 		_drops.append(q)
 	return _drops
 
@@ -55,7 +56,7 @@ func update(p: Vector3, chunks: Dictionary, made: int, night: float, lit: Array)
 	for c: Variant in chunks.values():
 		for q: Vector3 in c.lamps:
 			var u := (Vector2(q.x, q.z) - _at) / M
-			if u.x > -12.0 and u.y > -12.0 and u.x < N + 12.0 and u.y < N + 12.0 and not lit.has(q): l.append(u)
+			if u.x > -OUT and u.y > -OUT and u.x < N + OUT and u.y < N + OUT and not lit.has(q): l.append(u)
 	drops()
 	if _tex == null:
 		_paint(l)

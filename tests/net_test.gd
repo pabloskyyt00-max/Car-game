@@ -45,6 +45,7 @@ func _ready() -> void:
 	m.go(m.net.page_net)
 	if arg.has("tarde"): await get_tree().create_timer(float(arg.tarde)).timeout
 	if arg.rol == "reune": Net.meet("TEAMX")
+	elif arg.rol == "publica": await _open_room()
 	elif arg.rol == "crea": await _host()
 	else: await _guest()
 	if arg.has("elige"): Net.pick = arg.elige
@@ -629,3 +630,100 @@ func _golpes() -> void:
 		await get_tree().create_timer(3.0).timeout
 		Net.leave()
 	else: await until(func() -> bool: return not Net.active(), 20.0)
+
+
+# --- Salas públicas -------------------------------------------------------------------------------------------------------
+func _note(k: String, v := "") -> bool:
+	if v != "":
+		var f := FileAccess.open(String(arg.sala) + k + ".tmp", FileAccess.WRITE)
+		f.store_string(v)
+		f.close()
+		DirAccess.rename_absolute(String(arg.sala) + k + ".tmp", String(arg.sala) + k)
+	return FileAccess.file_exists(String(arg.sala) + k)
+
+
+func _button_up(t: String) -> bool:
+	return m.layer.find_children("*", "Button", true, false).any(func(b: Button) -> bool: return b.text.begins_with(t) and b.is_visible_in_tree())
+
+
+func _text_up(t: String) -> bool:
+	return m.layer.find_children("*", "Label", true, false).any(func(b: Label) -> bool: return t in b.text and b.is_visible_in_tree())
+
+
+## La primera vez: normas, qué es una sala pública, y sigue con lo pedido
+func _accept() -> void:
+	ok(await until(func() -> bool: return m.stack[-1] == m.safety.page_rules, 3.0), "antes, las normas")
+	_press("Acepto las normas")
+	ok(await until(func() -> bool: return _text_up("dirección IP"), 3.0), "y qué se ve de ti en una sala pública")
+	_press("De acuerdo")
+
+
+func _open_room() -> void:
+	Net.open.wait = 14.0
+	match arg.nombre:
+		"J0":      # no hay ninguna: abre la suya
+			_press("Buscar partida")
+			await _accept()
+			ok(await until(func() -> bool: return Net.is_host() and Net.open.on, 15.0) and Net.room.open and Net.room.mode == Net.Play.RACE, "sin salas, abre una pública de carrera")
+			ok(await until(func() -> bool: return m.stack[-1] == m.net.page_room and _text_up("Sala pública: puede entrar"), 3.0), "y la pantalla lo dice")
+			await Net.open.load_list()
+			ok(Net.open.bad == "" and Net.open.rooms.is_empty(), "la mía no me sale en la lista")
+			_note("", Net.code)
+		"J1":      # antes de la buena hay una que ya no existe
+			await until(_note.bind(""), 20.0)
+			var r: Dictionary = await Cloud._ask(HTTPClient.METHOD_POST, "/salas", {"codigo": "AAAAA", "de": "00000000000000aa", "nombre": "Nadie", "version": Net.version(), "modo": 1, "trazado": "valdoria", "vueltas": 3, "clima": 0, "hora": 12, "coche": "", "n": 5, "jugando": false})
+			ok(r.code == 200, "una sala fantasma en la lista")
+			_press("Buscar partida")
+			await _accept()
+			ok(await until(func() -> bool: return Net.active(), 20.0) and not Net.is_host(), "se salta la que no contesta y entra en la de %s" % Net.players.get(1, {}).get("name", "?"))
+			_note("b", "1")
+		_:
+			await until(_note.bind("b"), 40.0)
+			_press("Ver las salas públicas")
+			await _accept()
+			ok(await until(func() -> bool: return m.stack[-1] == m.net.page_open and _text_up("Sala de J0"), 8.0), "la lista enseña la sala de J0")
+			await get_tree().create_timer(4.0).timeout
+			_press("Actualizar la lista")
+			ok(await until(_text_up.bind("2 / 8"), 8.0), "al actualizar, con dos dentro")
+			for b in m.layer.find_children("*", "Button", true, false):
+				if b.is_visible_in_tree() and b.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return "Sala de J0" in l.text): b.pressed.emit()
+			ok(await until(func() -> bool: return Net.active(), 20.0), "entra desde la lista")
+	ok(await until(func() -> bool: return Net.players.size() == 3, 40.0), "los tres dentro")
+
+
+func _publica() -> void:
+	ok(await until(func() -> bool: return float(Net.room.auto) > 0.0 and _text_up("Empieza sola en"), 5.0), "cuenta atrás a la vista")
+	for k in 2:
+		ok(await until(func() -> bool: return m.game != null and m.game.ready_to_run, 75.0), "carrera %d: empieza sola" % (k + 1))
+		ok(float(Net.room.auto) == 0.0 and m.game.cars.size() == 3, "con %d coches" % m.game.cars.size())
+		if k == 0:
+			await get_tree().create_timer(3.0).timeout
+			if Net.is_host(): Net.end_game()
+			ok(await until(func() -> bool: return m.game == null, 15.0), "se acaba y vuelven a la sala")
+			ok(await until(func() -> bool: return float(Net.room.auto) > 0.0, 8.0), "y otra cuenta atrás")
+	if Net.is_host():
+		await Net.open.load_list()
+		ok(await until(func() -> bool: return Net.players.keys().all(Net.in_game), 60.0), "los tres corriendo")
+		await get_tree().create_timer(6.0).timeout
+		var r: Dictionary = await Cloud._ask(HTTPClient.METHOD_GET, "/salas?version=" + Net.version())
+		ok(r.body.salas.any(func(q: Dictionary) -> bool: return q.codigo == Net.code and q.jugando and int(q.n) == 3), "en la lista sale corriendo y con tres")
+		Net.end_game()
+		await until(func() -> bool: return m.game == null, 15.0)
+		Net.open.open(false)
+		ok(not Net.room.open and float(Net.room.auto) == 0.0, "deja de ser pública")
+		await get_tree().create_timer(1.5).timeout
+		r = await Cloud._ask(HTTPClient.METHOD_GET, "/salas?version=" + Net.version())
+		ok(not r.body.salas.any(func(q: Dictionary) -> bool: return q.codigo == Net.code), "y ya no está en la lista")
+		_note("c", "1")
+		ok(await until(func() -> bool: return Net.players.size() == 1, 25.0), "se van")
+		await get_tree().create_timer(6.0).timeout
+		ok(Net.players.size() == 1, "y no vuelven desde la lista")
+		return
+	ok(await until(_note.bind("c"), 40.0) and await until(func() -> bool: return not Net.room.open, 3.0), "sé que ya no es pública")
+	var code := Net.code
+	Net.leave()
+	await get_tree().create_timer(1.5).timeout
+	var why := [""]
+	Net.closed.connect(func(w: String) -> void: why[0] = w)
+	Net.join(code, true)
+	ok(await until(func() -> bool: return why[0] != "", 15.0) and "pública" in why[0], "con la lista vieja no se entra: «%s»" % why[0])

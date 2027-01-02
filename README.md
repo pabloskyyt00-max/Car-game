@@ -16,7 +16,7 @@ Juego nativo hecho con **Godot 4.8** (GDScript, Vulkan/Metal, Jolt Physics). El 
 | 7 | Mundo abierto (comarca de Aldamar): tráfico, retos, mapa, navegador, viajes, peatones, túnel, puente, polígono industrial y 27 carreras por sus calles y carreteras | Hecha |
 | 9 | Tipos de carrera: normal, eliminación, caza, por equipos, rey de la pista y contra el reloj, en eventos propios y en carrera rápida | Hecha |
 | 7 | «Tráfico al límite»: tres tramos de autovía en hora punta, con puntos por pasar cerca, multiplicador y medallas | Hecha |
-| 12 | Multijugador real: salas con código, carreras y paseo por el mundo abierto, hasta 8 personas | Hecha |
+| 12 | Multijugador real: partida rápida, salas públicas y salas con código, carreras y paseo por el mundo abierto, hasta 8 personas | Hecha |
 | 10 | Tres ediciones gráficas (Ultra, Media y Baja) que se eligen dentro del juego | Hecha |
 | 9 | Competiciones: 10 campeonatos por puntos, 3 pruebas de resistencia con paradas obligatorias (los rivales también paran), 7 eventos especiales (eliminación, persecución, duelos, tormenta), evento del día y de la semana, y 12 pruebas de habilidad | Hecha |
 | 9 | Copas por grupos de coches: 15 monomarca (todos con el mismo modelo), 12 de una casa y 8 por caballos | Hecha |
@@ -243,7 +243,8 @@ Se genera con `tools/gen_world.py` y las carreras con `tools/gen_races.py`. `tes
 - Los juegos se conectan entre sí por WebRTC. Quien crea la sala reparte los datos: si se va, la sala se cierra. Cada juego simula su propio coche y manda su estado 20 veces por segundo.
 - Para encontrarse se usa el servidor público y gratuito de PeerJS (`core/net.gd`, `SERVER`). No es nuestro y no tiene garantías; se puede sustituir por un servidor propio con el mismo protocolo (paquete `peer` de npm).
 - Algunas redes, sobre todo las de datos móviles, no permiten conexiones directas entre dos dispositivos. En ese caso la sala avisa de que no ha podido conectar.
-- No hay chat ni partidas con desconocidos. La única clasificación en línea es la del rally semanal de equipos.
+- **Salas públicas y partida rápida** (`core/open_rooms.gd`, `nube/salas.js`): quien abre una sala puede ponerla en la lista para que entre cualquiera. «Partida rápida» prueba las que tengan sitio y, si no hay, abre una. Con dos o más dentro, la partida empieza sola a los 45 segundos. El servicio solo lleva el tablón; el anfitrión avisa cada 30 segundos y una sala sin avisos deja de verse a los 75.
+- No hay chat. Antes de jugar con desconocidos se aceptan las normas y se explica qué se ve de ti. Se puede bloquear, denunciar y echar; a quien denuncian tres personas no se le deja abrir salas públicas durante un mes.
 
 Las prestaciones que enseña el juego se miden en su propio banco de pruebas (`tests/bench.tscn`). La clase sale del tiempo de vuelta calculado para cada coche.
 

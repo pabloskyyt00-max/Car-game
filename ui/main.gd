@@ -79,6 +79,7 @@ func _ready() -> void:
 	go(page_home)
 	if not Settings.data.edition_seen and not OS.has_feature("editor") and not "--autoprueba" in OS.get_cmdline_user_args(): go(page_editions)
 	Net.changed.connect(func() -> void: net.dirty = true)
+	Net.open.changed.connect(func() -> void: net.dirty = true)
 	Net.started.connect(_net_started)
 	Net.ended.connect(func() -> void: _when_loaded(func() -> void: if _online(): leave_game([page_home, net.page_net, net.page_room])))
 	Net.closed.connect(_net_closed)
@@ -1676,7 +1677,7 @@ func _net_closed(why: String) -> void:
 		elif game == null and stack.any(func(p: Callable) -> bool: return p == net.page_net): 
 			stack = [page_home, net.page_net]
 			_rebuild()
-		if why != "": toast(why))
+		if why != "" and Net.open.quick < 0: toast(why))      # buscando partida se pasa a la sala siguiente sin decir nada
 
 
 ## Una repetición guardada: se monta el sitio y se abre directamente

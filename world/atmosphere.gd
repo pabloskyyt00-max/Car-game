@@ -23,6 +23,7 @@ var shelter := 0.0            ## bajo techo (túneles): ni llueve ni llega la lu
 var fog := 0.0001
 var wetness := 0.0
 var night := 0.0
+var urban := 0.45            # cuánto resplandor de ciudad tiene el cielo de noche: 1 en el mundo abierto
 var bounce := 0.0            ## luz que devuelven fachadas y suelo: en la ciudad las sombras no son solo azul de cielo
 var moonlight := 1.0         ## claridad de la noche: el campo abierto necesita más que un circuito
 var cabin := 1.0          ## claridad que entra en el habitáculo
@@ -348,8 +349,9 @@ func _apply(dt: float) -> void:
 	var grey := Color(0.52, 0.56, 0.61).lerp(Color(0.20, 0.225, 0.26), dark)
 	zen = zen.lerp(grey * 0.80, (1.0 - clear) * 0.9)
 	hor = hor.lerp(grey, (1.0 - clear) * 0.9)
-	var nz := Color(0.0032, 0.0050, 0.0115)
-	var nh := Color(0.011, 0.014, 0.024)
+	# De noche las luces de la ciudad tiñen el horizonte, y más si hay nubes que las devuelvan
+	var nz := Color(0.0032, 0.0050, 0.0115).lerp(Color(0.046, 0.056, 0.098).lerp(Color(0.125, 0.112, 0.118), 1.0 - clear), urban)
+	var nh := Color(0.011, 0.014, 0.024).lerp(Color(0.250, 0.200, 0.185), urban)
 	zen = nz.lerp(zen, day)
 	hor = nh.lerp(hor, maxf(day, golden * 0.55))
 	if _flash > 0.0:

@@ -610,8 +610,10 @@ static func ring_mesh(col: Color, r := 6.5, h := 2.6) -> MeshInstance3D:
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	m.albedo_color = Color(col, 0.85)
 	var g := Gradient.new()
-	g.set_color(0, Color(1, 1, 1, 0.0))
-	g.set_color(1, Color(1, 1, 1, 0.75))
+	g.set_color(0, Color(1, 1, 1, 0.0))      # brilla al ras del suelo y se deshace hacia arriba: tapar, no tapa nada
+	g.set_color(1, Color(1, 1, 1, 0.9))
+	g.add_point(0.55, Color(1, 1, 1, 0.07))
+	g.add_point(0.86, Color(1, 1, 1, 0.24))
 	var gt := GradientTexture2D.new()
 	gt.gradient = g
 	gt.fill_from = Vector2(0, 0)

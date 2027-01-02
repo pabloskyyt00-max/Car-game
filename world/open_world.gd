@@ -519,10 +519,10 @@ func update_lamps(p: Vector3, fwd: Vector3) -> void:
 	var want := int(Settings.gfx("lamps")) if (night > 0.05 or roof) and not lite else 0
 	while _pool.size() < want:
 		var sp := SpotLight3D.new()
-		sp.spot_range = 24.0
-		sp.spot_angle = 66.0
-		sp.spot_attenuation = 0.8
-		sp.spot_angle_attenuation = 0.6
+		sp.spot_range = 34.0      # el mismo reparto que LampMap
+		sp.spot_angle = 76.0
+		sp.spot_attenuation = 0.6
+		sp.spot_angle_attenuation = 3.0
 		sp.light_color = Color(1.0, 0.82, 0.58)
 		sp.light_cull_mask = 0xFFFFF & ~GROUND
 		sp.rotation.x = -PI * 0.5
@@ -552,7 +552,7 @@ func update_lamps(p: Vector3, fwd: Vector3) -> void:
 		_pool[i].visible = i < l.size()
 		if i < l.size():
 			_pool[i].position = l[i][1]
-			_pool[i].light_energy = (20.0 if gl else 11.0) * float(l[i][2])
+			_pool[i].light_energy = (13.0 if gl else 7.2) * float(l[i][2])
 	_lamp_map.update(p, chunks, _lamp_made, night, [] if _ground() == GROUND else l.slice(0, want).map(func(q: Array) -> Vector3: return q[1]))
 
 

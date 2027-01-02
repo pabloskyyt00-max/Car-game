@@ -47,7 +47,7 @@ TALLER
 • Restaura coches y atiende a clientes en tu propio taller.
 
 CON OTRAS PERSONAS
-• Salas en línea con código para hasta 8 jugadores: carreras y paseo libre.
+• Partida rápida y salas públicas, o con código para tus amigos: hasta 8 jugadores, carreras, rally y paseo libre.
 • Equipo de rally con amigos.
 • Puedes bloquear y denunciar a quien moleste.
 
@@ -101,7 +101,7 @@ Elige la categoría «Juego» y contesta según lo que hay de verdad:
 | Conductas ilegales | Sí, de ficción: carreras ilegales y huidas de la policía, con multas y coches incautados |
 | Apuestas | No hay azar ni juegos de casino, y el dinero del juego no se puede comprar ni cambiar por nada real. Sí hay carreras donde se apuesta dinero del juego a ganar. Si el formulario pregunta por apuestas simuladas, cuéntalo |
 | Compras digitales | No hay |
-| Interacción entre usuarios | Sí: salas en línea, mercado y tabla mundial. No hay chat de texto ni de voz |
+| Interacción entre usuarios | Sí, también con desconocidos: salas públicas y con código, mercado y tabla mundial. Se puede bloquear, denunciar y echar. No hay chat de texto ni de voz |
 | Contenido de usuarios | Sí: apodos, matrículas y vinilos. Hay filtro, normas, bloqueo y denuncia |
 | Comparte la ubicación | No |
 
@@ -109,7 +109,7 @@ La edad final la decide el cuestionario, no nosotros.
 
 ### Seguridad de los datos
 
-- ¿Recoge datos? **Sí**, solo si la persona usa la nube, la tabla mundial, el mercado o el equipo, o denuncia a alguien.
+- ¿Recoge datos? **Sí**, solo si la persona usa la nube, la tabla mundial, el mercado, el equipo o las salas públicas, o denuncia a alguien.
 - ¿Se cifran al enviarlos? **Sí**.
 - ¿Se puede pedir el borrado? **Sí**, dentro del juego y en la página de borrado de cuenta.
 - Creación de cuentas: **Otro método** (el juego genera una clave; no hay correo ni contraseña elegida).
@@ -124,7 +124,7 @@ La edad final la decide el cuestionario, no nosotros.
 
 No se recogen ubicación, contactos, fotos, micrófono, correo, pagos ni datos de publicidad.
 
-Estas respuestas describen lo que hace la versión 0.26.0. Las firmas tú al enviarlas: léelas antes.
+Estas respuestas describen lo que hace la versión 0.27.0. Las firmas tú al enviarlas: léelas antes.
 
 ## Pasos en Play Console
 

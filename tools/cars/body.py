@@ -225,7 +225,7 @@ class Body:
                 k = ~used & (b(C) < 0); used |= k
                 if not k.any(): continue
                 W = V + dirv * L.get('bard', .008); out.add(node, L.get('barmat', BLACK), W, N, S[k], mirror=True); walls(out, node, W, W + dirv * .018, boundary(S[k], V), L.get('barmat', BLACK))
-            out.add(node, L.get('mat', GLOSS), fl, N, S, mirror=True); walls(out, node, V, fl, boundary(S, V), L.get('wall', L.get('barmat', BLACK))); return      # el fondo va entero: de lado se ve por detrás de las barras
+            g = L.get('mat', WELL); out.add(node, WELL if g == GLOSS else g, fl, N, S, mirror=True); walls(out, node, V, fl, boundary(S, V), L.get('wall', WELL)); return      # el fondo va entero (de lado se ve por detrás de las barras) y mate: con brillo refleja el cielo y parece un agujero
         for e, d in L['sub']:
             k = ~used & (e(C) < 0); used |= k
             if not k.any(): print('  elemento de luz vacío', getattr(s, 'cid', ''), {k: v for k, v in d.items() if k != 'f'}, 'mínimo %.4f' % e(C).min(), 'caras', len(S), 'x', C[:, 0].min(), C[:, 0].max(), 'y', C[:, 1].min(), C[:, 1].max()); continue

@@ -82,7 +82,7 @@ func _toasts() -> int:
 var _opened := 0
 func _net_state() -> Array:
 	var g: GoogleLogin = m.saves.goo
-	return [Cloud.google, Cloud.key, Cloud.linked, _opened, [g.state, g._secret, g.note] if g else [], [m.times.track, m.times.wet, m.times.cls, m.times._why, m.times._wait, m.times._asking, m.times._alias, m.times._got.keys(), m.times._mine.size()], [m.market.cls, m.market.cheap, m.market._why, m.market._wait, m.market._asking, m.market._got, m.market._at, m.market._sel, m.market._price, m.market._want, m.market._alias], [m.saves._show, Cloud._busy if "_busy" in Cloud else 0], var_to_str([SaveGame.data.board, SaveGame.data.market, SaveGame.data.get("weekly", {})])]
+	return [m.net._seek, Net.open.quick, Net.open.busy, Net.open.at, Net.open.on, Net.open.told, Settings.data.open_ok, Cloud.google, Cloud.key, Cloud.linked, _opened, [g.state, g._secret, g.note] if g else [], [m.times.track, m.times.wet, m.times.cls, m.times._why, m.times._wait, m.times._asking, m.times._alias, m.times._got.keys(), m.times._mine.size()], [m.market.cls, m.market.cheap, m.market._why, m.market._wait, m.market._asking, m.market._got, m.market._at, m.market._sel, m.market._price, m.market._want, m.market._alias], [m.saves._show, Cloud._busy if "_busy" in Cloud else 0], var_to_str([SaveGame.data.board, SaveGame.data.market, SaveGame.data.get("weekly", {})])]
 
 
 func _state() -> int:
@@ -921,6 +921,24 @@ func _room(kind: String) -> Callable:
 	return func() -> void:
 		Net.leave()
 		Settings.data.net_name = "Marta"
+		Net.open.stop()
+		Net.open.on = false
+		Net.open.why = ""
+		Net.open.busy = false
+		Net.open.bad = "No se ha podido llegar a la nube. Comprueba la conexión." if kind == "salas sin red" else ""
+		Net.open.at = 1.0
+		Net.open.rooms = [] if kind != "salas lista" else OpenRooms.clean([
+			{"codigo": "ABCDE", "quien": "00000000000000ab", "nombre": "Lucía R.", "modo": 1, "trazado": "kurohane", "vueltas": 5, "clima": 2, "hora": 12, "coche": "hoshiro_kanna", "n": 4, "jugando": false},
+			{"codigo": "BCDEF", "quien": "00000000000000ac", "nombre": "Iker", "modo": 0, "trazado": "valdoria", "vueltas": 1, "clima": 0, "hora": 12, "coche": "", "n": 7, "jugando": false},
+			{"codigo": "CDEFG", "quien": "00000000000000ad", "nombre": "ElRápido99", "modo": 3, "trazado": "lago_r", "vueltas": 1, "clima": 4, "hora": 12, "coche": "", "n": 2, "jugando": true}])
+		Settings.data.open_ok = kind != "salas aviso"
+		if kind.begins_with("salas "):
+			if kind == "salas buscando":
+				Net.open.quick = 1
+				Net.open.told = "Entrando en la sala de ElRápido99…"
+			if kind == "salas aviso": _open(m.net.page_open_ok.bind(m.go.bind(m.net.page_open))).call()
+			else: _open(m.net.page_net if kind == "salas buscando" else m.net.page_open).call()
+			return
 		if kind == "red" or kind == "conectando":
 			if kind == "conectando":
 				Net.phase = Net.Phase.CONNECTING
@@ -946,6 +964,12 @@ func _room(kind: String) -> Callable:
 			Net.cfg = Net._clean_cfg({"play": 2, "mode": 2, "seed": 7, "order": [1, 2, 3], "people": Net.players, "t0": Net.now()})
 			Net.running = true
 			Net.players[2].game = 7
+		if kind == "salapublica":
+			Net.room.open = true
+			Net.room.auto = Net.now() + 31.0
+			Net.open.on = true
+			Net.open._t = 1e6
+			Net.open._last = str(Net.open._card())
 		m.stack = [m.page_home, m.net.page_net, m.net.page_room]
 		m._rebuild()
 
@@ -962,6 +986,7 @@ func _press_all() -> void:
 	await _page("autoescuela", _open(m.school.page_school))
 	for k in ["e_pedales", "e_cambio", "e_examen"]: await _page("lección " + k.substr(2), _open(m.school.page_lesson.bind(k)))
 	await _page("multijugador", _room("red"))
+	for k in ["salas aviso", "salas lista", "salas vacías", "salas sin red", "salas buscando", "salapublica"]: await _page(k, _room(k))
 	for k in ["conectando", "sala", "salapaseo", "salainvitado", "salaenmarcha", "salatramo", "salaentreno", "salaentrenando"]: await _page(k, _room(k))
 	Net.leave()
 	await _page("concesionario", _open(m.dealer.page_dealer))

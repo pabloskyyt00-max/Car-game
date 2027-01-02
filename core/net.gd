@@ -28,7 +28,7 @@ var code := ""
 var me := 0
 var players := {}                                 ## id -> {id, name, car, look, ix, slot, game, ping}; game: partida en la que está (0, ninguna)
 ## mode: Play. car: modelo prestado e igual para todos ("" = cada cual el que quiera)
-var room := {"mode": 1, "track": "valdoria", "laps": 3, "weather": 0, "hour": 12.0, "contact": true, "car": "", "start": 0, "stage": "cortijo"}
+var room := {"mode": 1, "track": "valdoria", "laps": 3, "weather": 0, "hour": 12.0, "contact": true, "car": "", "start": 0, "stage": "cortijo", "open": false, "auto": 0.0}      ## open: sale en la lista pública; auto: hora a la que empieza sola, o 0
 var pick := ""                                    ## modelo prestado con el que juego en las salas ("" = mi coche)
 var cfg := {}                                     ## partida en marcha
 var running := false                              ## hay una partida en marcha en la sala
@@ -61,6 +61,8 @@ var _times := {}                                  ## llegadas que ha recibido el
 var _end_at := INF
 var _tick := 0.0                                  ## reloj común al paso de la física
 var _again := -1.0
+var open: OpenRooms                               ## salas públicas y partida rápida
+var _via := false                                 ## entro desde la lista pública
 var _meet := false                                ## sala con código fijo (la de un equipo): si ya está abierta se entra, y si no, se abre
 
 
@@ -73,6 +75,8 @@ func _ready() -> void:
 	_sig.failed.connect(_on_sig_failed)
 	_sig.message.connect(_on_signal)
 	changed.connect(_keep_alive)
+	open = OpenRooms.new()
+	add_child(open)
 
 
 func active() -> bool:
@@ -138,7 +142,7 @@ static func _clean_look(raw: Variant) -> Dictionary:
 
 ## Lo que llega de otro ordenador nunca se usa tal cual: tipos, límites y nombres conocidos
 func _clean_room(d: Dictionary) -> Dictionary:
-	var r := {"mode": 1, "track": Circuits.HOME, "laps": 3, "weather": 0, "hour": 12.0, "contact": true, "car": "", "start": 0, "stage": "cortijo"}
+	var r := {"mode": 1, "track": Circuits.HOME, "laps": 3, "weather": 0, "hour": 12.0, "contact": true, "car": "", "start": 0, "stage": "cortijo", "open": false, "auto": 0.0}
 	for k in r: if typeof(d.get(k)) == typeof(r[k]): r[k] = d[k]
 	if not StageData.exists_id(r.stage): r.stage = "cortijo"
 	if not Circuits.exists(r.track): r.track = Circuits.HOME
@@ -225,8 +229,9 @@ static func clean_code(t: String) -> String:
 	return o.left(CODE_LEN)
 
 
-func join(c: String) -> void:
+func join(c: String, listed := false) -> void:
 	leave()
+	_via = listed
 	code = clean_code(c)
 	me = randi_range(2, 2000000000)
 	_tries = 0
@@ -260,6 +265,9 @@ func leave(why := "") -> void:
 	_end_at = INF
 	_again = -1.0
 	_meet = false
+	_via = false
+	room.open = false
+	room.auto = 0.0
 	me = 0
 	note = ""
 	if was != Phase.OFF:
@@ -351,7 +359,9 @@ func _on_signal(type: String, src: String, p: Dictionary) -> void:
 			var c := _dict(p, "candidate")
 			if _links.has(src) and String(c.get("candidate", "")) != "": _links[src].pc.add_ice_candidate(str(c.get("sdpMid", "0")), int(c.get("sdpMLineIndex", 0)), String(c.candidate))
 		"EXPIRE":
-			if phase == Phase.CONNECTING and not is_host() and _again < 0.0:      # código equivocado, o el anfitrión con el juego en segundo plano
+			if phase == Phase.CONNECTING and _via:      # la lista iba con retraso
+				leave("Esa sala ya se ha cerrado")
+			elif phase == Phase.CONNECTING and not is_host() and _again < 0.0:      # código equivocado, o el anfitrión con el juego en segundo plano
 				_tries += 1
 				if _meet and _tries < 12:      # quien la tenía acaba de irse: se abre otra vez
 					get_tree().create_timer(2.5).timeout.connect(func() -> void: if _meet and phase == Phase.CONNECTING and not is_host(): _meet_as(true))
@@ -376,7 +386,9 @@ func _on_peer(id: int) -> void:
 	_ping_n = 0
 	_ping_t = 0.0
 	_pings.clear()
-	_send(1, HELLO, card())
+	var c := card()
+	if _via: c.via = true
+	_send(1, HELLO, c)
 	changed.emit()
 
 
@@ -445,7 +457,7 @@ func _process(dt: float) -> void:
 	if _rtc == null: return
 	for k in _links.keys():
 		_links[k].t += dt
-		if _links[k].t > 25.0:
+		if _links[k].t > (12.0 if open.quick >= 0 else 25.0):      # buscando partida hay más salas que probar
 			if not is_host():
 				leave("No se ha podido conectar con el anfitrión. Puede que una de las dos redes no permita la conexión directa.")
 				return
@@ -492,6 +504,7 @@ func _host_got(from: int, kind: int, d: Dictionary) -> void:
 			if players.has(from): return
 			if players.size() >= MAX and not _no.has(from): _no[from] = "La sala está llena"
 			if Safety.blocked("p:" + str(d.get("pid", ""))): _no[from] = "No puedes entrar en esta sala"
+			if d.has("via") and not room.open and not _no.has(from): _no[from] = "Esa sala ya no es pública"
 			if _no.has(from):
 				_send(from, REFUSE, {"why": _no[from]})
 				return      # se va él; si no lo hace, se le corta por silencio

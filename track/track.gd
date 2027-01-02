@@ -424,7 +424,7 @@ func update_lamps(s: float) -> void:
 		if sp.position.distance_squared_to(L[0]) > 1.0:
 			sp.position = L[0]
 			sp.look_at(L[1], Vector3(0.01, 1, 0))
-		sp.light_energy = (33.0 if RenderingServer.get_current_rendering_method() == "gl_compatibility" else 26.0) * night
+		sp.light_energy = (17.0 if RenderingServer.get_current_rendering_method() == "gl_compatibility" else 14.0) * night
 
 
 func _make_line() -> void:

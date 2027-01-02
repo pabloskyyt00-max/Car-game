@@ -253,14 +253,14 @@ func _lights() -> void:
 		if _spots.size() >= (1 if Lite.on() else 2): continue
 		var s := SpotLight3D.new()
 		s.spot_range = 58.0
-		s.spot_angle = 62.0
+		s.spot_angle = 56.0
 		s.spot_attenuation = 0.7
-		s.spot_angle_attenuation = 0.7
+		s.spot_angle_attenuation = 0.5      # alumbra el recinto y se apaga poco a poco: con más, deja un disco recortado en el monte
 		s.light_color = Color(1.0, 0.95, 0.86)
 		s.light_energy = 0.0
 		s.visible = false
 		add_child(s)
-		s.global_transform = a * Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-24.0)), Vector3(0, 6.4, -0.1))
+		s.global_transform = a * Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-44.0)), Vector3(0, 6.4, -0.1))
 		_spots.append(s)
 
 
@@ -436,7 +436,7 @@ func near() -> float:
 func _process(dt: float) -> void:
 	if _todo.size() and Engine.get_process_frames() % 2 == 0: (_todo.pop_front() as Callable).call()
 	if _mats.has("MLed"): (_mats.MLed as ShaderMaterial).set_shader_parameter("glow_e", 2.2 + 3.2 * absf(sin(music.get_playback_position() * PI * 2.0 if music else 0.0)))
-	ring.visible = roam.session == null and not quiet
+	ring.visible = roam.session == null and not quiet and not (near() < 3.0 and absf(roam.player.speed) < 1.5)      # aparcado dentro ya no hace falta
 	_t -= dt
 	if _t > 0.0: return
 	_t = 0.12

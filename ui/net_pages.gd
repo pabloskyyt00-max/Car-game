@@ -3,6 +3,8 @@ extends RefCounted
 ## Multijugador: crear una sala o entrar con código, y la sala de espera.
 const PRIVACY := "Una sala junta a hasta 8 personas. Los juegos se conectan directamente entre sí, así que quien esté en tu sala puede llegar a ver tu dirección IP: juega con gente de confianza. PeerJS, un servicio gratuito ajeno al juego, solo hace las presentaciones."
 const FREE := "Con amigos no se gana ni se pierde dinero: ni premios, ni experiencia, ni desgaste, ni facturas. Cada uno puede llevar su coche o cualquiera del catálogo, prestado."
+const OPEN := "En una sala pública entra cualquiera. Los juegos se conectan directamente entre sí, así que esas personas pueden llegar a ver tu dirección IP, además de tu nombre y tu coche. No hay chat. A quien moleste puedes bloquearlo, denunciarlo o, si la sala es tuya, echarlo."
+const QUICK := [Net.Play.RACE, Net.Play.ROAM, Net.Play.FREE, Net.Play.STAGE]
 const MODES := ["Paseo por el mundo abierto", "Carrera", "Entrenamiento libre", "Tramo de rally"]
 var m: Control
 var dirty := false
@@ -10,6 +12,8 @@ var _seen := -1                ## estado de la red con el que se dibujó la pág
 var _code := ""
 var _t := 0.0
 var _pings := {}
+var _clock: Label               ## cuenta atrás de una sala pública
+var _seek := 0                  ## lo elegido en «Partida rápida»
 
 
 func _init(main: Control) -> void:
@@ -19,17 +23,19 @@ func _init(main: Control) -> void:
 ## La página se rehace cuando cambia la sala, salvo con una lista desplegada
 func tick(dt: float) -> void:
 	_t += dt
-	if m.stack.is_empty() or m.game != null or m.stack[-1] not in [page_net, page_room]:
+	if m.stack.is_empty() or m.game != null or m.stack[-1] not in [page_net, page_room, page_open]:
 		dirty = false
 		return
 	if _t > 1.0:
 		_t = 0.0
 		for id in _pings: if Net.players.has(id) and is_instance_valid(_pings[id]): _pings[id].text = _ping(id)
+		if is_instance_valid(_clock): _clock.text = _auto_text()
 	if not dirty or m.find_children("*", "OptionButton", true, false).any(func(o: OptionButton) -> bool: return o.get_popup().visible): return
 	var f: Control = m.get_viewport().gui_get_focus_owner()
 	if f is LineEdit and Net.phase == _seen: return      # escribiendo no se rehace, salvo que se haya empezado a conectar o se haya cortado
 	dirty = false
-	if Net.phase == Net.Phase.LOBBY and m.stack[-1] == page_net:
+	if Net.phase == Net.Phase.LOBBY and m.stack[-1] != page_room:
+		m.stack = [m.page_home, page_net]
 		m.go(page_room)
 		return
 	var was: String = f.text if f is Button else ""
@@ -65,19 +71,31 @@ func _field(value: String, hint: String, n: int, cb: Callable, w := 300) -> Cont
 func page_net() -> void:
 	_seen = Net.phase
 	var v: VBoxContainer = m._panel(minf(860.0, m.size.x - 2.0 * m.margin() - 2.0 * m._safe()), "Multijugador", "Carreras, tramos, entrenamientos y paseos con tus amigos, desde navegador, PC o móvil. Sin dinero de por medio.")
-	if Net.phase == Net.Phase.CONNECTING:
+	if Net.phase == Net.Phase.CONNECTING or Net.open.quick >= 0:
 		m._gap(v)
-		v.add_child(Kit.flow(Kit.label(Net.note, 28, Kit.TXT, "Bold")))
-		v.add_child(Kit.button("Cancelar", func() -> void: Net.leave(), 28))
+		v.add_child(Kit.flow(Kit.label(Net.open.told if Net.open.quick >= 0 else Net.note, 28, Kit.TXT, "Bold")))
+		v.add_child(Kit.button("Cancelar", func() -> void:
+			Net.open.stop()
+			Net.leave(), 28))
 		m._gap(v)
 		return
 	var c: VBoxContainer = m._scroll(v)
 	c.add_child(Kit.row("Tu nombre", _field(Settings.data.net_name, "Tu nombre", 14, func(t: String) -> void:
 		Settings.data.net_name = t
 		m.save_soon())))
+	c.add_child(Kit.label("Con quien haya", 26, Kit.TXT, "Bold"))
+	c.add_child(Kit.row("Partida rápida", Kit.option(QUICK.map(func(i: int) -> String: return MODES[i]), _seek, func(i: int) -> void: _seek = i, 330), "Entra en una sala pública de ese tipo. Si no hay ninguna con sitio, abre una y espera a que llegue gente."))
+	c.add_child(Kit.button("Buscar partida", func() -> void:
+		_save()
+		_meet_people(Net.open.seek.bind(QUICK[_seek])), 30, true))
+	c.add_child(Kit.button("Ver las salas públicas", func() -> void:
+		_save()
+		_meet_people(m.go.bind(page_open)), 26))
+	m._gap(c, 10)
+	c.add_child(Kit.label("Con tus amigos", 26, Kit.TXT, "Bold"))
 	var mk := Kit.button("Crear una sala", func() -> void:
 		_save()
-		m.safety.gate(Net.create), 30, true)
+		m.safety.gate(Net.create), 30)
 	c.add_child(mk)
 	var h := HBoxContainer.new()
 	var e := _field(_code, "Código", 8, func(t: String) -> void: _code = t, 210)
@@ -89,6 +107,77 @@ func page_net() -> void:
 	c.add_child(Kit.button("Normas y privacidad", m.go.bind(m.safety.page_rules), 21))
 	v.add_child(Kit.button("Volver", m.back))
 	if m.show3d: m.show3d.show_current()
+
+
+## Delante de desconocidos: las normas, y la primera vez, qué es una sala pública
+func _meet_people(next: Callable) -> void:
+	m.safety.gate(func() -> void:
+		if Settings.data.open_ok: next.call()
+		else: m.go(page_open_ok.bind(next)))
+
+
+func page_open_ok(next: Callable) -> void:
+	var v: VBoxContainer = m._panel(minf(860.0, m.size.x - 2.0 * m.margin() - 2.0 * m._safe()), "Salas públicas")
+	var c: VBoxContainer = m._scroll(v)
+	c.add_child(Kit.flow(Kit.label(OPEN, 24)))
+	c.add_child(Kit.flow(Kit.label("Tu sala se anuncia en nuestro servicio con tu nombre, el modo y cuánta gente hay, y se borra sola al cerrarla.", 22, Kit.DIM)))
+	v.add_child(Kit.button("De acuerdo", func() -> void:
+		Settings.data.open_ok = true
+		Settings.save_settings()
+		m.back()
+		next.call(), 29, true))
+	v.add_child(Kit.button("Ahora no", m.back, 25))
+
+
+## Lista de salas públicas
+func page_open() -> void:
+	_seen = Net.phase
+	if Net.phase == Net.Phase.CONNECTING:
+		page_net()
+		return
+	var o: OpenRooms = Net.open
+	var v: VBoxContainer = m._panel(minf(960.0, m.size.x - 2.0 * m.margin() - 2.0 * m._safe()), "Salas públicas", "Cualquiera puede entrar. Sin dinero de por medio.")
+	var c: VBoxContainer = m._scroll(v)
+	if o.at < 0.0 and not o.busy and o.bad == "": o.load_list()
+	if o.busy: c.add_child(Kit.label("Buscando salas…", 25, Kit.DIM))
+	elif o.bad != "": c.add_child(Kit.flow(Kit.label(o.bad, 25, Kit.BAD, "Bold")))
+	elif o.rooms.is_empty(): c.add_child(Kit.flow(Kit.label("Ahora mismo no hay ninguna sala pública abierta. Abre tú una y espera a que llegue gente.", 24, Kit.DIM)))
+	else: for q: Dictionary in o.rooms:
+		var b := Kit.list_button(false, func() -> void: Net.join(q.code, true))
+		c.add_child(b[0])
+		var a := VBoxContainer.new()
+		a.add_theme_constant_override("separation", 0)
+		a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b[1].add_child(a)
+		a.add_child(Kit.label(MODES[q.mode] + _where(q), 24, Kit.TXT, "Bold"))
+		var t := "Sala de %s" % q.name
+		if q.mode != Net.Play.ROAM: t += "  ·  " + (Rally.weather_name(q.track, mini(q.weather, 4)) if q.mode == Net.Play.STAGE else Atmosphere.W_NAMES[q.weather])
+		if q.car != "": t += "  ·  Todos con " + VehicleSpec.peek(q.car).display_name()
+		if q.busy: t += "  ·  Corriendo: esperas a la siguiente"
+		a.add_child(Kit.label(t, 19, Kit.DIM))
+		b[1].add_child(Kit.label("%d / %d" % [q.n, Net.MAX], 26, Kit.ACC, "Black"))
+	v.add_child(Kit.button("Actualizar la lista", o.load_list, 25))
+	v.add_child(Kit.button("Abrir una sala pública", func() -> void:
+		Net.create()
+		while Net.phase == Net.Phase.CONNECTING: await m.get_tree().process_frame
+		o.open(true), 27, true))
+	v.add_child(Kit.button("Volver", func() -> void:
+		o.at = -1000.0
+		m.back()))
+	if m.show3d: m.show3d.show_current()
+
+
+static func _where(q: Dictionary) -> String:
+	match int(q.mode):
+		Net.Play.ROAM: return ""
+		Net.Play.STAGE: return "  ·  " + String(StageData.info(q.track).name)
+		Net.Play.RACE: return "  ·  %s, %s" % [Circuits.info(q.track).get("name", ""), Career.n_of(q.laps, "vuelta", "vueltas")]
+	return "  ·  " + String(Circuits.info(q.track).get("name", ""))
+
+
+func _auto_text() -> String:
+	var t := float(Net.room.auto)
+	return "Empieza sola en %d s" % maxi(0, ceili(t - Net.now())) if t > 0.0 else "Empezará sola cuando haya al menos dos personas"
 
 
 func _save() -> void:
@@ -132,6 +221,12 @@ func page_room() -> void:
 	var c: VBoxContainer = m._scroll(v)
 	_pings.clear()
 	for id in Net.players: c.add_child(_who(id, host))
+	if Net.room.open:
+		c.add_child(Kit.flow(Kit.label("Sala pública: puede entrar gente que no conoces.", 20, Kit.ACC, "Bold")))
+		if not Net.running:
+			_clock = Kit.label(_auto_text(), 24, Kit.TXT, "Bold")
+			c.add_child(_clock)
+	if Net.open.why != "": c.add_child(Kit.flow(Kit.label("No sale en la lista pública: " + Net.open.why, 20, Kit.BAD)))
 	if Net.players.size() == 1: c.add_child(Kit.flow(Kit.label("Pasa el código o el enlace a tus amigos. Entran desde Chrome, sin instalar nada.", 20, Kit.DIM)))
 	var share := Kit.button("Compartir la invitación" if _can_share() else "Copiar el enlace de invitación", _share, 25)
 	v.add_child(share)
@@ -204,6 +299,11 @@ func page_people() -> void:
 
 
 func _options(o: VBoxContainer) -> void:
+	if not Net._meet: o.add_child(Kit.row("Sala pública", Kit.toggle(Net.open.on, func(b: bool) -> void:
+		if not b: Net.open.open(false)
+		else:
+			_meet_people(func() -> void: Net.open.open(true))
+			if not Net.open.on: dirty = true), "Sale en la lista para que entre cualquiera."))
 	var q: Dictionary = Net.room
 	var play := int(q.mode)
 	var race := play == Net.Play.RACE

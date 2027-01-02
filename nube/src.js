@@ -10,6 +10,7 @@
 //   /tiempos                  → tabla mundial con fantasmas, en tiempos.js
 //   /mercado                  → coches a la venta entre jugadores, en mercado.js
 //   /equipo                   → equipos de rally, más abajo
+//   /salas                    → tablón de salas públicas, en salas.js
 //   POST   /denuncia          → avisar de un nombre o de alguien de una sala, en denuncias.js
 // Todo menos crear lleva «Authorization: Bearer <clave>».
 import { HEAD, out, sha, clean, newKey, who, limited, body, no, strip, plain, rude } from './base.js';
@@ -17,6 +18,7 @@ import * as google from './google.js';
 import * as tiempos from './tiempos.js';
 import * as mercado from './mercado.js';
 import * as denuncias from './denuncias.js';
+import * as salas from './salas.js';
 
 const MAX = 1_400_000;                                        // letras de base64: algo más de 1 MB comprimido
 const PER_DAY = 1500;                                  // cuentas nuevas al día entre todos: el espacio es limitado
@@ -234,12 +236,15 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: HEAD });
     const what = req.method + ' ' + new URL(req.url).pathname.replace(/\/+$/, '');
     try {
-      if (what === 'GET ') return out(200, { servicio: 'VÉRTICE · guardado en la nube', version: 4, google: google.ready(env) ? env.GOOGLE : '' });
+      if (what === 'GET ') return out(200, { servicio: 'VÉRTICE · guardado en la nube', version: 5, google: google.ready(env) ? env.GOOGLE : '' });
       if (what === 'POST /cuenta') return await create(req, env);
-      if (!['GET /estado', 'GET /partida', 'PUT /partida', 'DELETE /cuenta', 'GET /equipo', 'POST /equipo', 'PUT /equipo/tiempo', 'POST /google/entrega', 'POST /google', 'DELETE /google', 'POST /denuncia', 'GET /tiempos', 'GET /tiempos/mios', 'GET /tiempos/fantasma', 'PUT /tiempos', 'PUT /tiempos/apodo', 'DELETE /tiempos', 'GET /mercado', 'GET /mercado/mio', 'POST /mercado'].includes(what)) return out(404, { error: 'No existe.' });
+      if (!['GET /salas', 'POST /salas', 'DELETE /salas', 'GET /estado', 'GET /partida', 'PUT /partida', 'DELETE /cuenta', 'GET /equipo', 'POST /equipo', 'PUT /equipo/tiempo', 'POST /google/entrega', 'POST /google', 'DELETE /google', 'POST /denuncia', 'GET /tiempos', 'GET /tiempos/mios', 'GET /tiempos/fantasma', 'PUT /tiempos', 'PUT /tiempos/apodo', 'DELETE /tiempos', 'GET /mercado', 'GET /mercado/mio', 'POST /mercado'].includes(what)) return out(404, { error: 'No existe.' });
       if (await limited(req, env, 'USE')) return out(429, { error: 'Demasiadas peticiones seguidas. Espera un minuto.' });
       if (what.includes('/google') && !google.ready(env)) return no(503, 'Entrar con Google no está disponible ahora mismo.');
       if (what === 'POST /google/entrega') return await google.deliver(req, env);
+      if (what === 'GET /salas') return await salas.list(new URL(req.url), env);
+      if (what === 'POST /salas') return await salas.post(req, env);
+      if (what === 'DELETE /salas') return await salas.drop(req, env);
       const me = await who(req, env);
       if (what === 'POST /denuncia') return await denuncias.send(req, env, me);
       if (what === 'POST /google' && (me || !req.headers.get('authorization'))) return await google.collect(req, env, me, () => full(env));

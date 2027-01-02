@@ -65,7 +65,8 @@ func build(c: Dictionary) -> void:
 	loading.emit("Preparando el clima", 0.04)
 	atmo = Atmosphere.new()
 	add_child(atmo)
-	atmo.moonlight = 3.0
+	atmo.moonlight = 1.3
+	atmo.urban = 1.0
 	atmo.bounce = 0.4
 	if not cfg.has("season"): cfg.season = Season.of_week(Season.week(float(cfg.t0))) if online else Season.chosen()
 	atmo.season = int(cfg.season)
