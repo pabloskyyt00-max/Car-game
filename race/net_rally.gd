@@ -70,7 +70,7 @@ func _mate_split(id: int, i: int, t: float) -> void:
 	marks[id].append(t)
 	var lt: StageTimer = timers[player]
 	var ref := float(lt.splits[i]) + float(penalties[player]) if lt.splits.size() > i else 0.0
-	message.emit("%s · parcial %d · %s" % [mates[id].driver_name, i + 1, LapTimer.fmt(t) if ref <= 0.0 else LapTimer.fmt_delta(t - ref)], "info")
+	message.emit(Loc.f("%s · parcial %d · %s", [mates[id].driver_name, i + 1, LapTimer.fmt(t) if ref <= 0.0 else LapTimer.fmt_delta(t - ref)]), "info")
 	if float(best_splits[i]) <= 0.0 or t < float(best_splits[i]): best_splits[i] = t
 
 
@@ -92,7 +92,7 @@ func _on_net(_from: int, kind: int, d: Dictionary) -> void:
 			if not marks.has(id): return
 			while marks[id].size() < 2: marks[id].append(0.0)
 			marks[id].append(float(d.time) + float(d.pen))
-			if id != Net.me and mates.has(id): message.emit("%s termina en %s" % [mates[id].driver_name, LapTimer.fmt(float(d.time) + float(d.pen))], "info")
+			if id != Net.me and mates.has(id): message.emit(Loc.f("%s termina en %s", [mates[id].driver_name, LapTimer.fmt(float(d.time) + float(d.pen))]), "info")
 		Net.RESULTS:
 			if state == State.FINISHED: return
 			var res := NetSession.table(d.list, func(id: int) -> int: return 0 if not marks.has(id) or marks[id].size() < 3 else 1, 1)
@@ -122,7 +122,7 @@ func board() -> Array:
 		var k: Array = marks[id]
 		if c == null and k.size() < 3: continue
 		var lt: StageTimer = timers.get(c)
-		var txt := LapTimer.fmt(k[2]) if k.size() > 2 else "en salida" if lt == null or lt.lap == 0 else "%.1f km" % (maxf(0.0, c.track_s - sd.start_s) / 1000.0)
+		var txt := LapTimer.fmt(k[2]) if k.size() > 2 else "en salida" if lt == null or lt.lap == 0 else Loc.f("%.1f km", (maxf(0.0, c.track_s - sd.start_s) / 1000.0))
 		l.append([Net.ride(id).name if id != Net.me else "Tú", txt, id == Net.me, float(k[2]) if k.size() > 2 else 1e6 - (lt.progress if lt else 0.0)])
 	l.sort_custom(func(a: Array, b: Array) -> bool: return a[3] < b[3])
 	return l

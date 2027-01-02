@@ -115,7 +115,7 @@ func score(gap: float, v: float) -> void:
 		pts += n
 		mult = minf(TOP, mult + float(q[3]))
 		best = maxf(best, mult)
-		pop = "%s  +%d" % [q[1], n]
+		pop = Loc.f("%s  +%d", [q[1], n])
 		pop_t = 0.0
 		return
 

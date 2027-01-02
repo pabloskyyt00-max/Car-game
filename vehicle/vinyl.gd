@@ -28,12 +28,14 @@ static func layer(s: int, z := LEFT) -> Dictionary:
 
 static func font(i: int) -> Font:
 	i = clampi(i, 0, FONTS.size() - 1)
-	if not _fonts.has(i): _fonts[i] = load(FONTS[i][1])      # hay que guardarla: si se suelta, sus letras desaparecen de lo ya dibujado
+	if not _fonts.has(i):
+		_fonts[i] = load(FONTS[i][1])      # hay que guardarla: si se suelta, sus letras desaparecen de lo ya dibujado
+		if i > 0: (_fonts[i] as Font).fallbacks = [Kit.font("Black")] as Array[Font]      # lo escrito en otros alfabetos sale en la letra recta
 	return _fonts[i]
 
 
 static func name_of(l: Dictionary) -> String:
-	if l.s == TEXT: return "«%s»" % l.t
+	if l.s == TEXT: return Loc.f("«%s»", l.t)
 	if l.s == FADE: return "Fundido recto"
 	if l.s == GLOW: return "Fundido redondo"
 	return VinylShapes.ALL[l.s][0]

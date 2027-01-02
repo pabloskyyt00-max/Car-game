@@ -16,7 +16,7 @@ func _init(main: Control) -> void:
 
 func page_garage() -> void:
 	var l := Career.garage()
-	var v: VBoxContainer = m._panel(600, "Garaje", "%d de %d plazas ocupadas" % [Career.taken(), int(SaveGame.data.slots)])
+	var v: VBoxContainer = m._panel(600, "Garaje", Loc.f("%d de %d plazas ocupadas", [Career.taken(), int(SaveGame.data.slots)]))
 	if Career.car(sel).is_empty(): sel = int(SaveGame.data.current)
 	var c: VBoxContainer = m._scroll(v)
 	if l.is_empty(): c.add_child(Kit.flow(Kit.label("Todavía no tienes ningún coche ni moto.", 24, Kit.DIM)))
@@ -30,11 +30,11 @@ func page_garage() -> void:
 			_strip_fill(strip))
 		rows[u] = lb[0]
 		var d := Career.damage_level(q)
-		DealerPages._row(lb[1], Engines.base_of(q), "En uso" if u == int(SaveGame.data.current) else "", Kit.ACC, "%.0f km%s" % [float(q.km), "  ·  daños %d %%" % roundi(d * 100.0) if d > 0.005 else ""])
+		DealerPages._row(lb[1], Engines.base_of(q), "En uso" if u == int(SaveGame.data.current) else "", Kit.ACC, Loc.f("%.0f km%s", [float(q.km), Loc.f("  ·  daños %d %%", roundi(d * 100.0)) if d > 0.005 else ""]))
 		c.add_child(lb[0])
 	if Outlaw.held().size() or Outlaw.debt() > 0: v.add_child(m.outlaw.button())
 	v.add_child(Kit.button("Ir al concesionario", m.go.bind(m.dealer.page_dealer), 25, l.is_empty()))
-	if int(SaveGame.data.slots) < Career.MAX_SLOTS and l.size(): v.add_child(Kit.guarded("Ampliar una plaza · %s" % Career.fmt(Career.slot_price()), "" if Career.money() >= Career.slot_price() else "Otra plaza cuesta %s" % Career.fmt(Career.slot_price()), func() -> void:
+	if int(SaveGame.data.slots) < Career.MAX_SLOTS and l.size(): v.add_child(Kit.guarded(Loc.f("Ampliar una plaza · %s", Career.fmt(Career.slot_price())), "" if Career.money() >= Career.slot_price() else Loc.f("Otra plaza cuesta %s", Career.fmt(Career.slot_price())), func() -> void:
 		Career.buy_slot()
 		m._rebuild(), 25, false))
 	v.add_child(Kit.button("Volver", m.back))
@@ -61,11 +61,11 @@ func _strip_fill(v: VBoxContainer) -> void:
 	g.add_theme_constant_override("v_separation", 10)
 	var d := Career.damage_level(c)
 	var w := Career.wear_of(c, c.compound)
-	g.add_child(Kit.bar("Estado", "Perfecto" if d < 0.005 else "%d %% de daños" % roundi(d * 100.0), 1.0 - d, _health(d)))
-	g.add_child(Kit.bar(c.compound, "Nuevos" if w < 0.005 else "%d %% gastados" % roundi(w * 100.0), 1.0 - w, _health(w * 0.7)))
+	g.add_child(Kit.bar("Estado", "Perfecto" if d < 0.005 else Loc.f("%d %% de daños", roundi(d * 100.0)), 1.0 - d, _health(d)))
+	g.add_child(Kit.bar(c.compound, "Nuevos" if w < 0.005 else Loc.f("%d %% gastados", roundi(w * 100.0)), 1.0 - w, _health(w * 0.7)))
 	v.add_child(g)
-	if c.has("rest"): v.add_child(Kit.label("Restaurado por ti  ·  %s  ·  acabado al %d %%" % [Scrap.STORIES[c.rest.story][0], roundi(float(c.rest.q) * 100.0)], 20, Kit.OK))
-	v.add_child(Kit.label("%s  ·  %s  ·  %s" % [Career.n_of(int(c.races), "carrera", "carreras"), Career.n_of(int(c.wins), "victoria", "victorias"), "reglaje %d" % (int(c.setup) + 1) if int(c.setup) >= 0 else "reglajes de serie"], 20, Kit.DIM))
+	if c.has("rest"): v.add_child(Kit.label(Loc.f("Restaurado por ti  ·  %s  ·  acabado al %d %%", [Scrap.STORIES[c.rest.story][0], roundi(float(c.rest.q) * 100.0)]), 20, Kit.OK))
+	v.add_child(Kit.label(Loc.f("%s  ·  %s  ·  %s", [Career.n_of(int(c.races), "carrera", "carreras"), Career.n_of(int(c.wins), "victoria", "victorias"), Loc.f("reglaje %d", (int(c.setup) + 1)) if int(c.setup) >= 0 else "reglajes de serie"]), 20, Kit.DIM))
 	var b := HBoxContainer.new()
 	b.add_theme_constant_override("separation", 10)
 	v.add_child(b)
@@ -110,7 +110,7 @@ func page_workshop(uid: int) -> void:
 	if Rally.locked(uid) and tab in [0, 1, 3, 5]:
 		var b: VBoxContainer = m._scroll(v)
 		b.add_child(Kit.label("En parque cerrado", 28, Kit.TXT, "Bold"))
-		b.add_child(Kit.flow(Kit.label("Está corriendo el %s: hasta que acabe solo se toca en la asistencia, entre tramo y tramo." % Rally.event().name, 23, Kit.DIM)))
+		b.add_child(Kit.flow(Kit.label(Loc.f("Está corriendo el %s: hasta que acabe solo se toca en la asistencia, entre tramo y tramo.", Rally.event().name), 23, Kit.DIM)))
 		b.add_child(Kit.button("Ir a la asistencia", m.go.bind(m.rally.page_event), 24, true))
 	else: [_repair, _upgrades, _tyres, _rally, _setup, m.engines.tab][tab].call(v, c, s)
 	v.add_child(Kit.button("Volver", m.back))
@@ -124,7 +124,7 @@ func _repair(v: VBoxContainer, c: Dictionary, _s: VehicleSpec) -> void:
 		var d := Career.part_level(c, p[0])
 		var h := HBoxContainer.new()
 		h.custom_minimum_size.y = 76
-		var bar := Kit.bar(p[1], "Perfecto" if d < 0.005 else "%d %%" % roundi(d * 100.0), 1.0 - d, _health(d))
+		var bar := Kit.bar(p[1], "Perfecto" if d < 0.005 else Loc.f("%d %%", roundi(d * 100.0)), 1.0 - d, _health(d))
 		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		if d >= 0.005: bar.add_child(Kit.label(effect[p[0]], 17, Kit.DIM))
 		h.add_child(bar)
@@ -139,7 +139,7 @@ func _repair(v: VBoxContainer, c: Dictionary, _s: VehicleSpec) -> void:
 			h.add_child(q)
 		b.add_child(h)
 	var tot := Career.repair_cost(c)
-	if tot > 0: v.add_child(Kit.guarded("Reparar todo · %s" % Career.fmt(tot), "" if Career.money() >= tot else "Repararlo todo cuesta %s" % Career.fmt(tot), func() -> void:
+	if tot > 0: v.add_child(Kit.guarded(Loc.f("Reparar todo · %s", Career.fmt(tot)), "" if Career.money() >= tot else Loc.f("Repararlo todo cuesta %s", Career.fmt(tot)), func() -> void:
 		Career.repair(uid)
 		m._rebuild()))
 
@@ -153,7 +153,7 @@ func _upgrades(v: VBoxContainer, c: Dictionary, _s: VehicleSpec) -> void:
 	top.add_theme_constant_override("separation", 18)
 	v.add_child(top)
 	top.add_child(Kit.badge(i0, 24))
-	var info := Kit.label("%d CV  ·  %d Nm  ·  %d kg" % [roundi(now.peak_power().x), roundi(now.peak_torque().x), roundi(now.weight())], 23, Kit.TXT, "Bold")
+	var info := Kit.label(Loc.f("%d CV  ·  %d Nm  ·  %d kg", [roundi(now.peak_power().x), roundi(now.peak_torque().x), roundi(now.weight())]), 23, Kit.TXT, "Bold")
 	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	top.add_child(info)
 	var bench := Kit.button("Banco de potencia", m.go.bind(m.drag.page_dyno.bind(uid)), 21)
@@ -184,7 +184,7 @@ func _upgrades(v: VBoxContainer, c: Dictionary, _s: VehicleSpec) -> void:
 			dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			dot.color = Kit.ACC if i < lv else Color(1, 1, 1, 0.16)
 			hh.add_child(dot)
-		a.add_child(Kit.flow(Kit.label(("Montado: %s" % ls[lv - 1][0]) if lv > 0 else String(u[3]), 18, Kit.DIM)))
+		a.add_child(Kit.flow(Kit.label((Loc.f("Montado: %s", ls[lv - 1][0])) if lv > 0 else String(u[3]), 18, Kit.DIM)))
 		var gain := Kit.label(" ", 18, Kit.OK)
 		if lv < ls.size():
 			a.add_child(gain)
@@ -194,7 +194,7 @@ func _upgrades(v: VBoxContainer, c: Dictionary, _s: VehicleSpec) -> void:
 		h.add_child(bb)
 		if lv < ls.size():
 			var cost := Career.upgrade_price(c, k)
-			bb.add_child(Kit.guarded("%s\n%s" % [ls[lv][0], Career.fmt(cost)], "" if Career.money() >= cost else "%s\n%s" % [ls[lv][0], Career.fmt(cost)], func() -> void:
+			bb.add_child(Kit.guarded(Loc.f("%s\n%s", [ls[lv][0], Career.fmt(cost)]), "" if Career.money() >= cost else Loc.f("%s\n%s", [ls[lv][0], Career.fmt(cost)]), func() -> void:
 				Career.set_upgrade(uid, k, lv + 1)
 				m._rebuild(), 20, true))
 		if lv > 0: bb.add_child(Kit.button("Quitar", func() -> void:
@@ -216,7 +216,7 @@ func _fill_gain(pend: Array, c: Dictionary, i0: int) -> void:
 		up[q[1]] = q[2]
 		t.up = up
 		var d := Perf.index(Perf.tuned(c.id, t), m.track_ref) - i0
-		q[0].text = "Índice %s%d" % ["+" if d >= 0 else "", d] if d != 0 else {"brakes": "Aguanta más frenadas seguidas", "gear": "Cambios más rápidos"}.get(q[1], "Más estable al acelerar")
+		q[0].text = Loc.f("Índice %s%d", ["+" if d >= 0 else "", d]) if d != 0 else {"brakes": "Aguanta más frenadas seguidas", "gear": "Cambios más rápidos"}.get(q[1], "Más estable al acelerar")
 
 
 func _tyres(v: VBoxContainer, c: Dictionary, s: VehicleSpec) -> void:
@@ -246,10 +246,10 @@ func _tyres(v: VBoxContainer, c: Dictionary, s: VehicleSpec) -> void:
 		var slot := HBoxContainer.new()
 		hh.add_child(slot)
 		pend.append([slot, k])
-		if k == "Invierno": a.add_child(Kit.label("Nieve %d  ·  los demás de calle, %d a %d" % [roundi(VehicleSpec.LOOSE[k][2] * 65.0), roundi(VehicleSpec.LOOSE["Altas prestaciones"][2] * 65.0), roundi(VehicleSpec.LOOSE["Todoterreno"][2] * 65.0)], 18, Season.COLOR[Season.WINTER]))
-		if rally: a.add_child(Kit.label("Tierra %d  ·  Barro %d  ·  Nieve %d" % [roundi(VehicleSpec.LOOSE[k][0] * 65.0), roundi(VehicleSpec.LOOSE[k][1] * 65.0), roundi(VehicleSpec.LOOSE[k][2] * 65.0)], 18, Kit.TXT))
-		a.add_child(Kit.label("%s %d  ·  Mojado %d  ·  %s" % ["Asfalto" if rally else "Seco", roundi(t[1] * 65.0), roundi(t[1] * t[6] * 65.0), "se gastan poco" if t[5] < 0.95 else ("se gastan rápido" if t[5] > 1.3 else "desgaste normal")], 18, Kit.DIM))
-		if own: a.add_child(Kit.label(("Montados · " if on else "En el almacén · ") + ("nuevos" if w < 0.005 else "%d %% gastados" % roundi(w * 100.0)), 18, _health(w * 0.7)))
+		if k == "Invierno": a.add_child(Kit.label(Loc.f("Nieve %d  ·  los demás de calle, %d a %d", [roundi(VehicleSpec.LOOSE[k][2] * 65.0), roundi(VehicleSpec.LOOSE["Altas prestaciones"][2] * 65.0), roundi(VehicleSpec.LOOSE["Todoterreno"][2] * 65.0)]), 18, Season.COLOR[Season.WINTER]))
+		if rally: a.add_child(Kit.label(Loc.f("Tierra %d  ·  Barro %d  ·  Nieve %d", [roundi(VehicleSpec.LOOSE[k][0] * 65.0), roundi(VehicleSpec.LOOSE[k][1] * 65.0), roundi(VehicleSpec.LOOSE[k][2] * 65.0)]), 18, Kit.TXT))
+		a.add_child(Kit.label(Loc.f("%s %d  ·  Mojado %d  ·  %s", ["Asfalto" if rally else "Seco", roundi(t[1] * 65.0), roundi(t[1] * t[6] * 65.0), "se gastan poco" if t[5] < 0.95 else ("se gastan rápido" if t[5] > 1.3 else "desgaste normal")]), 18, Kit.DIM))
+		if own: a.add_child(Kit.label(("Montados · " if on else "En el almacén · ") + ("nuevos" if w < 0.005 else Loc.f("%d %% gastados", roundi(w * 100.0))), 18, _health(w * 0.7)))
 		var bb := VBoxContainer.new()
 		bb.alignment = BoxContainer.ALIGNMENT_CENTER
 		h.add_child(bb)
@@ -286,7 +286,7 @@ func _rally(v: VBoxContainer, c: Dictionary, s: VehicleSpec) -> void:
 	if no != "":
 		b.add_child(Kit.label("Este coche no sirve para rally", 28, Kit.TXT, "Bold"))
 		b.add_child(Kit.flow(Kit.label(no + ".", 23, Kit.DIM)))
-		b.add_child(Kit.flow(Kit.label("Sirven %d de los %d coches del catálogo: compactos, berlinas, familiares, clásicos, deportivos con altura suficiente y, claro, los de rally." % [RallyKit.eligible().size(), VehicleSpec.list_ids().size()], 21, Kit.DIM)))
+		b.add_child(Kit.flow(Kit.label(Loc.f("Sirven %d de los %d coches del catálogo: compactos, berlinas, familiares, clásicos, deportivos con altura suficiente y, claro, los de rally.", [RallyKit.eligible().size(), VehicleSpec.list_ids().size()]), 21, Kit.DIM)))
 		return
 	var kit := RallyKit.has_kit(c)
 	if kit:
@@ -320,7 +320,7 @@ func _rally(v: VBoxContainer, c: Dictionary, s: VehicleSpec) -> void:
 			t.add_theme_constant_override("separation", 0)
 			t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			h.add_child(t)
-			t.add_child(Kit.label(o[0] + ("  ·  montado" if on == i + 1 else ""), 21, Kit.OK if on == i + 1 else Kit.TXT, "Bold"))
+			t.add_child(Kit.label(o[0] + Loc.t("  ·  montado" if on == i + 1 else ""), 21, Kit.OK if on == i + 1 else Kit.TXT, "Bold"))
 			t.add_child(Kit.flow(Kit.label(o[3], 18, Kit.DIM)))
 			var cost := RallyKit.price(s, k, i + 1)
 			var own := RallyKit.owned(c, k, i + 1)
@@ -350,7 +350,7 @@ func _fill_rally(l: Label, c: Dictionary) -> void:
 	var i := RallyKit.index(c.id, Career.tune_of(c, true))
 	var sp := VehicleSpec.load_id(c.id)
 	sp.apply_tune(Career.tune_of(c, true))
-	l.text = "Clase %s  ·  índice de rally %d  ·  %d CV  ·  %d kg" % [RallyKit.group_of(i), i, roundi(sp.peak_power().x), roundi(sp.mass)]
+	l.text = Loc.f("Clase %s  ·  índice de rally %d  ·  %d CV  ·  %d kg", [RallyKit.group_of(i), i, roundi(sp.peak_power().x), roundi(sp.mass)])
 
 
 func _setup(v: VBoxContainer, c: Dictionary, s: VehicleSpec) -> void:
@@ -359,7 +359,7 @@ func _setup(v: VBoxContainer, c: Dictionary, s: VehicleSpec) -> void:
 	var h := HBoxContainer.new()
 	v.add_child(h)
 	for i in 4:
-		var b := Kit.button("De serie" if i == 0 else "Reglaje %d" % i, func() -> void:
+		var b := Kit.button("De serie" if i == 0 else Loc.f("Reglaje %d", i), func() -> void:
 			Career.set_setup(uid, i - 1)
 			m._rebuild(), 21, i - 1 == cur)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -394,13 +394,13 @@ func page_sell(uid: int) -> void:
 	m.show3d.show_car(c.id, Look.of_car(c))
 	var v: VBoxContainer = m._panel(560, "Vender", s.display_name(), true)
 	m._fact(v, "Precio de catálogo", Career.fmt(s.price))
-	m._fact(v, "Kilómetros", "%.0f km" % float(c.km))
+	m._fact(v, "Kilómetros", Loc.f("%.0f km", float(c.km)))
 	var r := Career.repair_cost(c)
 	if r > 0: m._fact(v, "Daños sin reparar", "-" + Career.fmt(r), Kit.BAD)
 	m._fact(v, "Te dan", Career.fmt(Career.sell_value(c)), Kit.OK)
 	v.add_child(Kit.flow(Kit.label("Se van con él sus neumáticos y sus reglajes. Tus récords se conservan.", 21, Kit.DIM)))
 	m._gap(v)
-	v.add_child(Kit.guarded("Vender por %s" % Career.fmt(Career.sell_value(c)), Career.cannot_sell(c), func() -> void:
+	v.add_child(Kit.guarded(Loc.f("Vender por %s", Career.fmt(Career.sell_value(c))), Career.cannot_sell(c), func() -> void:
 		Career.sell(uid)
 		sel = 0
 		m.stack = [m.page_home, page_garage]

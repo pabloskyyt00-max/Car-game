@@ -23,7 +23,7 @@ func _car() -> Dictionary:
 	return Career.current() if g == null else ({} if g.cfg.trial else Career.car(int(g.cfg.uid)))
 
 
-static func secs(t: float) -> String: return "%.3f s" % t
+static func secs(t: float) -> String: return Loc.f("%.3f s", t)
 
 
 # --- La pista ---------------------------------------------------------------------------------------------------------------------------
@@ -62,12 +62,12 @@ func fill(b: VBoxContainer) -> void:
 			p.add_child(a)
 			a.add_child(Kit.label(Drag.NAMES[k], 20, Kit.DIM, "Bold"))
 			a.add_child(Kit.label(secs(float(t[0])) if t.size() else "—", 28, Kit.BEST if t.size() else Kit.DIM, "Black"))
-			a.add_child(Kit.label("%d km/h" % roundi(float(t[1])) if t.size() else "Sin correr", 18, Kit.DIM))
+			a.add_child(Kit.label(Loc.f("%d km/h", roundi(float(t[1]))) if t.size() else "Sin correr", 18, Kit.DIM))
 	b.add_child(Kit.label("PASADA DE PRUEBA", 20, Kit.ACC, "Bold"))
 	var e := HBoxContainer.new()
 	b.add_child(e)
 	for k in Drag.LENGTHS:
-		var q := Kit.guarded(Drag.NAMES[k].replace(" m", " metros"), _shut(), race.bind({"to": k}), 24, k == 4)
+		var q := Kit.guarded(Loc.f("%d metros", int(Drag.NAMES[k])), _shut(), race.bind({"to": k}), 24, k == 4)
 		q.set_meta("starts", true)
 		q.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		q.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -82,7 +82,7 @@ func fill(b: VBoxContainer) -> void:
 		if g == null: f.add_child(Kit.button("Banco de potencia", m.go.bind(page_dyno.bind(int(c.uid))), 23))
 		if g and g.repair_price() > 0:
 			var cost := g.repair_price()
-			f.add_child(Kit.guarded("Reparar el coche  ·  %s" % Career.fmt(cost), "" if Career.money() >= cost else "Reparar: te faltan %s" % Career.fmt(cost - Career.money()), func() -> void:
+			f.add_child(Kit.guarded(Loc.f("Reparar el coche  ·  %s", Career.fmt(cost)), "" if Career.money() >= cost else Loc.f("Reparar: te faltan %s", Career.fmt(cost - Career.money())), func() -> void:
 				if g.repair(): m.toast("Coche reparado")
 				m._rebuild(), 23, false))
 		if sp.nos_cv > 0.0: f.add_child(_bottle(c))
@@ -104,7 +104,7 @@ func _bottle(c: Dictionary) -> Button:
 	if g and g.player.spec.nos_cv > 0.0: c.nos = snappedf(g.player.nos, 0.001)
 	var n := Drag.refill_cost(c)
 	if n <= 0: return Kit.guarded("", "Nitro lleno", m._rebuild, 23)
-	return Kit.guarded("Rellenar nitro  ·  %s" % Career.fmt(n), "" if Career.money() >= n else "Rellenar nitro: te faltan %s" % Career.fmt(n - Career.money()), func() -> void:
+	return Kit.guarded(Loc.f("Rellenar nitro  ·  %s", Career.fmt(n)), "" if Career.money() >= n else Loc.f("Rellenar nitro: te faltan %s", Career.fmt(n - Career.money())), func() -> void:
 		if Drag.refill(int(c.uid)):
 			Kit.sound("ui_ok")
 			if roam() and int(roam().cfg.uid) == int(c.uid): roam().player.nos = 1.0
@@ -118,7 +118,7 @@ func _cups(b: VBoxContainer, c: Dictionary) -> void:
 	if not q.is_empty():
 		_live(b, c, q)
 		return
-	b.add_child(Kit.flow(Kit.label("Ocho coches, tres rondas. Cada clase tiene un tiempo que no se puede bajar: quien corre más de la cuenta, pierde. Contando con lo que calcula el banco, el tuyo hace %.2f s." % Drag.guess(c), 20, Kit.DIM)))
+	b.add_child(Kit.flow(Kit.label(Loc.f("Ocho coches, tres rondas. Cada clase tiene un tiempo que no se puede bajar: quien corre más de la cuenta, pierde. Contando con lo que calcula el banco, el tuyo hace %.2f s.", Drag.guess(c)), 20, Kit.DIM)))
 	var fit := Drag.class_for(Drag.guess(c))
 	for i: int in [fit] + range(Drag.CLASSES.size()).filter(func(x: int) -> bool: return x != fit):      # la tuya, la primera
 		var k: Array = Drag.CLASSES[i]
@@ -135,8 +135,8 @@ func _cups(b: VBoxContainer, c: Dictionary) -> void:
 		a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(a)
 		a.add_child(Kit.label("%s%s" % [k[0], "  ·  la tuya" if i == fit else ""], 25, Kit.TXT, "Bold"))
-		a.add_child(Kit.flow(Kit.label("%s%s" % ["Límite %.2f s  ·  ganador %s" % [k[1], Career.fmt(int(k[3]))] if float(k[1]) > 0.0 else "Sin límite  ·  ganador %s" % Career.fmt(int(k[3])), "  ·  %s" % Career.n_of(w, "victoria", "victorias") if w > 0 else ""], 18, Kit.OK if w > 0 else Kit.DIM)))
-		var t := Kit.guarded("Entrar\n%s" % Career.fmt(int(k[2])), no, _enter.bind(i, int(c.uid), b), 20, i == fit)
+		a.add_child(Kit.flow(Kit.label("%s%s" % [Loc.f("Límite %.2f s  ·  ganador %s", [k[1], Career.fmt(int(k[3]))]) if float(k[1]) > 0.0 else Loc.f("Sin límite  ·  ganador %s", Career.fmt(int(k[3]))), Loc.f("  ·  %s", Career.n_of(w, "victoria", "victorias")) if w > 0 else ""], 18, Kit.OK if w > 0 else Kit.DIM)))
+		var t := Kit.guarded(Loc.f("Entrar\n%s", Career.fmt(int(k[2]))), no, _enter.bind(i, int(c.uid), b), 20, i == fit)
 		t.custom_minimum_size.x = 210
 		t.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		h.add_child(t)
@@ -170,17 +170,17 @@ func _live(b: VBoxContainer, c: Dictionary, q: Dictionary) -> void:
 	b.add_child(p)
 	var a := VBoxContainer.new()
 	p.add_child(a)
-	a.add_child(Kit.label("%s  ·  %s" % [Drag.CLASSES[int(q.k)][0], Drag.ROUNDS[int(q.round)]], 28, Kit.TXT, "Black"))
-	a.add_child(Kit.flow(Kit.label("Contra %s, con un %s. Suele hacer %.2f s." % [f.name, VehicleSpec.peek(f.id).display_name(), float(f.t)], 22)))
-	if not mine: a.add_child(Kit.flow(Kit.label("Te inscribiste con el %s: es el que tiene que correr." % VehicleSpec.peek(Career.car(int(q.uid)).id).display_name(), 20, Color(1.0, 0.72, 0.2))))
-	var go := Kit.guarded("Correr: %s" % Drag.ROUNDS[int(q.round)].to_lower(), "Hace falta el coche inscrito" if not mine else _shut(), next_round, 26)
+	a.add_child(Kit.label(Loc.f("%s  ·  %s", [Drag.CLASSES[int(q.k)][0], Drag.ROUNDS[int(q.round)]]), 28, Kit.TXT, "Black"))
+	a.add_child(Kit.flow(Kit.label(Loc.f("Contra %s, con un %s. Suele hacer %.2f s.", [f.name, VehicleSpec.peek(f.id).display_name(), float(f.t)]), 22)))
+	if not mine: a.add_child(Kit.flow(Kit.label(Loc.f("Te inscribiste con el %s: es el que tiene que correr.", VehicleSpec.peek(Career.car(int(q.uid)).id).display_name()), 20, Color(1.0, 0.72, 0.2))))
+	var go := Kit.guarded(Loc.f("Correr: %s", Loc.low(Drag.ROUNDS[int(q.round)])), "Hace falta el coche inscrito" if not mine else _shut(), next_round, 26)
 	go.set_meta("starts", true)
 	a.add_child(go)
 	for r in q.log.size():
-		for x in q.log[r]: b.add_child(Kit.label("%s: %s gana a %s" % [Drag.ROUNDS[r], _who(q, int(x[2])), _who(q, int(x[0]) if int(x[2]) == int(x[1]) else int(x[1]))], 19, Kit.OK if int(x[2]) == 0 else Kit.DIM))
+		for x in q.log[r]: b.add_child(Kit.label(Loc.f("%s: %s gana a %s", [Drag.ROUNDS[r], _who(q, int(x[2])), _who(q, int(x[0]) if int(x[2]) == int(x[1]) else int(x[1]))]), 19, Kit.OK if int(x[2]) == 0 else Kit.DIM))
 	var others := []
-	for i in range(2, q.alive.size(), 2): others.append("%s y %s" % [_who(q, int(q.alive[i])), _who(q, int(q.alive[i + 1]))])
-	if others.size(): b.add_child(Kit.flow(Kit.label("En las otras calles: %s." % ", ".join(others), 19, Kit.DIM)))
+	for i in range(2, q.alive.size(), 2): others.append(Loc.f("%s y %s", [_who(q, int(q.alive[i])), _who(q, int(q.alive[i + 1]))]))
+	if others.size(): b.add_child(Kit.flow(Kit.label(Loc.f("En las otras calles: %s.", Loc.list(others)), 19, Kit.DIM)))
 	b.add_child(Kit.button("Retirarse del torneo", m.go.bind(page_leave), 21))
 
 
@@ -234,9 +234,9 @@ func page_slip() -> void:
 	m._dim()
 	var done: bool = me.t.size() > s.to
 	var title := secs(float(me.t[s.to])) if done else "No has llegado"
-	if s.foe: title = "¡Has ganado!" if s.victory else "Gana %s" % s.foe.driver_name
-	var sub := "%d metros  ·  %s" % [roundi(float(Drag.MARKS[s.to])), s.player.spec.display_name()]
-	if s.match_: sub = "%s  ·  %s" % [Drag.CLASSES[int(g.drag.k)][0], Drag.ROUNDS[int(g.drag.round)]]
+	if s.foe: title = "¡Has ganado!" if s.victory else Loc.f("Gana %s", s.foe.driver_name)
+	var sub := Loc.f("%d metros  ·  %s", [roundi(float(Drag.MARKS[s.to])), s.player.spec.display_name()])
+	if s.match_: sub = Loc.f("%s  ·  %s", [Drag.CLASSES[int(g.drag.k)][0], Drag.ROUNDS[int(g.drag.round)]])
 	var v: VBoxContainer = m._panel(_wide(820.0), title, sub)
 	var b: VBoxContainer = m._scroll(v)
 	if s.why != "" and s.foe: b.add_child(Kit.flow(Kit.label(s.why + ".", 23, Kit.OK if s.victory else Color(1.0, 0.62, 0.45), "Bold")))
@@ -255,14 +255,14 @@ func page_slip() -> void:
 	cell.call("Tú", Kit.ACC)
 	if s.foe: cell.call(s.foe.driver_name, Kit.DIM)
 	cell.call("Reacción", Kit.DIM, "Medium", true)
-	for q: Dictionary in ([me, him] if s.foe else [me]): cell.call(("%.3f" % float(q.rt) if float(q.go) >= 0.0 else "—") + ("  rojo" if q.foul else ""), Kit.BAD if q.foul else Kit.TXT)
+	for q: Dictionary in ([me, him] if s.foe else [me]): cell.call(("%.3f" % float(q.rt) if float(q.go) >= 0.0 else "—") + Loc.t("  rojo" if q.foul else ""), Kit.BAD if q.foul else Kit.TXT)
 	for k in s.to + 1:
 		cell.call(Drag.NAMES[k], Kit.DIM, "Medium", true)
-		for q: Dictionary in ([me, him] if s.foe else [me]): cell.call("%.3f   %d km/h" % [float(q.t[k]), roundi(float(q.v[k]))] if q.t.size() > k else "—", Kit.BEST if is_same(q, me) and k in s.gained else Kit.TXT)
-	if s.gained.size(): b.add_child(Kit.label("Mejor marca de este coche en %s" % " y ".join(s.gained.map(func(k: int) -> String: return Drag.NAMES[k])), 21, Kit.BEST, "Bold"))
+		for q: Dictionary in ([me, him] if s.foe else [me]): cell.call(Loc.f("%.3f   %d km/h", [float(q.t[k]), roundi(float(q.v[k]))]) if q.t.size() > k else "—", Kit.BEST if is_same(q, me) and k in s.gained else Kit.TXT)
+	if s.gained.size(): b.add_child(Kit.label(Loc.f("Mejor marca de este coche en %s", Loc.list(s.gained.map(func(k: int) -> String: return Drag.NAMES[k]), Loc.t(" y "))), 21, Kit.BEST, "Bold"))
 	if s.match_ and not s.paid.is_empty():
 		if s.paid.won: b.add_child(Kit.label("¡Torneo ganado!", 28, Kit.OK, "Black"))
-		elif s.paid.done: b.add_child(Kit.label("Fuera en %s" % {0: "cuartos", 1: "semifinales", 2: "la final"}[int(s.paid.round)], 24, Kit.TXT, "Bold"))
+		elif s.paid.done: b.add_child(Kit.label(Loc.f("Fuera en %s", {0: "cuartos", 1: "semifinales", 2: "la final"}[int(s.paid.round)]), 24, Kit.TXT, "Bold"))
 		if int(s.paid.prize) > 0: m._fact(b, "Premio", "+" + Career.fmt(int(s.paid.prize)), Kit.OK)
 	for n in s.paid.get("notes", []): m._fact(b, n[0], "+" + Career.fmt(int(n[1])), Kit.OK)
 	if not s.official: b.add_child(Kit.label("Con un coche prestado no se apunta la marca.", 20, Kit.DIM))
@@ -271,7 +271,7 @@ func page_slip() -> void:
 	f.add_theme_constant_override("h_separation", 10)
 	f.add_theme_constant_override("v_separation", 10)
 	v.add_child(f)
-	if s.match_ and not Drag.cup().is_empty(): f.add_child(Kit.button("Siguiente: %s" % Drag.ROUNDS[int(Drag.cup().round)].to_lower(), m.go.bind(page_strip), 26, true))
+	if s.match_ and not Drag.cup().is_empty(): f.add_child(Kit.button(Loc.f("Siguiente: %s", Loc.low(Drag.ROUNDS[int(Drag.cup().round)])), m.go.bind(page_strip), 26, true))
 	elif not s.match_: f.add_child(Kit.button("Otra pasada", again, 26, true))
 	if not s.match_ or Drag.cup().is_empty(): f.add_child(Kit.button("Volver a la pista", m.go.bind(page_strip), 26, s.match_))
 	f.add_child(m.replays.button(26))
@@ -310,14 +310,14 @@ func page_dyno(uid: int) -> void:
 		if Career.upgrade_level(c, "ecu") == 0:
 			var k := Career.upgrade_price(c, "ecu")
 			b.add_child(Kit.flow(Kit.label("La de serie está cerrada. Con una programable tocas la presión del turbo, el avance y el tope de vueltas.", 21, Kit.DIM)))
-			b.add_child(Kit.guarded("Montar centralita programable  ·  %s" % Career.fmt(k), "" if Career.money() >= k else "Centralita programable: te faltan %s" % Career.fmt(k - Career.money()), func() -> void:
+			b.add_child(Kit.guarded(Loc.f("Montar centralita programable  ·  %s", Career.fmt(k)), "" if Career.money() >= k else Loc.f("Centralita programable: te faltan %s", Career.fmt(k - Career.money())), func() -> void:
 				Career.set_upgrade(uid, "ecu", 1)
 				m._rebuild(), 23))
 		else:
 			for q in VehicleSpec.MAP:
 				if q[0] == "b" and sp.turbo_share <= 0.0: continue
 				var key: String = q[0]
-				b.add_child(Kit.row(q[1], Kit.slider(float(c.get("map", {}).get(key, 0)), 0, int(q[2]), 1, func(x: float) -> String: return "De serie" if int(x) == 0 else "+%d" % int(x), func(x: float) -> void:
+				b.add_child(Kit.row(q[1], Kit.slider(float(c.get("map", {}).get(key, 0)), 0, int(q[2]), 1, func(x: float) -> String: return "De serie" if int(x) == 0 else Loc.f("+%d", int(x)), func(x: float) -> void:
 					Drag.set_map(uid, key, int(x))
 					_state(state, uid)
 					m.save_soon(), 210), q[3]))
@@ -326,7 +326,7 @@ func page_dyno(uid: int) -> void:
 		_state(state, uid)
 		b.add_child(Kit.label("NITRO", 20, Kit.ACC, "Bold"))
 		if sp.nos_cv > 0.0:
-			b.add_child(Kit.bar("Kit de %d CV" % roundi(sp.nos_cv), "%d %% de la botella" % roundi(float(c.get("nos", 1.0)) * 100.0), float(c.get("nos", 1.0)), Color(0.35, 0.62, 1.0)))
+			b.add_child(Kit.bar(Loc.f("Kit de %d CV", roundi(sp.nos_cv)), Loc.f("%d %% de la botella", roundi(float(c.get("nos", 1.0)) * 100.0)), float(c.get("nos", 1.0)), Color(0.35, 0.62, 1.0)))
 			b.add_child(_bottle(c))
 		else: b.add_child(Kit.flow(Kit.label("Este coche no lleva. Los kits están en el taller, en Mejoras: valen en el mundo abierto, en la pista de aceleración y en las carreras ilegales.", 21, Kit.DIM)))
 	var go := Kit.button("Medir en los rodillos", func() -> void: _measure(gr, facts, uid, n), 27, true)
@@ -339,11 +339,11 @@ func _facts(b: VBoxContainer, gr: DynoGraph) -> void:
 	if gr.run.is_empty() or gr.part < 1.0: return
 	var r := gr.run
 	var o := gr.old
-	var was := func(k: String, f: String) -> String: return "" if o.is_empty() or roundi(float(o[k])) == roundi(float(r[k])) else "   (antes %s)" % (f % roundi(float(o[k])))
-	m._fact(b, "Potencia máxima", "%d CV a %d rpm%s" % [roundi(r.cv), roundi(float(r.cv_n) / 50.0) * 50, was.call("cv", "%d")], Kit.OK if not o.is_empty() and r.cv > float(o.cv) + 0.5 else Kit.TXT)
-	m._fact(b, "Par máximo", "%d Nm a %d rpm%s" % [roundi(r.nm), roundi(float(r.nm_n) / 50.0) * 50, was.call("nm", "%d")])
-	m._fact(b, "Llega a las ruedas", "%d CV" % roundi(r.p.max()))
-	m._fact(b, "402 m, según el banco", "%.2f s a %d km/h" % [r.et, roundi(r.kmh)], Kit.BEST)
+	var was := func(k: String, f: String) -> String: return "" if o.is_empty() or roundi(float(o[k])) == roundi(float(r[k])) else Loc.f("   (antes %s)", (f % roundi(float(o[k]))))
+	m._fact(b, "Potencia máxima", Loc.f("%d CV a %d rpm%s", [roundi(r.cv), roundi(float(r.cv_n) / 50.0) * 50, was.call("cv", "%d")]), Kit.OK if not o.is_empty() and r.cv > float(o.cv) + 0.5 else Kit.TXT)
+	m._fact(b, "Par máximo", Loc.f("%d Nm a %d rpm%s", [roundi(r.nm), roundi(float(r.nm_n) / 50.0) * 50, was.call("nm", "%d")]))
+	m._fact(b, "Llega a las ruedas", Loc.f("%d CV", roundi(r.p.max())))
+	m._fact(b, "402 m, según el banco", Loc.f("%.2f s a %d km/h", [r.et, roundi(r.kmh)]), Kit.BEST)
 
 
 ## Lo apretado que va, sin botella y con ella
@@ -354,8 +354,8 @@ func _state(b: VBoxContainer, uid: int) -> void:
 		var x := Drag.stress(sp, on)
 		var t := Drag.lasts(sp, on)
 		var col := Kit.OK if x <= 0.97 else (Color(1.0, 0.75, 0.2) if x <= 1.0 else Kit.BAD)
-		b.add_child(Kit.bar("Con nitro" if on else "Sin nitro", "%d %% de lo que aguanta" % roundi(x * 100.0), clampf(x / 1.4, 0.0, 1.0), col))
-		if t > 0.0: b.add_child(Kit.flow(Kit.label("Pasado de rosca: a fondo%s aguanta unos %d s antes de romperse. Si levantas, se recupera." % [" y con la botella abierta" if on else "", maxi(1, roundi(t))], 19, Kit.BAD)))
+		b.add_child(Kit.bar("Con nitro" if on else "Sin nitro", Loc.f("%d %% de lo que aguanta", roundi(x * 100.0)), clampf(x / 1.4, 0.0, 1.0), col))
+		if t > 0.0: b.add_child(Kit.flow(Kit.label(Loc.f("Pasado de rosca: a fondo%s aguanta unos %d s antes de romperse. Si levantas, se recupera.", [" y con la botella abierta" if on else "", maxi(1, roundi(t))]), 19, Kit.BAD)))
 
 
 ## Una acelerada a rueda parada: el coche gira los rodillos, suena su motor y la curva se va dibujando

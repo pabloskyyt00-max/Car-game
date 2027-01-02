@@ -273,11 +273,11 @@ func _draw() -> void:
 		Kit.dot(self, o + (_stick_p - _stick_o).limit_length(92.0) * float(_stick >= 0), 54.0, Color(1, 1, 1, minf(1.0, op + 0.1)))
 		if not roam.foot.spot.is_empty():
 			var txt := String(roam.foot.spot.text)
-			var tw := _font.get_string_size(txt, 0, -1, 28).x + 44.0
+			var tw := _font.get_string_size(Loc.t(txt), 0, -1, 28).x + 44.0
 			var uc := center("use") - Vector2(0, radius("use") + 40.0)
 			var bx := clampf(uc.x - tw * 0.5, 10.0, size.x - tw - 10.0)
 			draw_style_box(Kit.dbox(Color(0.05, 0.055, 0.065, 0.78), 12), Rect2(bx, uc.y - 26.0, tw, 52))
-			draw_string(_font, Vector2(bx + 22.0, uc.y + 10.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color.WHITE)
+			draw_string(_font, Vector2(bx + 22.0, uc.y + 10.0), Loc.t(Loc.show(txt)), HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color.WHITE)
 	for k in keys():
 		var c := center(k)
 		var r := radius(k)
@@ -309,7 +309,7 @@ func _draw() -> void:
 			var s := -1.0 if k == "left" else 1.0
 			draw_colored_polygon(PackedVector2Array([c + Vector2(s * r * 0.42, 0), c + Vector2(-s * r * 0.28, -r * 0.42), c + Vector2(-s * r * 0.28, r * 0.42)]), Color(1, 1, 1, minf(1.0, op + 0.35)))
 			continue
-		draw_string(_font, c + Vector2(-r, fs * 0.36), _label(k), HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, fs, Color(1, 1, 1, minf(1.0, op + 0.35)))
+		draw_string(_font, c + Vector2(-r, fs * 0.36), Loc.t(_label(k)), HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, fs, Color(1, 1, 1, minf(1.0, op + 0.35)))
 
 
 func _label(k: String) -> String:

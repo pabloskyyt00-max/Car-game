@@ -175,15 +175,15 @@ static func check(o: Dictionary) -> bool:
 ## Lo que se sabe del estado, según se haya revisado o no
 static func report(o: Dictionary) -> Array:
 	if not checked(o): return ["Sin garantía: si tiene algo oculto, lo descubrirás en casa.", 0]
-	if o.bad != "": return ["El mecánico avisa: %s. Arreglarlo cuesta %s." % [HIDDEN[o.bad], Career.fmt(Career.repair_cost(o.car))], -1]
-	if o.good != "": return ["El mecánico sonríe: lleva una mejora que no sale en el folleto (%s)." % String(VehicleSpec.upgrade(o.good)[1]).to_lower(), 1]
+	if o.bad != "": return [Loc.f("El mecánico avisa: %s. Arreglarlo cuesta %s.", [HIDDEN[o.bad], Career.fmt(Career.repair_cost(o.car))]), -1]
+	if o.good != "": return [Loc.f("El mecánico sonríe: lleva una mejora que no sale en el folleto (%s).", Loc.low(String(VehicleSpec.upgrade(o.good)[1]))), 1]
 	return ["Revisado: no esconde nada.", 1]
 
 
 static func cannot_enter(o: Dictionary) -> String:
 	if gone(o.i).size(): return "Ya se ha vendido"
 	if Career.full(): return "Garaje lleno"
-	if Career.money() < total(int(o.start)): return "Te faltan %s para la salida" % Career.fmt(total(int(o.start)) - Career.money())
+	if Career.money() < total(int(o.start)): return Loc.f("Te faltan %s para la salida", Career.fmt(total(int(o.start)) - Career.money()))
 	return ""
 
 
@@ -197,7 +197,7 @@ static func lose(o: Dictionary, who: String, n: int) -> void:
 static func win(o: Dictionary, n: int) -> int:
 	if gone(o.i).size() or Career.full(): return 0
 	var sp := VehicleSpec.peek(o.car.id)
-	if not Career.spend(total(n), "Subasta: " + sp.display_name()): return 0
+	if not Career.spend(total(n), Loc.t("Subasta: ") + sp.display_name()): return 0
 	var c: Dictionary = o.car.duplicate(true)
 	c.uid = int(SaveGame.data.next_uid)
 	c.paid = total(n)
@@ -227,7 +227,7 @@ static func cannot_sell(c: Dictionary) -> String:
 	if Career.garage().size() <= 1 and Career.money() - entry(c) < Career.cheapest(): return "Es tu único coche y no podrías comprar otro"
 	var why := Career.cannot_sell(c)
 	if why != "": return why
-	if Career.money() < entry(c): return "La inscripción cuesta %s" % Career.fmt(entry(c))
+	if Career.money() < entry(c): return Loc.f("La inscripción cuesta %s", Career.fmt(entry(c)))
 	return ""
 
 
@@ -253,7 +253,7 @@ static func net(n: int) -> int: return n - int(roundf(n * CUT / 10.0) * 10.0)
 static func sold(o: Dictionary, n: int) -> int:
 	var c: Dictionary = o.car
 	if Career.car(int(c.uid)).is_empty(): return 0
-	Career.earn_sale(net(n), "Subasta: " + VehicleSpec.peek(c.id).display_name())
+	Career.earn_sale(net(n), Loc.t("Subasta: ") + VehicleSpec.peek(c.id).display_name())
 	Career.garage().erase(c)
 	if int(SaveGame.data.current) == int(c.uid): SaveGame.data.current = int(Career.garage()[0].uid) if Career.garage().size() else 0
 	SaveGame.data.stats.sold = int(SaveGame.data.stats.sold) + 1

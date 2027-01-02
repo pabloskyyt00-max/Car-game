@@ -96,7 +96,7 @@ func accept(o: Dictionary) -> void:
 	for q in _rings.values(): q.visible = false
 	roam.goals.quiet = true
 	roam.set_dest(o.from.pos)
-	message.emit({"carga": "Ve a recoger la carga", "viaje": "%s te espera" % o.who, "captura": "Ve a donde lo han visto"}.get(o.kind, "En marcha"), "go")
+	message.emit({"carga": "Ve a recoger la carga", "viaje": Loc.f("%s te espera", o.who), "captura": "Ve a donde lo han visto"}.get(o.kind, "En marcha"), "go")
 
 
 func _load_up() -> void:
@@ -124,7 +124,7 @@ func _drop_off() -> void:
 	var at: Dictionary = job.to[k]
 	k += 1
 	if k < job.to.size():
-		message.emit("Entrega %d de %d" % [k, job.to.size()], "go")
+		message.emit(Loc.f("Entrega %d de %d", [k, job.to.size()]), "go")
 		roam.goals._prize_snd.play()
 		if job.kind == "carga": roam.player.mass = roam.player.spec.mass + float(job.cargo.kg) * (1.0 - float(k) / job.to.size())
 		roam.set_dest(job.to[k].pos)
@@ -159,11 +159,11 @@ func _win() -> void:
 	if n == 5: s.five = int(s.five) + 1
 	s.kinds[job.kind] = int(s.kinds.get(job.kind, 0)) + 1
 	var info := {"ok": true, "job": job, "stars": n, "pay": pay, "tip": tip, "base": base, "t": t, "limit": limit, "care": care, "rank": Jobs.rank(), "up": Jobs.rank() > had, "why": ""}
-	message.emit("%s  %s" % [{"carga": "¡Entregado!", "viaje": "¡Hemos llegado!", "traslado": "Coche entregado", "captura": "¡Detenido!"}[job.kind], "★".repeat(n) + "☆".repeat(5 - n)], "record")
-	roam.goals._pay("%s: %s" % [Jobs.KIND[job.kind], job.name], pay, 22 + roundi(12.0 * float(job.km)) + n * 6)
+	message.emit(Loc.f("%s  %s", [{"carga": "¡Entregado!", "viaje": "¡Hemos llegado!", "traslado": "Coche entregado", "captura": "¡Detenido!"}[job.kind], "★".repeat(n) + "☆".repeat(5 - n)]), "record")
+	roam.goals._pay(Loc.f("%s: %s", [Jobs.KIND[job.kind], job.name]), pay, 22 + roundi(12.0 * float(job.km)) + n * 6)
 	if tip > 0: roam.goals._pay("Propina", tip)
 	roam.goals.weekly("job", "", n)
-	if info.up: message.emit("Rango nuevo: %s" % Jobs.RANK[Jobs.rank()], "record")
+	if info.up: message.emit(Loc.f("Rango nuevo: %s", Jobs.RANK[Jobs.rank()]), "record")
 	_stop()
 	ended.emit(info)
 
@@ -263,7 +263,7 @@ func _carry(dt: float) -> void:
 		"carga": care -= maxf(0.0, g - float(job.cargo.g)) * float(job.cargo.rate) * dt
 		"viaje": _feel(c, g, dt)
 	care = clampf(care, 0.0, 100.0)
-	if care <= 0.0: fail({"carga": "La carga ha quedado hecha pedazos", "viaje": "%s se baja en marcha: no quiere seguir" % job.who, "traslado": "El coche está para el desguace"}[job.kind])
+	if care <= 0.0: fail({"carga": "La carga ha quedado hecha pedazos", "viaje": Loc.f("%s se baja en marcha: no quiere seguir", job.who), "traslado": "El coche está para el desguace"}[job.kind])
 
 
 ## Un choque son varios contactos seguidos: cuenta el más fuerte, no la suma

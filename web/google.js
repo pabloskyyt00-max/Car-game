@@ -23,6 +23,6 @@ window.botonGoogle = async (caja, api, vale, di) => {
 		}
 	} });
 	caja.replaceChildren();
-	google.accounts.id.renderButton(caja, { type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', shape: 'rectangular', logo_alignment: 'left', width: 300, locale: 'es' });
+	google.accounts.id.renderButton(caja, { type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', shape: 'rectangular', logo_alignment: 'left', width: 300, locale: window.IDIOMA ? IDIOMA.lengua.replace('zh_hant', 'zh-TW') : 'es' });
 	return true;
 };

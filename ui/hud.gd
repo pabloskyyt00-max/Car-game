@@ -58,11 +58,11 @@ func show_message(t: String, kind: String) -> void:
 func _on_sector(i: int, t: float) -> void:
 	var rec: Array = game.session.record.get("sectors", [])
 	if rec.size() <= i:
-		_sector_txt = "S%d  %.3f" % [i + 1, t]
+		_sector_txt = Loc.f("S%d  %.3f", [i + 1, t])
 		_sector_col = Color.WHITE
 	else:
 		var d := t - float(rec[i])
-		_sector_txt = "S%d  %s" % [i + 1, LapTimer.fmt_delta(d)]
+		_sector_txt = Loc.f("S%d  %s", [i + 1, LapTimer.fmt_delta(d)])
 		_sector_col = Kit.OK if d < 0.0 else Color(1.0, 0.80, 0.25)
 	_sector_flash = 4.0
 
@@ -105,6 +105,8 @@ func _update_delta() -> void:
 
 
 func _t(p: Vector2, s: String, size: int, c: Color, f: Font, al := HORIZONTAL_ALIGNMENT_LEFT, w := -1.0) -> void:
+	s = Loc.t(Loc.show(s))
+	size = Loc.fit(f, s, size, w)
 	draw_string_outline(f, p, s, al, w, size, maxi(4, size / 7), Color(0, 0, 0, 0.42 * c.a))
 	draw_string(f, p, s, al, w, size, c)
 
@@ -133,16 +135,16 @@ func _draw() -> void:
 		var w := _fk.get_string_size(str(ses.position_of(c)), 0, -1, 96).x
 		_t(Vector2(L + w + 10, y + 74), "/ %d" % (ses.cars.size() - ses.gone.size() if not ses.gone.has(c) else ses.cars.size()), 38, SUB, _fb)
 		_t(Vector2(L + w + 100, y + 42), "VUELTA", 20, SUB, _fb)
-		_t(Vector2(L + w + 100, y + 76), str(maxi(1, lt.lap)) if ses.rule == Cups.CLOCK else "%d / %d" % [clampi(lt.lap, 1, ses.laps), ses.laps], 34, Color.WHITE, _fb)
+		_t(Vector2(L + w + 100, y + 76), str(maxi(1, lt.lap)) if ses.rule == Cups.CLOCK else Loc.f("%d / %d", [clampi(lt.lap, 1, ses.laps), ses.laps]), 34, Color.WHITE, _fb)
 		_draw_standings(Vector2(L, y + 108))
 	elif game.skill: _draw_skill(W, H, L, y)
 	elif ses is RallySession: _draw_rally(W, H, L, R, y, touch)
 	else:
-		_t(Vector2(L, y + 14), "VUELTA %d" % maxi(lt.lap, 0) if lt.lap > 0 else "VUELTA DE SALIDA", 20, SUB, _fb)
+		_t(Vector2(L, y + 14), Loc.f("VUELTA %d", maxi(lt.lap, 0)) if lt.lap > 0 else "VUELTA DE SALIDA", 20, SUB, _fb)
 		_t(Vector2(L, y + 66), LapTimer.fmt(lt.time) if lt.lap > 0 else "0:00.000", 54, Color.WHITE if lt.valid else Kit.BAD, _fk)
-		_t(Vector2(L, y + 104), "Última  %s" % LapTimer.fmt(lt.last), 24, Kit.TXT, _fm)
-		_t(Vector2(L, y + 136), "%s  %s" % ["Récord" if ses.official else "Mejor", LapTimer.fmt(float(ses.record.get("time", 0.0)))], 24, Kit.BEST, _fm)
-		if ses.chased.size(): _t(Vector2(L, y + 168), "%s  %s" % [ses.chased.name, LapTimer.fmt(int(ses.chased.ms) / 1000.0)], 24, Kit.ACC, _fm)
+		_t(Vector2(L, y + 104), Loc.f("Última  %s", LapTimer.fmt(lt.last)), 24, Kit.TXT, _fm)
+		_t(Vector2(L, y + 136), Loc.f("%s  %s", ["Récord" if ses.official else "Mejor", LapTimer.fmt(float(ses.record.get("time", 0.0)))]), 24, Kit.BEST, _fm)
+		if ses.chased.size(): _t(Vector2(L, y + 168), Loc.f("%s  %s", [ses.chased.name, LapTimer.fmt(int(ses.chased.ms) / 1000.0)]), 24, Kit.ACC, _fm)
 		if ses.mode == RaceSession.Mode.PRACTICE: _draw_board(Vector2(L, y + 160), ses.board())
 	if race and ses.rule == Cups.CLOCK: _draw_bank(W, y)
 	elif race: _t(Vector2(W * 0.5 - 200, y + 10), LapTimer.fmt(lt.time) if lt.lap > 0 else LapTimer.fmt(ses.clock), 40, Color.WHITE if lt.valid else Color(1, 0.8, 0.3), _fb, HORIZONTAL_ALIGNMENT_CENTER, 400)
@@ -166,7 +168,7 @@ func _draw() -> void:
 	if _msg_t > 0.0:
 		var a := clampf(_msg_t * 2.0, 0.0, 1.0)
 		var mc := {"go": Kit.OK, "warn": Color(1.0, 0.72, 0.2), "record": Kit.BEST}.get(_msg_kind, Color.WHITE) as Color
-		var tw := _fk.get_string_size(_msg, 0, -1, 46).x + 70.0
+		var tw := _fk.get_string_size(Loc.t(_msg), 0, -1, 46).x + 70.0
 		_plate(Rect2(W * 0.5 - tw * 0.5, H * 0.235, tw, 78), 0.58 * a)
 		_t(Vector2(W * 0.5 - tw * 0.5, H * 0.235 + 55), _msg, 46, Color(mc, a), _fk, HORIZONTAL_ALIGNMENT_CENTER, tw)
 	if lt.wrong_way > 1.2:
@@ -175,11 +177,11 @@ func _draw() -> void:
 	if p["in"] and not p.done:
 		var txt := "Detente en la calle de boxes para cambiar neumáticos y reparar"
 		if float(p.t) > 0.0:
-			txt = "TRABAJANDO…  %.1f s" % maxf(0.0, ses.pit_time(c) - float(p.t))
+			txt = Loc.f("TRABAJANDO…  %.1f s", maxf(0.0, ses.pit_time(c) - float(p.t)))
 		_t(Vector2(0, H * 0.36), txt, 34, Color.WHITE, _fb, HORIZONTAL_ALIGNMENT_CENTER, W)
 	if _lights >= 0 and _lights_t > 0.0 and not ses is RallySession: _draw_lights(W)
 	if float(ses.penalties[c]) > 0.0 and not ses is RallySession:
-		_t(Vector2(W * 0.5 - 200, y + 112), "Sanción +%d s" % int(ses.penalties[c]), 26, Color(1.0, 0.72, 0.2), _fb, HORIZONTAL_ALIGNMENT_CENTER, 400)
+		_t(Vector2(W * 0.5 - 200, y + 112), Loc.f("Sanción +%d s", int(ses.penalties[c])), 26, Color(1.0, 0.72, 0.2), _fb, HORIZONTAL_ALIGNMENT_CENTER, 400)
 
 
 ## Tramo de rally: reloj, parciales, cuenta atrás y las notas del copiloto
@@ -189,28 +191,28 @@ func _draw_rally(W: float, H: float, L: float, R: float, y: float, touch: bool) 
 	var sd := ses.sd
 	var lt: StageTimer = ses.timers[c]
 	var pen := float(ses.penalties[c])
-	_t(Vector2(L, y + 14), String(sd.name).to_upper(), 20, SUB, _fb)
+	_t(Vector2(L, y + 14), Loc.up(String(sd.name)), 20, SUB, _fb)
 	_t(Vector2(L, y + 66), LapTimer.fmt(lt.time) if lt.lap > 0 else "0:00.000", 54, Color.WHITE, _fk)
 	var yy := y + 100.0
 	if pen > 0.0:
-		_t(Vector2(L, yy), "Sanción  +%d s" % int(pen), 24, Color(1.0, 0.72, 0.2), _fb)
+		_t(Vector2(L, yy), Loc.f("Sanción  +%d s", int(pen)), 24, Color(1.0, 0.72, 0.2), _fb)
 		yy += 32.0
 	for i in lt.splits.size():
 		var ref := float(ses.best_splits[i]) if ses.best_splits.size() > i else 0.0
 		var d := float(lt.splits[i]) + pen - ref
-		_t(Vector2(L, yy), "Parcial %d  %s" % [i + 1, LapTimer.fmt_delta(d) if ref > 0.0 else LapTimer.fmt(lt.splits[i])], 24, Kit.TXT if ref <= 0.0 else Kit.OK if d < 0.0 else Color(1.0, 0.80, 0.25), _fb)
+		_t(Vector2(L, yy), Loc.f("Parcial %d  %s", [i + 1, LapTimer.fmt_delta(d) if ref > 0.0 else LapTimer.fmt(lt.splits[i])]), 24, Kit.TXT if ref <= 0.0 else Kit.OK if d < 0.0 else Color(1.0, 0.80, 0.25), _fb)
 		yy += 32.0
 	if _delta_ok and lt.lap > 0 and not lt.done:
-		_t(Vector2(L, yy), "%s  %s" % ["Tu récord" if ses.chased.is_empty() else String(ses.chased.name), LapTimer.fmt_delta(_delta)], 24, Kit.OK if _delta < 0.0 else Kit.BAD, _fb)
-	elif float(ses.record.get("time", 0.0)) > 0.0: _t(Vector2(L, yy), "Tu récord  %s" % LapTimer.fmt(float(ses.record.time)), 24, Kit.BEST, _fm)
+		_t(Vector2(L, yy), Loc.f("%s  %s", ["Tu récord" if ses.chased.is_empty() else String(ses.chased.name), LapTimer.fmt_delta(_delta)]), 24, Kit.OK if _delta < 0.0 else Kit.BAD, _fb)
+	elif float(ses.record.get("time", 0.0)) > 0.0: _t(Vector2(L, yy), Loc.f("Tu récord  %s", LapTimer.fmt(float(ses.record.time))), 24, Kit.BEST, _fm)
 	if ses is NetRally:
 		_draw_board(Vector2(L, yy + 16.0), (ses as NetRally).board())
 		var wait := (ses as NetRally).waiting()
-		if ses.state == RaceSession.State.GRID and wait > 0.0: _t(Vector2(0, H * 0.52), "Sales en %d s" % ceili(wait), 40, Color.WHITE, _fb, HORIZONTAL_ALIGNMENT_CENTER, W)
+		if ses.state == RaceSession.State.GRID and wait > 0.0: _t(Vector2(0, H * 0.52), Loc.f("Sales en %d s", ceili(wait)), 40, Color.WHITE, _fb, HORIZONTAL_ALIGNMENT_CENTER, W)
 	# kilómetros que faltan, bajo el mapa
 	var left := maxf(0.0, sd.finish - maxf(c.track_s, sd.start_s))
 	var mx := R - (210.0 if touch else 250.0)
-	_t(Vector2(mx, (104.0 + 170.0 if touch else 34.0 + 210.0) + 30.0), "%.1f km" % (left / 1000.0), 24, SUB, _fb, HORIZONTAL_ALIGNMENT_CENTER, R - mx)
+	_t(Vector2(mx, (104.0 + 170.0 if touch else 34.0 + 210.0) + 30.0), Loc.f("%.1f km", (left / 1000.0)), 24, SUB, _fb, HORIZONTAL_ALIGNMENT_CENTER, R - mx)
 	if ses.state == RaceSession.State.LIGHTS or (_lights == 0 and _lights_t > 0.7):
 		if _lights > 0: _t(Vector2(0, H * 0.46), str(_lights), 190, Color.WHITE, _fk, HORIZONTAL_ALIGNMENT_CENTER, W)
 		elif _lights == 0: _t(Vector2(0, H * 0.46), "¡YA!", 150, Kit.OK, _fk, HORIZONTAL_ALIGNMENT_CENTER, W)
@@ -240,9 +242,9 @@ func _draw_notes(W: float, y: float) -> void:
 		var d := maxf(0.0, float(n[0]) - s)
 		var det := PaceNotes.detail(n)
 		if big:
-			_t(r.position + Vector2(0, 106), "%d m" % (int(d / 10.0) * 10) if d > 12.0 else "¡ya!", 22, Color.WHITE, _fb, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
+			_t(r.position + Vector2(0, 106), Loc.f("%d m", (int(d / 10.0) * 10)) if d > 12.0 else "¡ya!", 22, Color.WHITE, _fb, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
 			if det != "":
-				var tw := _fb.get_string_size(det, 0, -1, 22).x + 24.0
+				var tw := _fb.get_string_size(Loc.t(det), 0, -1, 22).x + 24.0
 				_plate(Rect2(r.position + Vector2(0, 124), Vector2(tw, 32)), 0.7)
 				_t(r.position + Vector2(12, 148), det, 22, Color(1.0, 0.80, 0.25) if "cuidado" in n[5] else Color.WHITE, _fb)
 		elif det != "": _t(r.position + Vector2(0, 80), det.get_slice(",", 0), 16, SUB, _fb, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
@@ -296,8 +298,8 @@ static func note_icon(ci: CanvasItem, r: Rect2, n: Array, f: Font) -> void:
 		"meta":
 			for a in 4: for b in 3: ci.draw_rect(Rect2(c + Vector2((a - 2) * h * 0.24, (b - 1.5) * h * 0.24), Vector2.ONE * h * 0.24), Color.WHITE if (a + b) % 2 == 0 else Color(0.05, 0.05, 0.05))
 		_:
-			ci.draw_string(f, Vector2(c.x - r.size.x * 0.5, c.y + h * 0.05), "PISO", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, int(h * 0.26), Color.WHITE)
-			ci.draw_string(f, Vector2(c.x - r.size.x * 0.5, c.y + h * 0.36), "TIERRA" if n[2] == "a_tierra" else "ASFALTO", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, int(h * 0.26), Color(0.85, 0.62, 0.36) if n[2] == "a_tierra" else Color(0.70, 0.75, 0.82))
+			ci.draw_string(f, Vector2(c.x - r.size.x * 0.5, c.y + h * 0.05), Loc.t("PISO"), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, int(h * 0.26), Color.WHITE)
+			ci.draw_string(f, Vector2(c.x - r.size.x * 0.5, c.y + h * 0.36), Loc.t("TIERRA" if n[2] == "a_tierra" else "ASFALTO"), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, int(h * 0.26), Color(0.85, 0.62, 0.36) if n[2] == "a_tierra" else Color(0.70, 0.75, 0.82))
 
 
 ## Prueba de habilidad: la marca en grande, lo que falta y la siguiente medalla
@@ -305,19 +307,19 @@ func _draw_skill(W: float, H: float, L: float, y: float) -> void:
 	if game.skill is Lesson: return _draw_lesson(game.skill as Lesson, W, H, L, y)
 	var sk := game.skill
 	var d := sk.def
-	_t(Vector2(L, y + 14), String(d.name).to_upper(), 20, SUB, _fb)
+	_t(Vector2(L, y + 14), Loc.up(String(d.name)), 20, SUB, _fb)
 	var yy := y + 52.0
 	for i in [2, 1, 0]:
 		var alive: bool = sk.value <= float(d.goal[i]) if not Skill.more(d) else sk.value >= float(d.goal[i])
-		_t(Vector2(L, yy), "%s  %s" % [Career.MEDALS[i][0], Skill.label(d, d.goal[i])], 24, CupPages._medal_col(i + 1) if alive else Color(1, 1, 1, 0.35), _fb)
+		_t(Vector2(L, yy), Loc.f("%s  %s", [Career.MEDALS[i][0], Skill.label(d, d.goal[i])]), 24, CupPages._medal_col(i + 1) if alive else Color(1, 1, 1, 0.35), _fb)
 		yy += 32.0
-	if Skill.best(d.id) > 0.0: _t(Vector2(L, yy + 4), "Tu marca  %s" % Skill.label(d, Skill.best(d.id)), 22, Kit.BEST, _fm)
+	if Skill.best(d.id) > 0.0: _t(Vector2(L, yy + 4), Loc.f("Tu marca  %s", Skill.label(d, Skill.best(d.id))), 22, Kit.BEST, _fm)
 	if sk is DriftRun and sk.state == Skill.RUN: _draw_drift(sk, W, y)
 	var big := sk.state != Skill.RUN
 	var fs := 110 if sk.state == Skill.READY else 56
 	_t(Vector2(0, (H * 0.40 if big else y + 24.0)), sk.text, fs, Kit.BAD if sk.state == Skill.DONE and sk.text == "NO VALE" else Color.WHITE, _fk, HORIZONTAL_ALIGNMENT_CENTER, W)
 	if sk.hint != "":
-		var tw := minf(W * 0.8, _fb.get_string_size(sk.hint, 0, -1, 28).x + 50.0)
+		var tw := minf(W * 0.8, _fb.get_string_size(Loc.t(sk.hint), 0, -1, 28).x + 50.0)
 		var hy := H * 0.40 + 30.0 if big else y + 44.0
 		_plate(Rect2(W * 0.5 - tw * 0.5, hy, tw, 46), 0.6)
 		_t(Vector2(W * 0.5 - tw * 0.5, hy + 33), sk.hint, 28 if tw < W * 0.79 else 22, Color.WHITE, _fb, HORIZONTAL_ALIGNMENT_CENTER, tw)
@@ -337,7 +339,7 @@ func _draw_lesson(le: Lesson, W: float, H: float, L: float, y: float) -> void:
 	if le.text != "": _t(Vector2(0, H * 0.40), le.text, 110 if le.state == Skill.READY else 58, Kit.BAD if le.text in ["NO VALE", "SUSPENSO"] else Color.WHITE, _fk, HORIZONTAL_ALIGNMENT_CENTER, W)
 	var touch := game.touch != null and game.touch.visible
 	if le.hint != "" and (not big or le.said_t <= 0.0 or le.demo or le.state == Skill.DONE):
-		var tw := minf(W * 0.6, _fb.get_string_size(le.hint, 0, -1, 28).x + 50.0)
+		var tw := minf(W * 0.6, _fb.get_string_size(Loc.t(le.hint), 0, -1, 28).x + 50.0)
 		var hy := H * 0.40 + 30.0 if big else y - 14.0 + (84.0 if touch else 0.0)      # con dedos, por debajo de los botones de arriba
 		_plate(Rect2(W * 0.5 - tw * 0.5, hy, tw, 46), 0.6)
 		if le.button != "" and PlayerInput.last_device == "mando":
@@ -349,12 +351,12 @@ func _draw_lesson(le: Lesson, W: float, H: float, L: float, y: float) -> void:
 		var w := minf(760.0, W * 0.50)
 		var fs := 26
 		var h := _fm.get_multiline_string_size(le.said, HORIZONTAL_ALIGNMENT_LEFT, w - 48.0, fs).y
-		var one := _fm.get_string_size(le.said, 0, -1, fs).x
+		var one := _fm.get_string_size(Loc.t(le.said), 0, -1, fs).x
 		if one < w - 60.0: w = maxf(one + 52.0, 210.0)
 		var o := Vector2(W * 0.5 - w * 0.5, y + (128.0 if touch and not big else 44.0 if not touch else 74.0))
 		draw_style_box(Kit.dbox(Color(0.02, 0.025, 0.033, 0.74 * a), 8, Color(Kit.ACC, 0.55 * a)), Rect2(o, Vector2(w, h + 44.0)))
-		draw_string(_fb, o + Vector2(24, 27), "INSTRUCTORA", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(Kit.ACC, a))
-		draw_multiline_string(_fm, o + Vector2(24, 55), le.said, HORIZONTAL_ALIGNMENT_LEFT, w - 48.0, fs, -1, Color(1, 1, 1, a))
+		draw_string(_fb, o + Vector2(24, 27), Loc.t("INSTRUCTORA"), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(Kit.ACC, a))
+		draw_multiline_string(_fm, o + Vector2(24, 55), Loc.t(le.said), HORIZONTAL_ALIGNMENT_LEFT, w - 48.0, fs, -1, Color(1, 1, 1, a))
 
 
 ## Derrape: la cadena abierta con su multiplicador y lo que le queda antes de cerrarse, el ángulo en un cuadrante y el último aviso
@@ -369,9 +371,9 @@ func _draw_drift(dr: DriftRun, W: float, y: float) -> void:
 	var at := PI * 1.5 - clampf(s.angle, -1.3, 1.3) * 0.88
 	if a > 0.02: draw_arc(c, r, minf(PI * 1.5, at), maxf(PI * 1.5, at), 24, col, 10.0, true)
 	draw_circle(c + Vector2.from_angle(at) * r, 9.0, col)
-	_t(Vector2(c.x - 80.0, c.y - 22.0), "%d°" % roundi(rad_to_deg(a)), 40, col, _fk, HORIZONTAL_ALIGNMENT_CENTER, 160.0)
+	_t(Vector2(c.x - 80.0, c.y - 22.0), Loc.f("%d°", roundi(rad_to_deg(a))), 40, col, _fk, HORIZONTAL_ALIGNMENT_CENTER, 160.0)
 	if s.chain > 0.0:
-		_t(Vector2(c.x - 200.0, c.y + 20.0), "%s  ×%s" % [DriftRun.points(s.chain), String.num(s.mult, 1).replace(".", ",")], 32, Kit.ACC if s.mult > 1.0 else Color.WHITE, _fk, HORIZONTAL_ALIGNMENT_CENTER, 400.0)
+		_t(Vector2(c.x - 200.0, c.y + 20.0), Loc.f("%s  ×%s", [DriftRun.points(s.chain), String.num(s.mult, 1).replace(".", ",")]), 32, Kit.ACC if s.mult > 1.0 else Color.WHITE, _fk, HORIZONTAL_ALIGNMENT_CENTER, 400.0)
 		var w := 150.0 * (1.0 - s.idle / DriftScore.GRACE)
 		draw_rect(Rect2(c.x - w * 0.5, c.y + 30.0, w, 5.0), Kit.ACC if s.idle > 0.0 else Color(1, 1, 1, 0.55))
 	if dr.flash_t > 0.0: _t(Vector2(c.x - 300.0, c.y + 66.0), dr.flash, 27, Color(dr.flash_col, minf(1.0, dr.flash_t * 2.5)), _fb, HORIZONTAL_ALIGNMENT_CENTER, 600.0)
@@ -392,24 +394,24 @@ func _draw_rule(W: float, H: float, L: float, y: float) -> void:
 		_plate(Rect2(L - 8, y, 330, 38), 0.6)
 		for i in 2:
 			draw_rect(Rect2(L + 4 + i * 164, y + 10, 10, 18), RaceRules.TEAM_COL[i])
-			_t(Vector2(L + 22 + i * 164, y + 27), "%s %d" % [RaceRules.TEAMS[i], p[i]], 23, Color.WHITE if p[i] >= p[1 - i] else SUB, _fb)
+			_t(Vector2(L + 22 + i * 164, y + 27), Loc.f("%s %d", [RaceRules.TEAMS[i], p[i]]), 23, Color.WHITE if p[i] >= p[1 - i] else SUB, _fb)
 	elif ses.rule == Cups.LEAD:
 		var b := ses.book.best_rival()
 		var mine: float = ses.book.lead[c]
 		var theirs: float = ses.book.lead[b] if b else 0.0
-		txt = "En cabeza  %s  ·  rival %s" % [_mmss(mine), _mmss(theirs)]
+		txt = Loc.f("En cabeza  %s  ·  rival %s", [_mmss(mine), _mmss(theirs)])
 		col = Kit.OK if mine >= theirs and mine > 0.0 else Kit.TXT
 		if c.rule_power < 0.995: _plate(Rect2(L - 8, y + 42, 330, 38), 0.6)
-		if c.rule_power < 0.995: _t(Vector2(L + 4, y + 69), "Motor −%d %% por ir el primero" % roundi((1.0 - c.rule_power) * 100.0), 23, Color(1.0, 0.75, 0.2), _fb)
+		if c.rule_power < 0.995: _t(Vector2(L + 4, y + 69), Loc.f("Motor −%d %% por ir el primero", roundi((1.0 - c.rule_power) * 100.0)), 23, Color(1.0, 0.75, 0.2), _fb)
 	elif ses.rule == Cups.CLOCK and not ses.gone.has(c):
-		txt = "Próximo sector  +%.1f s" % ses.book.next_prize(c)
+		txt = Loc.f("Próximo sector  +%.1f s", ses.book.next_prize(c))
 	elif ses.hold.has(c) and ses.state == RaceSession.State.RUNNING:
 		_plate(Rect2(W * 0.5 - 190, H * 0.46 - 92, 380, 152))
 		_t(Vector2(0, H * 0.46), "%.1f" % maxf(0.0, float(ses.hold[c]) - ses.clock), 110, Color.WHITE, _fk, HORIZONTAL_ALIGNMENT_CENTER, W)
 		_t(Vector2(0, H * 0.46 + 44), "Los demás ya han salido", 28, Kit.TXT, _fb, HORIZONTAL_ALIGNMENT_CENTER, W)
 	elif ses.min_stops > 0:
 		var n: int = ses.pit[c].stops
-		txt = "Paradas %d de %d" % [mini(n, ses.min_stops), ses.min_stops]
+		txt = Loc.f("Paradas %d de %d", [mini(n, ses.min_stops), ses.min_stops])
 		col = Kit.OK if n >= ses.min_stops else Color(1.0, 0.75, 0.2)
 	if txt != "":
 		_plate(Rect2(L - 8, y, 330, 38), 0.6)
@@ -428,7 +430,7 @@ func _draw_bank(W: float, y: float) -> void:
 	_plate(Rect2(W * 0.5 - 105, y - 24, 210, 76), 0.6)
 	_t(Vector2(W * 0.5 - 105, y + 36), ("%.1f" % left).replace(".", ","), 62, Kit.BAD if low and (left > 5.0 or fmod(left, 0.5) > 0.2) else Color.WHITE, _fk, HORIZONTAL_ALIGNMENT_CENTER, 210)
 	var ago := game.session.clock - bk.plus_at
-	if ago < 2.5: _t(Vector2(W * 0.5 + 116, y + 36), "+%.1f" % bk.plus, 40, Color(Kit.OK, minf(1.0, 2.5 - ago)), _fk)
+	if ago < 2.5: _t(Vector2(W * 0.5 + 116, y + 36), Loc.f("+%.1f", bk.plus), 40, Color(Kit.OK, minf(1.0, 2.5 - ago)), _fk)
 	var n := ceili(left)
 	if run and n != _tick_n and n <= 5 and n > 0: game._beep("light_on")
 	_tick_n = n
@@ -500,7 +502,7 @@ func _draw_cluster(o: Vector2, c: Car) -> void:
 	_t(o + Vector2(-100, 78), "mph" if mph else "km/h", 21, SUB, _fb, HORIZONTAL_ALIGNMENT_CENTER, 200)
 	var xs := -64.0
 	var bike := c as Moto
-	for it in [["ABS", c.abs_on, c.abs_active], ["TC", c.tc_level > 0.0, c.tc_active], ["ESC", c.esc_on, c._esc_l + c._esc_r > 0.0]] if bike == null else [["ABS", c.abs_on, c.abs_active], ["%d°" % roundi(rad_to_deg(absf(bike.lean))), true, absf(bike.lean) > c.spec.lean_max * 0.9], ["TC", c.tc_level > 0.0, c.tc_active]]:
+	for it in [["ABS", c.abs_on, c.abs_active], ["TC", c.tc_level > 0.0, c.tc_active], ["ESC", c.esc_on, c._esc_l + c._esc_r > 0.0]] if bike == null else [["ABS", c.abs_on, c.abs_active], [Loc.f("%d°", roundi(rad_to_deg(absf(bike.lean)))), true, absf(bike.lean) > c.spec.lean_max * 0.9], ["TC", c.tc_level > 0.0, c.tc_active]]:
 		if it[1]: _t(o + Vector2(xs - 30, 108), it[0], 18, Color(1.0, 0.75, 0.15) if it[2] else Color(1, 1, 1, 0.30), _fb, HORIZONTAL_ALIGNMENT_CENTER, 60)
 		xs += 64.0
 	# pedales
@@ -510,7 +512,7 @@ func _draw_cluster(o: Vector2, c: Car) -> void:
 	draw_rect(Rect2(o + Vector2(-rad - 56, 70 - 120.0 * clampf(c.input.brake, 0, 1)), Vector2(9, 120.0 * clampf(c.input.brake, 0, 1))), Kit.BAD)
 	if bike and not bike.spec.no_wheelie and bike.wheelie > 0.3:
 		_plate(Rect2(o + Vector2(-122, -rad - 60.0), Vector2(244, 40)), 0.5)
-		_t(o + Vector2(-122, -rad - 32.0), "CABALLITO  %d m" % roundi(bike.wheelie_m), 22, Kit.ACC, _fb, HORIZONTAL_ALIGNMENT_CENTER, 244)
+		_t(o + Vector2(-122, -rad - 32.0), Loc.f("CABALLITO  %d m", roundi(bike.wheelie_m)), 22, Kit.ACC, _fb, HORIZONTAL_ALIGNMENT_CENTER, 244)
 	_draw_press(o + Vector2(0, -rad - 22.0), c)
 
 

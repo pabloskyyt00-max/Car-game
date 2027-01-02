@@ -46,7 +46,7 @@ func page(u: int) -> void:
 ## Un diseño que no se llegó a aplicar no se pierde: queda en la lista
 func _spare() -> void:
 	if draft.is_empty() or Career.car(uid).is_empty(): return
-	if draft.art != Look.of_car(Career.car(uid)).art and VinylBook.keep(draft.art): m.toast("Tu diseño queda guardado como «%s»" % VinylBook.LAST)
+	if draft.art != Look.of_car(Career.car(uid)).art and VinylBook.keep(draft.art): m.toast(Loc.f("Tu diseño queda guardado como «%s»", VinylBook.LAST))
 
 
 func _leave() -> void:
@@ -73,8 +73,8 @@ func _total() -> void:
 		if now[k] != draft[k]: same = false
 	var n := Career.look_cost(uid, draft)
 	var h: BoxContainer = m.foot(_foot, _leave)
-	var why := "Nada que cambiar" if same else ("" if Career.money() >= n else "Cuesta %s" % Career.fmt(n))
-	h.add_child(Kit.expand(Kit.guarded("Aplicar · %s" % ("gratis" if n == 0 else Career.fmt(n)), why, func() -> void:
+	var why := "Nada que cambiar" if same else ("" if Career.money() >= n else Loc.f("Cuesta %s", Career.fmt(n)))
+	h.add_child(Kit.expand(Kit.guarded(Loc.f("Aplicar · %s", ("gratis" if n == 0 else Career.fmt(n))), why, func() -> void:
 		if Career.apply_look(uid, draft):
 			m.toast("Moto personalizada" if Career.is_bike(Career.car(uid)) else "Coche personalizado")
 			m._rebuild(), 25)))
@@ -150,11 +150,11 @@ func _paint(b: Container, _c: Dictionary) -> void:
 func _vinyl(b: Container, _c: Dictionary) -> void:
 	_head(b, "Tu propio diseño")
 	var n := Vinyl.count(draft.art)
-	b.add_child(Kit.button("Crear un diseño" if n == 0 else "Editar el diseño · %d %s" % [n, "capa" if n == 1 else "capas"], m.vinyls.open, 26, true))
+	b.add_child(Kit.button("Crear un diseño" if n == 0 else Loc.f("Editar el diseño · %d %s", [n, "capa" if n == 1 else "capas"]), m.vinyls.open, 26, true))
 	b.add_child(Kit.flow(Kit.label("Formas, letras y colores por capas, en cualquier parte de la carrocería. Se comparte con un enlace.", 20, Kit.DIM)))
 	if n > 0: b.add_child(Kit.button("Quitar el diseño", func() -> void: _put("art", "", true), 23))
 	_head(b, "Vinilo de catálogo")
-	b.add_child(Kit.option(Look.PATTERNS.map(func(p: Array) -> String: return p[0] if p[1] == 0 else "%s · %s" % [p[0], Career.fmt(p[1])]), draft.pattern, func(i: int) -> void: _put("pattern", i, true), 420))
+	b.add_child(Kit.option(Look.PATTERNS.map(func(p: Array) -> String: return p[0] if p[1] == 0 else Loc.f("%s · %s", [p[0], Career.fmt(p[1])])), draft.pattern, func(i: int) -> void: _put("pattern", i, true), 420))
 	if draft.pattern > 0:
 		_head(b, "Color principal")
 		_colors(b, "c2")
@@ -188,7 +188,7 @@ func _body(b: Container, c: Dictionary) -> void:
 	var idx := func(l: Array) -> Array: return range(l.size()).map(func(i: int) -> Array: return [i, l[i][0]])
 	var load_ := func(key: String, l: Array) -> Callable: return func(i: int) -> String:
 		var a := Look.aero(Look.of({key: i}))
-		return "" if i == 0 else "+%d kg a 200" % roundi((a[0] + a[1]) * 0.6 * 3086.0 / 9.81)
+		return "" if i == 0 else Loc.f("+%d kg a 200", roundi((a[0] + a[1]) * 0.6 * 3086.0 / 9.81))
 	if AeroKit.mount(c.id).stock_wing: b.add_child(Kit.flow(Kit.label("Alerón: este coche ya lleva el suyo de serie.", 21, Kit.DIM)))
 	else:
 		_head(b, "Alerón trasero")
@@ -208,7 +208,7 @@ func _details(b: Container, c: Dictionary) -> void:
 		_colors(b, "rimc", "De serie")
 	if not bike or "Glass" in has:
 		_head(b, "Cúpula" if bike else "Lunas")
-		b.add_child(Kit.option(Look.TINTS.map(func(p: Array) -> String: return p[0] if p[1] == 0 else "%s · %s" % [p[0], Career.fmt(p[1])]), draft.tint, func(i: int) -> void: _put("tint", i), 420))
+		b.add_child(Kit.option(Look.TINTS.map(func(p: Array) -> String: return p[0] if p[1] == 0 else Loc.f("%s · %s", [p[0], Career.fmt(p[1])])), draft.tint, func(i: int) -> void: _put("tint", i), 420))
 	if not bike or "Headlight" in has:
 		_head(b, "Faro" if bike else "Faros", 240)
 		b.add_child(Kit.option(Look.HEADS.map(func(p: Array) -> String: return p[0]), draft.head, func(i: int) -> void: _put("head", i), 420))

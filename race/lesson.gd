@@ -307,11 +307,11 @@ func _do_pedales(dt: float, p: Car) -> void:
 	if braking or p.input.brake > 0.1:
 		_sum.g = maxf(_got("g"), -_acc)
 		if -_acc > 0.72 and p.speed > 3.0: say("suave")
-	hint = "Recuadro a %d m" % maxi(0, int(a - nose)) if nose < a else "¡Para dentro!"
+	hint = Loc.f("Recuadro a %d m", maxi(0, int(a - nose))) if nose < a else "¡Para dentro!"
 	if nose > a - 30.0 and absf(p.speed) < 0.1 and nose < a: hint = "Te falta un poco: avanza"
-	_row(0, "Velocidad", "%d km/h" % roundi(v), 1 if v > 49.0 and v < 61.0 else 0 if braking or not _flags.has("ya") else -1)
-	_row(1, "En su sitio", "%d %%" % roundi(100.0 * _got("ok") / maxf(1.0, _got("t"))))
-	_row(2, "Frenada más fuerte", "%s g" % _n(_got("g"), 2), 0 if _got("g") < 0.02 else 1 if _got("g") < 0.62 else -1)
+	_row(0, "Velocidad", Loc.f("%d km/h", roundi(v)), 1 if v > 49.0 and v < 61.0 else 0 if braking or not _flags.has("ya") else -1)
+	_row(1, "En su sitio", Loc.f("%d %%", roundi(100.0 * _got("ok") / maxf(1.0, _got("t")))))
+	_row(2, "Frenada más fuerte", Loc.f("%s g", _n(_got("g"), 2)), 0 if _got("g") < 0.02 else 1 if _got("g") < 0.62 else -1)
 	if nose > end + 0.1: return _finish(false, "Te has pasado del recuadro")
 	if clock > 60.0: return _finish(false, "Demasiado despacio")
 	if tail > a and absf(p.speed) < 0.2:
@@ -335,9 +335,9 @@ func _do_marcha(dt: float, p: Car) -> void:
 	if p.speed < -0.4 and absf(dl) > _got("near") + 0.5: say("al_reves")
 	if p.speed < -0.4 and absf(dl) < 0.45 and absf(ang) > 9.0: say("recto_ya")
 	var left := gone - BOX_AT
-	hint = "Hueco a %d m, a tu derecha" % maxi(0, roundi(left)) if left > 5.0 else "Dentro del recuadro y quieto"
-	_row(0, "Ángulo", "%d°" % roundi(absf(ang)), 1 if absf(ang) < 4.0 else 0)
-	_row(1, "Descentrado", "%s m" % _n(absf(dl)), 1 if absf(dl) < 0.35 else 0)
+	hint = Loc.f("Hueco a %d m, a tu derecha", maxi(0, roundi(left))) if left > 5.0 else "Dentro del recuadro y quieto"
+	_row(0, "Ángulo", Loc.f("%d°", roundi(absf(ang))), 1 if absf(ang) < 4.0 else 0)
+	_row(1, "Descentrado", Loc.f("%s m", _n(absf(dl))), 1 if absf(dl) < 0.35 else 0)
 	_row(2, "Conos", str(int(_got("conos"))), -1 if _got("conos") > 0.0 else 0)
 	_sum.quiet = _got("quiet") + dt if absf(p.speed) < 0.15 and absf(left) < 1.0 and absf(dl) < 0.8 else 0.0
 	if _got("quiet") > 0.5:
@@ -353,8 +353,8 @@ func _do_marcha(dt: float, p: Car) -> void:
 func _do_umbral(dt: float, p: Car) -> void:
 	var line := float(def.d)
 	if not _flags.has("v0"):
-		hint = "Línea roja en %d m" % maxi(0, int(line - gone))
-		_row(0, "Velocidad", "%d km/h" % roundi(p.speed * 3.6))
+		hint = Loc.f("Línea roja en %d m", maxi(0, int(line - gone)))
+		_row(0, "Velocidad", Loc.f("%d km/h", roundi(p.speed * 3.6)))
 		if p.input.brake > 0.2:
 			_count("pronto", dt)
 			say("pronto", 2)
@@ -375,12 +375,12 @@ func _do_umbral(dt: float, p: Car) -> void:
 	var d := gone - line
 	var g := (_v0 * _v0 - p.speed * p.speed) / (2.0 * 9.81 * maxf(d, 0.5))
 	hint = "¡Frena!" if p.input.brake < 0.1 and p.speed > 2.0 else ""
-	_row(0, "Distancia", "%d m" % roundi(d))
-	_row(1, "Frenada media", "%s g" % _n(g, 2), 1 if g > float(def.ref) * 0.9 else 0)
-	_row(2, "Ruedas bloqueadas", "%d de 4" % lock, -1 if lock > 0 else 0)
+	_row(0, "Distancia", Loc.f("%d m", roundi(d)))
+	_row(1, "Frenada media", Loc.f("%s g", _n(g, 2)), 1 if g > float(def.ref) * 0.9 else 0)
+	_row(2, "Ruedas bloqueadas", Loc.f("%d de 4", lock), -1 if lock > 0 else 0)
 	if d > 260.0: return _finish(false, "No has frenado")
 	if p.speed < 0.25:
-		_flags.how = "Has parado en %d m desde %d km/h" % [roundi(d), roundi(_v0 * 3.6)]
+		_flags.how = Loc.f("Has parado en %d m desde %d km/h", [roundi(d), roundi(_v0 * 3.6)])
 		var stuck := _got("lock") / maxf(0.5, _got("t"))      # parar arrastrando las ruedas no es frenar al límite: la distancia deja de contar
 		_add("Distancia", maxf(0.0, 45.0 * _span(g / float(def.ref), 0.60, 0.97) * _span(stuck, 0.80, 0.35) - minf(10.0, _got("pronto") * 25.0)), 45, "Llega antes al máximo que aguanta la goma, y mantenlo hasta el final.")
 		_add("Sin bloquear", 40.0 * _span(stuck, 0.55, 0.06), 40, "En cuanto chille y no gire la rueda, suelta un poco y vuelve a apretar.")
@@ -398,18 +398,18 @@ func _do_trazada(_dt: float, p: Car) -> void:
 		if next.is_empty() and gone < float(q.at): next = q
 	if not next.is_empty():
 		var far := float(next.at) - gone
-		hint = "%s a %d m" % [String(next.what).capitalize(), int(far)]
+		hint = Loc.f("%s a %d m", [Loc.cap(String(next.what)), int(far)])
 		if far < 26.0 + p.speed * 0.8:
 			match String(next.what):
 				"entrada": if absf(p.track_lat - float(next.lat)) > 1.5: say("abre")
 				"vértice": say("vertice", 0)
 				"salida": say("deja_salir", 0)
-	else: hint = "%d m" % maxi(0, int(float(def.d) - gone))
-	_row(0, "Marcas", "%d de %d" % [int(_got("pads")), _pads.size()], 1 if _got("pads") > 6.0 else 0)
-	_row(1, "Tiempo", "%s s" % _n(clock))
+	else: hint = Loc.f("%d m", maxi(0, int(float(def.d) - gone)))
+	_row(0, "Marcas pisadas", Loc.f("%d de %d", [int(_got("pads")), _pads.size()]), 1 if _got("pads") > 6.0 else 0)
+	_row(1, "Tiempo", Loc.f("%s s", _n(clock)))
 	_row(2, "Salidas de pista", str(_offs), -1 if _offs else 0)
 	if gone >= float(def.d):
-		_flags.how = "%d de %d marcas en %s s" % [int(_got("pads")), _pads.size(), _n(clock)]
+		_flags.how = Loc.f("%d de %d marcas en %s s", [int(_got("pads")), _pads.size(), _n(clock)])
 		_add("Pasar por el sitio", 65.0 * _got("pads") / _pads.size(), 65, "Mira la siguiente marca, no la que tienes delante del morro.")
 		_add("Sin salirte", maxf(0.0, 15.0 - 8.0 * _offs - 5.0 * _bumps), 15, "Entra más despacio: el tiempo se gana saliendo.")
 		_add("Ritmo", 20.0 * _span(clock, float(def.ref) * 1.55, float(def.ref) * 1.08), 20, "Cuando clavas el vértice puedes acelerar antes.")
@@ -451,8 +451,8 @@ func _do_cambio(dt: float, p: Car) -> void:
 			_count("bt", dt)
 			if rpm > red * 0.38: _count("bok", dt)
 	_row(0, "Marcha", str(p.gear), 0)
-	_row(1, "Vueltas", "%d %%" % roundi(rpm / red * 100.0), 1 if rpm > red * 0.88 and not p.fuel_cut else -1 if p.fuel_cut else 0)
-	_row(2, "Cambios buenos", "%d de %d" % [int(_got("good")), int(_got("ups"))])
+	_row(1, "Régimen", Loc.f("%d %%", roundi(rpm / red * 100.0)), 1 if rpm > red * 0.88 and not p.fuel_cut else -1 if p.fuel_cut else 0)
+	_row(2, "Cambios buenos", Loc.f("%d de %d", [int(_got("good")), int(_got("ups"))]))
 	var ready_: bool = down and p.speed < 60.0 / 3.6 and p.gear == 2
 	if ready_ or gone >= float(def.d):
 		var want := float(maxi(1, int(_flags.top) - 2))
@@ -471,11 +471,11 @@ func _do_lanzada(dt: float, p: Car) -> void:
 		if _got("run") > 0.25: say("patinas")
 		elif s < 0.55 and p.speed > 1.5 and p.speed < 20.0 and p.input.throttle < 0.85: say("mas_gas", 0)
 	hint = "Hasta 100 km/h"
-	_row(0, "De 0 a 100", "%s s" % _n(clock))
+	_row(0, "De 0 a 100", Loc.f("%s s", _n(clock)))
 	_row(1, "Ruedas traseras", "patinando" if s > 1.7 else "justo al límite" if s > 0.8 else "agarradas", -1 if s > 1.7 else 1 if s > 0.8 else 0)
-	_row(2, "Tiempo patinando", "%s s" % _n(_got("spin")), -1 if _got("spin") > 0.8 else 0)
+	_row(2, "Tiempo patinando", Loc.f("%s s", _n(_got("spin"))), -1 if _got("spin") > 0.8 else 0)
 	if p.speed * 3.6 >= 100.0:
-		_flags.how = "De 0 a 100 en %s s" % _n(clock, 2)
+		_flags.how = Loc.f("De 0 a 100 en %s s", _n(clock, 2))
 		_add("De 0 a 100", 45.0 * _span(clock, float(def.ref) * 1.7, float(def.ref) * 1.04), 45, "Suelta gas en cuanto patinen y vuelve a darlo poco a poco.")
 		_add("Sin patinar", 55.0 * _span(_got("spin"), 2.6, 0.45), 55, "Sal con medio gas y ve pisando según gane velocidad.")
 		return _finish(true)
@@ -492,13 +492,13 @@ func _do_salida(dt: float, p: Car) -> void:
 	_sum.ang = maxf(_got("ang"), rad_to_deg(absf(_beta(p))) if p.speed > 8.0 else 0.0)
 	var k0 := absf(_data().sample(_data().curv, p.track_s))
 	if k0 < 0.002 and absf(_data().sample(_data().curv, p.track_s - 40.0)) > 0.006 and p.input.throttle < 0.7: say("ya_gas", 0)
-	hint = "%d m" % maxi(0, int(float(def.d) - gone))
-	_row(0, "Tiempo", "%s s" % _n(clock))
+	hint = Loc.f("%d m", maxi(0, int(float(def.d) - gone)))
+	_row(0, "Tiempo", Loc.f("%s s", _n(clock)))
 	_row(1, "Rueda trasera", "patinando" if s > 1.35 else "al límite" if s > 0.85 else "agarrada", -1 if s > 1.35 else 1 if s > 0.85 else 0)
-	_row(2, "Ángulo mayor", "%d°" % roundi(_got("ang")), -1 if _got("ang") > 14.0 else 0)
+	_row(2, "Ángulo mayor", Loc.f("%d°", roundi(_got("ang"))), -1 if _got("ang") > 14.0 else 0)
 	if absf(_beta(p)) > 1.6: return _finish(false, "Has hecho un trompo")
 	if gone >= float(def.d):
-		_flags.how = "Tramo en %s s" % _n(clock)
+		_flags.how = Loc.f("Tramo en %s s", _n(clock))
 		_add("Gas sin patinar", 45.0 * _span(_got("spin"), 2.4, 0.35), 45, "En el vértice, gas a medias; a fondo solo con el volante recto.")
 		_add("Coche en su sitio", maxf(0.0, 20.0 * _span(_got("ang"), 30.0, 11.0) - 8.0 * _offs - 6.0 * _bumps), 20, "Si la cola se mueve, suelta gas con suavidad, no de golpe.")
 		_add("Ritmo", 35.0 * _span(clock, float(def.ref) * 1.45, float(def.ref) * 1.06), 35, "Frena recto y fuerte, y cuida la salida: ahí se gana la recta.")
@@ -540,13 +540,13 @@ func _do_trompo(dt: float, p: Car) -> void:
 	var ok := 0
 	for k in 3: if float(_flags.get("r%d" % k, 0.0)) > 0.0: ok += 1
 	if _flags.has("live"): hint = "¡Contravolante!" if absf(b) > 8.0 else "Endereza"
-	elif i < 3: hint = "Placa a %d m · mantén 80 km/h" % maxi(0, int(float(_pads[i].at) - gone))
-	else: hint = "%d m" % maxi(0, int(float(def.d) - gone))
-	_row(0, "Ángulo", "%d°" % roundi(absf(b)), -1 if absf(b) > 35.0 else 0)
-	_row(1, "Velocidad", "%d km/h" % roundi(p.speed * 3.6), 0 if p.speed > 17.0 else -1)
-	_row(2, "Salvados", "%d de %d" % [ok, i], 1 if ok == i and i > 0 else -1 if ok < i else 0)
+	elif i < 3: hint = Loc.f("Placa a %d m · mantén 80 km/h", maxi(0, int(float(_pads[i].at) - gone)))
+	else: hint = Loc.f("%d m", maxi(0, int(float(def.d) - gone)))
+	_row(0, "Ángulo", Loc.f("%d°", roundi(absf(b))), -1 if absf(b) > 35.0 else 0)
+	_row(1, "Velocidad", Loc.f("%d km/h", roundi(p.speed * 3.6)), 0 if p.speed > 17.0 else -1)
+	_row(2, "Salvados", Loc.f("%d de %d", [ok, i]), 1 if ok == i and i > 0 else -1 if ok < i else 0)
 	if gone >= float(def.d):
-		for k in 3: _add("Placa %d" % (k + 1), 30.0 * float(_flags.get("r%d" % k, 0.0)), 30, "En cuanto se mueva la cola: gas fuera, volante hacia donde quieres ir, y vuelve a enderezar antes de que se cruce al otro lado.")
+		for k in 3: _add(Loc.f("Placa %d", (k + 1)), 30.0 * float(_flags.get("r%d" % k, 0.0)), 30, "En cuanto se mueva la cola: gas fuera, volante hacia donde quieres ir, y vuelve a enderezar antes de que se cruce al otro lado.")
 		_add("Sin golpes", maxf(0.0, 10.0 - 5.0 * _bumps), 10, "")
 		_finish(ok > 0, "" if ok > 0 else "No has salvado ninguno")
 
@@ -557,14 +557,14 @@ func _do_mojado(dt: float, p: Car) -> void:
 		_count("t", dt)
 		if s > 1.3: _count("slide", dt)
 		if s > 1.55: say("brusco")
-	hint = "%d m" % maxi(0, int(float(def.d) - gone))
+	hint = Loc.f("%d m", maxi(0, int(float(def.d) - gone)))
 	var f := 100.0 * _got("slide") / maxf(1.0, _got("t"))
-	_row(0, "Tiempo", "%s s" % _n(clock))
-	_row(1, "Deslizando", "%d %%" % roundi(f), 1 if f < 8.0 else -1 if f > 20.0 else 0)
+	_row(0, "Tiempo", Loc.f("%s s", _n(clock)))
+	_row(1, "Deslizando", Loc.f("%d %%", roundi(f)), 1 if f < 8.0 else -1 if f > 20.0 else 0)
 	_row(2, "Salidas de pista", str(_offs), -1 if _offs else 0)
 	if absf(_beta(p)) > 1.6: return _finish(false, "Has hecho un trompo")
 	if gone >= float(def.d):
-		_flags.how = "%s s, deslizando el %d %% del tiempo" % [_n(clock), roundi(f)]
+		_flags.how = Loc.f("%s s, deslizando el %d %% del tiempo", [_n(clock), roundi(f)])
 		_add("Suavidad", 50.0 * _span(f, 38.0, 6.0), 50, "Frena, gira y acelera por separado: el neumático mojado no puede con dos cosas a la vez.")
 		_add("Dentro de la pista", maxf(0.0, 20.0 - 8.0 * _offs - 6.0 * _bumps), 20, "Entra en la curva más despacio de lo que crees.")
 		_add("Ritmo", 30.0 * _span(clock, float(def.ref) * 1.5, float(def.ref) * 1.08), 30, "Con el coche recto sí puedes acelerar.")
@@ -586,9 +586,9 @@ func _do_rebufo(dt: float, p: Car) -> void:
 		_flags.past = clock
 		say("lo_tienes")
 	if ds > 8.0: _flags.erase("past")
-	hint = ("Va %d m por delante" % int(ds) if ds > 0.0 else "Pasado") + " · %d m" % maxi(0, int(float(def.d) - gone))
-	_row(0, "Rebufo", "%d %%" % roundi(p.slipstream * 100.0), 1 if p.slipstream > 0.35 else 0)
-	_row(1, "Tiempo dentro", "%s s" % _n(_got("tow")), 1 if _got("tow") >= 5.0 else 0)
+	hint = (Loc.f("Va %d m por delante", int(ds)) if ds > 0.0 else "Pasado") + Loc.f(" · %d m", maxi(0, int(float(def.d) - gone)))
+	_row(0, "Rebufo", Loc.f("%d %%", roundi(p.slipstream * 100.0)), 1 if p.slipstream > 0.35 else 0)
+	_row(1, "Tiempo dentro", Loc.f("%s s", _n(_got("tow"))), 1 if _got("tow") >= 5.0 else 0)
 	_row(2, "Roces", str(_bumps), -1 if _bumps else 0)
 	if gone >= float(def.d):
 		var past: bool = _flags.has("past")
@@ -614,12 +614,12 @@ func _do_derrape(dt: float, p: Car) -> void:
 		_flags.spin = true
 		_count("spins", 1.0)
 	elif a < 30.0: _flags.erase("spin")
-	hint = "%d° · %d m" % [roundi(a), maxi(0, int(float(def.d) - gone))]
-	_row(0, "De lado", "%s s" % _n(_got("hold")), 1 if _got("hold") >= 9.0 else 0)
-	_row(1, "El más largo", "%s s" % _n(_got("best")), 1 if _got("best") >= 2.5 else 0)
+	hint = Loc.f("%d° · %d m", [roundi(a), maxi(0, int(float(def.d) - gone))])
+	_row(0, "De lado", Loc.f("%s s", _n(_got("hold"))), 1 if _got("hold") >= 9.0 else 0)
+	_row(1, "El más largo", Loc.f("%s s", _n(_got("best"))), 1 if _got("best") >= 2.5 else 0)
 	_row(2, "Trompos", str(int(_got("spins"))), -1 if _got("spins") > 0.0 else 0)
 	if gone >= float(def.d):
-		_flags.how = "%s s de lado, el más largo de %s s" % [_n(_got("hold")), _n(_got("best"))]
+		_flags.how = Loc.f("%s s de lado, el más largo de %s s", [_n(_got("hold")), _n(_got("best"))])
 		_add("Tiempo de lado", 55.0 * _span(_got("hold"), 0.8, 9.0), 55, "Entra en la curva con un toque de freno de mano y no sueltes el gas del todo.")
 		_add("Aguantar uno largo", 30.0 * _span(_got("best"), 0.5, 2.5), 30, "Manda con el gas: más para abrir el ángulo, menos para cerrarlo.")
 		_add("Sin trompos ni salidas", maxf(0.0, 15.0 - 6.0 * _got("spins") - 4.0 * _offs - 4.0 * _bumps), 15, "Contravolante a tiempo, y afloja si pasas de 50 grados.")
@@ -632,13 +632,13 @@ func _do_examen(dt: float, p: Car) -> void:
 	_count("dev", absf(p.track_lat - line) * absf(p.speed) * dt)
 	if _slip(p) > 1.4: _count("slide", dt)
 	var dev := _got("dev") / maxf(1.0, _got("m"))
-	hint = "%d m" % maxi(0, int(float(def.d) - gone))
+	hint = Loc.f("%d m", maxi(0, int(float(def.d) - gone)))
 	_row(0, "Tiempo", LapTimer.fmt(clock))
 	_row(1, "Salidas de pista", str(_offs), -1 if _offs else 0)
 	_row(2, "Golpes", str(_bumps), -1 if _bumps else 0)
 	if _offs >= 5: return _finish(false, "Demasiadas salidas de pista")
 	if gone >= float(def.d):
-		_flags.how = "%s, a %s m de la trazada de media" % [LapTimer.fmt(clock), _n(dev)]
+		_flags.how = Loc.f("%s, a %s m de la trazada de media", [LapTimer.fmt(clock), _n(dev)])
 		_add("Por el sitio", 25.0 * _span(dev, 4.2, 1.7), 25, "Abierto, vértice, abierto. En las rectas, colócate ya para la siguiente.")
 		_add("Limpieza", maxf(0.0, 30.0 - 8.0 * _offs - 8.0 * _bumps), 30, "Si dudas en una frenada, frena antes.")
 		_add("Suavidad", 15.0 * _span(_got("slide"), 14.0, 2.5), 15, "Las ruedas que chillan no agarran.")
@@ -648,12 +648,12 @@ func _do_examen(dt: float, p: Car) -> void:
 
 ## Lo que hay que pulsar para algo, según con qué se juegue. Con mando, el dibujo del botón lo pone delante el HUD
 static func ask(a: String, what: String) -> String:
-	return what.left(1).to_upper() + what.substr(1) if PlayerInput.last_device == "mando" else "%s: %s" % [key(a), what]
+	return Loc.cap(what) if PlayerInput.last_device == "mando" else Loc.f("%s: %s", [key(a), what])
 
 
 static func key(a: String) -> String:
 	if Settings.data.touch_force or Settings.is_mobile() or PlayerInput.last_device == "tactil": return {"subir_marcha": "Botón +", "bajar_marcha": "Botón −", "recolocar": "Botón PISTA"}.get(a, "")
-	return "Tecla " + ControlPages.key_name(PlayerInput.keys_of(a)[0])
+	return Loc.t("Tecla ") + ControlPages.key_name(PlayerInput.keys_of(a)[0])
 
 
 # --- Nota ----------------------------------------------------------------------------------------------------------------
@@ -688,8 +688,8 @@ func _finish(ok: bool, why := "") -> void:
 		if not game.player.frozen_controls and not game.session.ai.has(game.player): game.session._give_ai(game.player, 0.4, 0.2, 1.0, 1)
 		return
 	super(ok, why)
-	text = School.GRADES[g].to_upper() if ok else "NO VALE"
-	hint = why if not ok else "%s de 10" % _n(score * 0.1)
+	text = Loc.up(School.GRADES[g]) if ok else "NO VALE"
+	hint = why if not ok else Loc.f("%s de 10", _n(score * 0.1))
 	_wait = 1.8
 	_rank = 0
 	_last.erase("suspenso")

@@ -16,6 +16,7 @@ const DIM := ["largo", "ancho", "alto"]
 const PLACE := {"delante": "Delante, a lo largo", "atravesado": "Delante, atravesado", "central": "En el centro", "detras": "Detrás del eje"}
 ## altura del centro de gravedad de cada tipo de motor
 const LOW := {"h4": 0.32, "h6": 0.32, "rot": 0.33, "v12": 0.42, "v10": 0.42, "v8": 0.42, "v6": 0.42, "v4": 0.38}
+const FULL := "Almacén lleno: vende antes algún motor"
 static var _d := {}
 
 
@@ -31,7 +32,7 @@ static func ids() -> Array: return data().engines.keys()
 static func exists(e: String) -> bool: return e != "" and data().engines.has(e)
 static func of(e: String) -> Dictionary: return data().engines[e]
 static func bay(car: String) -> Dictionary: return data().cars.get(car, {"no": "Este coche no admite otro motor"})
-static func name_of(e: String) -> String: return "%s %s" % [of(e).maker, of(e).name]
+static func name_of(e: String) -> String: return Loc.f("%s %s", [of(e).maker, of(e).name])
 
 
 static func power(e: String) -> int:
@@ -69,14 +70,21 @@ static func gaps(car: String, e: String) -> Array:
 	return range(3).map(func(i: int) -> int: return floori((float(b[i]) - float(s[i])) * 100.0 + 0.01))
 
 
+## Lo que le falta al hueco: «3 cm de largo y 4 cm de alto» ("" si hay sitio)
+static func lack(car: String, e: String) -> String:
+	if closed(car) != "": return ""
+	var g := gaps(car, e)
+	var bad := range(3).filter(func(i: int) -> bool: return int(g[i]) < -roundi(WORK * 100.0)).map(func(i: int) -> String: return Loc.f("%d cm de %s", [-int(g[i]), DIM[i]]))
+	return "" if bad.is_empty() else (Loc.list(bad, Loc.t(" y ")) if bad.size() < 3 else Loc.f("%s, %s y %s", bad))
+
+
 ## Por qué no se le puede montar ("" si se puede)
 static func why_not(car: String, e: String) -> String:
 	if closed(car) != "": return closed(car)
-	var g := gaps(car, e)
-	var bad := range(3).filter(func(i: int) -> bool: return int(g[i]) < -roundi(WORK * 100.0)).map(func(i: int) -> String: return "%d cm de %s" % [-int(g[i]), DIM[i]])
-	if bad.size(): return "No cabe: le %s %s" % ["falta" if bad.size() == 1 and String(bad[0]).begins_with("1 ") else "faltan", " y ".join(bad) if bad.size() < 3 else "%s, %s y %s" % bad]
+	var l := lack(car, e)
+	if l != "": return Loc.f("No cabe: le faltan %s", l)
 	var m := VehicleSpec.peek(car).mass - float(bay(car).kg) + float(of(e).kg)
-	if power(e) / (m / 1000.0) < WEAK: return "Con %d CV no podría ni con las cuestas" % power(e)
+	if power(e) / (m / 1000.0) < WEAK: return Loc.f("Con %d CV no podría ni con las cuestas", power(e))
 	return ""
 
 
@@ -150,7 +158,7 @@ static func apply(sp: VehicleSpec, e: String) -> void:
 	sp.tech = sp.tech.duplicate()
 	sp.tech.engine = d.tech
 	sp.tech.aspiration = d.asp
-	sp.tech.gearbox = "%d marchas" % sp.ratios.size()
+	sp.tech.gearbox = Loc.f("%d marchas", sp.ratios.size())
 	sp.swapped = e
 	sp.index = _index(sp)
 
@@ -240,7 +248,7 @@ static func worth(c: Dictionary) -> float:
 static func busy(c: Dictionary) -> String:
 	if closed(c.id) != "": return closed(c.id)
 	if Rally.locked(int(c.uid)): return "Está en parque cerrado"
-	if mounted(c) != "" and store().size() >= STORE: return "Almacén lleno: vende antes algún motor"
+	if mounted(c) != "" and store().size() >= STORE: return FULL
 	return ""
 
 
@@ -251,19 +259,19 @@ static func cost(c: Dictionary, e: String, from := -1) -> int:
 
 static func cannot_fit(c: Dictionary, e: String, from := -1) -> String:
 	var w := busy(c)
-	if w != "" and not (from >= 0 and w.begins_with("Almacén")): return w
-	if e == "": return "Ya lleva su motor" if mounted(c) == "" else ("" if Career.money() >= cost(c, e) else "Te faltan %s" % Career.fmt(cost(c, e) - Career.money()))
+	if w != "" and not (from >= 0 and w == FULL): return w
+	if e == "": return "Ya lleva su motor" if mounted(c) == "" else ("" if Career.money() >= cost(c, e) else Loc.f("Te faltan %s", Career.fmt(cost(c, e) - Career.money())))
 	w = why_not(c.id, e)
 	if w != "": return w
 	if from < 0 and mounted(c) == e: return "Es el que lleva"
-	return "" if Career.money() >= cost(c, e, from) else "Te faltan %s" % Career.fmt(cost(c, e, from) - Career.money())
+	return "" if Career.money() >= cost(c, e, from) else Loc.f("Te faltan %s", Career.fmt(cost(c, e, from) - Career.money()))
 
 
 ## Saca el motor que lleva (con sus mejoras y sus daños) y monta otro. El de serie siempre se queda guardado con el coche.
 static func fit(uid: int, e: String, from := -1) -> bool:
 	var c := Career.car(uid)
 	if c.is_empty() or (from >= 0 and (from >= store().size() or store()[from].id != e)) or cannot_fit(c, e, from) != "": return false
-	if not Career.spend(cost(c, e, from), "Motor: %s en el %s" % [name_of(e), VehicleSpec.peek(c.id).model] if e != "" else "Motor de serie: %s" % VehicleSpec.peek(c.id).model): return false
+	if not Career.spend(cost(c, e, from), Loc.f("Motor: %s en el %s", [name_of(e), VehicleSpec.peek(c.id).model]) if e != "" else Loc.f("Motor de serie: %s", VehicleSpec.peek(c.id).model)): return false
 	var old := {"up": {}, "dmg": float(c.dmg.engine)}
 	var up: Dictionary = c.get("up", {})
 	var inv := prep(c)
@@ -300,7 +308,7 @@ static func fit(uid: int, e: String, from := -1) -> bool:
 static func sell(i: int) -> bool:
 	if i < 0 or i >= store().size(): return false
 	var q: Dictionary = store()[i]
-	Career.earn_sale(used_price(q), "Motor vendido: " + name_of(q.id))
+	Career.earn_sale(used_price(q), Loc.t("Motor vendido: ") + name_of(q.id))
 	store().remove_at(i)
 	SaveGame.save_game()
 	return true

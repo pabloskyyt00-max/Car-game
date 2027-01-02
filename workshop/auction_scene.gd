@@ -438,7 +438,7 @@ func raise(who: String, n: int) -> void:
 	var w: People.Person = _seat.get(who)
 	if w == null: return
 	_hold[w] = 1.5
-	_tag.text = "%s\n%s" % [who, Career.fmt(n)]
+	_tag.text = Loc.f("%s\n%s", [who, Career.fmt(n)])
 	_tag.position = w.pos + Vector3(0, 2.28 if w.usual == 4 else 2.75, 0)
 	_tag.pixel_size = 0.00125 if w.usual == 4 else 0.0026
 	_tag_t = 1.7

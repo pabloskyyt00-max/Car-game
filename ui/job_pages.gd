@@ -16,15 +16,15 @@ static func tint(kind: String) -> Color:
 
 
 static func place(o: Dictionary) -> String:
-	if o.kind == "captura": return "Visto en %s" % o.from.at
-	return "%s → %s" % [o.from.at, o.to[-1].at] + ("  (%d paradas)" % o.to.size() if o.to.size() > 1 else "")
+	if o.kind == "captura": return Loc.f("Visto en %s", o.from.at)
+	return Loc.f("%s → %s", [o.from.at, o.to[-1].at]) + (Loc.f("  (%d paradas)", o.to.size()) if o.to.size() > 1 else "")
 
 
 ## Lo que se lleva hecho: rango y lo que falta para el siguiente
 static func standing() -> String:
 	var s := Jobs.state()
 	var r := Jobs.rank()
-	return "%s  ·  %d hechos%s" % [Jobs.RANK[r], int(s.done), "  ·  faltan %d de reputación para «%s»" % [int(Jobs.STEP[r + 1]) - int(s.rep), Jobs.RANK[r + 1]] if r < 4 else ""]
+	return Loc.f("%s  ·  %d hechos%s", [Jobs.RANK[r], int(s.done), Loc.f("  ·  faltan %d de reputación para «%s»", [int(Jobs.STEP[r + 1]) - int(s.rep), Jobs.RANK[r + 1]]) if r < 4 else ""])
 
 
 func page_board() -> void:
@@ -35,7 +35,7 @@ func page_board() -> void:
 		_running(v)
 		v.add_child(Kit.button("Volver", m.back))
 		return
-	v.add_child(Kit.label("Tanda nueva dentro de %d min" % ceili(Jobs.left() / 60.0), 20, Kit.DIM))
+	v.add_child(Kit.label(Loc.f("Tanda nueva dentro de %d min", ceili(Jobs.left() / 60.0)), 20, Kit.DIM))
 	var c: VBoxContainer = m._scroll(v)
 	var p := g.player.global_position
 	for o in g.jobs.offers:
@@ -47,8 +47,8 @@ func page_board() -> void:
 		a.add_theme_constant_override("separation", 0)
 		a.alignment = BoxContainer.ALIGNMENT_CENTER
 		a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var t := Kit.label("%s  ·  %s" % [Jobs.KIND[o.kind], o.name], 23, tint(o.kind) if why == "" else Kit.DIM, "Bold")
-		var s := Kit.label("%s  ·  a %.1f km" % [place(o), p.distance_to(o.from.pos) / 1000.0] if why == "" else why, 18, Kit.DIM)
+		var t := Kit.label(Loc.f("%s  ·  %s", [Jobs.KIND[o.kind], o.name]), 23, tint(o.kind) if why == "" else Kit.DIM, "Bold")
+		var s := Kit.label(Loc.f("%s  ·  a %.1f km", [place(o), p.distance_to(o.from.pos) / 1000.0]) if why == "" else why, 18, Kit.DIM)
 		for l in [t, s]:
 			l.clip_text = true
 			l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -68,13 +68,13 @@ func page_board() -> void:
 func _running(v: VBoxContainer) -> void:
 	var g := roam()
 	var o := g.jobs.job
-	v.add_child(Kit.label("En marcha: %s" % o.name, 28, tint(o.kind), "Black"))
+	v.add_child(Kit.label(Loc.f("En marcha: %s", o.name), 28, tint(o.kind), "Black"))
 	v.add_child(Kit.flow(Kit.label(o.text, 21, Kit.DIM)))
 	m._fact(v, "Trayecto", place(o))
 	m._fact(v, "Paga", Career.fmt(Jobs.pay(o)))
 	if g.jobs.phase == JobKeeper.CARRY:
-		m._fact(v, "Tiempo", "%s de %s" % [LapTimer.fmt(g.jobs.t).get_slice(".", 0), LapTimer.fmt(g.jobs.limit).get_slice(".", 0)])
-		m._fact(v, "Viajero" if o.kind == "viaje" else "Estado de la carga" if o.kind == "carga" else "Estado del coche", "%d %%" % roundi(g.jobs.care))
+		m._fact(v, "Tiempo", Loc.f("%s de %s", [LapTimer.fmt(g.jobs.t).get_slice(".", 0), LapTimer.fmt(g.jobs.limit).get_slice(".", 0)]))
+		m._fact(v, "Viajero" if o.kind == "viaje" else "Estado de la carga" if o.kind == "carga" else "Estado del coche", Loc.f("%d %%", roundi(g.jobs.care)))
 	m._gap(v)
 	v.add_child(Kit.button("Dejar el encargo", drop, 28))
 
@@ -89,21 +89,21 @@ func drop() -> void:
 func page_job(o: Dictionary, leave := Callable()) -> void:
 	var g := roam()
 	m._dim()
-	var v: VBoxContainer = m._panel(minf(720.0, m.size.x - 2.0 * m.margin() - 2.0 * m._safe()), o.name, "%s para %s" % [Jobs.KIND[o.kind], o.who] if o.kind != "captura" else "Aviso de la emisora")
+	var v: VBoxContainer = m._panel(minf(720.0, m.size.x - 2.0 * m.margin() - 2.0 * m._safe()), o.name, Loc.f("%s para %s", [Jobs.KIND[o.kind], o.who]) if o.kind != "captura" else "Aviso de la emisora")
 	var c: VBoxContainer = m._scroll(v)
 	c.add_child(Kit.flow(Kit.label(o.text, 23, tint(o.kind), "Bold")))
 	if o.kind == "captura":
 		m._fact(c, "Visto por última vez", o.from.at)
-		m._fact(c, "A", "%.1f km de aquí" % (g.player.global_position.distance_to(o.from.pos) / 1000.0))
+		m._fact(c, "A", Loc.f("%.1f km de aquí", (g.player.global_position.distance_to(o.from.pos) / 1000.0)))
 		c.add_child(Kit.flow(Kit.label("Mientras lo persigues, la policía hace la vista gorda con tu velocidad.", 20, Kit.DIM)))
 	else:
 		m._fact(c, "Se recoge en", o.from.at)
-		for i in o.to.size(): m._fact(c, "Se lleva a" if o.to.size() == 1 else "Parada %d" % (i + 1), o.to[i].at)
-		m._fact(c, "Trayecto", "%.1f km" % float(o.km))
-	if o.kind == "carga": m._fact(c, "Peso", "%d kg" % int(o.cargo.kg))
+		for i in o.to.size(): m._fact(c, "Se lleva a" if o.to.size() == 1 else Loc.f("Parada %d", (i + 1)), o.to[i].at)
+		m._fact(c, "Trayecto", Loc.f("%.1f km", float(o.km)))
+	if o.kind == "carga": m._fact(c, "Peso", Loc.f("%d kg", int(o.cargo.kg)))
 	if o.kind == "traslado":
 		var sp := VehicleSpec.peek(o.car)
-		m._fact(c, "Coche", "%s · %d CV · %s" % [sp.category, roundi(sp.peak_power().x), VehicleSpec.class_of(sp.index)])
+		m._fact(c, "Coche", Loc.f("%s · %d CV · %s", [sp.category, roundi(sp.peak_power().x), VehicleSpec.class_of(sp.index)]))
 	m._fact(c, "Paga", Career.fmt(Jobs.pay(o)), Kit.OK)
 	m._fact(c, "Propina, si queda perfecto", "+" + Career.fmt(roundi(Jobs.pay(o) * 0.05) * 10))
 	var why := Jobs.cannot(o, g.player.spec)
@@ -145,12 +145,12 @@ func page_done(q: Dictionary) -> void:
 	var c: VBoxContainer = m._scroll(v)
 	if q.ok:
 		c.add_child(Kit.label("★".repeat(int(q.stars)) + "☆".repeat(5 - int(q.stars)), 44, Kit.BEST, "Black"))
-		m._fact(c, "Estado del coche", "%d %%" % roundi(q.care), Kit.OK if q.care > 90.0 else Kit.BAD if q.care < 55.0 else Kit.TXT)
-		m._fact(c, "Tiempo", "%s de %s" % [LapTimer.fmt(q.t).get_slice(".", 0), LapTimer.fmt(q.limit).get_slice(".", 0)])
+		m._fact(c, "Estado del coche", Loc.f("%d %%", roundi(q.care)), Kit.OK if q.care > 90.0 else Kit.BAD if q.care < 55.0 else Kit.TXT)
+		m._fact(c, "Tiempo", Loc.f("%s de %s", [LapTimer.fmt(q.t).get_slice(".", 0), LapTimer.fmt(q.limit).get_slice(".", 0)]))
 		m._fact(c, "Paga", "+" + Career.fmt(int(q.pay)), Kit.OK)
 		if int(q.tip) > 0: m._fact(c, "Propina", "+" + Career.fmt(int(q.tip)), Kit.OK)
 		if int(q.pay) < int(q.base): c.add_child(Kit.flow(Kit.label("Te han descontado los golpes y el retraso.", 20, Kit.DIM)))
-	else: c.add_child(Kit.flow(Kit.label("%s. No has cobrado nada." % q.why, 23, Kit.BAD)))
+	else: c.add_child(Kit.flow(Kit.label(Loc.f("%s. No has cobrado nada.", q.why), 23, Kit.BAD)))
 	m._fact(c, "Rango", Jobs.RANK[int(q.rank)])
 	var mine := Career.current()
 	v.add_child(Kit.guarded("Seguir con mi coche", "No tienes ningún coche" if mine.is_empty() else "", func() -> void:

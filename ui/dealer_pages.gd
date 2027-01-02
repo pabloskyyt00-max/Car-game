@@ -75,7 +75,7 @@ func hall_tabs(v: Container) -> void:
 	v.add_child(hall)
 	hall.set_meta("tabs", 1 if bikes else 0)
 	for i in 2:
-		var hb := Kit.button(["Coches · %d" % catalogue().size(), "Motos · %d" % bike_catalogue().size()][i], _hall.bind(i == 1), 24, bikes == (i == 1))
+		var hb := Kit.button([Loc.f("Coches · %d", catalogue().size()), Loc.f("Motos · %d", bike_catalogue().size())][i], _hall.bind(i == 1), 24, bikes == (i == 1))
 		hb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		hb.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		hall.add_child(hb)
@@ -126,7 +126,7 @@ func page_dealer() -> void:
 	var h := HBoxContainer.new()
 	v.add_child(h)
 	var nf := active_filters()
-	var fb := Kit.button("Filtros%s" % (" (%d)" % nf if nf else ""), m.go.bind(page_filters), 24, nf > 0)
+	var fb := Kit.button(Loc.f("Filtros%s", (Loc.f(" (%d)", nf) if nf else "")), m.go.bind(page_filters), 24, nf > 0)
 	fb.custom_minimum_size.x = 170
 	h.add_child(fb)
 	var so := Kit.option(SORTS, sort, func(i: int) -> void:
@@ -187,10 +187,10 @@ static func bars(s: VehicleSpec) -> GridContainer:
 	g.columns = 2
 	g.add_theme_constant_override("h_separation", 28)
 	g.add_theme_constant_override("v_separation", 10)
-	g.add_child(Kit.bar("Velocidad máxima", "%d km/h" % roundi(s.v_max), (s.v_max - 120.0) / 240.0))
-	g.add_child(Kit.bar("0-100 km/h", "%.1f s" % s.t_0_100, 1.0 - (s.t_0_100 - 2.5) / 9.5))
-	g.add_child(Kit.bar("Frenada 100-0", "%d m" % roundi(s.brake_100), 1.0 - (s.brake_100 - 25.0) / 27.0))
-	g.add_child(Kit.bar("Agarre en curva", "%.2f g" % s.lat_g, (s.lat_g - 0.65) / 1.0))
+	g.add_child(Kit.bar("Velocidad máxima", Loc.f("%d km/h", roundi(s.v_max)), (s.v_max - 120.0) / 240.0))
+	g.add_child(Kit.bar("0-100 km/h", Loc.f("%.1f s", s.t_0_100), 1.0 - (s.t_0_100 - 2.5) / 9.5))
+	g.add_child(Kit.bar("Frenada 100-0", Loc.f("%d m", roundi(s.brake_100)), 1.0 - (s.brake_100 - 25.0) / 27.0))
+	g.add_child(Kit.bar("Agarre en curva", Loc.f("%.2f g", s.lat_g), (s.lat_g - 0.65) / 1.0))
 	return g
 
 
@@ -229,7 +229,7 @@ func page_filters() -> void:
 	var v: VBoxContainer = m._panel(680, "Filtros")
 	var c: VBoxContainer = m._scroll(v)
 	var go_b := Kit.button("", m.back, 28, true)
-	var upd := func() -> void: go_b.text = "Ver %d de %d %s" % [filtered().size(), shelf().size(), "motos" if bikes else "coches"]
+	var upd := func() -> void: go_b.text = Loc.f("Ver %d de %d %s", [filtered().size(), shelf().size(), "motos" if bikes else "coches"])
 	var pick := func(t: String, key: String, vals: Array, names: Array) -> void:
 		c.add_child(Kit.row(t, Kit.option(["Todas"] + names, vals.find(flt[key]) + 1, func(i: int) -> void:
 			flt[key] = vals[i - 1] if i > 0 else ""
@@ -246,10 +246,10 @@ func page_filters() -> void:
 	pick.call("Clase", "cls", Career.CLASSES, Career.CLASSES)
 	if not bikes: pick.call("Tracción", "drive", ["FWD", "RWD", "AWD"], ["Delantera", "Trasera", "Total"])
 	var top: int = shelf().map(func(s: VehicleSpec) -> int: return s.price).max()
-	c.add_child(Kit.row("Precio máximo", Kit.slider(float(flt.price) if int(flt.price) > 0 else float(top), 10000, top, 5000, func(x: float) -> String: return "Todos" if x >= top - 4999 else "%d mil" % int(x / 1000.0), func(x: float) -> void:
+	c.add_child(Kit.row("Precio máximo", Kit.slider(float(flt.price) if int(flt.price) > 0 else float(top), 10000, top, 5000, func(x: float) -> String: return "Todos" if x >= top - 4999 else Loc.f("%d mil", int(x / 1000.0)), func(x: float) -> void:
 		flt.price = 0 if x >= top - 4999 else int(x)
 		upd.call(), 280)))
-	c.add_child(Kit.row("Potencia mínima", Kit.slider(float(flt.cv), 0, 800, 25, func(x: float) -> String: return "Todas" if x < 1.0 else "%d CV" % int(x), func(x: float) -> void:
+	c.add_child(Kit.row("Potencia mínima", Kit.slider(float(flt.cv), 0, 800, 25, func(x: float) -> String: return "Todas" if x < 1.0 else Loc.f("%d CV", int(x)), func(x: float) -> void:
 		flt.cv = int(x)
 		upd.call(), 280)))
 	c.add_child(Kit.row("Solo los que puedo pagar", Kit.toggle(bool(flt.afford), func(x: bool) -> void:
@@ -270,7 +270,7 @@ func page_car(id: String, uid := 0) -> void:
 	var mine := Career.car(uid)
 	var s := Career.spec_of(mine) if not mine.is_empty() else VehicleSpec.load_id(id)
 	m.show3d.show_car(id, Look.of_car(mine) if not mine.is_empty() else s.default_paint)
-	var v: VBoxContainer = m._panel(620, s.display_name(), "%s · %d" % [s.category, s.year], true)
+	var v: VBoxContainer = m._panel(620, s.display_name(), Loc.f("%s · %d", [s.category, s.year]), true)
 	var c: VBoxContainer = m._scroll(v)
 	c.add_child(Kit.badge(Perf.index(s, m.track_ref) if uid else s.index, 26))
 	c.add_child(Kit.flow(Kit.label(s.description, 22)))
@@ -278,10 +278,10 @@ func page_car(id: String, uid := 0) -> void:
 	var pp := s.peak_power()
 	var pt := s.peak_torque()
 	if s.swapped != "": m._fact(c, "Motor cambiado", Engines.name_of(s.swapped))
-	for q in [["Motor", s.tech.engine], ["Alimentación", s.tech.aspiration], ["Situación", s.tech.position], ["Potencia", "%d CV a %d rpm" % [roundi(pp.x), roundi(pp.y)]], ["Par máximo", "%d Nm a %d rpm" % [roundi(pt.x), roundi(pt.y)]],
-		["Corte de encendido", "%d rpm" % roundi(s.limiter)], ["Peso", "%d kg" % roundi(s.weight())], ["Peso / potencia", "%.2f kg/CV" % (s.weight() / pp.x)], ["Reparto de pesos", "%d / %d" % [roundi(s.weight_front * 100), 100 - roundi(s.weight_front * 100)]],
-		["Tracción", drive_name(s.drivetrain)], ["Cambio", s.tech.gearbox], ["Neumáticos", s.compound], ["Longitud", "%.2f m" % s.dimensions.z], ["Carga a 200 km/h", "%d kg" % roundi(0.6125 * 3086.0 * (s.cla_front + s.cla_rear) / 9.81)],
-		["0-100 km/h", "%.1f s" % s.t_0_100], ["0-200 km/h", "%.1f s" % s.t_0_200 if s.t_0_200 > 0.0 else "no llega"], ["Velocidad máxima", "%d km/h" % roundi(s.v_max)], ["Frenada 100-0", "%.1f m" % s.brake_100], ["Agarre en curva", "%.2f g" % s.lat_g]]:
+	for q in [["Motor", s.tech.engine], ["Alimentación", s.tech.aspiration], ["Situación", s.tech.position], ["Potencia", Loc.f("%d CV a %d rpm", [roundi(pp.x), roundi(pp.y)])], ["Par máximo", Loc.f("%d Nm a %d rpm", [roundi(pt.x), roundi(pt.y)])],
+		["Corte de encendido", Loc.f("%d rpm", roundi(s.limiter))], ["Peso", Loc.f("%d kg", roundi(s.weight()))], ["Peso / potencia", Loc.f("%.2f kg/CV", (s.weight() / pp.x))], ["Reparto de pesos", Loc.f("%d / %d", [roundi(s.weight_front * 100), 100 - roundi(s.weight_front * 100)])],
+		["Tracción", drive_name(s.drivetrain)], ["Cambio", s.tech.gearbox], ["Neumáticos", s.compound], ["Longitud", Loc.f("%.2f m", s.dimensions.z)], ["Carga a 200 km/h", Loc.f("%d kg", roundi(0.6125 * 3086.0 * (s.cla_front + s.cla_rear) / 9.81))],
+		["0-100 km/h", Loc.f("%.1f s", s.t_0_100)], ["0-200 km/h", Loc.f("%.1f s", s.t_0_200) if s.t_0_200 > 0.0 else "no llega"], ["Velocidad máxima", Loc.f("%d km/h", roundi(s.v_max))], ["Frenada 100-0", Loc.f("%.1f m", s.brake_100)], ["Agarre en curva", Loc.f("%.2f g", s.lat_g)]]:
 		m._fact(c, q[0], q[1])
 	c.add_child(Kit.flow(Kit.label("Prestaciones medidas en el banco de pruebas del juego, tal y como sale de fábrica.", 18, Kit.DIM)))
 	if uid == 0:
@@ -327,16 +327,16 @@ func page_compare() -> void:
 	var bg := false
 	for q in [
 		["Precio", func(s: VehicleSpec) -> float: return s.price, func(s: VehicleSpec) -> String: return Career.fmt(s.price), -1],
-		["Clase e índice", func(s: VehicleSpec) -> float: return s.index, func(s: VehicleSpec) -> String: return "%s %d" % [VehicleSpec.class_of(s.index), s.index], 1],
-		["Potencia", func(s: VehicleSpec) -> float: return s.peak_power().x, func(s: VehicleSpec) -> String: return "%d CV" % roundi(s.peak_power().x), 1],
-		["Par máximo", func(s: VehicleSpec) -> float: return s.peak_torque().x, func(s: VehicleSpec) -> String: return "%d Nm" % roundi(s.peak_torque().x), 1],
-		["Peso", func(s: VehicleSpec) -> float: return s.weight(), func(s: VehicleSpec) -> String: return "%d kg" % roundi(s.weight()), -1],
-		["Peso / potencia", func(s: VehicleSpec) -> float: return s.weight() / s.peak_power().x, func(s: VehicleSpec) -> String: return "%.2f kg/CV" % (s.weight() / s.peak_power().x), -1],
-		["0-100 km/h", func(s: VehicleSpec) -> float: return s.t_0_100, func(s: VehicleSpec) -> String: return "%.1f s" % s.t_0_100, -1],
-		["0-200 km/h", func(s: VehicleSpec) -> float: return s.t_0_200 if s.t_0_200 > 0.0 else 999.0, func(s: VehicleSpec) -> String: return "%.1f s" % s.t_0_200 if s.t_0_200 > 0.0 else "no llega", -1],
-		["Velocidad máxima", func(s: VehicleSpec) -> float: return s.v_max, func(s: VehicleSpec) -> String: return "%d km/h" % roundi(s.v_max), 1],
-		["Frenada 100-0", func(s: VehicleSpec) -> float: return s.brake_100, func(s: VehicleSpec) -> String: return "%.1f m" % s.brake_100, -1],
-		["Agarre en curva", func(s: VehicleSpec) -> float: return s.lat_g, func(s: VehicleSpec) -> String: return "%.2f g" % s.lat_g, 1],
+		["Clase e índice", func(s: VehicleSpec) -> float: return s.index, func(s: VehicleSpec) -> String: return Loc.f("%s %d", [VehicleSpec.class_of(s.index), s.index]), 1],
+		["Potencia", func(s: VehicleSpec) -> float: return s.peak_power().x, func(s: VehicleSpec) -> String: return Loc.f("%d CV", roundi(s.peak_power().x)), 1],
+		["Par máximo", func(s: VehicleSpec) -> float: return s.peak_torque().x, func(s: VehicleSpec) -> String: return Loc.f("%d Nm", roundi(s.peak_torque().x)), 1],
+		["Peso", func(s: VehicleSpec) -> float: return s.weight(), func(s: VehicleSpec) -> String: return Loc.f("%d kg", roundi(s.weight())), -1],
+		["Peso / potencia", func(s: VehicleSpec) -> float: return s.weight() / s.peak_power().x, func(s: VehicleSpec) -> String: return Loc.f("%.2f kg/CV", (s.weight() / s.peak_power().x)), -1],
+		["0-100 km/h", func(s: VehicleSpec) -> float: return s.t_0_100, func(s: VehicleSpec) -> String: return Loc.f("%.1f s", s.t_0_100), -1],
+		["0-200 km/h", func(s: VehicleSpec) -> float: return s.t_0_200 if s.t_0_200 > 0.0 else 999.0, func(s: VehicleSpec) -> String: return Loc.f("%.1f s", s.t_0_200) if s.t_0_200 > 0.0 else "no llega", -1],
+		["Velocidad máxima", func(s: VehicleSpec) -> float: return s.v_max, func(s: VehicleSpec) -> String: return Loc.f("%d km/h", roundi(s.v_max)), 1],
+		["Frenada 100-0", func(s: VehicleSpec) -> float: return s.brake_100, func(s: VehicleSpec) -> String: return Loc.f("%.1f m", s.brake_100), -1],
+		["Agarre en curva", func(s: VehicleSpec) -> float: return s.lat_g, func(s: VehicleSpec) -> String: return Loc.f("%.2f g", s.lat_g), 1],
 		["Vuelta de referencia", func(s: VehicleSpec) -> float: return float(s.raw.measured.lap), func(s: VehicleSpec) -> String: return LapTimer.fmt(float(s.raw.measured.lap)), -1],
 		["Tracción", Callable(), func(s: VehicleSpec) -> String: return drive_name(s.drivetrain), 0],
 		["Motor", Callable(), func(s: VehicleSpec) -> String: return s.tech.engine, 0],
@@ -416,7 +416,7 @@ func _buy_total(v: VBoxContainer, s: VehicleSpec) -> void:
 	if Career.money() >= tot: m._fact(v, "Te quedaría", Career.fmt(Career.money() - tot), Kit.OK)
 	var why := Career.cannot_buy(s.id, ex)
 	var h: BoxContainer = m.foot(v, m.back)
-	h.add_child(Kit.expand(Kit.guarded("Comprar por %s" % Career.fmt(tot), why, buy.bind(s.id))))
+	h.add_child(Kit.expand(Kit.guarded(Loc.f("Comprar por %s", Career.fmt(tot)), why, buy.bind(s.id))))
 	if why == "Garaje lleno": h.add_child(Kit.button("Ir al garaje", func() -> void:
 		m.stack = [m.page_home, m.garage.page_garage]
 		m._rebuild(), 25))
@@ -429,4 +429,4 @@ func buy(id: String) -> void:
 	m.garage.sel = u
 	m.stack = [m.page_home, m.garage.page_garage]
 	m._rebuild()
-	m.toast("%s ya es tuyo" % spec(id).display_name())
+	m.toast(Loc.f("%s ya es tuyo", spec(id).display_name()))

@@ -1,0 +1,42 @@
+Verseny|Versenysorozatok|Nyitott világ|Többjátékos|Időfutam|Edzés|Autósiskola|Garázs|Autókereskedés|Roncstelep
+Ügyfelek|Műhelyem|Aukciók|Piac|Szponzorok|Haladás|Visszajátszások|Beállítások|Készítők|Kilépés
+Vissza|Folytatás|Következő|Elfogadás|Mégse|Kezdés|Első autóm kiválasztása|Már van mentésem|Vezetésszimuláció|Szünet
+Vezetés folytatása|Verseny újra|Kilépés a menübe|Újrakezdés|Válaszd ki a kiadást|Alacsony|Közepes|Ajánlott|Betöltés|Mentés
+Egyenleg|Szint|Nyelv|%s kiadás|Mentés|Törlés|Vétel|Eladás|Próbaút|Összehasonlítás
+Grafika|Vezetés|Irányítás|Hang|Teljes képernyő|Függőleges szinkron|FPS-korlát|Nincs korlát|Dinamikus felbontás|Látótávolság
+Árnyékok részletessége|Alacsony|Közepes|Magas|Maximum|Növényzet|Nézők|Élsimítás|Automatikus|Kézi
+Váltó|Kipörgésgátló|Ki|Teljes|Menetstabilizáló|Kormányzási segéd|Driftsegéd|Ideális ív|Látható sérülés|Gumikopás
+Szellem az időfutamban|Kamera|Látómező|Mértékegységek|Rezgés|Gyalog|Érintőképernyő|Virtuális kormány|Eszköz döntése|Gombok
+Átlátszatlanság|Fő hangerő|Motorok|Menük|Autórádió|Zene|Effektek|Gáz|Fék|Kézifék
+KÖR|KIVEZETŐ KÖR|Legjobb|Rekord|ROSSZ IRÁNY|RAJT!|RAJT!|Rajt|Cél|Körök
+Ellenfelek|Ellenfelek szintje|Első|Utolsó|A rajtrács közepe|Rajthely|Időjárás|Napszak|Derült|Felhős
+Eső|Köd|Havazás|Száraz|Nedves|Irány a pálya|Pálya váltása|Pálya|Nem értékelt|Győzelem!
+Kiesett|ÉRVÉNYTELEN|Leggyorsabb kör|Kockás zászló|Amatőr|Haladó|Profi|Elit|Díjak|Díj
+Pénz|Távolság|Idő|Kész|MOTOR|GUMIK|Sérülés|Rekordod|Gumik|Motor
+Autó|Autók|Motorok|Kisautó|Sportos kompakt|Klasszikus|Klasszikusok|Terepjáró|Szuperautó|Hiperautó
+Kabrió|Kombi|Szedán|Sportszedán|Furgon|Egyterű|Együléses|Prototípus|Sportkupé|Elektromos
+Versenyautók|Sportautók|Teljesítmény|Tömeg|Ár|Márka|Osztály|Típus|Hajtás|Első
+Hátsó|Összkerék|Mind|Mind|Szűrők|Szűrők törlése|Javítás|Fejlesztések|Beállítás|Testreszabás
+Gyári|Adatlap|Használat|Állapot|Új|Felszerelés|Leszerelés|Használatban|Fényezés|Egyenleged
+Fékek|Futómű|Kormányzás|Kerekek|Karosszéria|Kipufogó és szívás|Vezérműtengelyek|Utcai turbó|Nagy turbó|Erősített kuplung
+Rövid váltókar|Szekvenciális|Könnyítés|Sport fékbetét|Nagy féktárcsák|Rövid rugók|Állítható|Differenciálmű|Önzáró|Erősített hajtókarok
+Kovácsolt dugattyúk|Motorvezérlő|Turbónyomás|Fordulatszámkorlát|Első rugók|Hátsó rugók|Első stabilizátor|Hátsó stabilizátor|Lengéscsillapítók|Fékerőelosztás
+Végáttétel|Első leszorítóerő|Hátsó leszorítóerő|Maximális nyomaték|Fékezés 100-0|Kanyartapadás|1. fokozat|2. fokozat|3. fokozat|Sport
+Takarékos|Tökéletes|Műhely|Motorcserés|Utastér|Motorháztető|Nitró tele|Teljesítménymérő pad|Matricák|Rendszám
+Drift|Bajnokságok|Hosszútáv|Kieséses|Forgalom|Nincs forgalom|Rendőrség|Nincs rendőrség|Kevés|Kevés
+Sok|Némi|Térkép|Utazás|Most nem|Megbízások|Heti kihívások|Karaktered|Párbaj|Végsebesség
+Évszak|Tavasz|Nyár|Ősz|Tél|Bírság|Üldözés|Letartóztattak|Megszöktél!|Szoba létrehozása
+Kód|Játékosok|Házigazda|Szoba elhagyása|Nyilvános szoba|Gyors játék|Szakasz|Másolás|Nincs fiók|Mentés a felhőbe
+Te|Igen|Séta|Versenyzés|Ugrás|Zseblámpa|Duda|Fotó mód|Fotó|Mostani találkozók
+FÉK|KÉZIFÉK|KAM|PÁLYA|LÁMPA|KISZÁLL|DUDA|HASZNÁL|FUTÁS|UGRÁS
+BESZÁLL|AUTÓ|LÁMPA|GUMI|MURVA|ASZFALT|MEGBUKTÁL|REJTŐZZ EL|ÁLLJ FÉLRE JOBBRA|Felváltás
+Visszaváltás|Kameraváltás|Hátranézés|Lámpák|Gázadás|Fék és tolatás|Kormányzás balra|Kormányzás jobbra|Bronz|Ezüst
+Arany|Eredmények|Kihívások|Rekordok|Megszerezve|Hátravan|Bajnok|Nevezési díj|Belépés|Szabad
+Kész|Nincs|QR-kód|Szoba|Játék elmentve|Neved
+verseny|verseny|autó|autó|kész autó|kész autó|kör|kör|győzelem|győzelem
+nap|nap|óra|óra|dolog|dolog|rajt|rajt|ugrás|ugrás
+szállítás|szállítás|mentés|mentés|csapat|csapat|rövidítés|rövidítés|hajtűkanyar|hajtűkanyar
+cserélt kerék|cserélt kerék|ellenfél|ellenfél|rali|rali|teljesített szakasz|teljesített szakasz|szavazat|szavazat
+bal|jobb|bal|jobb|réteg|réteg|ingyenes|negyeddöntő|elődöntő|sík
+motor|benzin|autómentő|megálló|megálló|nedves|száraz|nincs|új|versenyző
+versenyző|egyenes|győztes|te

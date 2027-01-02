@@ -89,7 +89,7 @@ static func has_tool(t: String) -> bool:
 
 
 static func buy_tool(t: String) -> bool:
-	if has_tool(t) or not TOOLS.has(t) or not Career.spend_extra(TOOLS[t][1], "Herramienta: " + TOOLS[t][0]): return false
+	if has_tool(t) or not TOOLS.has(t) or not Career.spend_extra(TOOLS[t][1], Loc.t("Herramienta: ") + TOOLS[t][0]): return false
 	data().tools.append(t)
 	SaveGame.save_game()
 	return true
@@ -521,7 +521,7 @@ static func bays_used() -> int:
 static func cannot_buy(i: int, tow: int) -> String:
 	if bays_used() >= int(data().bays): return "No te queda plaza en el taller"
 	var n := lot_price(i) + tow
-	if Career.free_money() < n: return "Te faltan " + Career.fmt(n - Career.free_money())
+	if Career.free_money() < n: return Loc.t("Te faltan ") + Career.fmt(n - Career.free_money())
 	return ""
 
 
@@ -544,7 +544,7 @@ static func buy(i: int, how: String) -> int:
 	if cannot_buy(i, extra) != "": return 0
 	var n := lot_price(i)
 	var nm := VehicleSpec.peek(l.id).display_name()
-	if not Career.spend_extra(n + extra, "Desguace: %s y %s" % [nm, "gasolina" if how == "rodando" else "grúa"]): return 0
+	if not Career.spend_extra(n + extra, Loc.f("Desguace: %s y %s", [nm, "gasolina" if how == "rodando" else "grúa"])): return 0
 	data().taken[str(i)] = 1
 	return _adopt(l, n, extra, how)
 
@@ -594,7 +594,7 @@ static func buy_kept(how: String) -> int:
 	if k.is_empty() or bays_used() >= int(data().bays): return 0
 	if how == "rodando" and not can_drive_home(k.lot): return 0
 	var extra := 25 if how == "rodando" else tow_cost(k.lot, how == "urgente")
-	if not Career.spend_extra(int(k.price) + extra, "Desguace: " + VehicleSpec.peek(k.lot.id).display_name()): return 0
+	if not Career.spend_extra(int(k.price) + extra, Loc.t("Desguace: ") + VehicleSpec.peek(k.lot.id).display_name()): return 0
 	data().kept = {}
 	return _adopt(k.lot, int(k.price), extra, how)
 
@@ -647,7 +647,7 @@ static func cannot_remove(p: Dictionary, k: String) -> String:
 	var d: Dictionary = CarParts.of(p.id)[k]
 	if not on(p, k): return "No está montada"
 	if d.get("weld", false): return "Va soldado al chasis: se arregla en su sitio"
-	for x in d.need: if on(p, x): return "Antes quita: " + _low(CarParts.of(p.id)[x].n)
+	for x in d.need: if on(p, x): return Loc.t("Antes quita: ") + _low(CarParts.of(p.id)[x].n)
 	if d.eng and not CarParts.in_car(k) and p.engine == "coche": return "Hay que sacar el motor del coche"
 	return ""
 
@@ -656,15 +656,16 @@ static func cannot_mount(p: Dictionary, k: String) -> String:
 	var defs := CarParts.of(p.id)
 	var d: Dictionary = defs[k]
 	if int(p.parts[k][M]) != ST_OFF: return "No tienes esa pieza" if int(p.parts[k][M]) == ST_NONE else "Ya está montada"
-	for x in d.need: if on(p, x): return "Estorba: " + _low(defs[x].n)
-	for x in d.under: if not on(p, x): return "Antes monta: " + _low(defs[x].n)
+	for x in d.need: if on(p, x): return Loc.t("Estorba: ") + _low(defs[x].n)
+	for x in d.under: if not on(p, x): return Loc.t("Antes monta: ") + _low(defs[x].n)
 	if d.eng and not CarParts.in_car(k) and p.engine == "coche": return "Hay que sacar el motor del coche"
 	if not d.eng and k in CarParts.engine_out_needs(p.id) and p.engine != "coche": return "Primero vuelve a meter el motor"
 	return ""
 
 
 static func _low(s: String) -> String:
-	return s.left(1).to_lower() + s.substr(1)
+	s = Loc.t(s)
+	return s.left(1).to_lower() + s.substr(1) if not TranslationServer.get_locale().begins_with("de") else s
 
 
 ## Quita una pieza. Devuelve lo que se ha encontrado debajo, si había algo.
@@ -677,7 +678,7 @@ static func remove(p: Dictionary, k: String) -> Dictionary:
 	if p.finds.has(k):
 		r.find = p.finds[k]
 		p.finds.erase(k)
-		Career.earn_sale(int(r.find[1]), "Hallazgo: " + r.find[0])
+		Career.earn_sale(int(r.find[1]), Loc.t("Hallazgo: ") + r.find[0])
 	return r
 
 
@@ -698,7 +699,7 @@ static func cannot_get(p: Dictionary, k: String) -> String:
 static func buy_part(p: Dictionary, k: String, q: int) -> bool:
 	if cannot_get(p, k) != "": return false
 	if q == CarParts.RACE and not CarParts.of(p.id)[k].race: return false
-	if not pay(p, CarParts.price(p.id, k, q), "Pieza: " + CarParts.of(p.id)[k].n): return false
+	if not pay(p, CarParts.price(p.id, k, q), Loc.t("Pieza: ") + CarParts.of(p.id)[k].n): return false
 	var g := RandomNumberGenerator.new()
 	g.seed = hash("%d %s %d" % [int(p.uid), k, now() / 60])
 	_stow(p, k)
@@ -761,7 +762,7 @@ static func sell_part(i: int) -> int:
 	var inv: Array = data().inv
 	if i < 0 or i >= inv.size(): return 0
 	var n := scrap_value(inv[i])
-	Career.earn_sale(n, "Pieza usada: " + CarParts.of(inv[i].id)[inv[i].k].n)
+	Career.earn_sale(n, Loc.t("Pieza usada: ") + CarParts.of(inv[i].id)[inv[i].k].n)
 	inv.remove_at(i)
 	SaveGame.save_game()
 	return n
@@ -785,7 +786,7 @@ static func repair(p: Dictionary, k: String) -> bool:
 	if int(a[M]) == ST_NONE or not can_fix(p.id, k, a[C]): return false
 	var d: Dictionary = CarParts.of(p.id)[k]
 	if d.eng and on(p, k) and cannot_remove(p, k) != "" and not k in ["bloque", "caja"]: return false
-	if not pay(p, fix_cost(p.id, k, a[C]), "%s: %s" % [d.fix, d.n]): return false
+	if not pay(p, fix_cost(p.id, k, a[C]), Loc.f("%s: %s", [d.fix, d.n])): return false
 	a[C] = snappedf(clampf(0.80 + 0.12 * a[C], a[C], 0.92), 0.01)
 	a[K] = 1
 	p.itv = false
@@ -908,27 +909,27 @@ static func next_step(p: Dictionary) -> Array:
 	if p.engine != "coche":
 		for k in p.parts:
 			if not defs[k].eng: continue
-			if int(p.parts[k][M]) == ST_NONE: return ["Falta una pieza del motor: %s." % _low(defs[k].n), "motor", k]
-			if float(p.parts[k][C]) < 0.5 and int(p.parts[k][K]) == 1: return ["Arregla o cambia: %s." % _low(defs[k].n), "motor", k]
+			if int(p.parts[k][M]) == ST_NONE: return [Loc.f("Falta una pieza del motor: %s.", _low(defs[k].n)), "motor", k]
+			if float(p.parts[k][C]) < 0.5 and int(p.parts[k][K]) == 1: return [Loc.f("Arregla o cambia: %s.", _low(defs[k].n)), "motor", k]
 		var off := ready_on(p, "motor", 0.0)
-		if off.size(): return ["Ve montando el motor: %s." % _low(defs[off[0]].n), "motor", off[0]]
+		if off.size(): return [Loc.f("Ve montando el motor: %s.", _low(defs[off[0]].n)), "motor", off[0]]
 		return ["El motor está completo: vuelve a meterlo en el coche.", "motor", ""]
-	for k in p.parts: if defs[k].eng and int(p.parts[k][M]) == ST_NONE: return ["Falta una pieza del motor: %s." % _low(defs[k].n), "motor", k]
+	for k in p.parts: if defs[k].eng and int(p.parts[k][M]) == ST_NONE: return [Loc.f("Falta una pieza del motor: %s.", _low(defs[k].n)), "motor", k]
 	var s := start(p)
 	if not s.ok and s.crank: return [s.say, "motor", ""]
 	for st in ["vano", "elevador", "interior"]:
 		for k in p.parts:
 			if defs[k].st != st or defs[k].has("zone"): continue
-			if int(p.parts[k][M]) == ST_NONE: return ["Falta: %s." % _low(defs[k].n), st, k]
-			if float(p.parts[k][C]) < 0.5: return [("Cambia o arregla: %s." if int(p.parts[k][K]) == 1 else "Revisa: %s.") % _low(defs[k].n), st, k]
-			if not on(p, k) and cannot_mount(p, k) == "": return ["Monta: %s." % _low(defs[k].n), st, k]
+			if int(p.parts[k][M]) == ST_NONE: return [Loc.f("Falta: %s.", _low(defs[k].n)), st, k]
+			if float(p.parts[k][C]) < 0.5: return [Loc.f("Cambia o arregla: %s." if int(p.parts[k][K]) == 1 else "Revisa: %s.", _low(defs[k].n)), st, k]
+			if not on(p, k) and cannot_mount(p, k) == "": return [Loc.f("Monta: %s.", _low(defs[k].n)), st, k]
 	if not s.ok: return [s.say, "motor", ""]
 	for k in p.parts:
 		if defs[k].st != "chapa": continue
 		if defs[k].has("zone"):
 			var z := zone_state(p, defs[k].zone)
-			if not z.ok: return ["%s: %s." % [defs[k].n, _low(zone_text(p, defs[k].zone))], "chapa", k]
-		elif not on(p, k) or float(p.parts[k][C]) < 0.5: return ["Cambia: %s." % _low(defs[k].n), "chapa", k]
+			if not z.ok: return [Loc.f("%s: %s.", [defs[k].n, _low(zone_text(p, defs[k].zone))]), "chapa", k]
+		elif not on(p, k) or float(p.parts[k][C]) < 0.5: return [Loc.f("Cambia: %s.", _low(defs[k].n)), "chapa", k]
 	if itv_faults(p).is_empty(): return ["Está listo: llévalo a la ITV.", "ficha", ""]
 	return ["Pásale la ITV para ver qué le falta.", "ficha", ""]
 
@@ -938,7 +939,7 @@ static func zone_text(p: Dictionary, z: int) -> String:
 	var s := zone_state(p, z)
 	if not s.here: return "Falta" if int(p.parts["z%d" % z][M]) == ST_NONE else "Desmontado"
 	if s.bent: return "Doblado: necesita la bancada"
-	if s.dents > 0: return "1 abolladura" if s.dents == 1 else "%d abolladuras" % s.dents
+	if s.dents > 0: return "1 abolladura" if s.dents == 1 else Loc.f("%d abolladuras", s.dents)
 	if s.hole > 0.0: return "Chapa picada"
 	if s.ok: return "Acabado"
 	if not s.paint: return "Solo le falta un lavado"
@@ -951,7 +952,7 @@ static func zone_text(p: Dictionary, z: int) -> String:
 # --- Motor fuera y dentro -----------------------------------------------------------------------------
 static func cannot_lift_engine(p: Dictionary) -> String:
 	if p.engine != "coche": return "El motor ya está fuera"
-	for k in CarParts.engine_out_needs(p.id): if on(p, k): return "Antes suelta: " + _low(CarParts.of(p.id)[k].n)
+	for k in CarParts.engine_out_needs(p.id): if on(p, k): return Loc.t("Antes suelta: ") + _low(CarParts.of(p.id)[k].n)
 	return ""
 
 
@@ -966,7 +967,7 @@ static func lift_engine(p: Dictionary) -> bool:
 static func cannot_drop_engine(p: Dictionary) -> String:
 	if p.engine == "coche": return "El motor ya está en el coche"
 	var defs := CarParts.of(p.id)
-	for k in defs: if defs[k].eng and not CarParts.in_car(k) and not on(p, k): return "Falta por montar: " + _low(defs[k].n)
+	for k in defs: if defs[k].eng and not CarParts.in_car(k) and not on(p, k): return Loc.t("Falta por montar: ") + _low(defs[k].n)
 	return ""
 
 
@@ -1009,7 +1010,7 @@ static func pay_step(p: Dictionary, z: int, step: int) -> bool:
 	var k := str(z)
 	var done := int(p.body.pay.get(k, 0))
 	if step == 0 or done & (1 << step): return true
-	if not pay(p, step_cost(p, step), "%s: %s" % [["", "Discos de lija", "Imprimación", "Pintura"][step], ZoneMap.NAMES[z]]): return false
+	if not pay(p, step_cost(p, step), Loc.f("%s: %s", [["", "Discos de lija", "Imprimación", "Pintura"][step], ZoneMap.NAMES[z]])): return false
 	p.body.pay[k] = done | (1 << step)
 	return true
 
@@ -1042,7 +1043,7 @@ static func staff_zone(p: Dictionary, z: int) -> bool:
 ## El chapista deja un panel listo: abolladuras, picado, imprimación y pintura
 static func pro_zone(p: Dictionary, z: int, cost := -1) -> bool:
 	var s := zone_state(p, z)
-	if not s.here or s.bent or s.ok or not pay(p, pro_cost(p, z) if cost < 0 else cost, "Chapista: " + ZoneMap.NAMES[z]): return false
+	if not s.here or s.bent or s.ok or not pay(p, pro_cost(p, z) if cost < 0 else cost, Loc.t("Chapista: ") + ZoneMap.NAMES[z]): return false
 	p.body.dents = p.body.dents.filter(func(x: Array) -> bool: return int(x[8]) != z)
 	p.body.zh[z] = 0.0
 	p.body.pro[str(z)] = 1
@@ -1104,7 +1105,7 @@ static func start(p: Dictionary, boost := false) -> Dictionary:
 	var defs := CarParts.of(p.id)
 	var no := func(crank: bool, say: String) -> Dictionary: return {"ok": false, "crank": crank, "snd": "arranque_falla" if crank else "clac", "say": say, "sym": []}
 	if p.engine != "coche": return no.call(false, "No hay motor en el coche.")
-	for k in defs: if defs[k].eng and not on(p, k) and not CarParts.split(k)[0] in ["alternador", "correa", "tapa_dist", "escape", "turbo", "tapa", "cargador"]: return no.call(false, "Falta una pieza del motor: %s." % _low(defs[k].n))
+	for k in defs: if defs[k].eng and not on(p, k) and not CarParts.split(k)[0] in ["alternador", "correa", "tapa_dist", "escape", "turbo", "tapa", "cargador"]: return no.call(false, Loc.f("Falta una pieza del motor: %s.", _low(defs[k].n)))
 	if cond(p, "mazo") < 0.2: return no.call(false, "Ni una luz en el cuadro: los cables están muertos.")
 	if not boost and cond(p, "bateria") < 0.3: return no.call(false, "Clac, clac… no hay batería.")
 	if p.parts.has("modulo_1"):
@@ -1153,7 +1154,7 @@ static func _no_road(l: Dictionary) -> String:
 	if _low_of(l, ["direccion"]) < 0.12 or cond(l, "servofreno") < 0.08 or _brakes(l) < 0.18: return "frenos o dirección"
 	for k in ["caja", "embrague", "diferencial", "transmision"]: if l.parts.has(k) and cond(l, k) < 0.10: return "transmisión"
 	if float(l.body.crush[0]) + float(l.body.crush[2]) > 0.6: return "chasis"
-	for k in ["parabrisas", "asiento_i", "aro"]: if not on(l, k): return "falta " + k
+	for k in ["parabrisas", "asiento_i", "aro"]: if not on(l, k): return Loc.t("falta ") + k
 	return ""
 
 
@@ -1223,8 +1224,8 @@ static func tune(p: Dictionary) -> Dictionary:
 static func cannot_test(p: Dictionary) -> String:
 	var s := start(p)
 	if not s.ok: return s.say
-	for c in CarParts.C4: for q in ["llanta_", "neum_", "pinza_", "disco_", "pastilla_", "amort_", "brazo_", "buje_"]: if not on(p, q + c): return "Falta: " + _low(CarParts.of(p.id)[q + c].n)
-	for q in ["direccion", "servofreno", "diferencial", "transmision", "asiento_i", "aro"]: if p.parts.has(q) and not on(p, q): return "Falta: " + _low(CarParts.of(p.id)[q].n)
+	for c in CarParts.C4: for q in ["llanta_", "neum_", "pinza_", "disco_", "pastilla_", "amort_", "brazo_", "buje_"]: if not on(p, q + c): return Loc.t("Falta: ") + _low(CarParts.of(p.id)[q + c].n)
+	for q in ["direccion", "servofreno", "diferencial", "transmision", "asiento_i", "aro"]: if p.parts.has(q) and not on(p, q): return Loc.t("Falta: ") + _low(CarParts.of(p.id)[q].n)
 	return ""
 
 
@@ -1236,29 +1237,29 @@ static func itv_faults(p: Dictionary) -> Array:
 	var r := []
 	var defs := CarParts.of(p.id)
 	var s := start(p)
-	if not s.ok: r.append(["", "El motor no arranca: " + s.say])
+	if not s.ok: r.append(["", Loc.t("El motor no arranca: ") + s.say])
 	if not p.aligned: r.append(["", "Chasis deformado: hay que pasarlo por la bancada"])
 	var lim := {"pinza": 0.5, "pastilla": 0.5, "disco": 0.5, "neum": 0.5, "llanta": 0.4, "amort": 0.45, "brazo": 0.45, "buje": 0.45}
 	for k: String in p.parts:
 		if k.begins_with("z"):
 			var z := int(k.substr(1))
 			var q := zone_state(p, z)
-			if not q.here: r.append([k, "Falta: " + _low(defs[k].n)])
-			elif q.hole > 0.0: r.append([k, "Chapa picada: " + _low(defs[k].n)])
-			elif q.dents > 0: r.append([k, "Abolladuras: " + _low(defs[k].n)])
+			if not q.here: r.append([k, Loc.t("Falta: ") + _low(defs[k].n)])
+			elif q.hole > 0.0: r.append([k, Loc.t("Chapa picada: ") + _low(defs[k].n)])
+			elif q.dents > 0: r.append([k, Loc.t("Abolladuras: ") + _low(defs[k].n)])
 			elif not q.ok: r.append([k, ("Sin pintar: " if q.paint else "Sin lavar: ") + _low(defs[k].n)])
 			continue
 		if not on(p, k):
-			r.append([k, "Falta: " + _low(defs[k].n)])
+			r.append([k, Loc.t("Falta: ") + _low(defs[k].n)])
 			continue
 		var root := k.left(k.rfind("_")) if defs[k].has("corner") else k
 		var m: float = lim.get(root, {"direccion": 0.5, "servofreno": 0.5, "cinturones": 0.5, "parabrisas": 0.5, "faro_i": 0.45, "faro_d": 0.45, "piloto_i": 0.45, "piloto_d": 0.45, "catalizador": 0.45, "linea": 0.4, "luneta": 0.35, "ventana_i": 0.35, "ventana_d": 0.35, "mazo": 0.4}.get(k, 0.30))
-		if cond(p, k) < m: r.append([k, "En mal estado: " + _low(defs[k].n)])
+		if cond(p, k) < m: r.append([k, Loc.t("En mal estado: ") + _low(defs[k].n)])
 	return r
 
 
 static func itv(p: Dictionary) -> Dictionary:
-	if not Career.spend(ITV_COST, "ITV: " + VehicleSpec.peek(p.id).model): return {"ok": false, "faults": [["", "No te llega para la tasa"]]}
+	if not Career.spend(ITV_COST, Loc.t("ITV: ") + VehicleSpec.peek(p.id).model): return {"ok": false, "faults": [["", "No te llega para la tasa"]]}
 	p.spent = int(p.spent) + ITV_COST
 	var f := itv_faults(p)
 	p.itv = f.is_empty()
@@ -1330,7 +1331,7 @@ static func bids(p: Dictionary) -> Array:
 static func sell_restored(p: Dictionary, i: int) -> int:
 	var b := bids(p)
 	if i < 0 or i >= b.size(): return 0
-	Career.earn_sale(b[i].n, "Subasta: " + VehicleSpec.peek(p.id).display_name())
+	Career.earn_sale(b[i].n, Loc.t("Subasta: ") + VehicleSpec.peek(p.id).display_name())
 	data().sold = int(data().sold) + 1
 	_close(p, b[i].n)
 	Career.check_achievements()
@@ -1347,7 +1348,7 @@ static func as_is(p: Dictionary) -> int:
 static func sell_as_is(p: Dictionary) -> int:
 	if p.has("client"): return 0
 	var n := as_is(p)
-	Career.earn_sale(n, "Proyecto sin acabar: " + VehicleSpec.peek(p.id).display_name())
+	Career.earn_sale(n, Loc.t("Proyecto sin acabar: ") + VehicleSpec.peek(p.id).display_name())
 	var d := data()
 	d.projects.erase(p)
 	d.sel = int(d.projects[0].uid) if d.projects.size() else 0
@@ -1364,7 +1365,7 @@ static func to_press(p: Dictionary) -> int:
 	if p.has("client"): return 0
 	for k in p.parts: if int(p.parts[k][M]) == ST_OFF: _stow(p, k)
 	var n := crush_value(p)
-	Career.earn_sale(n, "Prensa: " + VehicleSpec.peek(p.id).display_name())
+	Career.earn_sale(n, Loc.t("Prensa: ") + VehicleSpec.peek(p.id).display_name())
 	var d := data()
 	d.projects.erase(p)
 	d.sel = int(d.projects[0].uid) if d.projects.size() else 0
@@ -1395,7 +1396,7 @@ static func shelf() -> Array:
 
 
 static func buy_shelf(x: Dictionary) -> bool:
-	if not Career.spend_extra(int(x.price), "Desguace: " + CarParts.of(x.id)[x.k].n): return false
+	if not Career.spend_extra(int(x.price), Loc.t("Desguace: ") + CarParts.of(x.id)[x.k].n): return false
 	data().taken["p%s%s%d" % [x.id, x.k, slot()]] = 1
 	var y := {"k": x.k, "id": x.id, "c": x.c, "q": x.q}
 	if x.k.begins_with("z"):

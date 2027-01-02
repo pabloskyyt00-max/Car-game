@@ -180,7 +180,7 @@ func _on_signal(type: String, src: String, p: Dictionary) -> void:
 			var c := Net._dict(p, "candidate")
 			if src == _box and _pc and String(c.get("candidate", "")) != "": _pc.add_ice_candidate(str(c.get("sdpMid", "0")), int(c.get("sdpMLineIndex", 0)), String(c.candidate))
 		"EXPIRE":
-			if not sender and state == LINKING and not _hello: _end(FAILED, "Nadie contesta con el código %s. Compruébalo y deja abierta la pantalla del código en el otro dispositivo." % code)
+			if not sender and state == LINKING and not _hello: _end(FAILED, Loc.f("Nadie contesta con el código %s. Compruébalo y deja abierta la pantalla del código en el otro dispositivo.", code))
 
 
 func _say(d: Dictionary) -> void:

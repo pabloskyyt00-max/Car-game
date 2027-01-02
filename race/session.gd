@@ -287,16 +287,16 @@ func _cross_finish(c: Car) -> void:
 	var missing := min_stops - int(pit[c].stops)
 	if missing > 0:
 		penalties[c] = float(penalties[c]) + 60.0 * missing
-		if c == player: message.emit("Te faltaba parar en boxes: +%d s" % (60 * missing), "warn")
+		if c == player: message.emit(Loc.f("Te faltaba parar en boxes: +%d s", (60 * missing)), "warn")
 	if _over_t < 0.0:
 		_over_t = 0.0
 		if not rule in KNOCK:
 			for o: Car in cars: _flag[o] = int(timers[o].lap)
 			_over_end = maxf(45.0, 1.8 * clock / laps)      # tiempo de sobra para que un doblado termine su vuelta
-		if c != player: message.emit("%s gana la carrera%s" % [c.driver_name, " · termina esta vuelta" if player and not rule in KNOCK and timers[player].lap < laps else ""], "info")
+		if c != player: message.emit(Loc.f("%s gana la carrera%s", [c.driver_name, " · termina esta vuelta" if player and not rule in KNOCK and timers[player].lap < laps else ""]), "info")
 	if c == player:
 		_sort()
-		message.emit("META · posición %d" % position_of(c), "go")
+		message.emit(Loc.f("META · posición %d", position_of(c)), "go")
 		_give_ai(c, 0.4, 0.2, 1.0, 1)   # tras la bandera, el coche sigue solo hasta parar
 	if c == player or finish_order.size() + gone.size() == cars.size(): _over_end = minf(_over_end, _over_t + 4.0)
 
@@ -324,21 +324,21 @@ func _finish_race() -> void:
 		res.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return order.find(a.car) < order.find(b.car))
 		for r in res:
 			r.finished = true
-			if gone.has(r.car): r.note = "Fuera en la vuelta %d" % (gone.find(r.car) + 1)
+			if gone.has(r.car): r.note = Loc.f("Fuera en la vuelta %d", (gone.find(r.car) + 1))
 			elif not finish_order.has(r.car): r.note = "Sigue en pista"
 	elif rule == Cups.CLOCK:      # gana el que más aguanta con tiempo
 		res.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return order.find(a.car) < order.find(b.car))
 		for r in res:
 			r.finished = true
 			r.laps = maxi(1, r.laps)
-			r.note = "%.1f km" % (maxf(0.0, timers[r.car].progress) / 1000.0)
+			r.note = Loc.f("%.1f km", (maxf(0.0, timers[r.car].progress) / 1000.0))
 	elif rule == Cups.LEAD:      # y aquí, el que más tiempo ha ido primero; si nadie más ha ido en cabeza, el orden de llegada
 		var at := res.duplicate()
 		res.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 			var x: float = book.lead[a.car] if a.finished else -1.0
 			var y: float = book.lead[b.car] if b.finished else -1.0
 			return x > y if absf(x - y) > 0.05 else at.find(a) < at.find(b))
-		for r in res: if r.finished: r.note = "%s en cabeza" % LapTimer.fmt(maxf(0.001, book.lead[r.car])).left(-2)
+		for r in res: if r.finished: r.note = Loc.f("%s en cabeza", LapTimer.fmt(maxf(0.001, book.lead[r.car])).left(-2))
 	elif rule == Cups.TEAM:
 		for r in res: r.team = book.team[r.car]
 	_set_state(State.FINISHED)
@@ -408,7 +408,7 @@ func _team_info(res: Array, pos: int) -> Dictionary:
 	var l := res.filter(func(r: Dictionary) -> bool: return r.finished).map(func(r: Dictionary) -> Car: return r.car)
 	var p := book.points(l)
 	var won := book.winner(l) == 0
-	return {"position": 1 if won else maxi(2, pos), "place": 1 if won else 2, "start": 0, "label": "%s tu equipo, %d a %d · has sido %dº" % ["Gana" if won else "Pierde", p[0], p[1], pos]}
+	return {"position": 1 if won else maxi(2, pos), "place": 1 if won else 2, "start": 0, "label": Loc.f("%s tu equipo, %d a %d · has sido %dº", ["Gana" if won else "Pierde", p[0], p[1], pos])}
 
 
 ## Los eliminados levantan el pie, se apartan y desaparecen
@@ -450,8 +450,8 @@ func _knock_out(live: Array) -> void:
 	for c in live: if not done.has(c): out = c
 	if out == null: out = order.filter(func(c: Car) -> bool: return not gone.has(c))[-1]
 	drop_out(out)
-	if out == player: message.emit("ELIMINADO · posición %d" % live.size(), "warn")
-	else: message.emit("%s, fuera" % out.driver_name if live.size() > 2 else "¡Eres el último en pie!", "info" if live.size() > 2 else "go")
+	if out == player: message.emit(Loc.f("ELIMINADO · posición %d", live.size()), "warn")
+	else: message.emit(Loc.f("%s, fuera", out.driver_name) if live.size() > 2 else "¡Eres el último en pie!", "info" if live.size() > 2 else "go")
 
 
 # --- Estrategia de los rivales -----------------------------------------------------------------------------------------
@@ -494,14 +494,14 @@ func _on_player_lap(time: float, valid: bool, sectors: Array) -> void:
 			SaveGame.submit_lap(track.data.id, player.spec.id, wet_session, time, sectors, ghost_rec.duplicate(), "" if _blown else world_cls)
 			if mode == Mode.TIME_TRIAL and not _blown: WorldTimes.ran(track.data.id, wet_session, world_cls, time, player.spec.id, player.visual.look, ghost_rec)
 			var w := Career.lap_done(SaveGame.key(track.data.id, player.spec.id, wet_session), time, old, ref_lap, player.spec, mode == Mode.TIME_TRIAL)
-			if w.medal > 0: extra = "  ·  medalla de %s" % Career.MEDALS[w.medal - 1][0].to_lower()
+			if w.medal > 0: extra = Loc.f("  ·  medalla de %s", Loc.low(Career.MEDALS[w.medal - 1][0]))
 			if w.total > 0: extra += "  ·  +" + Career.fmt(w.total)
 			record = SaveGame.get_record(track.data.id, player.spec.id, wet_session)
 		elif new_record:
 			record = {"time": time, "sectors": sectors, "ghost": ghost_rec.duplicate()}
 		if new_record and chased.is_empty(): ghost_ref = record.ghost
 		extra += _beat(time)
-	message.emit("%s  %s%s" % [LapTimer.fmt(time), ("¡NUEVO RÉCORD!" if official else "tu mejor vuelta") if new_record else ("" if valid else "vuelta anulada"), extra], "record" if new_record else "info")
+	message.emit(Loc.f("%s  %s%s", [LapTimer.fmt(time), ("¡NUEVO RÉCORD!" if official else "tu mejor vuelta") if new_record else ("" if valid else "vuelta anulada"), extra]), "record" if new_record else "info")
 	ghost_rec = []
 	_ghost_t = 0.1
 	_blown = false
@@ -513,12 +513,12 @@ func _on_cut() -> void:
 		_cut_strikes += 1
 		if rule == Cups.CLOCK:
 			book.cut()
-			message.emit("LÍMITES DE PISTA: −%d s" % int(RaceRules.CUT), "warn")
+			message.emit(Loc.f("LÍMITES DE PISTA: −%d s", int(RaceRules.CUT)), "warn")
 		elif _cut_strikes % 3 == 0:
 			penalties[player] = float(penalties[player]) + 5.0
 			message.emit("LÍMITES DE PISTA: +5 s", "warn")
 		else:
-			message.emit("Límites de pista (aviso %d de 3)" % (_cut_strikes % 3), "warn")
+			message.emit(Loc.f("Límites de pista (aviso %d de 3)", (_cut_strikes % 3)), "warn")
 	else:
 		message.emit("Vuelta anulada: límites de pista", "warn")
 
@@ -531,13 +531,13 @@ func _update_pit(c: Car, dt: float) -> void:
 		p.t = 0.0
 		p.done = false
 		p.speeding = false
-		if c == player: message.emit("CALLE DE BOXES · límite %d km/h" % int(track.data.pit.speed_limit), "info")
+		if c == player: message.emit(Loc.f("CALLE DE BOXES · límite %d km/h", int(track.data.pit.speed_limit)), "info")
 	p["in"] = inside
 	if not inside: return
 	if c.speed * 3.6 > float(track.data.pit.speed_limit) + 4.0 and not p.speeding:
 		p.speeding = true
 		if mode == Mode.RACE: penalties[c] = float(penalties[c]) + 5.0
-		if c == player: message.emit("Exceso de velocidad en boxes%s" % (": +5 s" if mode == Mode.RACE else ""), "warn")
+		if c == player: message.emit(Loc.f("Exceso de velocidad en boxes%s", (": +5 s" if mode == Mode.RACE else "")), "warn")
 	if p.done: return
 	if absf(c.speed) < 0.4 and c.input.throttle < 0.1:
 		var need := pit_time(c)
@@ -549,7 +549,7 @@ func _update_pit(c: Car, dt: float) -> void:
 			pit_bill += bill
 			c.fit_new_tyres()
 			c.repair()
-			if c == player: message.emit("LISTO: neumáticos nuevos y coche reparado%s" % ("  ·  -" + Career.fmt(bill) if bill > 0 else ""), "go")
+			if c == player: message.emit(Loc.f("LISTO: neumáticos nuevos y coche reparado%s", ("  ·  -" + Career.fmt(bill) if bill > 0 else "")), "go")
 			if mode != Mode.RACE: pay_pit()
 	else:
 		p.t = 0.0
@@ -581,7 +581,7 @@ func _ghost(dt: float) -> void:
 
 ## Si se ha mejorado la vuelta de la persona a la que se retaba
 func _beat(time: float) -> String:
-	return "  ·  ¡superas a %s!" % chased.name if chased.size() and roundi(time * 1000.0) < int(chased.ms) else ""
+	return Loc.f("  ·  ¡superas a %s!", chased.name) if chased.size() and roundi(time * 1000.0) < int(chased.ms) else ""
 
 
 ## Transformación del fantasma del récord en el instante t de la vuelta (o null si no hay)

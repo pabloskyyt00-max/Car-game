@@ -50,7 +50,7 @@ func _field(value: String, hint: String, n: int, cb: Callable, w := 300) -> Cont
 		var b := Kit.button(value if value != "" else "Escribir…", Callable(), 26)
 		b.custom_minimum_size.x = w
 		b.pressed.connect(func() -> void:
-			var r: Variant = JavaScriptBridge.eval("prompt(%s,%s)" % [JSON.stringify(hint), JSON.stringify(value)])
+			var r: Variant = JavaScriptBridge.eval("prompt(%s,%s)" % [JSON.stringify(Loc.t(hint)), JSON.stringify(value)])
 			if r is String:
 				cb.call(String(r).left(n))
 				m._rebuild())
@@ -150,12 +150,12 @@ func page_open() -> void:
 		a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b[1].add_child(a)
 		a.add_child(Kit.label(MODES[q.mode] + _where(q), 24, Kit.TXT, "Bold"))
-		var t := "Sala de %s" % q.name
+		var t := Loc.f("Sala de %s", q.name)
 		if q.mode != Net.Play.ROAM: t += "  ·  " + (Rally.weather_name(q.track, mini(q.weather, 4)) if q.mode == Net.Play.STAGE else Atmosphere.W_NAMES[q.weather])
-		if q.car != "": t += "  ·  Todos con " + VehicleSpec.peek(q.car).display_name()
-		if q.busy: t += "  ·  Corriendo: esperas a la siguiente"
+		if q.car != "": t += Loc.t("  ·  Todos con ") + VehicleSpec.peek(q.car).display_name()
+		if q.busy: t += Loc.t("  ·  Corriendo: esperas a la siguiente")
 		a.add_child(Kit.label(t, 19, Kit.DIM))
-		b[1].add_child(Kit.label("%d / %d" % [q.n, Net.MAX], 26, Kit.ACC, "Black"))
+		b[1].add_child(Kit.label(Loc.f("%d / %d", [q.n, Net.MAX]), 26, Kit.ACC, "Black"))
 	v.add_child(Kit.button("Actualizar la lista", o.load_list, 25))
 	v.add_child(Kit.button("Abrir una sala pública", func() -> void:
 		Net.create()
@@ -171,13 +171,13 @@ static func _where(q: Dictionary) -> String:
 	match int(q.mode):
 		Net.Play.ROAM: return ""
 		Net.Play.STAGE: return "  ·  " + String(StageData.info(q.track).name)
-		Net.Play.RACE: return "  ·  %s, %s" % [Circuits.info(q.track).get("name", ""), Career.n_of(q.laps, "vuelta", "vueltas")]
+		Net.Play.RACE: return Loc.f("  ·  %s, %s", [Circuits.info(q.track).get("name", ""), Career.n_of(q.laps, "vuelta", "vueltas")])
 	return "  ·  " + String(Circuits.info(q.track).get("name", ""))
 
 
 func _auto_text() -> String:
 	var t := float(Net.room.auto)
-	return "Empieza sola en %d s" % maxi(0, ceili(t - Net.now())) if t > 0.0 else "Empezará sola cuando haya al menos dos personas"
+	return Loc.f("Empieza sola en %d s", maxi(0, ceili(t - Net.now()))) if t > 0.0 else "Empezará sola cuando haya al menos dos personas"
 
 
 func _save() -> void:
@@ -205,7 +205,7 @@ func from_link() -> void:
 
 func _ping(id: int) -> String:
 	var ms := int(Net.players[id].ping)
-	return "Anfitrión" if id == 1 else ("%d ms" % ms if ms > 0 else "")
+	return "Anfitrión" if id == 1 else (Loc.f("%d ms", ms) if ms > 0 else "")
 
 
 func page_room() -> void:
@@ -217,7 +217,7 @@ func page_room() -> void:
 	var host: bool = Net.is_host()
 	var wide: bool = m.size.x > 1560.0
 	var rw := 700.0 if wide else 600.0
-	var v: VBoxContainer = m._panel(700.0 if wide else m.size.x - rw - 3.0 * m.margin() - 2.0 * m._safe(), "Sala %s" % Net.code, "%d de %d" % [Net.players.size(), Net.MAX])
+	var v: VBoxContainer = m._panel(700.0 if wide else m.size.x - rw - 3.0 * m.margin() - 2.0 * m._safe(), Loc.f("Sala %s", Net.code), Loc.f("%d de %d", [Net.players.size(), Net.MAX]))
 	var c: VBoxContainer = m._scroll(v)
 	_pings.clear()
 	for id in Net.players: c.add_child(_who(id, host))
@@ -226,13 +226,13 @@ func page_room() -> void:
 		if not Net.running:
 			_clock = Kit.label(_auto_text(), 24, Kit.TXT, "Bold")
 			c.add_child(_clock)
-	if Net.open.why != "": c.add_child(Kit.flow(Kit.label("No sale en la lista pública: " + Net.open.why, 20, Kit.BAD)))
+	if Net.open.why != "": c.add_child(Kit.flow(Kit.label(Loc.t("No sale en la lista pública: ") + Net.open.why, 20, Kit.BAD)))
 	if Net.players.size() == 1: c.add_child(Kit.flow(Kit.label("Pasa el código o el enlace a tus amigos. Entran desde Chrome, sin instalar nada.", 20, Kit.DIM)))
 	var share := Kit.button("Compartir la invitación" if _can_share() else "Copiar el enlace de invitación", _share, 25)
 	v.add_child(share)
 	if String(Net.room.car) == "": v.add_child(Kit.button("Elegir mi coche", m.go.bind(m.practice.pick_page(func() -> String: return Net.pick, func(id: String) -> void: Net.pick = id, int(Net.room.mode) == Net.Play.STAGE)), 25))
 	v.add_child(Kit.button("Salir de la sala", func() -> void: Net.leave(), 25))
-	var r: VBoxContainer = m._panel(rw, "Partida", "" if host else "La prepara el anfitrión.", true)
+	var r: VBoxContainer = m._panel(rw, "Sala", "" if host else "La prepara el anfitrión.", true)
 	var o: VBoxContainer = m._scroll(r)
 	if host and not Net.running: _options(o)
 	else: _summary(o)
@@ -245,7 +245,7 @@ func page_room() -> void:
 	elif host: r.add_child(Kit.button("Empezar", func() -> void:
 		Settings.save_settings()
 		Net.start_game(), 30, true))
-	else: r.add_child(Kit.flow(Kit.label("Esperando a que empiece %s…" % Net.players[1].name if Net.players.has(1) else "", 22, Kit.DIM)))
+	else: r.add_child(Kit.flow(Kit.label(Loc.f("Esperando a que empiece %s…", Net.players[1].name) if Net.players.has(1) else "", 22, Kit.DIM)))
 	if m.show3d: m.show3d.show_current()
 
 
@@ -264,7 +264,7 @@ func _who(id: int, host: bool) -> Control:
 	var stage := int(Net.room.mode) == Net.Play.STAGE
 	var cid: String = (p.rcar if stage else p.car) if String(Net.room.car) == "" else Net.room.car
 	var car := VehicleSpec.peek(cid).display_name()
-	a.add_child(Kit.label(car + ("  ·  en la partida" if Net.in_game(id) and Net.running else ""), 19, Kit.DIM))
+	a.add_child(Kit.label(car + Loc.t("  ·  en la partida" if Net.in_game(id) and Net.running else ""), 19, Kit.DIM))
 	var l := Kit.label(_ping(id), 19, Kit.DIM)
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_pings[id] = l
@@ -323,11 +323,11 @@ func _options(o: VBoxContainer) -> void:
 	var snow := play == Net.Play.STAGE and String(StageData.info(q.stage).surface) == "nieve"
 	o.add_child(Kit.row("Meteorología", Kit.option(range(5).map(func(i: int) -> String: return Rally.SNOW_W[i]) if snow else Atmosphere.W_NAMES, mini(int(q.weather), 4) if snow else int(q.weather), func(i: int) -> void: Net.set_room("weather", i), 330)))
 	o.add_child(Kit.row("Hora", Kit.slider(float(q.hour), 0, 23.75, 0.25, Kit.hhmm, func(x: float) -> void: Net.set_room("hour", x), 190)))
-	if play == Net.Play.STAGE: o.add_child(Kit.flow(Kit.label("Salís de uno en uno, cada %d segundos. Os veis, pero no os podéis tocar." % int(Net.STAGGER), 20, Kit.DIM)))
+	if play == Net.Play.STAGE: o.add_child(Kit.flow(Kit.label(Loc.f("Salís de uno en uno, cada %d segundos. Os veis, pero no os podéis tocar.", int(Net.STAGGER)), 20, Kit.DIM)))
 	else: o.add_child(Kit.row("Choques entre coches", Kit.toggle(bool(q.contact), func(b: bool) -> void: Net.set_room("contact", b)), "Sin choques, los coches se atraviesan."))
 	var cars := Array(VehicleSpec.list_all() if play != Net.Play.STAGE else RallyKit.eligible())
 	cars.sort_custom(func(a: String, b: String) -> bool: return VehicleSpec.peek(a).index < VehicleSpec.peek(b).index)
-	o.add_child(Kit.row("Coches y motos" if play != Net.Play.STAGE else "Coches", Kit.option(["Cada uno el que quiera"] + cars.map(func(x: String) -> String: return "%s · %d" % [VehicleSpec.peek(x).display_name(), VehicleSpec.peek(x).index]), cars.find(q.car) + 1, func(i: int) -> void: Net.set_room("car", "" if i == 0 else cars[i - 1]), 330), "O el mismo para todos."))
+	o.add_child(Kit.row("Coches y motos" if play != Net.Play.STAGE else "Coches", Kit.option(["Cada uno el que quiera"] + cars.map(func(x: String) -> String: return Loc.f("%s · %d", [VehicleSpec.peek(x).display_name(), VehicleSpec.peek(x).index])), cars.find(q.car) + 1, func(i: int) -> void: Net.set_room("car", "" if i == 0 else cars[i - 1]), 330), "O el mismo para todos."))
 
 
 func _summary(o: VBoxContainer) -> void:
@@ -352,10 +352,9 @@ func _can_share() -> bool:
 func _share() -> void:
 	var u: String = Net.link()
 	if _can_share():
-		JavaScriptBridge.eval("navigator.share({title:'VÉRTICE',text:'Entra en mi sala de VÉRTICE: %s',url:%s}).catch(()=>{})" % [Net.code, JSON.stringify(u)])
+		Kit.share(Loc.f("Entra en mi sala de VÉRTICE: %s", Net.code), u)
 		return
-	if Settings.is_web(): JavaScriptBridge.eval("navigator.clipboard.writeText(%s).catch(()=>prompt('Copia el enlace',%s))" % [JSON.stringify(u), JSON.stringify(u)])
-	else: DisplayServer.clipboard_set(u)
+	Kit.copy(u)
 	m.toast("Enlace copiado")
 
 
@@ -363,7 +362,7 @@ func _share() -> void:
 func page_pause() -> void:
 	m._dim()
 	var g: Game = m.game
-	var v: VBoxContainer = m._panel(560, "Sala %s" % Net.code, "La partida sigue mientras tanto.")
+	var v: VBoxContainer = m._panel(560, Loc.f("Sala %s", Net.code), "La partida sigue mientras tanto.")
 	var c: VBoxContainer = m._scroll(v)
 	c.add_child(Kit.button("Continuar", m.resume, 30, true))
 	if g is Roam:
@@ -371,7 +370,7 @@ func page_pause() -> void:
 		c.add_child(Kit.button("Mapa", m.go.bind(m.roam.page_map), 30))
 		if r.meets.here(): c.add_child(m.meets.button(r.meets.here(), 30))
 		for id in r.mates: if r.mates[id].fresh < 6.0:
-			c.add_child(Kit.button("Ir con %s" % r.mates[id].driver_name, func() -> void:
+			c.add_child(Kit.button(Loc.f("Ir con %s", r.mates[id].driver_name), func() -> void:
 				if r.mates.has(id): m.roam_travel(r.pose_by(id)), 30))
 		if not r.goals.route.is_empty(): c.add_child(Kit.button("Abandonar la prueba" if r.goals.route.has("limit") else "Abandonar la ruta", func() -> void:
 			r.goals.abort_route()

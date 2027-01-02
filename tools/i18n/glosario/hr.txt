@@ -1,0 +1,44 @@
+Utrka|Natjecanja|Otvoreni svijet|Više igrača|Vožnja na vrijeme|Trening|Autoškola|Garaža|Salon automobila|Autootpad
+Klijenti|Moja radionica|Dražbe|Tržnica|Sponzori|Napredak|Snimke|Postavke|Autori|Izlaz
+Natrag|Nastavi|Dalje|Prihvati|Odustani|Započni|Odaberi moj prvi auto|Već imam spremljenu igru|Simulacija vožnje|Pauza
+Nastavi voziti|Ponovi utrku|Izlaz u izbornik|Počni ispočetka|Odaberi svoje izdanje|Niska|Srednja|Preporučena|Učitavanje|Spremljena igra
+Stanje|Razina|Jezik|Izdanje %s|Spremi|Izbriši|Kupi|Prodaj|Probna vožnja|Usporedi
+Grafika|Vožnja|Kontrole|Zvuk|Cijeli zaslon|Okomita sinkronizacija|Ograničenje FPS-a|Bez ograničenja|Dinamička razlučivost|Udaljenost crtanja
+Detalji sjena|Nisko|Srednje|Visoko|Maksimalno|Vegetacija|Publika|Zaglađivanje rubova|Automatski|Ručno
+Mjenjač|Kontrola proklizavanja|Isključeno|Potpuno|Kontrola stabilnosti|Pomoć pri upravljanju|Pomoć pri driftu|Idealna linija|Vidljiva oštećenja|Trošenje guma
+Duh u vožnji na vrijeme|Kamera|Vidno polje|Jedinice|Vibracija|Pješice|Zaslon na dodir|Virtualni volan|Naginjanje uređaja|Gumbi
+Prozirnost|Ukupna glasnoća|Motori|Izbornici|Autoradio|Glazba|Efekti|Gas|Kočnica|Ručna kočnica
+KRUG|IZLAZNI KRUG|Najbolji|Rekord|KRIVI SMJER|KRENI!|START!|Start|Cilj|Krugovi
+Suparnici|Razina suparnika|Prvi|Posljednji|Sredina poretka|Startno mjesto|Vrijeme|Sat|Vedro|Oblačno
+Kiša|Magla|Snijeg|Suho|Mokro|Izađi na stazu|Promijeni stazu|Staza|Bez plasmana|Pobjeda!
+Odustao|NE VRIJEDI|Najbrži krug|Karirana zastava|Amater|Srednji|Profesionalac|Elita|Nagrade|Nagrada
+Novac|Udaljenost|Vrijeme|Spremno|MOTOR|GUME|Oštećenja|Tvoj rekord|Gume|Motor
+Auto|Auti|Motocikli|Gradski auto|Sportski kompakt|Klasik|Klasici|Terenac|Superauto|Hiperauto
+Kabriolet|Karavan|Limuzina|Sportska limuzina|Kombi|Jednovolumen|Jednosjed|Prototip|Sportski kupe|Električni
+Trkaći|Sportski|Snaga|Masa|Cijena|Marka|Klasa|Vrsta|Pogon|Prednji
+Stražnji|Na sve kotače|Svi|Sve|Filtri|Ukloni filtre|Popravi|Poboljšanja|Podešavanje|Prilagodi
+Serijsko|Podaci|Koristi|Stanje|Nove|Ugradi|Skini|U uporabi|Boja|Tvoje stanje
+Kočnice|Ovjes|Upravljanje|Kotači|Karoserija|Ispuh i usis|Bregaste osovine|Cestovni turbo|Veliki turbo|Ojačana spojka
+Kratki mjenjač|Sekvencijalni|Olakšanje|Sportske pločice|Veliki diskovi|Kratke opruge|Podesivo|Diferencijal|Samoblokirajući|Ojačane klipnjače
+Kovani klipovi|Računalo motora|Tlak turba|Ograničenje okretaja|Prednje opruge|Stražnje opruge|Prednji stabilizator|Stražnji stabilizator|Amortizeri|Raspodjela kočenja
+Završni prijenos|Prednji potisak|Stražnji potisak|Najveći moment|Kočenje 100-0|Prianjanje u zavoju|Stupanj 1|Stupanj 2|Stupanj 3|Sport
+Štedljivo|Savršeno|Radionica|Zamijenjen motor|Kabina|Poklopac motora|Nitro pun|Ispitni stol|Naljepnice|Registarska oznaka
+Drift|Prvenstva|Izdržljivost|Ispadanje|Promet|Bez prometa|Policija|Bez policije|Malo|Slab
+Gust|Nešto|Karta|Putuj|Ne sada|Poslovi|Izazovi tjedna|Tvoj lik|Dvoboj|Najveća brzina
+Godišnje doba|Proljeće|Ljeto|Jesen|Zima|Kazna|Potjera|Uhićen si|Pobjegao si!|Stvori sobu
+Kod|Igrači|Domaćin|Napusti sobu|Javna soba|Brza igra|Dionica|Kopiraj|Bez računa|Spremi u oblak
+Ti|Da|Hodaj|Utrkuj se|Skoči|Svjetiljka|Truba|Foto način|Fotografija|Okupljanja upravo sada
+KOČNICA|RUČNA|KAM|STAZA|SVJETLA|IZAĐI|TRUBA|KORISTI|TRČI|SKOK
+UĐI|AUTO|SVJETILJKA|GUMA|MAKADAM|ASFALT|PAD NA ISPITU|SAKRIJ SE|STANI DESNO|Viša brzina
+Niža brzina|Promijeni kameru|Pogledaj iza|Svjetla|Ubrzaj|Koči i vozi unatrag|Skreni lijevo|Skreni desno|Bronca|Srebro
+Zlato|Postignuća|Izazovi|Rekordi|Ostvareno|Na čekanju|Prvak|Kotizacija|Uđi|Slobodno
+Gotovo|Nijedan|QR kod|Soba|Igra spremljena|Tvoje ime
+utrka|utrka|auto|auta|gotov auto|gotovih auta|krug|krugova|pobjeda|pobjeda
+dan|dana|sat|sati|stvar|stvari|start|startova|skok|skokova
+dostava|dostava|spašavanje|spašavanja|ekipa|ekipa|prečac|prečaca|ukosnica|ukosnica
+promijenjen kotač|promijenjenih kotača|suparnik|suparnika|reli|relija|odvožena dionica|odvoženih dionica|glas|glasova
+lijevo|desno|lijevi|desni|sloj|slojeva|besplatno|četvrtfinale|polufinale|ravno
+motocikala|benzin|vučna služba|zaustavljanje|zaustavljanja|mokrom|suhom|nijedno|nove|vozač
+vozača|ravno|pobjednik|tebe
+utrke|auta|gotova auta|kruga|pobjede|dana|sata|stvari|starta|skoka
+dostave|spašavanja|ekipe|prečaca|ukosnice|promijenjena kotača|suparnika|relija|odvožene dionice|glasa

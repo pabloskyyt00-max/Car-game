@@ -1,0 +1,42 @@
+Course|Compétitions|Monde ouvert|Multijoueur|Contre-la-montre|Entraînement|Auto-école|Garage|Concession|Casse auto
+Clients|Mon atelier|Enchères|Marché|Sponsors|Progression|Replays|Réglages|Crédits|Quitter
+Retour|Continuer|Suivant|Accepter|Annuler|Commencer|Choisir ma première voiture|J'ai déjà une partie|Simulation de conduite|Pause
+Continuer à rouler|Refaire la course|Retour au menu|Recommencer|Choisissez votre édition|Basse|Moyenne|Recommandée|Chargement|Sauvegarde
+Solde|Niveau|Langue|Édition %s|Enregistrer|Supprimer|Acheter|Vendre|Essayer|Comparer
+Graphismes|Conduite|Commandes|Son|Plein écran|Synchronisation verticale|Limite de FPS|Sans limite|Résolution dynamique|Distance d'affichage
+Détail des ombres|Bas|Moyen|Haut|Maximum|Végétation|Spectateurs|Lissage des contours|Automatique|Manuel
+Boîte de vitesses|Antipatinage|Désactivé|Complet|Contrôle de stabilité|Aide à la direction|Aide au drift|Trajectoire idéale|Dégâts visibles|Usure des pneus
+Fantôme en contre-la-montre|Caméra|Champ de vision|Unités|Vibrations|À pied|Écran tactile|Volant virtuel|Incliner l'appareil|Boutons
+Opacité|Volume général|Moteurs|Menus|Autoradio|Musique|Effets|Accélérateur|Frein|Frein à main
+TOUR|TOUR DE SORTIE|Meilleur|Record|MAUVAIS SENS|PARTEZ !|PARTEZ !|Départ|Arrivée|Tours
+Adversaires|Niveau des adversaires|Premier|Dernier|Milieu de grille|Position de départ|Météo|Heure|Dégagé|Nuageux
+Pluie|Brouillard|Neige|Sec|Mouillé|Entrer en piste|Changer de circuit|Circuit|Non classé|Victoire !
+Abandon|NON VALIDE|Meilleur tour|Drapeau à damier|Amateur|Intermédiaire|Professionnel|Élite|Prix|Prix
+Argent|Distance|Temps|Prêt|MOTEUR|PNEUS|Dégâts|Votre record|Pneus|Moteur
+Voiture|Voitures|Motos|Citadine|Compacte sportive|Classique|Classiques|Tout-terrain|Supercar|Hypercar
+Cabriolet|Break|Berline|Berline sportive|Fourgonnette|Monospace|Monoplace|Prototype|Coupé sportif|Électrique
+Course|Sportives|Puissance|Poids|Prix|Marque|Classe|Type|Transmission|Avant
+Arrière|Intégrale|Tous|Toutes|Filtres|Effacer les filtres|Réparer|Améliorations|Réglages|Personnaliser
+D'origine|Fiche|Utiliser|État|Neufs|Monter|Retirer|Utilisée|Peinture|Votre solde
+Freins|Suspension|Direction|Roues|Carrosserie|Échappement et admission|Arbres à cames|Turbo de route|Gros turbo|Embrayage renforcé
+Levier court|Séquentielle|Allégement|Plaquettes sport|Grands disques|Ressorts courts|Réglable|Différentiel|Autobloquant|Bielles renforcées
+Pistons forgés|Calculateur|Pression du turbo|Régime maximal|Ressorts avant|Ressorts arrière|Barre antiroulis avant|Barre antiroulis arrière|Amortisseurs|Répartition du freinage
+Rapport final|Appui avant|Appui arrière|Couple maximal|Freinage 100-0|Adhérence en virage|Étape 1|Étape 2|Étape 3|Sport
+Économique|Parfait|Atelier|Moteur changé|Habitacle|Capot|Nitro plein|Banc de puissance|Vinyles|Plaque d'immatriculation
+Drift|Championnats|Endurance|Élimination|Circulation|Sans circulation|Police|Sans police|Peu|Faible
+Élevée|Moyenne|Carte|Se déplacer|Pas maintenant|Missions|Défis de la semaine|Votre personnage|Duel|Vitesse maximale
+Saison|Printemps|Été|Automne|Hiver|Amende|Poursuite|Vous êtes arrêté|Vous leur avez échappé !|Créer un salon
+Code|Joueurs|Hôte|Quitter le salon|Salon public|Partie rapide|Spéciale|Copier|Sans compte|Enregistrer dans le cloud
+Vous|Oui|Marcher|Courir|Sauter|Lampe|Klaxon|Mode photo|Photo|Rassemblements en cours
+FREIN|F. À MAIN|CAM|PISTE|PHARES|DESCENDRE|KLAXON|UTILISER|COURIR|SAUT
+MONTER|VOITURE|LAMPE|ROUE|TERRE|ASPHALTE|RECALÉ|CACHEZ-VOUS|GAREZ-VOUS À DROITE|Monter un rapport
+Descendre un rapport|Changer de caméra|Regarder derrière|Phares|Accélérer|Freiner et marche arrière|Tourner à gauche|Tourner à droite|Bronze|Argent
+Or|Succès|Défis|Records|Obtenu|En attente|Champion|Frais d'inscription|Rejoindre|Libre
+Fait|Aucun|Code QR|Salon|Partie enregistrée|Votre nom
+course|courses|voiture|voitures|voiture terminée|voitures terminées|tour|tours|victoire|victoires
+jour|jours|heure|heures|chose|choses|départ|départs|saut|sauts
+livraison|livraisons|sauvetage|sauvetages|équipe|équipes|raccourci|raccourcis|épingle|épingles
+roue changée|roues changées|adversaire|adversaires|rallye|rallyes|spéciale courue|spéciales courues|vote|votes
+gauche|droite|gauche|droit|calque|calques|gratuit|quarts de finale|demi-finales|plat
+motos|essence|dépanneuse|arrêt|arrêts|mouillé|sec|aucune|neufs|pilote
+pilotes|droite|vainqueur|vous

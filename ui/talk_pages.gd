@@ -171,7 +171,7 @@ func _table(c: VBoxContainer, _who: String) -> void:
 		var l: Array = StreetTalk.stakes(roam().player.spec) if StreetTalk.pays() else [0]
 		for i in l.size():
 			var n: int = l[i]
-			_opt(c, "Acepto por gusto, sin dinero" if n == 0 else "Me juego %s" % Career.fmt(n), (_fact.bet as Callable).bind(n), i == 1, life().cannot(n))
+			_opt(c, "Acepto por gusto, sin dinero" if n == 0 else Loc.f("Me juego %s", Career.fmt(n)), (_fact.bet as Callable).bind(n), i == 1, life().cannot(n))
 	_opt(c, "Mejor no", func() -> void:
 		_fact = {}
 		_answer("Como quieras."))
@@ -183,7 +183,7 @@ func _offer_dare() -> void:
 	if d.is_empty():
 		_answer("Por aquí no hay nada que se me ocurra. Otro día.")
 		return
-	_fact = {"rows": [["Hay que", {"radar": "Pasar rápido por el radar", "zone": "Mantener la media en el tramo", "drift": "Derrapar en la zona"}[d.kind]], ["Dónde", d.name], ["Mínimo", Goals.show_value(d.kind, float(d.need))], ["Tiempo para lograrlo", "%d min %02d s" % [int(d.time) / 60, int(d.time) % 60]]],
+	_fact = {"rows": [["Hay que", {"radar": "Pasar rápido por el radar", "zone": "Mantener la media en el tramo", "drift": "Derrapar en la zona"}[d.kind]], ["Dónde", d.name], ["Mínimo", Goals.show_value(d.kind, float(d.need))], ["Tiempo para lograrlo", Loc.f("%d min %02d s", [int(d.time) / 60, int(d.time) % 60])]],
 		"bet": func(n: int) -> void:
 			if life().start_dare(d, q.w.who.who, n): _spent()
 			bye()}
@@ -234,7 +234,7 @@ func _lost() -> void:
 	var b := life().bet
 	_spent()
 	_fact = {}
-	_say = "¡Sí! He perdido %s por esta manzana. Si te acercas lo verás brillar en la acera. Yo espero aquí." % b.what[0]
+	_say = Loc.f("¡Sí! He perdido %s por esta manzana. Si te acercas lo verás brillar en la acera. Yo espero aquí.", b.what[0])
 	q.kind = "back"
 	m._rebuild()
 
@@ -244,10 +244,10 @@ func _back() -> void:
 	if b.get("kind", "") != "perdido":
 		_folk()
 		return
-	var v := _pane(b.who, "Ha perdido %s" % b.what[0])
+	var v := _pane(b.who, Loc.f("Ha perdido %s", b.what[0]))
 	var c: VBoxContainer = m._scroll(v)
-	_bubble(c, b.who, "¡%s! No me lo puedo creer. Mil gracias, de verdad." % String(b.what[1]).capitalize().replace("Las L", "Las l").replace("La C", "La c").replace("El M", "El m").replace("El P", "El p").replace("La B", "La b").replace("El C", "El c") if b.got else (_say if _say != "" else "¿Nada todavía? Tiene que estar en esta manzana."))
-	if b.got: _opt(c, "Devolver %s" % b.what[1], func() -> void:
+	_bubble(c, b.who, Loc.f("¡%s! No me lo puedo creer. Mil gracias, de verdad.", Loc.cap(String(b.what[1]))) if b.got else (_say if _say != "" else "¿Nada todavía? Tiene que estar en esta manzana."))
+	if b.got: _opt(c, Loc.f("Devolver %s", b.what[1]), func() -> void:
 		for n in life().give_back(): life().paid.emit(n[0], int(n[1]))
 		life().message.emit("Buena acción del día", "record")
 		bye(), true)
@@ -266,13 +266,13 @@ func _offer_lift() -> void:
 	if o.is_empty() or why != "":
 		_answer("No hace falta, gracias." if why == "" else "¿Los dos ahí dentro? No cabemos.")
 		return
-	_fact = {"rows": [["Destino", o.to[0].at], ["Distancia", "%.1f km" % float(o.km)], ["Paga", Career.fmt(Jobs.pay(o))], ["Carácter", Jobs.MOOD[o.mood].name]], "yes": "Venga, sube", "go": func() -> void:
+	_fact = {"rows": [["Destino", o.to[0].at], ["Distancia", Loc.f("%.1f km", float(o.km))], ["Paga", Career.fmt(Jobs.pay(o))], ["Carácter", Jobs.MOOD[o.mood].name]], "yes": "Venga, sube", "go": func() -> void:
 		_spent()
 		var w: People.Person = q.w
 		m.resume()
 		close()
 		life().start_lift(w, o)}
-	_answer("¿De verdad? %s" % o.text)
+	_answer(Loc.f("¿De verdad? %s", o.text))
 
 
 func _offer_photo() -> void:
@@ -295,8 +295,8 @@ func _cast() -> void:
 	else:
 		if s.has("step"):
 			var st: Dictionary = s.step
-			c.add_child(Kit.bar(st.text, "%d de %d" % [int(s.have), int(s.need)] if int(s.need) > 1 else ("Hecho" if int(s.have) >= 1 else "Pendiente"), float(s.have) / float(s.need)))
-			if paid: m._fact(c, "Te da", "%s  ·  %d XP%s" % [Career.fmt(int(st.cr)), int(st.xp), "  ·  café gratis para siempre" if st.get("gift", "") == "cafe" else ""], Kit.OK)
+			c.add_child(Kit.bar(st.text, Loc.f("%d de %d", [int(s.have), int(s.need)]) if int(s.need) > 1 else ("Hecho" if int(s.have) >= 1 else "Pendiente"), float(s.have) / float(s.need)))
+			if paid: m._fact(c, "Te da", Loc.f("%s  ·  %d XP%s", [Career.fmt(int(st.cr)), int(st.xp), "  ·  café gratis para siempre" if st.get("gift", "") == "cafe" else ""]), Kit.OK)
 			match s.state:
 				"nuevo": _opt(c, "Cuenta conmigo", func() -> void:
 					StreetTalk.accept(id)
@@ -326,7 +326,7 @@ func _hint() -> void:
 # --- El quiosco -------------------------------------------------------------------------------------------------------------------------
 func _coffee(c: VBoxContainer) -> void:
 	var free: bool = StreetTalk.state().free or not StreetTalk.pays()
-	_opt(c, "Un café" + (" · invita la casa" if free else " · %s" % Career.fmt(StreetTalk.COFFEE)), func() -> void:
+	_opt(c, Loc.t("Un café") + Loc.t(" · invita la casa" if free else Loc.f(" · %s", Career.fmt(StreetTalk.COFFEE))), func() -> void:
 		if not free and not Career.spend_extra(StreetTalk.COFFEE, "Un café"): return
 		life().wake = StreetTalk.WAKE
 		StreetTalk.state().cafes = int(StreetTalk.state().get("cafes", 0)) + 1
@@ -349,26 +349,26 @@ func _foe() -> void:
 	var g := roam()
 	var f: Dictionary = q.foe
 	var sp := VehicleSpec.peek(f.car)
-	var v := _pane(f.who, "%s  ·  %s" % [sp.display_name(), VehicleSpec.class_of(sp.index)])
+	var v := _pane(f.who, Loc.f("%s  ·  %s", [sp.display_name(), VehicleSpec.class_of(sp.index)]))
 	var c: VBoxContainer = m._scroll(v)
 	_bubble(c, f.who, _say if _say != "" else f.say)
 	if not f.has("tune"): f.tune = Police.kit_for(f.car, float(g.player.spec.index) * lerpf(0.86, 1.04, float(f.hard)))
 	var t := Perf.tuned(f.car, f.tune)
-	m._fact(c, "Su coche", "%d CV  ·  %d kg" % [roundi(t.peak_power().x), roundi(t.mass)])
-	m._fact(c, "El tuyo", "%d CV  ·  %d kg" % [roundi(g.player.spec.peak_power().x), roundi(g.player.spec.mass)])
+	m._fact(c, "Su coche", Loc.f("%d CV  ·  %d kg", [roundi(t.peak_power().x), roundi(t.mass)]))
+	m._fact(c, "El tuyo", Loc.f("%d CV  ·  %d kg", [roundi(g.player.spec.peak_power().x), roundi(g.player.spec.mass)]))
 	m._fact(c, "Nivel", "★".repeat(1 + roundi(4.0 * float(f.hard))) + "☆".repeat(4 - roundi(4.0 * float(f.hard))))
 	var to := life().plan_for(f) if f.kind != "recta" else {}
 	var no := ""
 	if f.kind == "recta": m._fact(c, StreetTalk.KIND.recta, "En la recta del aeródromo")
 	elif to.is_empty(): no = "Aquí no hay sitio para salir"
 	else:
-		m._fact(c, StreetTalk.KIND[f.kind], "%s  ·  %.1f km" % [to.name, float(to.len) / 1000.0])
-		c.add_child(Kit.flow(Kit.label("Tráfico abierto: tú eliges el camino." if f.kind == "meta" else "Sal detrás y no te quedes a más de %d metros hasta el final." % roundi(Dash.NEAR), 19, Kit.DIM)))
+		m._fact(c, StreetTalk.KIND[f.kind], Loc.f("%s  ·  %.1f km", [to.name, float(to.len) / 1000.0]))
+		c.add_child(Kit.flow(Kit.label("Tráfico abierto: tú eliges el camino." if f.kind == "meta" else Loc.f("Sal detrás y no te quedes a más de %d metros hasta el final.", roundi(Dash.NEAR)), 19, Kit.DIM)))
 	var l: Array = StreetTalk.stakes(g.player.spec) if StreetTalk.pays() else [0]
 	for i in l.size():
 		var n: int = l[i]
-		_opt(c, "Acepto por gusto, sin dinero" if n == 0 else "Me juego %s" % Career.fmt(n), _duel.bind(f, n), i == 1, no if no != "" else life().cannot(n))
-	_opt(c, "Bonito coche. ¿Qué lleva?", func() -> void: _answer("%d caballos y muchas horas de garaje. %s" % [roundi(t.peak_power().x), ["No preguntes cuánto me ha costado.", "Todo hecho en casa.", "Y lo que le queda."][int(f.seed) % 3]]))
+		_opt(c, "Acepto por gusto, sin dinero" if n == 0 else Loc.f("Me juego %s", Career.fmt(n)), _duel.bind(f, n), i == 1, no if no != "" else life().cannot(n))
+	_opt(c, "Bonito coche. ¿Qué lleva?", func() -> void: _answer(Loc.f("%d caballos y muchas horas de garaje. %s", [roundi(t.peak_power().x), ["No preguntes cuánto me ha costado.", "Todo hecho en casa.", "Y lo que le queda."][int(f.seed) % 3]])))
 	v.add_child(Kit.button("Adiós", bye, 27))
 
 
@@ -382,7 +382,7 @@ func _duel(f: Dictionary, stake: int) -> void:
 			if not life().start_dash(f, stake): roam().hud.show_message("Hay demasiado tráfico para salir de aquí", "warn")
 			m.resume())
 		return
-	if not StreetTalk.put(stake, "Apuesta con %s" % f.who): return
+	if not StreetTalk.put(stake, Loc.f("Apuesta con %s", f.who)): return
 	life().bye(q.w)
 	q = {}
 	await _strip(f, stake)
@@ -391,7 +391,7 @@ func _duel(f: Dictionary, stake: int) -> void:
 func _strip(f: Dictionary, stake: int) -> void:
 	m.stack.clear()
 	m._rebuild()
-	m._show_loading("Reto con %s" % f.who)
+	m._show_loading(Loc.f("Reto con %s", f.who))
 	m.get_tree().paused = false
 	roam().held = false
 	await roam().start_street_drag(f, stake)
@@ -408,9 +408,9 @@ func page_drag_end() -> void:
 	m._dim()
 	var rows: Array = m._results
 	var won: bool = s.result.get("won", false)
-	var v: VBoxContainer = m._panel(minf(760.0, m.size.x - 2.0 * m.margin() - 2.0 * m._safe()), "¡Has ganado!" if won else "Ha ganado %s" % s.foe.who, "402 metros en el aeródromo")
+	var v: VBoxContainer = m._panel(minf(760.0, m.size.x - 2.0 * m.margin() - 2.0 * m._safe()), "¡Has ganado!" if won else Loc.f("Ha ganado %s", s.foe.who), "402 metros en el aeródromo")
 	var c: VBoxContainer = m._scroll(v)
-	for r in rows: m._fact(c, "%s  ·  %s" % ["Tú" if r.player else s.foe.who, r.model], LapTimer.fmt(r.time) if r.finished else "No llega", Kit.OK if r == rows[0] else Kit.TXT)
+	for r in rows: m._fact(c, Loc.f("%s  ·  %s", ["Tú" if r.player else s.foe.who, r.model]), LapTimer.fmt(r.time) if r.finished else "No llega", Kit.OK if r == rows[0] else Kit.TXT)
 	_bubble(c, s.foe.who, StreetTalk.WIN[int(s.foe.seed) % 4] if won else StreetTalk.LOSE[int(s.foe.seed) % 4])
 	if s.stake > 0 and not won: m._fact(c, "Apuesta perdida", "−" + Career.fmt(s.stake), Kit.BAD)
 	for n in s.result.get("notes", []): m._fact(c, n[0], "+" + Career.fmt(int(n[1])), Kit.OK)
@@ -422,13 +422,13 @@ func page_drag_end() -> void:
 func page_bench() -> void:
 	var g := roam()
 	var h: float = g.atmo.hour
-	var v := _pane("Un rato en el banco", "Son las %02d:%02d" % [int(h), int(fposmod(h, 1.0) * 60.0)])
+	var v := _pane("Un rato en el banco", Loc.f("Son las %02d:%02d", [int(h), int(fposmod(h, 1.0) * 60.0)]))
 	var c: VBoxContainer = m._scroll(v)
 	if g.online: c.add_child(Kit.flow(Kit.label("Con amigos el reloj es el mismo para todos: no se puede adelantar.", 20, Kit.DIM)))
 	else:
 		for z in [["Esperar una hora", 1.0], ["Esperar tres horas", 3.0], ["Hasta el amanecer", 7.0], ["Hasta mediodía", 12.5], ["Hasta el atardecer", 19.5], ["Hasta la noche", 22.5]]:
 			var to: float = fposmod(h + float(z[1]), 24.0) if z[1] < 4.0 else float(z[1])
-			_opt(c, "%s  ·  %02d:%02d" % [z[0], int(to), int(fposmod(to, 1.0) * 60.0)], _wait.bind(to), z[1] == 1.0)
+			_opt(c, Loc.f("%s  ·  %02d:%02d", [z[0], int(to), int(fposmod(to, 1.0) * 60.0)]), _wait.bind(to), z[1] == 1.0)
 	m.meets._buttons(v, [Kit.button("Seguir sentado", bye, 26), Kit.button("Levantarte", func() -> void:
 		bye()
 		g.foot.stand_up(), 26, true)])
@@ -441,7 +441,7 @@ func _wait(to: float) -> void:
 		g.atmo.hour = to
 		q = {}
 		m.resume()
-		g.hud.show_message("Las %02d:%02d" % [int(to), int(fposmod(to, 1.0) * 60.0)], "info"))
+		g.hud.show_message(Loc.f("Las %02d:%02d", [int(to), int(fposmod(to, 1.0) * 60.0)]), "info"))
 
 
 # --- Coches olvidados -------------------------------------------------------------------------------------------------------------------------
@@ -449,17 +449,17 @@ func page_find() -> void:
 	var f: Dictionary = q.find
 	var l: Dictionary = f.lot
 	var sp := VehicleSpec.peek(l.id)
-	var v := _pane(sp.display_name(), "%d  ·  %s" % [sp.year, sp.category])
+	var v := _pane(sp.display_name(), Loc.f("%d  ·  %s", [sp.year, sp.category]))
 	var c: VBoxContainer = m._scroll(v)
-	c.add_child(Kit.flow(Kit.label("Bajo la lona hay un coche entero, o casi. %s" % l.text, 22)))
+	c.add_child(Kit.flow(Kit.label(Loc.f("Bajo la lona hay un coche entero, o casi. %s", l.text), 22)))
 	var miss := 0
 	var bad := 0
 	for k in l.parts:
 		if int(l.parts[k][Scrap.M]) == Scrap.ST_NONE: miss += 1
 		elif int(l.parts[k][Scrap.K]) == 1 and float(l.parts[k][Scrap.C]) < 0.5: bad += 1
-	m._fact(c, "Kilómetros", Career.fmt(int(l.km)).trim_suffix(" Cr") + " km")
-	m._fact(c, "Faltan", "%d piezas" % miss if miss else "Está entero", Kit.BAD if miss > 8 else Kit.TXT)
-	m._fact(c, "Mal a la vista", "%d piezas" % bad)
+	m._fact(c, "Kilómetros", Career.fmt(int(l.km)).trim_suffix(" Cr") + Loc.t(" km"))
+	m._fact(c, "Faltan", Loc.f("%d piezas", miss) if miss else "Está entero", Kit.BAD if miss > 8 else Kit.TXT)
+	m._fact(c, "Mal a la vista", Loc.f("%d piezas", bad))
 	m._fact(c, "Vale arreglado, sobre", Career.fmt(Scrap.market(l, 0.76)), Kit.OK)
 	if StreetTalk.pays():
 		m._fact(c, "Grúa hasta tu taller", Career.fmt(Scrap.tow_cost(l)))

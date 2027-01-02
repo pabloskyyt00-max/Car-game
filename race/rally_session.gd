@@ -148,7 +148,7 @@ func _on_split(i: int, t: float) -> void:
 	split_done.emit(i, t)
 	var total := t + float(penalties[player])
 	var ref := float(best_splits[i]) if best_splits.size() > i else float(record.get("sectors", [])[i]) if record.get("sectors", []).size() > i else 0.0
-	message.emit("PARCIAL %d  ·  %s" % [i + 1, LapTimer.fmt_delta(total - ref) if ref > 0.0 else LapTimer.fmt(t)], "go" if ref <= 0.0 or total < ref else "warn")
+	message.emit(Loc.f("PARCIAL %d  ·  %s", [i + 1, LapTimer.fmt_delta(total - ref) if ref > 0.0 else LapTimer.fmt(t)]), "go" if ref <= 0.0 or total < ref else "warn")
 
 
 func _on_hit(dv: float, p: Vector3) -> void:
@@ -168,7 +168,7 @@ func puncture(k: int) -> void:
 	if player.wheels[k].flat: return
 	player.wheels[k].flat = true
 	flats += 1
-	message.emit("PINCHAZO: rueda %s%s" % [WHEEL_NAMES[k], ". Para y pulsa «volver a la pista» para cambiarla (+%d s)" % int(CHANGE) if spares > 0 else ". No llevas repuesto: aguanta hasta la meta"], "warn")
+	message.emit(Loc.f("PINCHAZO: rueda %s%s", [WHEEL_NAMES[k], Loc.f(". Para y pulsa «volver a la pista» para cambiarla (+%d s)", int(CHANGE)) if spares > 0 else ". No llevas repuesto: aguanta hasta la meta"]), "warn")
 
 
 func has_flat() -> bool:
@@ -223,7 +223,7 @@ func _give_ai(c: Car, skill: float, aggr: float, cons: float, seed_: int) -> voi
 
 func _punish(sec: float, why: String) -> void:
 	penalties[player] = float(penalties[player]) + sec
-	message.emit("%s  ·  +%d s" % [why, int(sec)], "warn")
+	message.emit(Loc.f("%s  ·  +%d s", [why, int(sec)]), "warn")
 
 
 ## El público empuja el coche al camino: vuelve donde salió, con sanción
@@ -263,7 +263,7 @@ func _on_finish(t: float, _ok: bool, sp: Array) -> void:
 		if not rally:
 			reward = Career.lap_done(SaveGame.key(sd.id, player.spec.id, wet_session), total, old, ref_lap, player.spec)
 			medal = int(reward.medal)
-	message.emit("META  ·  %s%s" % [LapTimer.fmt(total), ("  ·  ¡RÉCORD!" if new_record and old > 0.0 else "") + _beat(total)], "record" if new_record and old > 0.0 else "go")
+	message.emit(Loc.f("META  ·  %s%s", [LapTimer.fmt(total), ("  ·  ¡RÉCORD!" if new_record and old > 0.0 else "") + _beat(total)]), "record" if new_record and old > 0.0 else "go")
 	_give_ai(player, 0.3, 0.2, 1.0, 1)      # el coche sigue solo hasta el punto de parada
 	ai[player].stop_at = minf(sd.finish + 118.0, sd.length - 24.0)
 

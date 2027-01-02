@@ -40,7 +40,7 @@ func _draw() -> void:
 		var dim := s == old
 		draw_polyline(b, Color(0.45, 0.70, 1.0, 0.35) if dim else Color(0.45, 0.70, 1.0), 2.0 if dim else 3.0, true)
 		draw_polyline(a, Color(Kit.ACC, 0.35) if dim else Kit.ACC, 2.0 if dim else 3.5, true)
-	draw_string(f, Vector2(8, 20), "Potencia (CV)", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Kit.ACC)
-	draw_string(f, Vector2(140, 20), "Par (Nm)", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.45, 0.70, 1.0))
-	if old: draw_string(f, Vector2(236, 20), "Apagado, el de ahora", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Kit.DIM)
-	draw_string(f, Vector2(size.x - 130, 20), "rpm × 1000", HORIZONTAL_ALIGNMENT_RIGHT, 124, 17, Kit.DIM)
+	draw_string(f, Vector2(8, 20), Loc.t("Potencia (CV)"), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Kit.ACC)
+	draw_string(f, Vector2(140, 20), Loc.t("Par (Nm)"), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.45, 0.70, 1.0))
+	if old: draw_string(f, Vector2(236, 20), Loc.t("Apagado, el de ahora"), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Kit.DIM)
+	draw_string(f, Vector2(size.x - 130, 20), Loc.t("rpm × 1000"), HORIZONTAL_ALIGNMENT_RIGHT, 124, 17, Kit.DIM)

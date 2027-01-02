@@ -37,7 +37,7 @@ func page_sponsors() -> void:
 		c.add_child(Kit.label("CONTRATOS EN MARCHA", 18, Kit.ACC, "Bold"))
 		for a in act: c.add_child(_deal(a))
 		m._gap(c, 8)
-	c.add_child(Kit.label("OFERTAS · CAMBIAN CADA %d SALIDAS Y CADA DÍA" % Sponsors.EVERY, 18, Kit.ACC, "Bold"))
+	c.add_child(Kit.label(Loc.f("OFERTAS · CAMBIAN CADA %d SALIDAS Y CADA DÍA", Sponsors.EVERY), 18, Kit.ACC, "Bold"))
 	var of: Array = Sponsors.data().offers
 	for i in of.size(): c.add_child(_offer(i, of[i], car))
 	if of.is_empty(): c.add_child(Kit.label("Ahora mismo nadie más se anuncia. Vuelve después de correr.", 22, Kit.DIM))
@@ -65,9 +65,9 @@ func _deal(a: Dictionary) -> Control:
 	var q := _row(int(a.brand), Color(Kit.OK, 0.07))
 	var car := Career.car(int(a.uid))
 	if car.is_empty(): car = Outlaw.held_car(int(a.uid)).get("car", {})
-	q[2].add_child(CircuitPages._fit(Kit.label("%s · %s" % [VehicleSpec.peek(car.id).display_name() if not car.is_empty() else "", Sponsors.SLOTS[Sponsors.slot_ix(a.slot)][1]], 22, Kit.TXT, "Bold")))
-	q[2].add_child(Kit.flow(Kit.label("%s por salida · %s" % [Career.fmt(int(a.per)), "quedan %d" % int(a.left)], 19, Kit.OK)))
-	q[2].add_child(Kit.flow(Kit.label("%s: %d de %d%s" % [Sponsors.goal_text(a), mini(int(a.have), int(a.n)), int(a.n), " · cobrado" if a.paid else " · prima %s" % Career.fmt(int(a.bonus))], 19, Kit.DIM)))
+	q[2].add_child(CircuitPages._fit(Kit.label(Loc.f("%s · %s", [VehicleSpec.peek(car.id).display_name() if not car.is_empty() else "", Sponsors.SLOTS[Sponsors.slot_ix(a.slot)][1]]), 22, Kit.TXT, "Bold")))
+	q[2].add_child(Kit.flow(Kit.label(Loc.f("%s por salida · %s", [Career.fmt(int(a.per)), Loc.f("quedan %d", int(a.left))]), 19, Kit.OK)))
+	q[2].add_child(Kit.flow(Kit.label(Loc.f("%s: %d de %d%s", [Sponsors.goal_text(a), mini(int(a.have), int(a.n)), int(a.n), " · cobrado" if a.paid else Loc.f(" · prima %s", Career.fmt(int(a.bonus)))]), 19, Kit.DIM)))
 	var b := Kit.button("Romper", m.go.bind(_ask_break.bind(a)), 20)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	q[1].add_child(b)
@@ -77,9 +77,9 @@ func _deal(a: Dictionary) -> Control:
 func _offer(i: int, o: Dictionary, car: Dictionary) -> Control:
 	var q := _row(int(o.brand))
 	var B: Array = Sponsors.BRANDS[int(o.brand)]
-	q[2].add_child(CircuitPages._fit(Kit.label("%s · %s" % [B[0], B[1].to_lower()], 22, Kit.TXT, "Bold")))
-	q[2].add_child(Kit.flow(Kit.label("Hasta %s al firmar y %s por salida, %d salidas" % [Career.fmt(int(o.sign)), Career.fmt(int(o.per)), int(o.total)], 19, Kit.OK)))
-	q[2].add_child(Kit.flow(Kit.label("%s: hasta %s más" % [Sponsors.goal_text(o), Career.fmt(int(o.bonus))], 19, Kit.DIM)))
+	q[2].add_child(CircuitPages._fit(Kit.label(Loc.f("%s · %s", [B[0], Loc.low(B[1])]), 22, Kit.TXT, "Bold")))
+	q[2].add_child(Kit.flow(Kit.label(Loc.f("Hasta %s al firmar y %s por salida, %d salidas", [Career.fmt(int(o.sign)), Career.fmt(int(o.per)), int(o.total)]), 19, Kit.OK)))
+	q[2].add_child(Kit.flow(Kit.label(Loc.f("%s: hasta %s más", [Sponsors.goal_text(o), Career.fmt(int(o.bonus))]), 19, Kit.DIM)))
 	var free: Array = Sponsors.free_slots(int(car.get("uid", 0)))
 	var b := Kit.guarded("Ver oferta", "" if free.size() else "Sin hueco", func() -> void:
 		slot = o.slot if o.slot in free else free[0]
@@ -103,7 +103,7 @@ func page_offer(i: int) -> void:
 	var v: VBoxContainer = m._panel(680, B[0], B[1])
 	var c: VBoxContainer = m._scroll(v)
 	c.add_child(sticker(int(o.brand), 118.0))
-	c.add_child(Kit.label("DÓNDE, EN TU %s" % VehicleSpec.peek(car.id).display_name().to_upper(), 18, Kit.ACC, "Bold"))
+	c.add_child(Kit.label(Loc.f("DÓNDE, EN TU %s", Loc.up(VehicleSpec.peek(car.id).display_name())), 18, Kit.ACC, "Bold"))
 	for k in Sponsors.SLOTS:
 		if not k[0] in free: continue
 		var t := Sponsors.terms(o, k[0])
@@ -115,7 +115,7 @@ func page_offer(i: int) -> void:
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		lb[1].add_child(l)
-		var p := Kit.label(Career.fmt(int(t[1])) + " por salida", 20, Kit.DIM)
+		var p := Kit.label(Career.fmt(int(t[1])) + Loc.t(" por salida"), 20, Kit.DIM)
 		p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		lb[1].add_child(p)
 		CircuitPages._mute(l)
@@ -126,10 +126,10 @@ func page_offer(i: int) -> void:
 		m._fact(c, "Por salida, si llegas a la meta", "+" + Career.fmt(int(t[1])), Kit.OK)
 		m._fact(c, Sponsors.goal_text(o), "+" + Career.fmt(int(t[2])), Kit.OK)
 		m._fact(c, "Dura", Career.n_of(int(o.total), "salida", "salidas"))
-		c.add_child(Kit.flow(Kit.label("Mientras dure no puedes vender el coche. Romperlo antes cuesta %s y la marca se enfada." % Career.fmt(Sponsors._r(float(t[0]) * Sponsors.BREAK_K)), 20, Kit.DIM)))
+		c.add_child(Kit.flow(Kit.label(Loc.f("Mientras dure no puedes vender el coche. Romperlo antes cuesta %s y la marca se enfada.", Career.fmt(Sponsors._r(float(t[0]) * Sponsors.BREAK_K))), 20, Kit.DIM)))
 	v.add_child(Kit.guarded("Firmar", "" if slot != "" else "Este coche no tiene hueco", func() -> void:
 		if Sponsors.sign_deal(i, int(car.uid), slot):
-			m.toast("Contrato firmado con %s" % B[0])
+			m.toast(Loc.f("Contrato firmado con %s", B[0]))
 			m.back(), 28))
 	v.add_child(Kit.button("Volver", m.back))
 	if m.show3d:
@@ -141,9 +141,9 @@ func page_offer(i: int) -> void:
 
 func _ask_break(a: Dictionary) -> void:
 	var cost := Sponsors.break_cost(a)
-	var v: VBoxContainer = m._panel(720, "¿Romper el contrato con %s?" % Sponsors.BRANDS[int(a.brand)][0])
-	v.add_child(Kit.flow(Kit.label("Te quedan %s. Hay que devolver la firma con recargo y la próxima oferta de esta marca será peor." % Career.n_of(int(a.left), "salida", "salidas"), 23)))
-	v.add_child(Kit.guarded("Romperlo · %s" % Career.fmt(cost), "" if Career.money() >= cost else "Cuesta %s" % Career.fmt(cost), func() -> void:
+	var v: VBoxContainer = m._panel(720, Loc.f("¿Romper el contrato con %s?", Sponsors.BRANDS[int(a.brand)][0]))
+	v.add_child(Kit.flow(Kit.label(Loc.f("Te quedan %s. Hay que devolver la firma con recargo y la próxima oferta de esta marca será peor.", Career.n_of(int(a.left), "salida", "salidas")), 23)))
+	v.add_child(Kit.guarded(Loc.f("Romperlo · %s", Career.fmt(cost)), "" if Career.money() >= cost else Loc.f("Cuesta %s", Career.fmt(cost)), func() -> void:
 		Sponsors.break_deal(a)
 		m.back(), 26, false))
 	v.add_child(Kit.button("Mantenerlo", m.back, 26, true))

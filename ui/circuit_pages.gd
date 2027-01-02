@@ -10,7 +10,7 @@ func _init(main: Control) -> void:
 
 func page() -> void:
 	var w := minf(1500.0, m.size.x - 2.0 * m.margin() - 2.0 * m._safe())
-	var v: VBoxContainer = m._panel(w, "Circuitos", "%d trazados distintos. El elegido vale para carrera y contrarreloj." % Circuits.all().size())
+	var v: VBoxContainer = m._panel(w, "Circuitos", Loc.f("%d trazados distintos. El elegido vale para carrera y contrarreloj.", Circuits.all().size()))
 	var c: VBoxContainer = m._scroll(v)
 	var g := GridContainer.new()
 	g.columns = maxi(1, int((w - 60.0) / 440.0))
@@ -42,7 +42,7 @@ func _card(q: Dictionary, car: Dictionary) -> Control:
 	mg.add_child(v)
 	var h := HBoxContainer.new()
 	v.add_child(h)
-	var ty := Kit.label(String(q.type).to_upper(), 17, Kit.ACC, "Bold")
+	var ty := Kit.label(Loc.up(String(q.type)), 17, Kit.ACC, "Bold")
 	ty.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(ty)
 	if on: h.add_child(Kit.label("ELEGIDO", 17, Kit.OK, "Bold"))
@@ -52,13 +52,13 @@ func _card(q: Dictionary, car: Dictionary) -> Control:
 	mp.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(mp)
 	var climb := float(q.climb)
-	v.add_child(Kit.label("%.2f km · %d curvas · %s" % [float(q.length) / 1000.0, int(q.corners), "%d m de desnivel" % roundi(climb) if climb >= 1.0 else "llano"], 19, Kit.TXT, "Bold"))
+	v.add_child(Kit.label(Loc.f("%.2f km · %d curvas · %s", [float(q.length) / 1000.0, int(q.corners), Loc.f("%d m de desnivel", roundi(climb)) if climb >= 1.0 else "llano"]), 19, Kit.TXT, "Bold"))
 	var d := Kit.label(q.desc, 17, Kit.DIM)
 	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(d)
 	if not car.is_empty():
 		var r := SaveGame.get_record(q.id, car.id, false)
-		v.add_child(Kit.label("Tu récord con este coche: %s" % (LapTimer.fmt(float(r.time)) if not r.is_empty() else "sin marca"), 17, Kit.BEST if not r.is_empty() else Kit.DIM))
+		v.add_child(Kit.label(Loc.f("Tu récord con este coche: %s", (LapTimer.fmt(float(r.time)) if not r.is_empty() else "sin marca")), 17, Kit.BEST if not r.is_empty() else Kit.DIM))
 	_mute(mg)
 	return b
 

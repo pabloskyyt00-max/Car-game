@@ -1,0 +1,42 @@
+Perlumbaan|Pertandingan|Dunia terbuka|Berbilang pemain|Ujian masa|Latihan|Sekolah memandu|Garaj|Pengedar|Tempat besi buruk
+Pelanggan|Bengkel saya|Lelongan|Pasaran|Penajaan|Kemajuan|Ulang tayang|Tetapan|Penghargaan|Keluar
+Kembali|Teruskan|Seterusnya|Terima|Batal|Mula|Pilih kereta pertama saya|Saya sudah ada simpanan|Simulasi pemanduan|Jeda
+Terus memandu|Ulang perlumbaan|Keluar ke menu|Mula semula|Pilih edisi anda|Rendah|Sederhana|Disyorkan|Memuatkan|Simpanan
+Baki|Tahap|Bahasa|Edisi %s|Simpan|Padam|Beli|Jual|Pandu uji|Bandingkan
+Grafik|Pemanduan|Kawalan|Bunyi|Skrin penuh|Penyegerakan menegak|Had FPS|Tiada had|Resolusi dinamik|Jarak lukisan
+Perincian bayang|Rendah|Sederhana|Tinggi|Maksimum|Tumbuhan|Penonton|Pelicinan tepi|Automatik|Manual
+Kotak gear|Kawalan cengkaman|Mati|Penuh|Kawalan kestabilan|Bantuan stereng|Bantuan drift|Garisan lumba|Kerosakan kelihatan|Kehausan tayar
+Hantu dalam ujian masa|Kamera|Medan pandangan|Unit|Getaran|Berjalan kaki|Skrin sentuh|Stereng maya|Condongkan peranti|Butang
+Kelegapan|Kelantangan utama|Enjin|Menu|Radio kereta|Muzik|Kesan|Minyak|Brek|Brek tangan
+PUSINGAN|PUSINGAN KELUAR|Terbaik|Rekod|ARAH SALAH|JALAN!|MULA!|Mula|Penamat|Pusingan
+Pesaing|Tahap pesaing|Pertama|Terakhir|Tengah grid|Kedudukan mula|Cuaca|Waktu|Cerah|Mendung
+Hujan|Kabus|Salji|Kering|Basah|Masuk litar|Tukar litar|Litar|Tidak dikelaskan|Menang!
+Menarik diri|TIDAK SAH|Pusingan terpantas|Bendera petak|Amatur|Pertengahan|Profesional|Elit|Hadiah|Hadiah
+Wang|Jarak|Masa|Sedia|ENJIN|TAYAR|Kerosakan|Rekod anda|Tayar|Enjin
+Kereta|Kereta|Motosikal|Kereta kecil|Hatchback sport|Klasik|Klasik|Luar jalan|Kereta super|Kereta hiper
+Bumbung terbuka|Station wagon|Sedan|Sedan sport|Van|MPV|Tempat duduk tunggal|Prototaip|Coupé sport|Elektrik
+Lumba|Kereta sport|Kuasa|Berat|Harga|Jenama|Kelas|Jenis|Pacuan|Hadapan
+Belakang|Semua roda|Semua|Semua|Penapis|Kosongkan penapis|Baiki|Naik taraf|Tetapan kereta|Ubah suai
+Standard|Spesifikasi|Guna|Keadaan|Baharu|Pasang|Tanggalkan|Sedang digunakan|Cat|Baki anda
+Brek|Gantungan|Stereng|Roda|Badan kereta|Ekzos dan masukan|Aci sesondol|Turbo jalan raya|Turbo besar|Klac diperkukuh
+Tuil pendek|Berjujukan|Diringankan|Pad sport|Cakera besar|Spring pendek|Boleh laras|Pembeza|Gelincir terhad|Rod penyambung diperkukuh
+Omboh tempa|ECU|Tekanan turbo|Had putaran|Spring hadapan|Spring belakang|Bar anti-guling hadapan|Bar anti-guling belakang|Penyerap hentak|Imbangan brek
+Nisbah akhir|Daya tekan hadapan|Daya tekan belakang|Tork maksimum|Brek 100-0|Cengkaman selekoh|Peringkat 1|Peringkat 2|Peringkat 3|Sport
+Jimat|Sempurna|Bengkel|Enjin ditukar|Kabin|Bonet hadapan|Nitro penuh|Dinamometer|Pelekat|Nombor plat
+Drift|Kejohanan|Ketahanan|Penyingkiran|Trafik|Tiada trafik|Polis|Tiada polis|Sedikit|Sedikit
+Banyak|Sederhana|Peta|Pergi|Bukan sekarang|Kerja|Cabaran mingguan|Watak anda|Duel|Kelajuan maksimum
+Musim|Musim bunga|Musim panas|Musim luruh|Musim sejuk|Saman|Kejar-mengejar|Anda ditahan|Anda terlepas!|Cipta bilik
+Kod|Pemain|Hos|Keluar dari bilik|Bilik awam|Permainan pantas|Peringkat rali|Salin|Tiada akaun|Simpan ke awan
+Anda|Ya|Jalan|Berlumba|Lompat|Lampu suluh|Hon|Mod foto|Foto|Perjumpaan sekarang
+BREK|BREK TGN|KAM|LITAR|LAMPU|TURUN|HON|GUNA|LARI|LOMPAT
+NAIK|KERETA|LAMPU|TAYAR|TANAH|TAR|GAGAL|SEMBUNYI|BERHENTI DI KANAN|Naik gear
+Turun gear|Tukar kamera|Pandang belakang|Lampu|Pecut|Brek dan undur|Belok kiri|Belok kanan|Gangsa|Perak
+Emas|Pencapaian|Cabaran|Rekod|Dicapai|Belum|Juara|Yuran penyertaan|Sertai|Bebas
+Selesai|Tiada|Kod QR|Bilik|Permainan disimpan|Nama anda
+perlumbaan|perlumbaan|kereta|kereta|kereta siap|kereta siap|pusingan|pusingan|kemenangan|kemenangan
+hari|hari|jam|jam|perkara|perkara|permulaan|permulaan|lompatan|lompatan
+penghantaran|penghantaran|penyelamatan|penyelamatan|pasukan|pasukan|jalan pintas|jalan pintas|selekoh tajam|selekoh tajam
+roda ditukar|roda ditukar|pesaing|pesaing|rali|rali|peringkat selesai|peringkat selesai|undi|undi
+kiri|kanan|kiri|kanan|lapisan|lapisan|percuma|suku akhir|separuh akhir|rata
+motosikal|petrol|trak tunda|hentian|hentian|basah|kering|tiada|baharu|pemandu
+pemandu|lurus|pemenang|anda

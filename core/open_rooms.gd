@@ -183,7 +183,7 @@ func _next() -> void:
 			open(true)
 		return
 	var q: Dictionary = _queue.pop_front()
-	_tell("Entrando en la sala de %s…" % q.name)
+	_tell(Loc.f("Entrando en la sala de %s…", q.name))
 	Net.join(q.code, true)
 	while Net.phase == Net.Phase.CONNECTING: await get_tree().process_frame
 	if quick < 0: return

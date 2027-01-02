@@ -1,0 +1,44 @@
+Lenktynės|Varžybos|Atviras pasaulis|Keli žaidėjai|Važiavimas laikui|Treniruotė|Vairavimo mokykla|Garažas|Automobilių salonas|Autolaužynas
+Klientai|Mano dirbtuvės|Aukcionai|Turgus|Rėmėjai|Pažanga|Įrašai|Nustatymai|Kūrėjai|Išeiti
+Atgal|Tęsti|Toliau|Priimti|Atšaukti|Pradėti|Išsirinkti pirmą automobilį|Jau turiu išsaugotą žaidimą|Vairavimo simuliacija|Pauzė
+Važiuoti toliau|Kartoti lenktynes|Išeiti į meniu|Pradėti iš naujo|Pasirink savo leidimą|Žema|Vidutinė|Rekomenduojama|Įkeliama|Išsaugotas žaidimas
+Likutis|Lygis|Kalba|Leidimas: %s|Išsaugoti|Ištrinti|Pirkti|Parduoti|Išbandyti|Palyginti
+Grafika|Vairavimas|Valdymas|Garsas|Visas ekranas|Vertikalus sinchronizavimas|FPS riba|Be ribos|Dinaminė raiška|Matymo atstumas
+Šešėlių detalumas|Žemas|Vidutinis|Aukštas|Didžiausias|Augmenija|Žiūrovai|Kraštų glotninimas|Automatinis|Rankinis
+Pavarų dėžė|Traukos kontrolė|Išjungta|Visa|Stabilumo kontrolė|Vairavimo pagalba|Drifto pagalba|Ideali linija|Matomi pažeidimai|Padangų dilimas
+Vaiduoklis važiuojant laikui|Kamera|Regėjimo laukas|Vienetai|Vibracija|Pėsčiomis|Jutiklinis ekranas|Virtualus vairas|Pakreipti įrenginį|Mygtukai
+Nepermatomumas|Bendras garsumas|Varikliai|Meniu|Automobilio radijas|Muzika|Efektai|Greitėjimas|Stabdis|Rankinis stabdis
+RATAS|IŠVAŽIAVIMO RATAS|Geriausias|Rekordas|NETEISINGA KRYPTIS|PIRMYN!|STARTAS!|Startas|Finišas|Ratai
+Varžovai|Varžovų lygis|Pirmas|Paskutinis|Starto rikiuotės vidurys|Starto vieta|Orai|Paros laikas|Giedra|Debesuota
+Lietus|Rūkas|Sninga|Sausa|Šlapia|Į trasą|Keisti trasą|Trasa|Neklasifikuotas|Pergalė!
+Pasitraukė|NEGALIOJA|Greičiausias ratas|Languota vėliava|Mėgėjas|Vidutinis|Profesionalas|Elitas|Prizai|Prizas
+Pinigai|Atstumas|Laikas|Paruošta|VARIKLIS|PADANGOS|Pažeidimai|Tavo rekordas|Padangos|Variklis
+Automobilis|Automobiliai|Motociklai|Mažas automobilis|Sportinis hečbekas|Klasika|Klasikiniai|Visureigis|Superautomobilis|Hiperautomobilis
+Kabrioletas|Universalas|Sedanas|Sportinis sedanas|Furgonas|Vienatūris|Vienvietis|Prototipas|Sportinis kupė|Elektrinis
+Lenktyniniai|Sportiniai|Galia|Svoris|Kaina|Markė|Klasė|Tipas|Varantieji ratai|Priekiniai
+Galiniai|Visi ratai|Visi|Visos|Filtrai|Išvalyti filtrus|Remontuoti|Patobulinimai|Derinimas|Pritaikyti
+Gamyklinis|Duomenys|Naudoti|Būklė|Naujos|Montuoti|Nuimti|Naudojama|Dažai|Tavo likutis
+Stabdžiai|Pakaba|Vairavimas|Ratai|Kėbulas|Išmetimas ir įsiurbimas|Paskirstymo velenai|Gatvės turbina|Didelė turbina|Sustiprinta sankaba
+Trumpa pavarų svirtis|Nuosekli|Palengvintas|Sportinės kaladėlės|Dideli diskai|Trumpos spyruoklės|Reguliuojama|Diferencialas|Savaime blokuojantis|Sustiprinti švaistikliai
+Kalti stūmokliai|Variklio valdiklis|Turbinos slėgis|Sūkių riba|Priekinės spyruoklės|Galinės spyruoklės|Priekinis stabilizatorius|Galinis stabilizatorius|Amortizatoriai|Stabdymo paskirstymas
+Pagrindinė pavara|Priekinė prispaudimo jėga|Galinė prispaudimo jėga|Didžiausias sukimo momentas|Stabdymas 100-0|Sukibimas posūkyje|1 pakopa|2 pakopa|3 pakopa|Sportinis
+Ekonomiškas|Puikus|Dirbtuvės|Pakeistas variklis|Salonas|Variklio dangtis|Nitro pilnas|Galios stendas|Lipdukai|Valstybinis numeris
+Driftas|Čempionatai|Ištvermė|Atkrintamosios|Eismas|Be eismo|Policija|Be policijos|Mažai|Mažai
+Daug|Šiek tiek|Žemėlapis|Keliauti|Ne dabar|Užsakymai|Savaitės iššūkiai|Tavo veikėjas|Dvikova|Didžiausias greitis
+Metų laikas|Pavasaris|Vasara|Ruduo|Žiema|Bauda|Gaudynės|Tave suėmė|Pabėgai!|Sukurti kambarį
+Kodas|Žaidėjai|Šeimininkas|Palikti kambarį|Viešas kambarys|Greitas žaidimas|Ruožas|Kopijuoti|Be paskyros|Išsaugoti debesyje
+Tu|Taip|Eiti|Lenktyniauti|Šokti|Žibintuvėlis|Signalas|Foto režimas|Nuotrauka|Dabartiniai susibūrimai
+STABDIS|RANK. ST.|KAM|TRASA|ŠVIESOS|IŠLIPTI|SIGNALAS|NAUDOTI|BĖGTI|ŠUOLIS
+ĮLIPTI|AUTO|ŽIBINT.|PADANGA|ŽVYRAS|ASFALTAS|NEIŠLAIKYTA|SLĖPKIS|SUSTOK DEŠINĖJE|Aukštesnė pavara
+Žemesnė pavara|Keisti kamerą|Žiūrėti atgal|Šviesos|Greitinti|Stabdyti ir važiuoti atgal|Sukti į kairę|Sukti į dešinę|Bronza|Sidabras
+Auksas|Pasiekimai|Iššūkiai|Rekordai|Pasiekta|Laukiama|Čempionas|Dalyvio mokestis|Prisijungti|Laisva
+Atlikta|Nėra|QR kodas|Kambarys|Žaidimas išsaugotas|Tavo vardas
+lenktynės|lenktynių|automobilis|automobilių|baigtas automobilis|baigtų automobilių|ratas|ratų|pergalė|pergalių
+diena|dienų|valanda|valandų|dalykas|dalykų|startas|startų|šuolis|šuolių
+pristatymas|pristatymų|gelbėjimas|gelbėjimų|komanda|komandų|trumpesnis kelias|trumpesnių kelių|staigus posūkis|staigių posūkių
+pakeistas ratas|pakeistų ratų|varžovas|varžovų|ralis|ralių|įveiktas ruožas|įveiktų ruožų|balsas|balsų
+kairė|dešinė|kairysis|dešinysis|sluoksnis|sluoksnių|nemokamai|ketvirtfinalis|pusfinalis|lygu
+motociklų|benzinas|vilkikas|sustojimas|sustojimų|šlapia|sausa|nėra|naujos|vairuotojas
+vairuotojų|tiesiai|nugalėtojas|tavęs
+lenktynės|automobiliai|baigti automobiliai|ratai|pergalės|dienos|valandos|dalykai|startai|šuoliai
+pristatymai|gelbėjimai|komandos|trumpesni keliai|staigūs posūkiai|pakeisti ratai|varžovai|raliai|įveikti ruožai|balsai

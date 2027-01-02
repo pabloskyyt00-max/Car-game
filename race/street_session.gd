@@ -196,7 +196,7 @@ func _cross_finish(c: Car) -> void:
 
 
 func _on_player_lap(time_: float, _valid: bool, _sectors: Array) -> void:
-	if laps > 1 and timers[player].lap <= laps: message.emit("Vuelta en %s" % LapTimer.fmt(time_), "info")
+	if laps > 1 and timers[player].lap <= laps: message.emit(Loc.f("Vuelta en %s", LapTimer.fmt(time_)), "info")
 
 
 func _on_cut() -> void:
@@ -241,8 +241,8 @@ func _settle(res: Array) -> Dictionary:
 		if int(st.medals.get(k, 0)) <= level:
 			st.medals[k] = level + 1
 			medal_now = true
-			Career.earn(FIRST[level], "Primera victoria · %s" % def.name)
-			var more: Array = [["Primera victoria · nivel %s" % LEVELS[level][0], FIRST[level]]] + Career.add_xp(XP[level])
+			Career.earn(FIRST[level], Loc.f("Primera victoria · %s", def.name))
+			var more: Array = [[Loc.f("Primera victoria · nivel %s", LEVELS[level][0]), FIRST[level]]] + Career.add_xp(XP[level])
 			for l in more: out.total += int(l[1])
 			out.xp += XP[level]
 			out.done = more + out.done

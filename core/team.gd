@@ -98,7 +98,7 @@ static func ask(que: String, x := {}, cost := 0, what := "") -> String:
 	if cost > 0:
 		if not Career.spend(cost, what):
 			busy = false
-			return "Te faltan %s" % Career.fmt(cost - Career.money())
+			return Loc.f("Te faltan %s", Career.fmt(cost - Career.money()))
 		p.body.op = Crypto.new().generate_random_bytes(8).hex_encode()
 		data().pend.append(p)
 		SaveGame.save_game()
@@ -118,7 +118,7 @@ static func _send(p: Dictionary) -> String:
 		if r.code != 200:
 			SaveGame.data.money = Career.money() + int(p.cost)
 			SaveGame.data.stats.spent = maxi(0, int(SaveGame.data.stats.spent) - int(p.cost))
-			Career._note(int(p.cost), "Devuelto: " + String(p.what).to_lower())
+			Career._note(int(p.cost), Loc.t("Devuelto: ") + Loc.low(String(p.what)))
 		SaveGame.save_game()
 	if r.code == 200:
 		_take(r.body)

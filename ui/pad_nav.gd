@@ -34,7 +34,7 @@ func _ready() -> void:
 
 func _plugged(n: String, on: bool) -> void:
 	if on:
-		m.toast("Mando conectado · " + n)
+		m.toast(Loc.t("Mando conectado · ") + n)
 		return
 	m.toast("Se ha desconectado el mando")
 	if m.game and m.game.ready_to_run and m.stack.is_empty() and not m.game.online: m.pause()
@@ -364,7 +364,7 @@ func _draw() -> void:
 	var f := Kit.font("Bold")
 	var fs := int(h * 0.68)
 	var w := 0.0
-	for q in _hints: w += PadGlyph.width(q[0], h) + (f.get_string_size(q[1], 0, -1, fs).x + 32.0 if q[1] != "" else 4.0)
+	for q in _hints: w += PadGlyph.width(q[0], h) + (f.get_string_size(Loc.t(q[1]), 0, -1, fs).x + 32.0 if q[1] != "" else 4.0)
 	var x := (size.x - w) * 0.5
 	var y: float = size.y - m.margin() * 0.5
 	draw_style_box(Kit.dbox(Color(0.02, 0.025, 0.033, 0.78), 8), Rect2(x - 16, y - h * 0.5 - 4, w + 14, h + 8))
@@ -374,8 +374,8 @@ func _draw() -> void:
 		PadGlyph.paint(self, Vector2(x + gw * 0.5, y), h, q[0], fam)
 		x += gw + 4.0
 		if q[1] == "": continue
-		draw_string(f, Vector2(x + 4, y + fs * 0.36), q[1], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Kit.TXT)
-		x += f.get_string_size(q[1], 0, -1, fs).x + 28.0
+		draw_string(f, Vector2(x + 4, y + fs * 0.36), Loc.t(q[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Kit.TXT)
+		x += f.get_string_size(Loc.t(q[1]), 0, -1, fs).x + 28.0
 	if _tool_mode() and PlayerInput.last_device == "mando":
 		draw_circle(cursor, 24.0, Color(0, 0, 0, 0.55), false, 6.0, true)
 		draw_circle(cursor, 24.0, Kit.ACC if _tooling else Color.WHITE, false, 3.0, true)

@@ -32,7 +32,7 @@ static func code_of(b: Array) -> String:
 	if ax == JOY_AXIS_TRIGGER_LEFT: return "LT"
 	if ax == JOY_AXIS_TRIGGER_RIGHT: return "RT"
 	if ax < 4: return ["LS", "LS", "RS", "RS"][ax] + [["<", ">"], ["^", "v"], ["<", ">"], ["^", "v"]][ax][1 if plus else 0]
-	return "E%d%s" % [ax, "+" if plus else "−"]
+	return Loc.f("E%d%s", [ax, "+" if plus else "−"])
 
 
 static func width(c: String, h: float) -> float:

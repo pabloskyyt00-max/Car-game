@@ -154,9 +154,9 @@ func _think() -> void:
 
 ## Para el panel de la pantalla
 func card() -> Dictionary:
-	if state == WAIT: return {"title": "%s · hasta %s" % [StreetTalk.KIND[foe.kind], goal_name], "text": "%d" % ceili(-t) if t > -3.0 else "Preparado", "frac": 0.0}
+	if state == WAIT: return {"title": Loc.f("%s · hasta %s", [StreetTalk.KIND[foe.kind], goal_name]), "text": "%d" % ceili(-t) if t > -3.0 else "Preparado", "frac": 0.0}
 	var d := left - foe_left
 	if follow:
 		var gap := car.global_position.distance_to(roam.player.global_position)
-		return {"title": "No pierdas a %s · %.1f km" % [String(foe.who), foe_left / 1000.0], "text": "%d m" % roundi(gap) if gap < NEAR else "¡Se escapa! %d" % ceili(GRACE - away), "frac": 1.0 - foe_left / length, "bad": gap > NEAR}
-	return {"title": "Hasta %s · %.1f km" % [goal_name, left / 1000.0], "text": ("Vas %d m por delante" % roundi(-d)) if d < 0.0 else ("A %d m de %s" % [roundi(d), String(foe.who)]), "frac": 1.0 - left / length, "bad": d > 0.0}
+		return {"title": Loc.f("No pierdas a %s · %.1f km", [String(foe.who), foe_left / 1000.0]), "text": Loc.f("%d m", roundi(gap)) if gap < NEAR else Loc.f("¡Se escapa! %d", ceili(GRACE - away)), "frac": 1.0 - foe_left / length, "bad": gap > NEAR}
+	return {"title": Loc.f("Hasta %s · %.1f km", [goal_name, left / 1000.0]), "text": (Loc.f("Vas %d m por delante", roundi(-d))) if d < 0.0 else (Loc.f("A %d m de %s", [roundi(d), String(foe.who)])), "frac": 1.0 - left / length, "bad": d > 0.0}

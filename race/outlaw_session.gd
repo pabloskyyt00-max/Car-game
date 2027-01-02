@@ -50,7 +50,7 @@ func _raid(dt: float, f: float) -> void:
 	dr.stop_at = s + 50.0 + v * v / 6.5
 	if road.loop: dr.stop_at = INF      # en un circuito se para donde esté, sin contar metros
 	stopped = {"car": best, "t": 0.0, "cop": null, "lat": 0.0}
-	message.emit("La policía ha dado el alto a %s" % best.driver_name, "warn")
+	message.emit(Loc.f("La policía ha dado el alto a %s", best.driver_name), "warn")
 	roam.police.say("alto", true)
 
 

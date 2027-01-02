@@ -1,0 +1,44 @@
+Závod|Soutěže|Otevřený svět|Hra více hráčů|Časovka|Trénink|Autoškola|Garáž|Prodejna aut|Vrakoviště
+Zákazníci|Moje dílna|Aukce|Trh|Sponzoři|Postup|Záznamy|Nastavení|Autoři|Ukončit
+Zpět|Pokračovat|Další|Přijmout|Zrušit|Začít|Vybrat moje první auto|Už mám uloženou hru|Simulace řízení|Pauza
+Jet dál|Opakovat závod|Odejít do menu|Začít znovu|Vyber si edici|Nízká|Střední|Doporučená|Načítání|Uložená hra
+Zůstatek|Úroveň|Jazyk|Edice %s|Uložit|Smazat|Koupit|Prodat|Vyzkoušet|Porovnat
+Grafika|Jízda|Ovládání|Zvuk|Celá obrazovka|Vertikální synchronizace|Limit FPS|Bez limitu|Dynamické rozlišení|Vzdálenost vykreslování
+Detail stínů|Nízký|Střední|Vysoký|Maximální|Vegetace|Diváci|Vyhlazování hran|Automaticky|Ručně
+Převodovka|Kontrola trakce|Vypnuto|Plná|Kontrola stability|Pomoc s řízením|Pomoc s driftem|Ideální stopa|Viditelné poškození|Opotřebení pneumatik
+Duch v časovce|Kamera|Zorné pole|Jednotky|Vibrace|Pěšky|Dotyková obrazovka|Virtuální volant|Naklánět zařízení|Tlačítka
+Krytí|Celková hlasitost|Motory|Nabídky|Autorádio|Hudba|Efekty|Plyn|Brzda|Ruční brzda
+KOLO|ZAHŘÍVACÍ KOLO|Nejlepší|Rekord|ŠPATNÝ SMĚR|JEĎ!|START!|Start|Cíl|Kola
+Soupeři|Úroveň soupeřů|První|Poslední|Střed roštu|Pozice na startu|Počasí|Hodina|Jasno|Zataženo
+Déšť|Mlha|Sněží|Sucho|Mokro|Vyjet na trať|Změnit okruh|Okruh|Neklasifikován|Vítězství!
+Odstoupil|NEPLATÍ|Nejrychlejší kolo|Šachovnicová vlajka|Amatér|Pokročilý|Profesionál|Elita|Ceny|Cena
+Peníze|Vzdálenost|Čas|Připraveno|MOTOR|PNEUMATIKY|Poškození|Tvůj rekord|Pneumatiky|Motor
+Auto|Auta|Motorky|Malé auto|Sportovní hatchback|Klasika|Klasiky|Terénní|Supersport|Hypersport
+Kabriolet|Kombi|Sedan|Sportovní sedan|Dodávka|Rodinné MPV|Monopost|Prototyp|Sportovní kupé|Elektrické
+Závodní|Sportovní|Výkon|Hmotnost|Cena|Značka|Třída|Typ|Pohon|Přední
+Zadní|Všech kol|Všechny|Všechny|Filtry|Zrušit filtry|Opravit|Vylepšení|Seřízení|Upravit
+Sériové|Údaje|Použít|Stav|Nové|Namontovat|Sundat|Používá se|Lak|Tvůj zůstatek
+Brzdy|Odpružení|Řízení|Kola|Karoserie|Výfuk a sání|Vačkové hřídele|Silniční turbo|Velké turbo|Zesílená spojka
+Krátké řazení|Sekvenční|Odlehčení|Sportovní destičky|Velké kotouče|Krátké pružiny|Nastavitelné|Diferenciál|Samosvorný|Zesílené ojnice
+Kované písty|Řídicí jednotka|Plnicí tlak|Omezovač otáček|Přední pružiny|Zadní pružiny|Přední stabilizátor|Zadní stabilizátor|Tlumiče|Rozložení brzd
+Stálý převod|Přítlak vpředu|Přítlak vzadu|Maximální moment|Brzdění 100-0|Přilnavost v zatáčce|Stupeň 1|Stupeň 2|Stupeň 3|Sport
+Úsporné|Perfektní|Dílna|Vyměněný motor|Interiér|Kapota|Nitro plné|Válcová zkušebna|Polepy|Registrační značka
+Drift|Mistrovství|Vytrvalost|Vyřazování|Provoz|Bez provozu|Policie|Bez policie|Málo|Slabý
+Silný|Trochu|Mapa|Cestovat|Teď ne|Zakázky|Výzvy týdne|Tvá postava|Souboj|Maximální rychlost
+Roční období|Jaro|Léto|Podzim|Zima|Pokuta|Honička|Zatkli tě|Utekl jsi!|Vytvořit místnost
+Kód|Hráči|Hostitel|Opustit místnost|Veřejná místnost|Rychlá hra|Rychlostní zkouška|Kopírovat|Bez účtu|Uložit do cloudu
+Ty|Ano|Jít|Závodit|Skočit|Svítilna|Klakson|Režim fotek|Fotka|Srazy právě teď
+BRZDA|RUČNÍ|KAM|TRAŤ|SVĚTLA|VYSTOUPIT|KLAKSON|POUŽÍT|BĚH|SKOK
+NASTOUPIT|AUTO|SVÍTILNA|PNEU|ŠOTOLINA|ASFALT|NEPROŠEL|SCHOVEJ SE|ZASTAV VPRAVO|Řadit nahoru
+Řadit dolů|Změnit kameru|Pohled dozadu|Světla|Přidat plyn|Brzdit a couvat|Zatočit doleva|Zatočit doprava|Bronz|Stříbro
+Zlato|Úspěchy|Výzvy|Rekordy|Získáno|Čeká|Mistr|Startovné|Připojit se|Volno
+Hotovo|Žádný|QR kód|Místnost|Hra uložena|Tvé jméno
+závod|závodů|auto|aut|dokončené auto|dokončených aut|kolo|kol|vítězství|vítězství
+den|dní|hodina|hodin|věc|věcí|start|startů|skok|skoků
+dodávka|dodávek|záchrana|záchran|tým|týmů|zkratka|zkratek|vracečka|vraceček
+vyměněné kolo|vyměněných kol|soupeř|soupeřů|rallye|rallye|ujetá zkouška|ujetých zkoušek|hlas|hlasů
+vlevo|vpravo|levý|pravý|vrstva|vrstev|zdarma|čtvrtfinále|semifinále|rovina
+motorek|benzín|odtahovka|zastávka|zastávek|mokru|suchu|žádné|nové|jezdec
+jezdců|rovně|vítěz|tebe
+závody|auta|dokončená auta|kola|vítězství|dny|hodiny|věci|starty|skoky
+dodávky|záchrany|týmy|zkratky|vracečky|vyměněná kola|soupeři|rallye|ujeté zkoušky|hlasy

@@ -1,0 +1,42 @@
+Carreira|Competicións|Mundo aberto|Multixogador|Contrarreloxo|Adestramento|Autoescola|Garaxe|Concesionario|Despezamento
+Clientes|O meu taller|Poxas|Mercado|Patrocinios|Progreso|Repeticións|Axustes|Créditos|Saír
+Volver|Continuar|Seguinte|Aceptar|Cancelar|Comezar|Elixir o meu primeiro coche|Xa teño unha partida|Simulación de condución|Pausa
+Seguir conducindo|Repetir a carreira|Saír ao menú|Volver comezar|Elixe a túa edición|Baixa|Media|Recomendada|Cargando|Partida
+Saldo|Nivel|Idioma|Edición %s|Gardar|Borrar|Mercar|Vender|Probar|Comparar
+Gráficos|Condución|Controis|Son|Pantalla completa|Sincronización vertical|Límite de FPS|Sen límite|Resolución dinámica|Distancia de debuxado
+Detalle das sombras|Baixo|Medio|Alto|Máximo|Vexetación|Público|Suavizado de bordos|Automático|Manual
+Cambio|Control de tracción|Desactivado|Completo|Control de estabilidade|Axuda á dirección|Axuda de derrapaxe|Trazada recomendada|Golpes á vista|Desgaste de pneumáticos
+Pantasma en contrarreloxo|Cámara|Campo de visión|Unidades|Vibración|A pé|Pantalla táctil|Volante virtual|Inclinar o dispositivo|Botóns
+Opacidade|Volume xeral|Motores|Menús|Radio do coche|Música|Efectos|Acelerador|Freo|Freo de man
+VOLTA|VOLTA DE SAÍDA|Mellor|Récord|SENTIDO CONTRARIO|XA!|SAÍDA!|Saída|Chegada|Voltas
+Rivais|Nivel dos rivais|Primeiro|Último|Metade da grella|Posición de saída|Meteoroloxía|Hora|Despexado|Anubrado
+Chuvia|Néboa|Neva|Seco|Mollado|Saír á pista|Cambiar de circuíto|Circuíto|Sen clasificar|Vitoria!
+Retirado|NON VALE|Volta rápida|Bandeira de cadros|Afeccionado|Intermedio|Profesional|Elite|Premios|Premio
+Diñeiro|Distancia|Tempo|Listo|MOTOR|PNEUMÁTICOS|Danos|O teu récord|Pneumáticos|Motor
+Coche|Coches|Motos|Utilitario|Compacto deportivo|Clásico|Clásicos|Todoterreo|Superdeportivo|Hiperdeportivo
+Descapotable|Familiar|Berlina|Berlina deportiva|Furgoneta|Monovolume|Monopraza|Prototipo|Cupé deportivo|Eléctrico
+Competición|Deportivos|Potencia|Peso|Prezo|Marca|Clase|Tipo|Tracción|Dianteira
+Traseira|Total|Todos|Todas|Filtros|Quitar filtros|Reparar|Melloras|Regulaxes|Personalizar
+De serie|Ficha|Usar|Estado|Novos|Montar|Quitar|En uso|Pintura|O teu saldo
+Freos|Suspensión|Dirección|Rodas|Carrozaría|Escape e admisión|Árbores de levas|Turbo de rúa|Turbo grande|Embrague reforzado
+Cambio curto|Secuencial|Alixeirado|Pastillas deportivas|Discos grandes|Resortes curtos|Regulable|Diferencial|Autoblocante|Bielas reforzadas
+Pistóns forxados|Centraliña|Presión do turbo|Límite de voltas|Resortes dianteiros|Resortes traseiros|Estabilizadora dianteira|Estabilizadora traseira|Amortecedores|Repartición de freada
+Desenvolvemento final|Carga dianteira|Carga traseira|Par máximo|Freada 100-0|Agarre en curva|Fase 1|Fase 2|Fase 3|Deportivo
+Económico|Perfecto|Taller|Motor cambiado|Habitáculo|Capó|Nitro cheo|Banco de potencia|Vinilos|Matrícula
+Derrapaxe|Campionatos|Resistencia|Eliminación|Tráfico|Sen tráfico|Policía|Sen policía|Pouca|Pouco
+Moito|Algo|Mapa|Viaxar|Agora non|Encargos|Retos da semana|O teu personaxe|Duelo|Velocidade máxima
+Estación|Primavera|Verán|Outono|Inverno|Multa|Persecución|Detivéronte|Escapaches!|Crear unha sala
+Código|Xogadores|Anfitrión|Saír da sala|Sala pública|Partida rápida|Tramo|Copiar|Sen conta|Gardar na nube
+Ti|Si|Andar|Correr|Saltar|Lanterna|Bucina|Modo foto|Foto|Quedadas de agora
+FREO|F. MAN|CÁM|PISTA|LUZ|BAIXAR|BUCINA|USAR|CORRER|SALTO
+SUBIR|COCHE|LANT.|RODA|TERRA|ASFALTO|SUSPENSO|ESCÓNDETE|PARA Á DEREITA|Subir marcha
+Baixar marcha|Cambiar de cámara|Mirar atrás|Luces|Acelerar|Frear e marcha atrás|Xirar á esquerda|Xirar á dereita|Bronce|Prata
+Ouro|Logros|Desafíos|Récords|Conseguido|Pendente|Campión|Inscrición|Entrar|Libre
+Feito|Ningún|Código QR|Sala|Partida gardada|O teu nome
+carreira|carreiras|coche|coches|coche acabado|coches acabados|volta|voltas|vitoria|vitorias
+día|días|hora|horas|cousa|cousas|saída|saídas|salto|saltos
+entrega|entregas|rescate|rescates|equipo|equipos|atallo|atallos|curva pechada|curvas pechadas
+roda cambiada|rodas cambiadas|rival|rivais|rali|ralis|tramo corrido|tramos corridos|voto|votos
+esquerda|dereita|esquerdo|dereito|capa|capas|gratis|cuartos|semifinais|chan
+motos|gasolina|guindastre|parada|paradas|mollado|seco|ningunha|novos|piloto
+pilotos|recta|gañador|ti

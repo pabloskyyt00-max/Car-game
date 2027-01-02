@@ -12,15 +12,18 @@ var _acc := 0.0
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
 	if OS.has_feature("web") and FileAccess.file_exists(INDEX): index = JSON.parse_string(FileAccess.get_file_as_string(INDEX))
+	for c: String in index: if c.begins_with("idiomas/") and FileAccess.file_exists(_file(c)): _state[c] = 2      # el del idioma lo deja puesto la página
 	set_process(false)
 
 
+static func _file(key: String) -> String: return "/packs/%s.pck" % key.replace("/", "_")
 static func car(id: String) -> String: return "coches/" + id
 static func circuit(id: String) -> String: return "pistas/" + id
 static func world(id: String) -> String: return "mundos/" + id
 static func engine(kind: String) -> String: return "motores/" + kind
 static func light(id: String) -> String: return "ligeros/" + id
 static func sound(bank: String) -> String: return "sonidos/" + bank
+static func lang(code: String) -> String: return "idiomas/" + code
 
 
 ## Lo que hace falta para ver y oír unos coches: la versión ligera y su motor. Con «full», también el modelo completo.
@@ -41,7 +44,7 @@ func ask(key: String) -> void:
 	if has(key) or int(_state.get(key, 0)) == 1: return
 	_state[key] = 1
 	_seen[key] = 0
-	JavaScriptBridge.eval("VTX.get('%s','datos/%s.pck?v=%s','/packs/%s.pck')" % [key, key, index[key][1], key.replace("/", "_")])
+	JavaScriptBridge.eval("VTX.get('%s','datos/%s.pck?v=%s','%s')" % [key, key, index[key][1], _file(key)])
 	set_process(true)
 
 
@@ -75,7 +78,7 @@ func _process(dt: float) -> void:
 		_seen[k] = int(j.get("n", 0))
 		match int(j.get("s", 0)):
 			1:
-				var ok := ProjectSettings.load_resource_pack("/packs/%s.pck" % String(k).replace("/", "_"), false)
+				var ok := ProjectSettings.load_resource_pack(_file(k), false)
 				_state[k] = 2 if ok else -1
 				if ok: arrived.emit(k)
 				else: push_warning("Paquete ilegible: " + k)

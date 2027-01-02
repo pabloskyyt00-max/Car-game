@@ -14,13 +14,66 @@ static var _theme: Theme
 static var _boxes := {}
 
 
+static var _fonts := {}
 static func font(w := "Medium") -> Font:
-	return load("res://assets/fonts/InterDisplay-%s.otf" % w)
+	if not _fonts.has(w):
+		_fonts[w] = load("res://assets/fonts/InterDisplay-%s.otf" % w)
+		_back(w)
+	return _fonts[w]
+
+
+## Letras de apoyo para los alfabetos que la tipografía del juego no tiene. «n_xx» lleva las justas para la lista de idiomas
+static var _script := ""
+static var _names := false
+static func back_font(s: String) -> void:
+	_script = s
+	for w in _fonts: _back(w)
+
+
+## Las letras justas para escribir el nombre de cada idioma en el suyo
+static func name_fonts() -> void:
+	if _names: return
+	_names = true
+	for w in _fonts: _back(w)
+
+
+static func _back(w: String) -> void:
+	var l: Array[Font] = []
+	for n: String in [_script] + (Loc.LIST.map(func(l: Array) -> String: return "n_" + l[3] if l[3] != "" else "") if _names else []):
+		if n == "" or not ResourceLoader.exists("res://assets/fonts/idiomas/%s.ttf" % n): continue
+		var v := FontVariation.new()
+		v.base_font = load("res://assets/fonts/idiomas/%s.ttf" % n)
+		if w != "Medium": v.variation_embolden = 0.55 if w == "Bold" else 0.8
+		l.append(v)
+	(_fonts[w] as Font).fallbacks = l
+
+
+## Tamaño para que una frase traducida no ocupe mucho más que la española, que es con la que se midió cada pantalla
+static func snug(t: String, size: int, w: String) -> int:
+	if not Loc.on or t.length() > 60 or "\n" in t: return size
+	var s := Loc.source(t)
+	if s == "": return size
+	var f := font(w)
+	var o := Loc.t(t)
+	var a := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x * 1.12 + size
+	var b := f.get_string_size(o, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	return size if b <= a else maxi(roundi(size * 0.66), int(size * a / b))
 
 
 ## En móvil todo crece para poder pulsarse con el dedo.
 static func big() -> bool:
 	return Settings.is_mobile() or bool(Settings.data.touch_force)
+
+
+## Copia un texto al portapapeles. Si el navegador no deja, lo enseña con «ask» para copiarlo a mano
+static func copy(t: String, ask := "Copia el enlace") -> void:
+	if Settings.is_web(): JavaScriptBridge.eval("navigator.clipboard.writeText(%s).catch(()=>prompt(%s,%s))" % [JSON.stringify(t), JSON.stringify(Loc.t(ask)), JSON.stringify(t)])
+	else: DisplayServer.clipboard_set(t)
+
+
+## El menú de compartir del teléfono, desde el navegador
+static func share(t: String, url := "") -> void:
+	JavaScriptBridge.eval("navigator.share({title:'VÉRTICE',text:%s%s}).catch(()=>{})" % [JSON.stringify(t), "" if url == "" else ",url:" + JSON.stringify(url)])
 
 
 static func box(c: Color, r := 6, border := Color(0, 0, 0, 0), pad := 0) -> StyleBoxFlat:
@@ -127,18 +180,20 @@ static func _pill(on: bool) -> ImageTexture:
 
 static func label(t: String, size := 26, col := TXT, w := "Medium") -> Label:
 	var l := Label.new()
+	t = Loc.show(t)
 	l.text = t
 	l.add_theme_font_override("font", font(w))
-	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_size_override("font_size", snug(t, size, w))
 	l.add_theme_color_override("font_color", col)
 	return l
 
 
 static func button(t: String, cb: Callable, size := 28, primary := false) -> Button:
 	var b := Button.new()
+	t = Loc.show(t)
 	b.text = t
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.add_theme_font_size_override("font_size", size)
+	b.add_theme_font_size_override("font_size", snug(t, size, "Bold"))
 	b.add_theme_font_override("font", font("Bold"))
 	b.custom_minimum_size.y = 84 if big() else 62
 	if primary:
@@ -188,7 +243,7 @@ static func row(t: String, c: Control, help := "") -> Control:
 
 static func option(items: Array, cur: int, cb: Callable, w := 320) -> OptionButton:
 	var o := OptionButton.new()
-	for i in items: o.add_item(str(i))
+	for i in items: o.add_item(Loc.show(str(i)))
 	o.selected = cur
 	o.custom_minimum_size = Vector2(w, 68 if big() else 52)
 	o.item_selected.connect(func(i: int) -> void:
@@ -229,7 +284,7 @@ static func slider(v: float, lo: float, hi: float, step: float, fmt: Callable, c
 
 
 static func pct(v: float) -> String:
-	return "%d %%" % roundi(v * 100.0)
+	return Loc.f("%d %%", roundi(v * 100.0))
 
 
 static func hhmm(v: float) -> String:

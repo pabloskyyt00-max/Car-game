@@ -55,15 +55,15 @@ static func best(level: int) -> int: return int(data().best.get(str(level), 99))
 
 static func cannot_licence(l: int) -> String:
 	if licence() > l: return "La tienes"
-	if l > licence(): return "Antes, la de %s" % LEVELS[l - 1].name
-	if l > 0 and best(l - 1) > 3: return "Acaba entre los 3 primeros en %s" % LEVELS[l - 1].name
+	if l > licence(): return Loc.f("Antes, la de %s", LEVELS[l - 1].name)
+	if l > 0 and best(l - 1) > 3: return Loc.f("Acaba entre los 3 primeros en %s", LEVELS[l - 1].name)
 	if Career.garage().is_empty(): return "Primero compra un coche"
-	if Career.free_money() < LEVELS[l].licence: return "Te faltan %s" % Career.fmt(LEVELS[l].licence - Career.free_money())
+	if Career.free_money() < LEVELS[l].licence: return Loc.f("Te faltan %s", Career.fmt(LEVELS[l].licence - Career.free_money()))
 	return ""
 
 
 static func buy_licence(l: int) -> bool:
-	if cannot_licence(l) != "" or not Career.spend_extra(LEVELS[l].licence, "Licencia de rally: " + LEVELS[l].name): return false
+	if cannot_licence(l) != "" or not Career.spend_extra(LEVELS[l].licence, Loc.t("Licencia de rally: ") + LEVELS[l].name): return false
 	data().licence = l + 1
 	Career.check_achievements()
 	SaveGame.save_game()
@@ -142,7 +142,7 @@ static func car_why_not(c: Dictionary, level: int) -> String:
 	if no != "": return no
 	if not RallyKit.has_kit(c): return "Le falta la jaula: móntala en Garaje › Taller › Rally"
 	var ix := RallyKit.index(c.id, Career.tune_of(c, true))
-	if not group_ok(level, ix): return "Es de clase %s y aquí el máximo es %s" % [RallyKit.group_of(ix), LEVELS[level].group]
+	if not group_ok(level, ix): return Loc.f("Es de clase %s y aquí el máximo es %s", [RallyKit.group_of(ix), LEVELS[level].group])
 	if usable_tyres(c).is_empty(): return "No tiene ningún juego de ruedas"
 	return ""
 
@@ -161,9 +161,9 @@ static func enter(uid: int) -> String:
 	var why := car_why_not(c, int(s.level))
 	if why != "": return why
 	var fee := entry_fee(int(s.level))
-	if Career.free_money() < fee: return "La inscripción cuesta %s" % Career.fmt(fee)
+	if Career.free_money() < fee: return Loc.f("La inscripción cuesta %s", Career.fmt(fee))
 	var cal: Dictionary = calendar(s)[int(s.round)]
-	if not Career.spend_extra(fee, "Inscripción: " + String(cal.name)): return "No hay dinero"
+	if not Career.spend_extra(fee, Loc.t("Inscripción: ") + String(cal.name)): return "No hay dinero"
 	var ix := RallyKit.index(c.id, Career.tune_of(c, true))
 	if s.field.is_empty(): s.field = _field(ix, int(s.level), int(s.seed))
 	for f in s.field: f.up = _best_up(f.id, ix, int(s.level))      # los demás equipos también van mejorando
@@ -298,7 +298,7 @@ static func service(part: String) -> bool:
 	var e := event()
 	var j := service_job(part)
 	if j[2] <= 0.0 or Career.money() < j[1]: return false
-	if not Career.spend(j[1], "Asistencia: %s" % part_name(part)): return false
+	if not Career.spend(j[1], Loc.f("Asistencia: %s", part_name(part))): return false
 	var c := Career.car(int(e.uid))
 	if part == "wheels": c.dmg.wheels = c.dmg.wheels.map(func(w: Variant) -> float: return float(w) * (1.0 - j[2]))
 	else: c.dmg[part] = float(c.dmg[part]) * (1.0 - j[2])
@@ -347,11 +347,11 @@ static func stage_done(mine: float, rivals: Array, info := {}) -> Dictionary:
 			st.stage_wins = int(st.stage_wins) + 1
 			e.won = int(e.won) + 1
 			out.lines.append(["Tramo ganado", int(L.win)])
-		elif pos <= 3: out.lines.append(["%dº en el tramo" % pos, int(L.win * 0.4)])
+		elif pos <= 3: out.lines.append([Loc.f("%dº en el tramo", pos), int(L.win * 0.4)])
 		if bool(info.get("clean", false)): out.lines.append(["Tramo limpio", int(L.win * 0.3)])
 	else: out.xp = 10
 	for l in out.lines:
-		Career.earn(l[1], "Rally: " + String(l[0]))
+		Career.earn(l[1], Loc.t("Rally: ") + String(l[0]))
 		out.total += l[1]
 	for l in Sponsors.event_done(int(e.uid), {"pos": pos, "cars": RIVALS + 1, "finished": not dnf, "clean": bool(info.get("clean", false)), "rally": true}):
 		out.lines.append(l)
@@ -401,8 +401,8 @@ static func _close_event(out: Dictionary) -> void:
 	out.got = got
 	out.points = int(got.get("0", 0))
 	var p := int(L.prize[pos - 1])
-	Career.earn(p, "%s: %dº" % [e.name, pos])
-	out.lines.append(["%s · %dº en la general" % [e.name, pos], p])
+	Career.earn(p, Loc.f("%s: %dº", [e.name, pos]))
+	out.lines.append([Loc.f("%s · %dº en la general", [e.name, pos]), p])
 	out.total += p
 	var st: Dictionary = data().stats
 	st.rallies = int(st.rallies) + 1
@@ -430,8 +430,8 @@ static func _close_season(out: Dictionary) -> void:
 	data().best[str(int(s.level))] = mini(best(int(s.level)), pos)
 	if pos <= 3:
 		var p := int(L.title[pos - 1])
-		Career.earn(p, "%s: %dº del campeonato" % [L.name, pos])
-		out.lines.append([("¡Campeón de %s!" if pos == 1 else "%s: %dº del campeonato") % (L.name if pos == 1 else [L.name, pos]), p])
+		Career.earn(p, Loc.f("%s: %dº del campeonato", [L.name, pos]))
+		out.lines.append([Loc.f("¡Campeón de %s!" if pos == 1 else "%s: %dº del campeonato", (L.name if pos == 1 else [L.name, pos])), p])
 		out.total += p
 	if pos == 1:
 		data().stats.titles = int(data().stats.titles) + 1

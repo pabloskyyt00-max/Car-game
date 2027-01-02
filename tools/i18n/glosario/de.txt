@@ -1,0 +1,42 @@
+Rennen|Wettbewerbe|Offene Welt|Mehrspieler|Zeitfahren|Training|Fahrschule|Garage|Autohaus|Schrottplatz
+Kunden|Meine Werkstatt|Auktionen|Markt|Sponsoren|Fortschritt|Wiederholungen|Einstellungen|Mitwirkende|Beenden
+Zurück|Weiter|Nächstes|Annehmen|Abbrechen|Starten|Mein erstes Auto wählen|Ich habe schon einen Spielstand|Fahrsimulation|Pause
+Weiterfahren|Rennen wiederholen|Zurück zum Menü|Neu starten|Wähle deine Edition|Niedrig|Mittel|Empfohlen|Wird geladen|Spielstand
+Kontostand|Level|Sprache|Edition %s|Speichern|Löschen|Kaufen|Verkaufen|Probefahrt|Vergleichen
+Grafik|Fahren|Steuerung|Ton|Vollbild|Vertikale Synchronisation|FPS-Limit|Kein Limit|Dynamische Auflösung|Sichtweite
+Schattendetails|Niedrig|Mittel|Hoch|Maximum|Vegetation|Zuschauer|Kantenglättung|Automatisch|Manuell
+Getriebe|Traktionskontrolle|Aus|Voll|Stabilitätskontrolle|Lenkhilfe|Drifthilfe|Ideallinie|Sichtbare Schäden|Reifenverschleiß
+Geist beim Zeitfahren|Kamera|Sichtfeld|Einheiten|Vibration|Zu Fuß|Touchscreen|Virtuelles Lenkrad|Gerät neigen|Tasten
+Deckkraft|Gesamtlautstärke|Motoren|Menüs|Autoradio|Musik|Effekte|Gas|Bremse|Handbremse
+RUNDE|AUSFAHRRUNDE|Beste|Rekord|FALSCHE RICHTUNG|LOS!|START!|Start|Ziel|Runden
+Gegner|Gegnerstärke|Erster|Letzter|Mitte der Startaufstellung|Startplatz|Wetter|Uhrzeit|Klar|Bewölkt
+Regen|Nebel|Schneefall|Trocken|Nass|Auf die Strecke|Strecke wechseln|Strecke|Nicht gewertet|Sieg!
+Ausgeschieden|UNGÜLTIG|Schnellste Runde|Zielflagge|Amateur|Fortgeschritten|Profi|Elite|Preise|Preis
+Geld|Distanz|Zeit|Bereit|MOTOR|REIFEN|Schäden|Dein Rekord|Reifen|Motor
+Auto|Autos|Motorräder|Kleinwagen|Kompaktsportler|Klassiker|Klassiker|Geländewagen|Supersportwagen|Hypercar
+Cabrio|Kombi|Limousine|Sportlimousine|Transporter|Van|Monoposto|Prototyp|Sportcoupé|Elektro
+Rennsport|Sportwagen|Leistung|Gewicht|Preis|Marke|Klasse|Typ|Antrieb|Front
+Heck|Allrad|Alle|Alle|Filter|Filter löschen|Reparieren|Tuning|Abstimmung|Anpassen
+Serie|Datenblatt|Benutzen|Zustand|Neu|Einbauen|Entfernen|In Benutzung|Lackierung|Dein Kontostand
+Bremsen|Fahrwerk|Lenkung|Räder|Karosserie|Auspuff und Ansaugung|Nockenwellen|Straßenturbo|Großer Turbo|Verstärkte Kupplung
+Kurzer Schaltweg|Sequenziell|Erleichtert|Sportbeläge|Große Scheiben|Kurze Federn|Einstellbar|Differenzial|Sperrdifferenzial|Verstärkte Pleuel
+Schmiedekolben|Steuergerät|Ladedruck|Drehzahlgrenze|Federn vorne|Federn hinten|Stabilisator vorne|Stabilisator hinten|Stoßdämpfer|Bremsbalance
+Achsübersetzung|Abtrieb vorne|Abtrieb hinten|Maximales Drehmoment|Bremsweg 100-0|Kurvenhaftung|Stufe 1|Stufe 2|Stufe 3|Sport
+Sparsam|Perfekt|Werkstatt|Motor getauscht|Innenraum|Motorhaube|Nitro voll|Leistungsprüfstand|Folien|Kennzeichen
+Drift|Meisterschaften|Langstrecke|Ausscheidung|Verkehr|Kein Verkehr|Polizei|Keine Polizei|Wenig|Wenig
+Viel|Etwas|Karte|Reisen|Jetzt nicht|Aufträge|Wochenaufgaben|Deine Figur|Duell|Höchstgeschwindigkeit
+Jahreszeit|Frühling|Sommer|Herbst|Winter|Strafe|Verfolgung|Du wurdest verhaftet|Du bist entkommen!|Raum erstellen
+Code|Spieler|Gastgeber|Raum verlassen|Öffentlicher Raum|Schnelles Spiel|Wertungsprüfung|Kopieren|Kein Konto|In der Cloud speichern
+Du|Ja|Gehen|Rennen|Springen|Taschenlampe|Hupe|Fotomodus|Foto|Treffen gerade jetzt
+BREMSE|HANDBR.|KAM|STRECKE|LICHT|AUSSTEIGEN|HUPE|BENUTZEN|RENNEN|SPRUNG
+EINSTEIGEN|AUTO|LAMPE|REIFEN|SCHOTTER|ASPHALT|DURCHGEFALLEN|VERSTECK DICH|RECHTS RANFAHREN|Hochschalten
+Herunterschalten|Kamera wechseln|Nach hinten sehen|Licht|Gas geben|Bremsen und rückwärts|Nach links lenken|Nach rechts lenken|Bronze|Silber
+Gold|Erfolge|Herausforderungen|Rekorde|Erreicht|Offen|Meister|Startgeld|Beitreten|Frei
+Erledigt|Keine|QR-Code|Raum|Spiel gespeichert|Dein Name
+Rennen|Rennen|Auto|Autos|fertiges Auto|fertige Autos|Runde|Runden|Sieg|Siege
+Tag|Tage|Stunde|Stunden|Sache|Sachen|Start|Starts|Sprung|Sprünge
+Lieferung|Lieferungen|Rettung|Rettungen|Team|Teams|Abkürzung|Abkürzungen|Haarnadelkurve|Haarnadelkurven
+gewechseltes Rad|gewechselte Räder|Gegner|Gegner|Rallye|Rallyes|gefahrene Prüfung|gefahrene Prüfungen|Stimme|Stimmen
+links|rechts|links|rechts|Ebene|Ebenen|gratis|Viertelfinale|Halbfinale|flach
+Motorräder|Benzin|Abschleppwagen|Stopp|Stopps|nass|trocken|keine|neu|Fahrer
+Fahrer|gerade|Sieger|dir

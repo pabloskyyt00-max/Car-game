@@ -67,16 +67,16 @@ func _on_net(_from: int, kind: int, d: Dictionary) -> void:
 			if c == null or finish_order.has(c): return
 			finish_order.append(c)
 			if c == player:
-				message.emit("META · posición %d%s" % [finish_order.size(), "" if finish_order.size() == cars.size() else " · esperando a los demás"], "go")
+				message.emit(Loc.f("META · posición %d%s", [finish_order.size(), "" if finish_order.size() == cars.size() else " · esperando a los demás"]), "go")
 				super._give_ai(c, 0.4, 0.2, 1.0, 1)
-			elif finish_order.size() == 1: message.emit("%s gana la carrera" % c.driver_name, "info")
+			elif finish_order.size() == 1: message.emit(Loc.f("%s gana la carrera", c.driver_name), "info")
 		Net.RESULTS: _end(d.list)
 		Net.LAP:
 			var id := int(d.id)
 			var led := board()
 			tops[id] = d
 			var top: Array = board()[0] if board().size() else []
-			if id != Net.me and mates.has(id) and top.size() and top[3] == d.last and (led.is_empty() or led[0][3] > d.last): message.emit("%s marca la mejor vuelta: %s" % [mates[id].driver_name, LapTimer.fmt(d.last)], "record")
+			if id != Net.me and mates.has(id) and top.size() and top[3] == d.last and (led.is_empty() or led[0][3] > d.last): message.emit(Loc.f("%s marca la mejor vuelta: %s", [mates[id].driver_name, LapTimer.fmt(d.last)]), "record")
 
 
 ## Quien se va deja la pista libre

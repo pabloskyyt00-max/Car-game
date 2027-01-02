@@ -44,7 +44,7 @@ var data := {
 	"steer_device": "auto", "steer_sens": 1.0, "deadzone": 0.08, "trig_dead": 0.04, "steer_curve": 1.55, "rumble": 1.0, "pad_look": true, "pad_icons": 0, "bind_keys": {}, "bind_pad": {}, "cloud_asked": false,
 	"drag_pedal": 0, "touch_mode": "wheel", "touch_sens": 1.0, "tilt_sens": 1.0, "touch_opacity": 0.55, "touch_force": false,
 	"rules": 0, "open_ok": false, "own_id": "", "blocked": {},
-	"touch_layout": {}, "track": "valdoria", "difficulty": 1, "rivals": 7, "rival_kind": 0, "laps": 3, "race_rule": 0, "weather": 0, "hour": 17.2, "free_start": -1, "free_season": 0, "free_traffic": 2, "free_police": 2, "free_clock": 2, "net_name": "",
+	"touch_layout": {}, "track": "valdoria", "difficulty": 1, "rivals": 7, "rival_kind": 0, "laps": 3, "race_rule": 0, "weather": 0, "hour": 17.2, "free_start": -1, "free_season": 0, "free_traffic": 2, "free_police": 2, "free_clock": 2, "net_name": "", "lang": "",
 }
 
 
@@ -56,6 +56,9 @@ func _exit_tree() -> void:
 func _ready() -> void:
 	if is_web(): data.rivals = 5
 	load_settings()
+	var l := Loc.known(first_lang())
+	if OS.has_feature("web") and FileAccess.file_exists("/packs/idiomas_%s.pck" % l): ProjectSettings.load_resource_pack("/packs/idiomas_%s.pck" % l, false)
+	Loc.set_lang(l)
 	if is_web(): data.fullscreen = false      # el navegador solo la admite tras una pulsación
 	var old := int(data.quality)
 	if old >= 0 and int(data.cfg_ver) < CFG_VER:      # antes había cuatro o cinco calidades
@@ -65,10 +68,22 @@ func _ready() -> void:
 		set_quality(data.quality)
 	data.cfg_ver = CFG_VER
 	if old < 0: set_quality(best_for_device())
-	if String(data.net_name) == "": data.net_name = "Piloto %d" % randi_range(10, 99)
+	if String(data.net_name) == "": data.net_name = Loc.f("Piloto %d", randi_range(10, 99))
 	lite = int(data.quality) == Q.LOW
 	apply_window()
 	apply_audio()
+
+
+## El elegido o, si no, el del aparato. En desarrollo, español; «idioma=xx» manda sobre todo
+func first_lang() -> String:
+	for a in OS.get_cmdline_user_args(): if a.begins_with("idioma="): return a.trim_prefix("idioma=")
+	return "es" if String(data.lang) == "" and OS.has_feature("editor") else String(data.lang)
+
+
+func set_lang(c: String) -> void:
+	Loc.set_lang(c)
+	setv("lang", c)
+	if OS.has_feature("web"): JavaScriptBridge.eval("try{localStorage.setItem('vertice_idioma','%s')}catch(e){}" % Loc.code)      # para la página que lo carga
 
 
 func is_mobile() -> bool:

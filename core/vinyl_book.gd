@@ -23,8 +23,8 @@ static func clean_name(t: String) -> String:
 
 static func free_name() -> String:
 	var n := 1
-	while all().any(func(q: Dictionary) -> bool: return q.n == "Diseño %d" % n): n += 1
-	return "Diseño %d" % n
+	while all().any(func(q: Dictionary) -> bool: return q.n == Loc.f("Diseño %d", n)): n += 1
+	return Loc.f("Diseño %d", n)
 
 
 ## Guarda un diseño. Con el mismo nombre, sustituye al que había.

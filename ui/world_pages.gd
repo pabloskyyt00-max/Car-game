@@ -91,13 +91,13 @@ func page_table() -> void:
 		c.add_child(Kit.button("Reintentar", func() -> void:
 			_got.erase(_key())
 			m._rebuild(), 25))
-	elif q.body.get("lista", []).is_empty(): c.add_child(Kit.flow(Kit.label("Nadie ha marcado un tiempo aquí todavía." + (" El primero puede ser el tuyo." if WorldTimes.on() else ""), 25, Kit.DIM)))
+	elif q.body.get("lista", []).is_empty(): c.add_child(Kit.flow(Kit.label(Loc.t("Nadie ha marcado un tiempo aquí todavía.") + Loc.t(" El primero puede ser el tuyo." if WorldTimes.on() else ""), 25, Kit.DIM)))
 	else:
 		var why := _cannot()
 		for r in q.body.lista: _row(c, r, why)
 		var yo: Variant = q.body.get("yo")
 		if yo is Dictionary and int(yo.get("puesto", 0)) > q.body.lista.size(): _row(c, yo, why)
-		c.add_child(Kit.label("%s con tiempo en esta tabla" % Career.n_of(int(q.body.get("total", 0)), "piloto", "pilotos"), 20, Kit.DIM))
+		c.add_child(Kit.label(Loc.f("%s con tiempo en esta tabla", Career.n_of(int(q.body.get("total", 0)), "piloto", "pilotos")), 20, Kit.DIM))
 	c.add_child(Kit.flow(Kit.label("Cuentan los tramos sueltos sin sanción y con tu coche. La clase es la de rally, con lo que lleve montado. Con nitro no cuenta." if WorldTimes.is_stage(track) else "Cuentan las vueltas válidas en contrarreloj con tu coche. La clase es la que tiene con sus mejoras. Con nitro no cuenta.", 20, Kit.DIM)))
 	var f := HBoxContainer.new()
 	v.add_child(f)
@@ -128,9 +128,9 @@ func _row(c: Container, r: Dictionary, why: String) -> void:
 	a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(a)
 	var nm := Safety.HIDDEN if Safety.blocked("c:" + str(r.get("quien", ""))) else Net.clean_name(str(r.get("apodo", "")))
-	a.add_child(CircuitPages._fit(Kit.label(nm + ("  ·  tú" if r.get("tuyo", false) else ""), 25, Kit.TXT, "Bold")))
+	a.add_child(CircuitPages._fit(Kit.label(nm + Loc.t("  ·  tú" if r.get("tuyo", false) else ""), 25, Kit.TXT, "Bold")))
 	var id := str(r.get("coche", ""))
-	a.add_child(CircuitPages._fit(Kit.label("%s · clase %s · %s" % [VehicleSpec.peek(id).display_name() if VehicleSpec.exists(id) else "Otro coche", str(r.get("clase", "")).left(2), SavePages.ago(int(r.get("fecha", 0)))], 19, Kit.DIM)))
+	a.add_child(CircuitPages._fit(Kit.label(Loc.f("%s · clase %s · %s", [VehicleSpec.peek(id).display_name() if VehicleSpec.exists(id) else "Otro coche", str(r.get("clase", "")).left(2), SavePages.ago(int(r.get("fecha", 0)))]), 19, Kit.DIM)))
 	var t := Kit.label(LapTimer.fmt(int(r.get("ms", 0)) / 1000.0), 28, Kit.BEST, "Bold")
 	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(t)
@@ -198,12 +198,12 @@ func _join() -> void:
 	_wait = ""
 	_got.clear()
 	_mine.clear()
-	if _why == "": m.toast("Ya participas como «%s»" % WorldTimes.data().alias if first else "Apodo cambiado")
+	if _why == "": m.toast(Loc.f("Ya participas como «%s»", WorldTimes.data().alias) if first else "Apodo cambiado")
 	_dirty = true
 
 
 func _places(c: Container) -> void:
-	if WorldTimes.data().pend.size(): c.add_child(Kit.flow(Kit.label("%s por enviar" % Career.n_of(WorldTimes.data().pend.size(), "vuelta", "vueltas"), 22, Kit.ACC)))
+	if WorldTimes.data().pend.size(): c.add_child(Kit.flow(Kit.label(Loc.f("%s por enviar", Career.n_of(WorldTimes.data().pend.size(), "vuelta", "vueltas")), 22, Kit.ACC)))
 	if _mine.is_empty():
 		_load_mine()
 		c.add_child(Kit.label("Cargando tus puestos…", 25, Kit.DIM))
@@ -234,7 +234,7 @@ func _places(c: Container) -> void:
 		a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b[1].add_child(a)
 		a.add_child(CircuitPages._fit(Kit.label(WorldTimes.track_name(id), 25, Kit.TXT, "Bold")))
-		a.add_child(CircuitPages._fit(Kit.label("Clase %s%s · de %s" % [k, " · mojado" if w else "", Career.n_of(int(q.get("total", 0)), "piloto", "pilotos")], 19, Kit.DIM)))
+		a.add_child(CircuitPages._fit(Kit.label(Loc.f("Clase %s%s · de %s", [k, " · mojado" if w else "", Career.n_of(int(q.get("total", 0)), "piloto", "pilotos")]), 19, Kit.DIM)))
 		b[1].add_child(Kit.label(LapTimer.fmt(int(q.get("ms", 0)) / 1000.0), 27, Kit.BEST, "Bold"))
 		CircuitPages._mute(b[1])
 

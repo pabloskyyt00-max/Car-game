@@ -135,10 +135,10 @@ func _run(dt: float, p: Car) -> void:
 	_grass = _grass + dt if p.on_track_wheels == 0 or absf(p.track_lat) > _hw + 1.8 else 0.0      # la escapatoria asfaltada también es fuera
 	if _grass > 0.35:
 		var n := score.spoil()
-		if n > 0.0: _say("Fuera: solo +%s" % points(n), Kit.BAD)
+		if n > 0.0: _say(Loc.f("Fuera: solo +%s", points(n)), Kit.BAD)
 	match score.step(dt, fresh, vel.length(), beta, p.on_track_wheels >= 2):
 		"cambio": _say("Cambio de lado", Kit.ACC)
-		"cierra": _say("+%s" % points(score.best), Kit.OK)
+		"cierra": _say(Loc.f("+%s", points(score.best)), Kit.OK)
 		"trompo": _say("Trompo: cadena perdida", Kit.BAD)
 	for z in zones:
 		if z.hit or gone < z.a or gone > z.b or absf(score.angle) < DriftScore.MIN or absf(score.angle) > DriftScore.SPIN: continue
@@ -148,7 +148,7 @@ func _run(dt: float, p: Car) -> void:
 		_say("Zona pisada", Kit.OK)
 	value = score.now()
 	text = points(value)
-	hint = "%d m" % maxi(0, int(float(def.d) - gone))
+	hint = Loc.f("%d m", maxi(0, int(float(def.d) - gone)))
 	if gone >= float(def.d):
 		score.bank()
 		value = score.total

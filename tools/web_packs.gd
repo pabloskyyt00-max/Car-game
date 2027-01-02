@@ -44,6 +44,11 @@ func _init() -> void:
 	var cops := []
 	for f in DirAccess.get_files_at("res://assets/police"): if not f.ends_with(".import"): cops.append("res://assets/police/" + f)
 	idx["policia"] = _pack(out, "policia", cops)
+	for f in DirAccess.get_files_at("res://data/i18n"):      # cada idioma con su letra de apoyo; el inglés va en el paquete base
+		var c := f.get_basename()
+		if c in ["claves", "en"] or not f.ends_with(".bin"): continue
+		var font := "res://assets/fonts/idiomas/%s.ttf" % c
+		idx["idiomas/" + c] = _pack(out, "idiomas/" + c, ["res://data/i18n/" + f] + ([font] if FileAccess.file_exists(font) else []))
 	FileAccess.open("res://data/packs.json", FileAccess.WRITE).store_string(JSON.stringify(idx))
 	var sum := 0
 	for k in idx: sum += int(idx[k][0])

@@ -55,12 +55,12 @@ func home_name() -> String:
 
 
 func home_line() -> Label:
-	var here := "Guardada %s" % ago(int(SaveGame.data.updated)) if int(SaveGame.data.updated) > 0 else "Partida nueva"
-	if not Cloud.on(): return Kit.label(here + ("  ·  solo en este dispositivo" if int(SaveGame.data.updated) > 0 else ""), 19, Kit.DIM)
+	var here := Loc.f("Guardada %s", ago(int(SaveGame.data.updated))) if int(SaveGame.data.updated) > 0 else "Partida nueva"
+	if not Cloud.on(): return Kit.label(here + Loc.t("  ·  solo en este dispositivo" if int(SaveGame.data.updated) > 0 else ""), 19, Kit.DIM)
 	match Cloud.state:
-		Cloud.OFFLINE: return Kit.label(here + "  ·  nube sin conexión", 19, Kit.ACC)
+		Cloud.OFFLINE: return Kit.label(here + Loc.t("  ·  nube sin conexión"), 19, Kit.ACC)
 		Cloud.CONFLICT: return Kit.label("Hay dos partidas: elige con cuál sigues", 19, Kit.ACC)
-	return Kit.label("Partida en la nube" + ("  ·  copia de %s" % ago(Cloud.when) if Cloud.when > 0 else ""), 19, Kit.OK)
+	return Kit.label(Loc.t("Partida en la nube") + (Loc.f("  ·  copia de %s", ago(Cloud.when)) if Cloud.when > 0 else ""), 19, Kit.OK)
 
 
 ## Todo lo de la partida en un solo sitio: cómo está, la nube, pasarla con un código, volver a la anterior y empezar otra
@@ -75,14 +75,14 @@ func page_saves() -> void:
 		c.add_child(Kit.button("Guardar ahora", func() -> void:
 			SaveGame.save_game()
 			if Cloud.on(): Cloud.sync()
-			m.toast("Partida guardada" + (" y subiendo a la nube" if Cloud.on() else " en este dispositivo"))
+			m.toast(Loc.t("Partida guardada") + Loc.t(" y subiendo a la nube" if Cloud.on() else " en este dispositivo"))
 			m._rebuild(), 27, Cloud.on()))
 	if Cloud.exists():
 		m._gap(c, 8)
 		if Cloud.state == Cloud.BUSY: c.add_child(Kit.flow(Kit.label(Cloud.note, 26, Kit.TXT, "Bold")))
 		elif Cloud.on() or Cloud.state == Cloud.CONFLICT:
 			c.add_child(Kit.label("En la nube", 28, Kit.TXT, "Black"))
-			c.add_child(Kit.flow(Kit.label("Esta partida te sigue a cualquier PC, móvil o navegador en el que entres con %s." % ("Google o con tu clave" if Cloud.linked else "tu clave"), 22, Kit.DIM)))
+			c.add_child(Kit.flow(Kit.label(Loc.f("Esta partida te sigue a cualquier PC, móvil o navegador en el que entres con %s.", ("Google o con tu clave" if Cloud.linked else "tu clave")), 22, Kit.DIM)))
 			if Cloud.google != "" and Cloud.on() and not Cloud.linked: c.add_child(Kit.button("Unir a mi cuenta de Google", _google, 26))
 			c.add_child(Kit.button("Ver mi clave, el enlace y el QR", m.go.bind(page_cloud), 26))
 		else:
@@ -173,8 +173,7 @@ func page_qr() -> void:
 
 func _copy_link() -> void:
 	var l := link(Cloud.key)
-	if Settings.is_web(): JavaScriptBridge.eval("navigator.clipboard.writeText(%s).catch(()=>prompt('Copia el enlace',%s))" % [JSON.stringify(l), JSON.stringify(l)])
-	else: DisplayServer.clipboard_set(l)
+	Kit.copy(l)
 	m.toast("Enlace copiado: ábrelo solo en tus dispositivos")
 
 
@@ -229,7 +228,7 @@ func page_give() -> void:
 				v.add_child(k)
 				v.add_child(Kit.flow(Kit.label("Vale diez minutos y una sola vez. No cierres esta pantalla.", 21, Kit.DIM)))
 		Transfer.ASKED:
-			v.add_child(Kit.flow(Kit.label("«%s» quiere copiar tu partida." % t.other, 30, Kit.TXT, "Bold")))
+			v.add_child(Kit.flow(Kit.label(Loc.f("«%s» quiere copiar tu partida.", t.other), 30, Kit.TXT, "Bold")))
 			v.add_child(Kit.flow(Kit.label("Acepta solo si es tu otro dispositivo.", 23, Kit.DIM)))
 			v.add_child(Kit.button("Sí, enviar mi partida", t.allow.bind(true), 28, true))
 			v.add_child(Kit.button("No enviar", t.allow.bind(false), 28))
@@ -294,21 +293,20 @@ func cloud_changed() -> void:
 
 func cloud_pulled(from: String) -> void:
 	m.after_save_change()
-	m.toast("Partida al día desde la nube · " + from)
+	m.toast(Loc.t("Partida al día desde la nube · ") + from)
 
 
 func _copy() -> void:
-	if Settings.is_web(): JavaScriptBridge.eval("navigator.clipboard.writeText(%s).catch(()=>prompt('Copia la clave',%s))" % [JSON.stringify(Cloud.key), JSON.stringify(Cloud.key)])
-	else: DisplayServer.clipboard_set(Cloud.key)
+	Kit.copy(Cloud.key, "Copia la clave")
 	m.toast("Clave copiada")
 
 
 static func ago(t: int) -> String:
 	var s := maxi(0, int(Time.get_unix_time_from_system()) - t)
 	if s < 90: return "ahora mismo"
-	if s < 5400: return "hace %d minutos" % roundi(s / 60.0)
-	if s < 129600: return "hace " + Career.n_of(roundi(s / 3600.0), "hora", "horas")
-	return "hace %d días" % roundi(s / 86400.0)
+	if s < 5400: return Loc.f("hace %d minutos", roundi(s / 60.0))
+	if s < 129600: return Loc.t("hace ") + Career.n_of(roundi(s / 3600.0), "hora", "horas")
+	return Loc.f("hace %d días", roundi(s / 86400.0))
 
 
 func page_cloud() -> void:
@@ -344,7 +342,7 @@ func _cloud_off(c: Container) -> void:
 	var e: Control = m.net._field(_key, "Clave", 24, func(x: String) -> void: _key = x, 420)
 	if e is LineEdit: e.text_submitted.connect(func(_x: String) -> void: _enter())
 	h.add_child(e)
-	h.add_child(Kit.button("Entrar", _enter, 28))
+	h.add_child(Kit.button("Abrir con la clave", _enter, 28))
 	c.add_child(h)
 	m._gap(c, 8)
 	c.add_child(_privacy())
@@ -369,7 +367,7 @@ func _cloud_on(c: Container) -> void:
 		c.add_child(Kit.flow(Kit.label(Cloud.note, 25, Kit.BAD, "Bold")))
 		c.add_child(Kit.flow(Kit.label("Puedes seguir jugando: se guarda aquí y se subirá cuando se pueda.", 22, Kit.DIM)))
 	else: c.add_child(Kit.label("Partida al día", 28, Kit.OK, "Bold"))
-	if Cloud.when > 0: m._fact(c, "Última copia", "%s · %s" % [Cloud.device, ago(Cloud.when)])
+	if Cloud.when > 0: m._fact(c, "Última copia", Loc.f("%s · %s", [Cloud.device, ago(Cloud.when)]))
 	c.add_child(Kit.button("Sincronizar ahora", Cloud.sync, 26, true))
 	m._gap(c, 8)
 	c.add_child(Kit.label("Tu clave", 25, Kit.TXT, "Black"))
@@ -385,7 +383,7 @@ func _cloud_on(c: Container) -> void:
 	h2.add_child(Kit.button("Copiar el enlace", _copy_link, 24))
 	h2.add_child(Kit.button("Código QR", m.go.bind(page_qr), 24))
 	c.add_child(h2)
-	c.add_child(Kit.flow(Kit.label("Apúntala y no la enseñes: quien la tenga puede entrar en tu partida" + (". Si la pierdes, entra con Google y vuelves a verla aquí." if Cloud.linked else ", y si la pierdes nadie puede recuperarla."), 20, Kit.DIM)))
+	c.add_child(Kit.flow(Kit.label(Loc.t("Apúntala y no la enseñes: quien la tenga puede entrar en tu partida") + Loc.t(". Si la pierdes, entra con Google y vuelves a verla aquí." if Cloud.linked else ", y si la pierdes nadie puede recuperarla."), 20, Kit.DIM)))
 	m._gap(c, 8)
 	if Cloud.linked:
 		c.add_child(Kit.label("Google", 25, Kit.TXT, "Black"))
@@ -408,7 +406,7 @@ func _privacy() -> Button:
 
 func _cloud_choose(c: Container) -> void:
 	c.add_child(Kit.flow(Kit.label("Has jugado en dos sitios sin que se pusieran de acuerdo. Elige con cuál sigues; la otra queda apartada en este dispositivo.", 25)))
-	c.add_child(Kit.flow(Kit.label("En la nube, desde «%s»" % Cloud.their.get("equipo", ""), 22, Kit.DIM)))
+	c.add_child(Kit.flow(Kit.label(Loc.f("En la nube, desde «%s»", Cloud.their.get("equipo", "")), 22, Kit.DIM)))
 	c.add_child(Kit.flow(Kit.label(SaveGame.summary(Cloud.theirs), 26, Kit.TXT, "Bold")))
 	c.add_child(Kit.button("Seguir con la de la nube", Cloud.choose.bind(true), 27))
 	m._gap(c, 6)
@@ -487,7 +485,7 @@ func page_google_off() -> void:
 
 func page_cloud_leave() -> void:
 	var v: VBoxContainer = m._panel(720, "Salir de la cuenta")
-	v.add_child(Kit.flow(Kit.label("La partida se queda en este dispositivo y en la nube, pero dejarán de ir juntas. Para volver a entrar necesitas %s." % ("Google o la clave" if Cloud.linked else "la clave"), 25)))
+	v.add_child(Kit.flow(Kit.label(Loc.f("La partida se queda en este dispositivo y en la nube, pero dejarán de ir juntas. Para volver a entrar necesitas %s.", ("Google o la clave" if Cloud.linked else "la clave")), 25)))
 	m._gap(v)
 	v.add_child(Kit.button("Volver", m.back, 28, true))
 	v.add_child(Kit.button("Salir de la cuenta", func() -> void:
@@ -500,7 +498,7 @@ func page_cloud_erase() -> void:
 	v.add_child(Kit.flow(Kit.label("Se borran para siempre la cuenta y la partida de la nube, y los demás dispositivos dejan de sincronizarse. Cada uno conserva la partida que tenga.", 25)))
 	m._gap(v)
 	v.add_child(Kit.button("Volver sin borrar nada", m.back, 28, true))
-	if int(Market.data().ads) > 0: v.add_child(Kit.flow(Kit.label("Tienes %s en el mercado, que también se borraría. Recógelo antes si lo quieres." % Career.n_of(int(Market.data().ads), "coche", "coches"), 24, Kit.BAD, "Bold")))
+	if int(Market.data().ads) > 0: v.add_child(Kit.flow(Kit.label(Loc.f("Tienes %s en el mercado, que también se borraría. Recógelo antes si lo quieres.", Career.n_of(int(Market.data().ads), "coche", "coches")), 24, Kit.BAD, "Bold")))
 	v.add_child(Kit.button("Borrar la cuenta", func() -> void:
 		Cloud.erase()
 		m.back(), 28))

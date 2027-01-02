@@ -1,0 +1,42 @@
+Race|Competities|Open wereld|Multiplayer|Tijdrit|Training|Rijschool|Garage|Dealer|Autosloperij
+Klanten|Mijn werkplaats|Veilingen|Markt|Sponsoring|Voortgang|Herhalingen|Instellingen|Aftiteling|Afsluiten
+Terug|Doorgaan|Volgende|Accepteren|Annuleren|Starten|Mijn eerste auto kiezen|Ik heb al een opgeslagen spel|Rijsimulatie|Pauze
+Verder rijden|Race opnieuw|Terug naar menu|Opnieuw beginnen|Kies je editie|Laag|Gemiddeld|Aanbevolen|Laden|Opgeslagen spel
+Saldo|Niveau|Taal|Editie %s|Opslaan|Verwijderen|Kopen|Verkopen|Proefrit|Vergelijken
+Beeld|Rijden|Besturing|Geluid|Volledig scherm|Verticale synchronisatie|FPS-limiet|Geen limiet|Dynamische resolutie|Tekenafstand
+Schaduwdetail|Laag|Gemiddeld|Hoog|Maximaal|Begroeiing|Publiek|Randen verzachten|Automatisch|Handmatig
+Versnellingsbak|Tractiecontrole|Uit|Volledig|Stabiliteitscontrole|Stuurhulp|Drifthulp|Ideale lijn|Zichtbare schade|Bandenslijtage
+Geest in tijdrit|Camera|Gezichtsveld|Eenheden|Trillen|Te voet|Touchscreen|Virtueel stuur|Apparaat kantelen|Knoppen
+Dekking|Hoofdvolume|Motoren|Menu's|Autoradio|Muziek|Effecten|Gas|Rem|Handrem
+RONDE|UITRIJRONDE|Beste|Record|VERKEERDE KANT OP|GO!|START!|Start|Finish|Rondes
+Rivalen|Niveau van rivalen|Eerste|Laatste|Midden van de startopstelling|Startpositie|Weer|Tijdstip|Helder|Bewolkt
+Regen|Mist|Sneeuw|Droog|Nat|De baan op|Ander circuit|Circuit|Niet geklasseerd|Gewonnen!
+Uitgevallen|ONGELDIG|Snelste ronde|Finishvlag|Amateur|Gevorderd|Professional|Elite|Prijzen|Prijs
+Geld|Afstand|Tijd|Klaar|MOTOR|BANDEN|Schade|Jouw record|Banden|Motor
+Auto|Auto's|Motoren|Stadsauto|Sportieve hatchback|Klassieker|Klassiekers|Terreinwagen|Supercar|Hypercar
+Cabriolet|Stationwagen|Sedan|Sportsedan|Bestelbus|MPV|Eenzitter|Prototype|Sportcoupé|Elektrisch
+Racerij|Sportwagens|Vermogen|Gewicht|Prijs|Merk|Klasse|Type|Aandrijving|Voor
+Achter|Vierwiel|Alle|Alle|Filters|Filters wissen|Repareren|Upgrades|Afstelling|Aanpassen
+Standaard|Specificaties|Gebruiken|Staat|Nieuw|Monteren|Verwijderen|In gebruik|Lak|Jouw saldo
+Remmen|Ophanging|Stuur|Wielen|Carrosserie|Uitlaat en inlaat|Nokkenassen|Straatturbo|Grote turbo|Versterkte koppeling
+Korte pook|Sequentieel|Verlicht|Sportremblokken|Grote schijven|Korte veren|Verstelbaar|Differentieel|Sperdifferentieel|Versterkte drijfstangen
+Gesmede zuigers|Motorcomputer|Turbodruk|Toerenlimiet|Veren voor|Veren achter|Stabilisatorstang voor|Stabilisatorstang achter|Schokdempers|Remverdeling
+Eindoverbrenging|Downforce voor|Downforce achter|Maximaal koppel|Remmen 100-0|Grip in bochten|Fase 1|Fase 2|Fase 3|Sport
+Zuinig|Perfect|Werkplaats|Motor vervangen|Interieur|Motorkap|Nitro vol|Vermogensbank|Stickers|Kenteken
+Drift|Kampioenschappen|Uithouding|Afvalrace|Verkeer|Geen verkeer|Politie|Geen politie|Weinig|Weinig
+Veel|Wat|Kaart|Reizen|Nu niet|Klussen|Uitdagingen van de week|Jouw personage|Duel|Topsnelheid
+Seizoen|Lente|Zomer|Herfst|Winter|Boete|Achtervolging|Je bent aangehouden|Je bent ontsnapt!|Kamer maken
+Code|Spelers|Host|Kamer verlaten|Openbare kamer|Snel spel|Proef|Kopiëren|Geen account|Opslaan in de cloud
+Jij|Ja|Lopen|Racen|Springen|Zaklamp|Claxon|Fotomodus|Foto|Meetings van nu
+REM|HANDREM|CAM|BAAN|LICHT|UITSTAPPEN|CLAXON|GEBRUIK|RENNEN|SPRONG
+INSTAPPEN|AUTO|LAMP|BAND|GRIND|ASFALT|GEZAKT|VERSTOP JE|STOP RECHTS|Opschakelen
+Terugschakelen|Camera wisselen|Achterom kijken|Lichten|Gas geven|Remmen en achteruit|Naar links sturen|Naar rechts sturen|Brons|Zilver
+Goud|Prestaties|Uitdagingen|Records|Behaald|Open|Kampioen|Inschrijfgeld|Meedoen|Vrij
+Gedaan|Geen|QR-code|Kamer|Spel opgeslagen|Jouw naam
+race|races|auto|auto's|auto klaar|auto's klaar|ronde|rondes|overwinning|overwinningen
+dag|dagen|uur|uur|ding|dingen|start|starts|sprong|sprongen
+bezorging|bezorgingen|redding|reddingen|team|teams|sluipweg|sluipwegen|haarspeldbocht|haarspeldbochten
+wiel gewisseld|wielen gewisseld|rivaal|rivalen|rally|rally's|proef gereden|proeven gereden|stem|stemmen
+links|rechts|links|rechts|laag|lagen|gratis|kwartfinales|halve finales|vlak
+motoren|benzine|sleepwagen|stop|stops|nat|droog|geen|nieuw|coureur
+coureurs|recht|winnaar|jou

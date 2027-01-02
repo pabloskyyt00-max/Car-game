@@ -13,7 +13,7 @@ func _in_world() -> bool: return m.game is Roam
 
 
 ## «Retos de la semana · 2 de 6», para los botones que llevan aquí
-static func label() -> String: return "Retos de la semana  ·  %d de %d" % [Weekly.count(), Weekly.COUNT]
+static func label() -> String: return Loc.f("Retos de la semana  ·  %d de %d", [Weekly.count(), Weekly.COUNT])
 
 
 func _panel(title: String, sub: String) -> VBoxContainer:
@@ -23,14 +23,14 @@ func _panel(title: String, sub: String) -> VBoxContainer:
 
 func page_week() -> void:
 	var s := Season.of_week(Season.week())
-	var v := _panel("Retos de la semana", "%s  ·  %s  ·  %d de %d" % [Season.NAMES[s], Season.left_text().to_lower(), Weekly.count(), Weekly.COUNT])
+	var v := _panel("Retos de la semana", Loc.f("%s  ·  %s  ·  %d de %d", [Season.NAMES[s], Loc.low(Season.left_text()), Weekly.count(), Weekly.COUNT]))
 	if m.show3d: m.show3d.show_car(Weekly.prize(), Weekly.prize_look())
 	var c: VBoxContainer = m._scroll(v)
 	for e in Weekly.events(): c.add_child(_row(e))
 	var st := Weekly.state()
 	m._gap(c)
 	m._fact(c, "Con cuatro retos", "Cobrado" if st.four else Career.fmt(Weekly.FOUR), Kit.OK if st.four else Kit.TXT)
-	m._fact(c, "Con los seis", "¡En tu garaje!" if st.six else "%s de %s" % [VehicleSpec.peek(Weekly.prize()).display_name(), Season.NAMES[s].to_lower()], Kit.OK if st.six else Season.COLOR[s])
+	m._fact(c, "Con los seis", "¡En tu garaje!" if st.six else Loc.f("%s de %s", [VehicleSpec.peek(Weekly.prize()).display_name(), Loc.low(Season.NAMES[s])]), Kit.OK if st.six else Season.COLOR[s])
 	c.add_child(Kit.flow(Kit.label("Los retos cambian cada lunes, igual para todos. Se hacen en solitario, con un coche tuyo y en la estación de la semana.", 19, Kit.DIM)))
 	v.add_child(Kit.button("Volver", m.back))
 
@@ -44,7 +44,7 @@ func _row(e: Dictionary) -> Control:
 	a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b[1].add_child(a)
 	a.add_child(CircuitPages._fit(Kit.label(e.name, 25, Kit.DIM if ok else Kit.TXT, "Bold")))
-	a.add_child(CircuitPages._fit(Kit.label(Goals.KIND.get(e.kind, "Mundo abierto") + ("  ·  coche " + e.ask if e.ask != "" else ""), 19, Kit.DIM)))
+	a.add_child(CircuitPages._fit(Kit.label(Loc.t(Goals.KIND.get(e.kind, "Mundo abierto")) + (Loc.t("  ·  coche ") + Loc.t(e.ask) if e.ask != "" else ""), 19, Kit.DIM)))
 	b[1].add_child(Kit.label("Hecho" if ok else _progress(e) if float(e.n) > 1.0 and float(Weekly.state().have[e.i]) > 0.0 else Career.fmt(int(e.pay)), 24, Kit.OK if ok else Kit.TXT, "Bold"))
 	CircuitPages._mute(b[1])
 	return b[0]
@@ -52,21 +52,21 @@ func _row(e: Dictionary) -> Control:
 
 static func _progress(e: Dictionary) -> String:
 	var h := float(Weekly.state().have[e.i])
-	return "%.1f / %d km" % [h, int(e.n)] if e.kind == "km" else "%d / %d" % [int(h), int(e.n)]
+	return Loc.f("%.1f / %d km", [h, int(e.n)]) if e.kind == "km" else Loc.f("%d / %d", [int(h), int(e.n)])
 
 
 func page_event(i: int) -> void:
 	var e: Dictionary = Weekly.events()[i]
 	var s := Season.of_week(Season.week())
-	var v := _panel(e.name, "Reto de la semana  ·  %s" % Goals.KIND.get(e.kind, "Mundo abierto"))
+	var v := _panel(e.name, Loc.f("Reto de la semana  ·  %s", Goals.KIND.get(e.kind, "Mundo abierto")))
 	var c: VBoxContainer = m._scroll(v)
 	c.add_child(Kit.flow(Kit.label(e.text + ".", 25, Kit.TXT, "Bold")))
-	m._fact(c, "Coche", "Uno %s" % e.ask if e.ask != "" else "Cualquiera de los tuyos")
+	m._fact(c, "Coche", Loc.f("Uno %s", e.ask) if e.ask != "" else "Cualquiera de los tuyos")
 	if e.kind in ["radar", "zone", "drift", "route", "race"]:
 		var b := Goals.best(e.kind, e.name)
 		m._fact(c, "Tu mejor marca", Goals.show_value(e.kind, b) if b > 0.0 else "Sin marca", Kit.BEST if b > 0.0 else Kit.DIM)
 	elif float(e.n) > 1.0: m._fact(c, "Llevas", _progress(e))
-	m._fact(c, "Premio", "Cobrado" if Weekly.done(i) else "%s  ·  %d XP" % [Career.fmt(int(e.pay)), Weekly.XP], Kit.OK)
+	m._fact(c, "Premio", "Cobrado" if Weekly.done(i) else Loc.f("%s  ·  %d XP", [Career.fmt(int(e.pay)), Weekly.XP]), Kit.OK)
 	var h := HBoxContainer.new()
 	v.add_child(h)
 	var back := Kit.button("Volver", m.back, 27)
@@ -80,8 +80,8 @@ func page_event(i: int) -> void:
 func _here(c: Container, h: Container, e: Dictionary, s: int) -> void:
 	var g: Roam = m.game
 	var no := "En una sala no cuentan los retos de la semana" if g.online else "Con un coche prestado no cuentan" if g.cfg.trial else "Solo cuentan en la estación de la semana" if int(g.cfg.season) != s else ""
-	if no == "" and not Weekly.fits(e.need, g.player.spec): no = "Tu %s no vale: hace falta uno %s" % [g.player.spec.model, e.ask]
-	c.add_child(Kit.flow(Kit.label(no + "." if no != "" else "Tu %s vale para este reto." % g.player.spec.model, 22, Kit.BAD if no != "" else Kit.OK)))
+	if no == "" and not Weekly.fits(e.need, g.player.spec): no = Loc.f("Tu %s no vale: hace falta uno %s", [g.player.spec.model, e.ask])
+	c.add_child(Kit.flow(Kit.label(no + "." if no != "" else Loc.f("Tu %s vale para este reto.", g.player.spec.model), 22, Kit.BAD if no != "" else Kit.OK)))
 	var at := spot(e)
 	if at.is_empty(): return
 	var a := Kit.button("Guiarme", func() -> void:
@@ -114,7 +114,7 @@ func _from_menu(c: Container, h: Container, e: Dictionary, _s: int) -> void:
 			c.add_child(b[0])
 		if l.is_empty():
 			var id := cheapest(e.need)
-			c.add_child(Kit.flow(Kit.label("No tienes ninguno. El más barato del concesionario es el %s, por %s." % [VehicleSpec.peek(id).display_name(), Career.fmt(VehicleSpec.peek(id).price)], 22, Kit.DIM)))
+			c.add_child(Kit.flow(Kit.label(Loc.f("No tienes ninguno. El más barato del concesionario es el %s, por %s.", [VehicleSpec.peek(id).display_name(), Career.fmt(VehicleSpec.peek(id).price)]), 22, Kit.DIM)))
 			c.add_child(Kit.button("Ver ese coche", m.go.bind(m.dealer.page_car.bind(id)), 24))
 	var no := "Necesitas un coche" if car.is_empty() else "Elige un coche que valga" if not Weekly.fits(e.need, Career.spec_of(car)) else ""
 	var go := Kit.guarded("Salir a por él" if e.kind in ["job", "meet", "km"] else "Ir allí", no, func() -> void: _drive(e), 29, true)

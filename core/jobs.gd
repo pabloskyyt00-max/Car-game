@@ -107,13 +107,13 @@ static func list(net: RoadNet, ed: int) -> Array:
 				var l := MOOD.keys()
 				if i == 1: l = ["prisa", "calma", "mareo"]
 				var k: String = l[g.randi() % l.size()]
-				o.merge({"mood": k, "name": "%s · %s" % [o.who, String(MOOD[k].name).to_lower()], "rank": MOOD[k].rank, "text": "%s. %s" % [TRIP[g.randi() % TRIP.size()], MOOD[k].tip]}, true)
+				o.merge({"mood": k, "name": Loc.f("%s · %s", [o.who, Loc.low(String(MOOD[k].name))]), "rank": MOOD[k].rank, "text": Loc.f("%s. %s", [TRIP[g.randi() % TRIP.size()], MOOD[k].tip])}, true)
 			"traslado":
 				var r := g.randi() % 4      # cuanto más valioso, más rango
 				var ids := _cars([380, 520, 640, 760][r], [560, 680, 800, 960][r])
 				var id: String = ids[g.randi() % ids.size()]
-				o.merge({"car": id, "name": VehicleSpec.peek(id).display_name(), "rank": r, "text": "Llévaselo a %s sin un rasguño. El tuyo te espera en el garaje." % o.who}, true)
-			"captura": o.merge({"name": "Fugitivo en %s" % from.at, "rank": 1, "text": "%s. Alcánzalo, golpéalo o enciérralo hasta que se pare." % CRIME[g.randi() % CRIME.size()], "seed": g.randi() % 100000}, true)
+				o.merge({"car": id, "name": VehicleSpec.peek(id).display_name(), "rank": r, "text": Loc.f("Llévaselo a %s sin un rasguño. El tuyo te espera en el garaje.", o.who)}, true)
+			"captura": o.merge({"name": Loc.f("Fugitivo en %s", from.at), "rank": 1, "text": Loc.f("%s. Alcánzalo, golpéalo o enciérralo hasta que se pare.", CRIME[g.randi() % CRIME.size()]), "seed": g.randi() % 100000}, true)
 		o.to = []
 		if kind != "captura":
 			var last: Dictionary = from
@@ -144,12 +144,12 @@ static func pay(o: Dictionary, r := -1) -> int:
 
 ## Por qué no se puede aceptar ahora con ese coche ("" si se puede)
 static func cannot(o: Dictionary, sp: VehicleSpec) -> String:
-	if rank() < int(o.rank): return "Pide rango «%s»" % RANK[int(o.rank)]
+	if rank() < int(o.rank): return Loc.f("Pide rango «%s»", RANK[int(o.rank)])
 	if taken(o): return "Ya lo has hecho"
 	if sp.bike:
 		if o.kind == "viaje": return "En moto no: tu viajero no lleva casco"
 		if o.kind == "captura": return "En moto no: hay que cerrarle el paso con un coche"
-		if o.kind == "carga" and int(o.cargo.kg) > BIKE_KG: return "No cabe en la moto: son %d kg y como mucho lleva %d" % [int(o.cargo.kg), BIKE_KG]
+		if o.kind == "carga" and int(o.cargo.kg) > BIKE_KG: return Loc.f("No cabe en la moto: son %d kg y como mucho lleva %d", [int(o.cargo.kg), BIKE_KG])
 	if o.kind == "viaje" and sp.category in ONE_SEAT: return "Tu coche no lleva asiento para nadie más"
 	return ""
 

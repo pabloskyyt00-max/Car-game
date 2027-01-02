@@ -60,14 +60,14 @@ static func _note(n: int, what: String) -> void:
 
 ## «1 vuelta», «3 vueltas»
 static func n_of(n: int, one: String, many: String) -> String:
-	return "%d %s" % [n, one if n == 1 else many]
+	return Loc.n_of(n, one, many)
 
 
 static func fmt(n: int) -> String:
 	var s := str(absi(n))
 	var out := ""
 	while s.length() > 3:
-		out = "." + s.right(3) + out
+		out = Loc.dot + s.right(3) + out
 		s = s.left(s.length() - 3)
 	return ("-" if n < 0 else "") + s + out + " Cr"
 
@@ -149,7 +149,7 @@ static func spec_of(c: Dictionary) -> VehicleSpec:
 static func cannot_buy(id: String, extra := 0) -> String:
 	var sp := VehicleSpec.load_id(id)
 	if full(): return "Garaje lleno"
-	if money() < sp.price + extra: return "Te faltan %s" % fmt(sp.price + extra - money())
+	if money() < sp.price + extra: return Loc.f("Te faltan %s", fmt(sp.price + extra - money()))
 	return ""
 
 
@@ -157,7 +157,7 @@ static func buy(id: String, paint: int) -> int:
 	if not VehicleSpec.exists(id): return 0
 	var sp := VehicleSpec.load_id(id)
 	var extra := paint_surcharge(paint)
-	if cannot_buy(id, extra) != "" or not spend(sp.price + extra, "Compra: " + sp.display_name()): return 0
+	if cannot_buy(id, extra) != "" or not spend(sp.price + extra, Loc.t("Compra: ") + sp.display_name()): return 0
 	var c := new_car(id, paint)
 	c.uid = int(SaveGame.data.next_uid)
 	c.paid = sp.price + extra
@@ -198,7 +198,7 @@ static func cannot_sell(c: Dictionary) -> String:
 static func sell(uid: int) -> bool:
 	var c := car(uid)
 	if c.is_empty() or cannot_sell(c) != "": return false
-	earn_sale(sell_value(c), "Venta: " + VehicleSpec.peek(c.id).display_name())
+	earn_sale(sell_value(c), Loc.t("Venta: ") + VehicleSpec.peek(c.id).display_name())
 	garage().erase(c)
 	if int(SaveGame.data.current) == uid: SaveGame.data.current = int(garage()[0].uid) if garage().size() else 0
 	SaveGame.data.stats.sold = int(SaveGame.data.stats.sold) + 1
@@ -265,7 +265,7 @@ static func repair(uid: int, part := "all") -> bool:
 	var c := car(uid)
 	if c.is_empty() or Rally.locked(uid): return false
 	var n := repair_cost(c) if part == "all" else part_cost(c, part)
-	if n <= 0 or not spend(n, "Reparación: " + VehicleSpec.peek(c.id).model): return false
+	if n <= 0 or not spend(n, Loc.t("Reparación: ") + VehicleSpec.peek(c.id).model): return false
 	for p in PARTS:
 		if part in ["all", p[0]]: c.dmg[p[0]] = 0.0
 	if part in ["all", "aero"]: c.erase("hits")
@@ -284,7 +284,7 @@ static func apply_look(uid: int, l: Dictionary) -> bool:
 	var c := car(uid)
 	if c.is_empty(): return false
 	var n := look_cost(uid, l)
-	if not spend(n, "Personalización: " + VehicleSpec.peek(c.id).model): return false
+	if not spend(n, Loc.t("Personalización: ") + VehicleSpec.peek(c.id).model): return false
 	c.paint = int(l.paint)
 	var keep := {}
 	for k in l:
@@ -317,7 +317,7 @@ static func set_upgrade(uid: int, k: String, to: int) -> bool:
 	if c.is_empty() or Rally.locked(uid) or u.is_empty() or to < 0 or to > u[2].size(): return false
 	if to > 0 and VehicleSpec.load_id(c.id).upgrades().filter(func(q: Array) -> bool: return q[0] == k).is_empty(): return false
 	var n := upgrade_price(c, k, to)
-	if to == upgrade_level(c, k) or not spend(n, "Mejora: " + String(u[1])): return false
+	if to == upgrade_level(c, k) or not spend(n, Loc.t("Mejora: ") + String(u[1])): return false
 	if not c.has("up"): c.up = {}
 	if to == 0: c.up.erase(k)
 	else: c.up[k] = to
@@ -334,7 +334,7 @@ static func tyre_price(sp: VehicleSpec, compound: String) -> int:
 static func buy_tyres(uid: int, compound: String) -> bool:
 	var c := car(uid)
 	if c.is_empty() or not TYRE_PRICE.has(compound) or VehicleSpec.BIKE_TYRES.has(compound) != is_bike(c) or (VehicleSpec.RALLY_TYRES.has(compound) and not RallyKit.has_kit(c)): return false
-	if not spend(tyre_price(VehicleSpec.load_id(c.id), compound), "Neumáticos: " + compound): return false
+	if not spend(tyre_price(VehicleSpec.load_id(c.id), compound), Loc.t("Neumáticos: ") + compound): return false
 	c.sets[compound] = [0.0, 0.0, 0.0, 0.0]
 	c.compound = compound
 	SaveGame.save_game()
@@ -424,15 +424,15 @@ static func has_licence(k: String) -> bool:
 static func cannot_licence(k: String) -> String:
 	if has_licence(k): return "La tienes"
 	var i := CLASSES.find(k)
-	if i > 0 and not has_licence(CLASSES[i - 1]): return "Antes necesitas la licencia %s" % CLASSES[i - 1]
-	if level() < LICENCES[k][1]: return "Necesitas nivel %d" % LICENCES[k][1]
+	if i > 0 and not has_licence(CLASSES[i - 1]): return Loc.f("Antes necesitas la licencia %s", CLASSES[i - 1])
+	if level() < LICENCES[k][1]: return Loc.f("Necesitas nivel %d", LICENCES[k][1])
 	if garage().is_empty(): return "Primero compra un coche"
-	if money() < LICENCES[k][0]: return "Te faltan %s" % fmt(LICENCES[k][0] - money())
+	if money() < LICENCES[k][0]: return Loc.f("Te faltan %s", fmt(LICENCES[k][0] - money()))
 	return ""
 
 
 static func buy_licence(k: String) -> bool:
-	if cannot_licence(k) != "" or not spend_extra(LICENCES[k][0], "Licencia " + k): return false
+	if cannot_licence(k) != "" or not spend_extra(LICENCES[k][0], Loc.t("Licencia ") + k): return false
 	SaveGame.data.licences.append(k)
 	SaveGame.save_game()
 	return true
@@ -444,8 +444,8 @@ static func add_xp(n: int) -> Array:
 	SaveGame.data.xp = int(SaveGame.data.xp) + n
 	var out := []
 	for l in range(a + 1, level() + 1):
-		earn(400 * l, "Nivel %d" % l)
-		out.append(["Subes al nivel %d" % l, 400 * l])
+		earn(400 * l, Loc.f("Nivel %d", l))
+		out.append([Loc.f("Subes al nivel %d", l), 400 * l])
 	return out
 
 
@@ -469,7 +469,7 @@ static func race_done(info: Dictionary, uid: int) -> Dictionary:
 	var clean: bool = info.finished and int(info.hits) == 0 and float(info.penalty) == 0.0
 	if info.finished:
 		var base := prize(info, pos)
-		out.lines.append([info.get("label", "%dº de %d · %s" % [pos, info.cars, info.get("what", n_of(int(info.laps), "vuelta", "vueltas"))]), base])
+		out.lines.append([info.get("label", Loc.f("%dº de %d · %s", [pos, info.cars, info.get("what", n_of(int(info.laps), "vuelta", "vueltas"))])), base])
 		if clean: out.lines.append(["Carrera limpia", int(base * 0.10)])
 		if info.fastest and int(info.laps) >= 2: out.lines.append(["Vuelta rápida", int(base * 0.08)])
 		if info.wet: out.lines.append(["Pista mojada", int(base * 0.15)])
@@ -494,7 +494,7 @@ static func race_done(info: Dictionary, uid: int) -> Dictionary:
 		out.xp = 15
 	var gain := 0
 	for l in out.lines: gain += l[1]
-	earn(gain, "Carrera · %s" % ("%dº" % pos if info.finished else "sin terminar"))
+	earn(gain, Loc.f("Carrera · %s", (Loc.f("%dº", pos) if info.finished else "sin terminar")))
 	if int(info.pit) > 0:
 		var bill := mini(int(info.pit), money())
 		spend(bill, "Servicio en boxes")
@@ -539,14 +539,14 @@ static func lap_done(key: String, t: float, best: float, ref: float, sp: Vehicle
 	if better:
 		gain = lap_value(t, ref, klass) - (lap_value(best, ref, klass) if best > 0.0 else 0)
 		gain = maxi(0, gain)
-		earn(gain, "Mejor vuelta · " + sp.model)
+		earn(gain, Loc.t("Mejor vuelta · ") + sp.model)
 		out.xp += 20
 	var m := medal_for(t, ref)
 	var had := int(SaveGame.data.medals.get(key, 0))
 	if m > had:
 		var p := 0
 		for i in range(had, m): p += int(LAP_PRIZE[klass] * MEDALS[i][2])
-		earn(p, "Medalla de %s · %s" % [MEDALS[m - 1][0].to_lower(), sp.model])
+		earn(p, Loc.f("Medalla de %s · %s", [Loc.low(MEDALS[m - 1][0]), sp.model]))
 		SaveGame.data.medals[key] = m
 		gain += p
 		out.medal = m
@@ -700,8 +700,8 @@ static func check_achievements() -> Array:
 		for a in achievements():
 			if SaveGame.data.achievements.has(a[0]) or float(a[5]) < float(a[3]): continue
 			SaveGame.data.achievements[a[0]] = Time.get_date_string_from_system()
-			earn(a[4], "Logro: " + a[1])
-			out.append(["Logro: " + a[1], a[4]])
+			earn(a[4], Loc.t("Logro: ") + Loc.t(a[1]))
+			out.append([Loc.t("Logro: ") + Loc.t(a[1]), a[4]])
 		if out.size() == k: break
 	return out
 
@@ -731,8 +731,8 @@ const DRIVES := {"FWD": "delantera", "RWD": "trasera", "AWD": "total"}
 static func challenge_text(c: Dictionary) -> String:
 	for q in CHALLENGES:
 		if q[0] == c.type:
-			if "%d" in q[3]: return q[3] % int(c.goal)
-			if "%s" in q[3]: return q[3] % (DRIVES.get(c.arg, c.arg))
+			if "%d" in q[3]: return Loc.f(q[3], int(c.goal))
+			if "%s" in q[3]: return Loc.f(q[3], DRIVES.get(c.arg, c.arg))
 			return q[3]
 	return ""
 
@@ -772,8 +772,8 @@ static func _challenge_event(ev: String, x: Dictionary) -> Array:
 	for c in SaveGame.data.challenges.duplicate():
 		c.have = minf(float(c.have) + _step(c, ev, x), float(c.goal))
 		if float(c.have) < float(c.goal): continue
-		earn(int(c.prize), "Desafío: " + challenge_text(c))
-		out.append(["Desafío: " + challenge_text(c), int(c.prize)])
+		earn(int(c.prize), Loc.t("Desafío: ") + challenge_text(c))
+		out.append([Loc.t("Desafío: ") + challenge_text(c), int(c.prize)])
 		SaveGame.data.stats.challenges = int(SaveGame.data.stats.challenges) + 1
 		SaveGame.data.challenges.erase(c)
 	fill_challenges()

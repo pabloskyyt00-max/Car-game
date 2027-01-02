@@ -39,9 +39,9 @@ static func weather_names(s: int) -> Array: return SNOW_NAMES if s == WINTER els
 
 static func left_text() -> String:
 	var t := left()
-	if t >= 172800: return "quedan %d días" % (t / 86400)
-	if t >= 86400: return "queda 1 día y %d h" % (t / 3600 - 24)
-	return "quedan %d h %d min" % [t / 3600, t / 60 % 60] if t >= 3600 else "quedan %d min" % maxi(1, t / 60)
+	if t >= 172800: return Loc.f("quedan %d días", (t / 86400))
+	if t >= 86400: return Loc.f("queda 1 día y %d h", (t / 3600 - 24))
+	return Loc.f("quedan %d h %d min", [t / 3600, t / 60 % 60]) if t >= 3600 else Loc.f("quedan %d min", maxi(1, t / 60))
 
 
 ## Lo que leen los sombreadores: x primavera, y verano, z otoño, w invierno. Fuera del mundo abierto, todo a cero.

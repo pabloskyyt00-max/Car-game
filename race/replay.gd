@@ -111,7 +111,7 @@ func _physics_process(dt: float) -> void:
 	tape.add(clock, list, small, [w.hour, w.cover, w.dark, w.rain, w.fog, w.wetness, w.shelter] + ([w.road_snow] if w.season == Season.WINTER else []))
 	if game.session and game.session.state == RaceSession.State.RUNNING and game.session.mode == RaceSession.Mode.RACE and _k % 6 == 0:
 		var p := game.session.position_of(game.player)
-		if _pos > 0 and p != _pos and game.session.clock > 3.0: tape.note(clock, "sube" if p < _pos else "baja", "Subes a %dº" % p if p < _pos else "Bajas a %dº" % p, _id(game.player), float(p))
+		if _pos > 0 and p != _pos and game.session.clock > 3.0: tape.note(clock, "sube" if p < _pos else "baja", Loc.f("Subes a %dº", p) if p < _pos else Loc.f("Bajas a %dº", p), _id(game.player), float(p))
 		_pos = p
 
 
@@ -120,7 +120,7 @@ func _feats(dt: float) -> void:
 	var c := game.player
 	if not c.wheels.any(func(w: WheelState) -> bool: return w.contact) and c.speed > 8.0: _air += dt
 	else:
-		if _air > 0.4: tape.note(clock, "salto", "Salto de %.1f s" % _air, _id(c), _air)
+		if _air > 0.4: tape.note(clock, "salto", Loc.f("Salto de %.1f s", _air), _id(c), _air)
 		_air = 0.0
 	var v := c.linear_velocity
 	var slip := absf(v.dot(c.global_basis.x)) / maxf(v.length(), 1.0)
@@ -128,7 +128,7 @@ func _feats(dt: float) -> void:
 		_side += dt
 		_peak = maxf(_peak, rad_to_deg(asin(minf(slip, 1.0))))
 	elif _side > 0.0:
-		if _side > 0.9: tape.note(clock - _side * 0.5, "derrape", "Derrape de %d°" % int(_peak), _id(c), _peak)
+		if _side > 0.9: tape.note(clock - _side * 0.5, "derrape", Loc.f("Derrape de %d°", int(_peak)), _id(c), _peak)
 		_side = 0.0
 		_peak = 0.0
 

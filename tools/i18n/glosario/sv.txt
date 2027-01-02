@@ -1,0 +1,42 @@
+Lopp|Tävlingar|Öppen värld|Flera spelare|Tidskörning|Träning|Körskola|Garage|Bilhandlare|Bilskrot
+Kunder|Min verkstad|Auktioner|Marknad|Sponsorer|Framsteg|Repriser|Inställningar|Medverkande|Avsluta
+Tillbaka|Fortsätt|Nästa|Godkänn|Avbryt|Starta|Välj min första bil|Jag har redan ett sparat spel|Körsimulering|Paus
+Kör vidare|Kör om loppet|Avsluta till menyn|Börja om|Välj din utgåva|Låg|Medel|Rekommenderas|Laddar|Sparat spel
+Saldo|Nivå|Språk|%s utgåva|Spara|Radera|Köp|Sälj|Provkör|Jämför
+Grafik|Körning|Kontroller|Ljud|Helskärm|Vertikal synk|FPS-gräns|Ingen gräns|Dynamisk upplösning|Siktavstånd
+Skuggdetaljer|Låg|Medel|Hög|Högsta|Växtlighet|Publik|Kantutjämning|Automatisk|Manuell
+Växellåda|Antispinn|Av|Full|Stabilitetskontroll|Styrhjälp|Drifthjälp|Idealspår|Synliga skador|Däckslitage
+Spöke i tidskörning|Kamera|Synfält|Enheter|Vibration|Till fots|Pekskärm|Virtuell ratt|Luta enheten|Knappar
+Opacitet|Huvudvolym|Motorer|Menyer|Bilradio|Musik|Effekter|Gas|Broms|Handbroms
+VARV|UTVARV|Bästa|Rekord|FEL HÅLL|KÖR!|START!|Start|Mål|Varv
+Motståndare|Motståndarnivå|Först|Sist|Mitt i startfältet|Startplats|Väder|Klockslag|Klart|Molnigt
+Regn|Dimma|Snöfall|Torrt|Vått|Kör ut på banan|Byt bana|Bana|Ej klassificerad|Seger!
+Bröt|OGILTIGT|Snabbaste varv|Målflagga|Amatör|Medel|Proffs|Elit|Priser|Pris
+Pengar|Sträcka|Tid|Klar|MOTOR|DÄCK|Skador|Ditt rekord|Däck|Motor
+Bil|Bilar|Motorcyklar|Småbil|Sportig kompakt|Klassiker|Klassiker|Terrängbil|Superbil|Hyperbil
+Cabriolet|Kombi|Sedan|Sportsedan|Skåpbil|Familjebuss|Ensitsig|Prototyp|Sportkupé|Elbil
+Tävling|Sportbilar|Effekt|Vikt|Pris|Märke|Klass|Typ|Drivning|Fram
+Bak|Fyrhjul|Alla|Alla|Filter|Rensa filter|Reparera|Uppgraderingar|Inställning|Anpassa
+Standard|Data|Använd|Skick|Nya|Montera|Ta bort|Används|Lack|Ditt saldo
+Bromsar|Fjädring|Styrning|Hjul|Kaross|Avgas och insug|Kamaxlar|Gatturbo|Stor turbo|Förstärkt koppling
+Kort växelspak|Sekventiell|Lättad|Sportbelägg|Stora skivor|Korta fjädrar|Justerbar|Differential|Diffbroms|Förstärkta vevstakar
+Smidda kolvar|Styrenhet|Laddtryck|Varvtalsgräns|Fjädrar fram|Fjädrar bak|Krängningshämmare fram|Krängningshämmare bak|Stötdämpare|Bromsbalans
+Slutväxel|Marktryck fram|Marktryck bak|Högsta vridmoment|Bromssträcka 100-0|Kurvgrepp|Steg 1|Steg 2|Steg 3|Sport
+Snål|Perfekt|Verkstad|Bytt motor|Kupé|Motorhuv|Nitro full|Effektbänk|Dekaler|Registreringsskylt
+Drift|Mästerskap|Uthållighet|Utslagning|Trafik|Ingen trafik|Polis|Ingen polis|Lite|Lite
+Mycket|Något|Karta|Res|Inte nu|Uppdrag|Veckans utmaningar|Din figur|Duell|Toppfart
+Årstid|Vår|Sommar|Höst|Vinter|Böter|Polisjakt|Du blev gripen|Du kom undan!|Skapa ett rum
+Kod|Spelare|Värd|Lämna rummet|Öppet rum|Snabbspel|Sträcka|Kopiera|Inget konto|Spara i molnet
+Du|Ja|Gå|Tävla|Hoppa|Ficklampa|Tuta|Fotoläge|Foto|Träffar just nu
+BROMS|HANDBR.|KAM|BANA|LJUS|KLIV UR|TUTA|ANVÄND|SPRING|HOPP
+KLIV IN|BIL|LAMPA|DÄCK|GRUS|ASFALT|UNDERKÄND|GÖM DIG|STANNA TILL HÖGER|Växla upp
+Växla ner|Byt kamera|Titta bakåt|Ljus|Gasa|Bromsa och backa|Styr vänster|Styr höger|Brons|Silver
+Guld|Prestationer|Utmaningar|Rekord|Uppnått|Återstår|Mästare|Anmälningsavgift|Gå med|Ledig
+Klart|Ingen|QR-kod|Rum|Spelet sparat|Ditt namn
+lopp|lopp|bil|bilar|färdig bil|färdiga bilar|varv|varv|seger|segrar
+dag|dagar|timme|timmar|sak|saker|start|starter|hopp|hopp
+leverans|leveranser|bärgning|bärgningar|lag|lag|genväg|genvägar|hårnålskurva|hårnålskurvor
+bytt hjul|bytta hjul|motståndare|motståndare|rally|rallyn|körd sträcka|körda sträckor|röst|röster
+vänster|höger|vänster|höger|lager|lager|gratis|kvartsfinal|semifinal|platt
+motorcyklar|bensin|bärgningsbil|stopp|stopp|vått|torrt|ingen|nya|förare
+förare|rakt|vinnare|dig

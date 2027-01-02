@@ -13,7 +13,7 @@
 //   /salas                    → tablón de salas públicas, en salas.js
 //   POST   /denuncia          → avisar de un nombre o de alguien de una sala, en denuncias.js
 // Todo menos crear lleva «Authorization: Bearer <clave>».
-import { HEAD, out, sha, clean, newKey, who, limited, body, no, strip, plain, rude } from './base.js';
+import { HEAD, out, sha, clean, newKey, who, limited, body, no, strip, nkey, short, rude } from './base.js';
 import * as google from './google.js';
 import * as tiempos from './tiempos.js';
 import * as mercado from './mercado.js';
@@ -155,7 +155,7 @@ async function act(env, me, d) {
   }
   if ((d.que === 'fundar' || d.que === 'entrar' || d.que === 'apodo') && rude(alias)) return no(422, 'Ese nombre de piloto no se puede usar.');
   if (d.que === 'fundar' || (d.que === 'editar' && name)) {
-    if (plain(name).length < 3) return no(422, 'El nombre del equipo necesita al menos tres letras.');
+    if (short(name)) return no(422, 'El nombre del equipo necesita al menos tres letras.');
     if (rude(name)) return no(422, 'Ese nombre no se puede usar.');
   }
   const t = await env.DB.prepare(MINE).bind(me.id).first();
@@ -166,7 +166,7 @@ async function act(env, me, d) {
       case 'fundar': {
         const id = newKey();
         await env.DB.batch([paid,
-          env.DB.prepare('INSERT INTO team (id, code, name, nkey, c1, c2, boss, made, cash, service, entry, parts, paid, last) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 0, ?, \'\')').bind(id, newKey().slice(0, 8), name, plain(name), colour(d.c1), colour(d.c2), me.id, now, START, weekOf(now) - 1),
+          env.DB.prepare('INSERT INTO team (id, code, name, nkey, c1, c2, boss, made, cash, service, entry, parts, paid, last) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 0, ?, \'\')').bind(id, newKey().slice(0, 8), name, nkey(name), colour(d.c1), colour(d.c2), me.id, now, START, weekOf(now) - 1),
           env.DB.prepare('INSERT INTO team_member (id, team_id, slot, alias, joined, gave) VALUES (?, ?, 0, ?, ?, 0)').bind(me.id, id, alias, now)]);
         break;
       }
@@ -194,7 +194,7 @@ async function act(env, me, d) {
       }
       case 'editar':
         if (t.boss !== me.id) return no(403, 'Solo puede cambiarlo quien lleva el equipo.');
-        await env.DB.prepare('UPDATE team SET name = ?, nkey = ?, c1 = ?, c2 = ? WHERE id = ?').bind(name || t.name, name ? plain(name) : t.nkey, colour(d.c1), colour(d.c2), t.id).run();
+        await env.DB.prepare('UPDATE team SET name = ?, nkey = ?, c1 = ?, c2 = ? WHERE id = ?').bind(name || t.name, name ? nkey(name) : t.nkey, colour(d.c1), colour(d.c2), t.id).run();
         if (name && name !== t.name) await env.DB.batch(denuncias.lift(env, t.id));
         break;
       case 'apodo': await env.DB.prepare('UPDATE team_member SET alias = ? WHERE id = ?').bind(alias, me.id).run(); break;

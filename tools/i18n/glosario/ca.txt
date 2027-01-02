@@ -1,0 +1,42 @@
+Cursa|Competicions|Món obert|Multijugador|Contrarellotge|Entrenament|Autoescola|Garatge|Concessionari|Desballestament
+Clients|El meu taller|Subhastes|Mercat|Patrocinis|Progrés|Repeticions|Configuració|Crèdits|Surt
+Torna|Continua|Següent|Accepta|Cancel·la|Comença|Tria el meu primer cotxe|Ja tinc una partida|Simulació de conducció|Pausa
+Continua conduint|Repeteix la cursa|Surt al menú|Torna a començar|Tria la teva edició|Baixa|Mitjana|Recomanada|S'està carregant|Partida
+Saldo|Nivell|Idioma|Edició %s|Desa|Esborra|Compra|Ven|Prova|Compara
+Gràfics|Conducció|Controls|So|Pantalla completa|Sincronització vertical|Límit de FPS|Sense límit|Resolució dinàmica|Distància de dibuix
+Detall de les ombres|Baix|Mitjà|Alt|Màxim|Vegetació|Públic|Suavitzat de vores|Automàtic|Manual
+Canvi|Control de tracció|Desactivat|Complet|Control d'estabilitat|Ajuda a la direcció|Ajuda de derrapatge|Traçada recomanada|Cops a la vista|Desgast de pneumàtics
+Fantasma al contrarellotge|Càmera|Camp de visió|Unitats|Vibració|A peu|Pantalla tàctil|Volant virtual|Inclina el dispositiu|Botons
+Opacitat|Volum general|Motors|Menús|Ràdio del cotxe|Música|Efectes|Accelerador|Fre|Fre de mà
+VOLTA|VOLTA DE SORTIDA|Millor|Rècord|SENTIT CONTRARI|JA!|SORTIDA!|Sortida|Arribada|Voltes
+Rivals|Nivell dels rivals|Primer|Últim|Meitat de graella|Posició de sortida|Meteorologia|Hora|Serè|Ennuvolat
+Pluja|Boira|Neva|Sec|Mullat|Surt a pista|Canvia de circuit|Circuit|Sense classificar|Victòria!
+Retirat|NO VAL|Volta ràpida|Bandera de quadres|Aficionat|Intermedi|Professional|Elit|Premis|Premi
+Diners|Distància|Temps|A punt|MOTOR|PNEUMÀTICS|Danys|El teu rècord|Pneumàtics|Motor
+Cotxe|Cotxes|Motos|Utilitari|Compacte esportiu|Clàssic|Clàssics|Tot terreny|Superesportiu|Hiperesportiu
+Descapotable|Familiar|Berlina|Berlina esportiva|Furgoneta|Monovolum|Monoplaça|Prototip|Cupè esportiu|Elèctric
+Competició|Esportius|Potència|Pes|Preu|Marca|Classe|Tipus|Tracció|Davantera
+Posterior|Total|Tots|Totes|Filtres|Treu els filtres|Repara|Millores|Reglatges|Personalitza
+De sèrie|Fitxa|Fes servir|Estat|Nous|Munta|Treu|En ús|Pintura|El teu saldo
+Frens|Suspensió|Direcció|Rodes|Carrosseria|Escapament i admissió|Arbres de lleves|Turbo de carrer|Turbo gran|Embragatge reforçat
+Canvi curt|Seqüencial|Alleugerit|Pastilles esportives|Discos grans|Molles curtes|Regulable|Diferencial|Autoblocant|Bieles reforçades
+Pistons forjats|Centraleta|Pressió del turbo|Límit de voltes|Molles davanteres|Molles posteriors|Estabilitzadora davantera|Estabilitzadora posterior|Amortidors|Repartiment de frenada
+Desenvolupament final|Càrrega davantera|Càrrega posterior|Parell màxim|Frenada 100-0|Adherència en corba|Fase 1|Fase 2|Fase 3|Esportiu
+Econòmic|Perfecte|Taller|Motor canviat|Habitacle|Capó|Nitro ple|Banc de potència|Vinils|Matrícula
+Derrapatge|Campionats|Resistència|Eliminació|Trànsit|Sense trànsit|Policia|Sense policia|Poca|Poc
+Molt|Una mica|Mapa|Viatja|Ara no|Encàrrecs|Reptes de la setmana|El teu personatge|Duel|Velocitat màxima
+Estació|Primavera|Estiu|Tardor|Hivern|Multa|Persecució|T'han detingut|Has escapat!|Crea una sala
+Codi|Jugadors|Amfitrió|Surt de la sala|Sala pública|Partida ràpida|Tram|Copia|Sense compte|Desa al núvol
+Tu|Sí|Camina|Corre|Salta|Llanterna|Clàxon|Mode foto|Foto|Trobades d'ara
+FRE|F. DE MÀ|CÀM|PISTA|LLUM|BAIXA|CLÀXON|USA|CORRE|SALT
+PUJA|COTXE|LLANT.|RODA|TERRA|ASFALT|SUSPÈS|AMAGA'T|ATURA'T A LA DRETA|Puja marxa
+Baixa marxa|Canvia de càmera|Mira enrere|Llums|Accelera|Frena i marxa enrere|Gira a l'esquerra|Gira a la dreta|Bronze|Plata
+Or|Assoliments|Desafiaments|Rècords|Aconseguit|Pendent|Campió|Inscripció|Entra|Lliure
+Fet|Cap|Codi QR|Sala|Partida desada|El teu nom
+cursa|curses|cotxe|cotxes|cotxe acabat|cotxes acabats|volta|voltes|victòria|victòries
+dia|dies|hora|hores|cosa|coses|sortida|sortides|salt|salts
+lliurament|lliuraments|rescat|rescats|equip|equips|drecera|dreceres|paella|paelles
+roda canviada|rodes canviades|rival|rivals|ral·li|ral·lis|tram corregut|trams correguts|vot|vots
+esquerra|dreta|esquerre|dret|capa|capes|gratis|quarts de final|semifinals|pla
+motos|gasolina|grua|parada|parades|mullat|sec|cap|nous|pilot
+pilots|recta|guanyador|tu

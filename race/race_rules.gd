@@ -162,8 +162,8 @@ func _step_clock(dt: float) -> void:
 		if left < 2: break
 		bank[c] = 0.0
 		s.drop_out(c)
-		if c == s.player: s.message.emit("SIN TIEMPO · posición %d" % left, "warn")
-		elif left > 2: s.message.emit("%s, sin tiempo" % c.driver_name, "info")
+		if c == s.player: s.message.emit(Loc.f("SIN TIEMPO · posición %d", left), "warn")
+		elif left > 2: s.message.emit(Loc.f("%s, sin tiempo", c.driver_name), "info")
 		else:
 			s.message.emit("¡Eres el último en pie!", "go")
 			s._over_t = 0.0

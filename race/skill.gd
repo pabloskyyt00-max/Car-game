@@ -76,7 +76,7 @@ static func more(d: Dictionary) -> bool:
 
 static func label(d: Dictionary, v: float) -> String:
 	if v <= 0.0: return "sin marca"
-	return "%s puntos" % Career.fmt(int(v)).trim_suffix(" Cr") if more(d) else ("%.2f s" % v if v < 60.0 else LapTimer.fmt(v))
+	return Loc.f("%s puntos", Career.fmt(int(v)).trim_suffix(" Cr")) if more(d) else (Loc.f("%.2f s", v) if v < 60.0 else LapTimer.fmt(v))
 
 
 static func medal_for(d: Dictionary, v: float) -> int:
@@ -98,14 +98,14 @@ static func settle(id: String, v: float) -> Dictionary:
 	if m > had:
 		var sum := 0
 		for i in range(had, m): sum += int(PRIZE[d.g][i])
-		Career.earn(sum, "Prueba: %s" % d.name)
-		out.lines.append(["Medalla de %s" % Career.MEDALS[m - 1][0].to_lower(), sum])
+		Career.earn(sum, Loc.f("Prueba: %s", d.name))
+		out.lines.append([Loc.f("Medalla de %s", Loc.low(Career.MEDALS[m - 1][0])), sum])
 		out.xp = XP[m - 1]
 		out.lines += Career.add_xp(out.xp)
 		var lic: String = GROUPS[d.g][1]
 		if group(d.g).all(func(q: Dictionary) -> bool: return medal(q.id) >= 1) and not Career.has_licence(lic):
 			SaveGame.data.licences.append(lic)
-			out.lines.append(["Pruebas %s superadas: licencia %s" % [GROUPS[d.g][0].to_lower(), lic], 0])
+			out.lines.append([Loc.f("Pruebas %s superadas: licencia %s", [Loc.low(GROUPS[d.g][0]), lic]), 0])
 		if count(3) == LIST.size() and int(Cups.state().skill_gift) == 0:
 			Cups.state().skill_gift = 1
 			out.lines += Cups._give(GOLD_GIFT, "Pruebas de habilidad")
@@ -368,20 +368,20 @@ func _run(dt: float, p: Car) -> void:
 	var frac := clampf((end - before) / maxf(step, 1e-5), 0.0, 1.0)
 	match String(def.kind):
 		"accel", "run":
-			hint = "%d m" % maxi(0, int(end - gone))
+			hint = Loc.f("%d m", maxi(0, int(end - gone)))
 			if gone >= end:
 				value = clock - dt * (1.0 - frac)
 				_finish(true)
 		"stop":
 			var a := end - float(def.box)
-			hint = "Recuadro a %d m" % maxi(0, int(a - nose)) if nose < a else "¡Para dentro!"
+			hint = Loc.f("Recuadro a %d m", maxi(0, int(a - nose))) if nose < a else "¡Para dentro!"
 			if nose > end + 0.1: return _finish(false, "Te has pasado del recuadro")
 			if tail > a and absf(p.speed) < 0.25: _finish(true)
 			elif nose > a - 40.0 and absf(p.speed) < 0.1 and clock > 3.0: hint = "Te falta un poco: avanza"
 		"zero":
 			var v := p.speed * 3.6
 			_peak = maxf(_peak, v)
-			hint = "%d de %d km/h" % [int(v), int(def.vmax)] if _peak < float(def.vmax) else "¡Frena!"
+			hint = Loc.f("%d de %d km/h", [int(v), int(def.vmax)]) if _peak < float(def.vmax) else "¡Frena!"
 			if _peak >= float(def.vmax) and p.speed < 0.3: return _finish(true)
 			if gone > end: _finish(false, "Se te ha acabado la recta")
 		"slalom":
@@ -394,16 +394,16 @@ func _run(dt: float, p: Car) -> void:
 			if ang > 0.17 and ang < 1.75 and p.on_track_wheels >= 2: _peak += vel.length() * sin(minf(ang, 1.2)) * dt * 22.0
 			value = _peak
 			text = label(def, maxf(_peak, 0.5))
-			hint = "%d m · %.1f°" % [maxi(0, int(end - gone)), rad_to_deg(ang)]
+			hint = Loc.f("%d m · %.1f°", [maxi(0, int(end - gone)), rad_to_deg(ang)])
 			if gone >= end: _finish(_peak >= 1.0, "Ni un derrape" if _peak < 1.0 else "")
 		"pass":
 			var left := 0
 			for c: Car in game.cars:
 				if c != p and wrapf(c.track_s - p.track_s, -L * 0.5, L * 0.5) + _laps(c, p) * L > 0.0: left += 1
-			hint = "%s · %d m" % ["Vas primero" if left == 0 else "Te quedan %d" % left, maxi(0, int(end - gone))]
+			hint = Loc.f("%s · %d m", ["Vas primero" if left == 0 else Loc.f("Te quedan %d", left), maxi(0, int(end - gone))])
 			if gone >= end:
 				value = clock - dt * (1.0 - frac)
-				_finish(left == 0, "Has llegado con %d por delante" % left if left > 0 else "")
+				_finish(left == 0, Loc.f("Has llegado con %d por delante", left) if left > 0 else "")
 
 
 ## Vueltas de diferencia entre dos coches
@@ -430,7 +430,7 @@ func _slalom(p: Car) -> void:
 				pen += 3.0
 				game.hud.show_message("Por el otro lado: +3 s", "warn")
 		if side == 0 and not c.get_meta("past"): side = int(want)
-	hint = "Siguiente: %s" % ("por la derecha →" if side > 0 else "← por la izquierda") if side != 0 else "Hasta la línea"
+	hint = Loc.f("Siguiente: %s", ("por la derecha →" if side > 0 else "← por la izquierda")) if side != 0 else "Hasta la línea"
 
 
 func _pay() -> Dictionary: return settle(def.id, value)

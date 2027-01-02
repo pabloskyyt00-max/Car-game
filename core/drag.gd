@@ -97,7 +97,7 @@ static func strip(sp: VehicleSpec, nitro := false, temp := 1.0) -> Dictionary:
 # --- Categorías ------------------------------------------------------------------------------------------------------------------
 ## nombre, tiempo que no se puede bajar (0: sin límite), inscripción, premio al ganador
 const CLASSES := [["Clase 18", 18.0, 150, 1400], ["Clase 16", 16.0, 250, 2000], ["Clase 15", 15.0, 400, 2800], ["Clase 14", 14.0, 600, 4000], ["Clase 13", 13.0, 900, 6000], ["Clase 12", 12.0, 1500, 9500],
-	["Clase 11", 11.0, 2500, 16000], ["Clase 10", 10.0, 4500, 28000], ["Libre", 0.0, 8000, 50000]]
+	["Clase 11", 11.0, 2500, 16000], ["Clase 10", 10.0, 4500, 28000], ["Abierta", 0.0, 8000, 50000]]
 const ROUNDS := ["Cuartos", "Semifinal", "Final"]
 const SHARE := [0.0, 0.12, 0.35]      ## parte del premio que se lleva quien cae en cada ronda (cuartos, semifinal, final)
 const REFILL := 380                   ## botella de nitro llena
@@ -208,7 +208,7 @@ static func rival(want: float, rng: RandomNumberGenerator, not_: Array = []) -> 
 # --- Torneo ------------------------------------------------------------------------------------------------------------------------
 static func cannot_enter(k: int, uid: int, trial: bool) -> String:
 	if trial or Career.car(uid).is_empty(): return "Hace falta un coche tuyo"
-	if Career.money() < int(CLASSES[k][2]): return "Te faltan %s" % Career.fmt(int(CLASSES[k][2]) - Career.money())
+	if Career.money() < int(CLASSES[k][2]): return Loc.f("Te faltan %s", Career.fmt(int(CLASSES[k][2]) - Career.money()))
 	return ""
 
 
@@ -243,7 +243,7 @@ static func enter(k: int, uid: int, seed_ := 0, drawn := {}) -> bool:
 	if not cup().is_empty() or cannot_enter(k, uid, false) != "": return false
 	var d := drawn if not drawn.is_empty() else draw(k, uid, seed_)
 	while not draw_next(d): pass
-	if not Career.spend_extra(int(CLASSES[k][2]), "Inscripción: %s de aceleración" % CLASSES[k][0]): return false
+	if not Career.spend_extra(int(CLASSES[k][2]), Loc.f("Inscripción: %s de aceleración", CLASSES[k][0])): return false
 	data().cup = {"k": k, "uid": uid, "field": d.field, "round": 0, "alive": [0, 1, 2, 3, 4, 5, 6, 7], "log": [], "seed": d.rng.randi() % 1000000}
 	SaveGame.save_game()
 	return true
@@ -278,13 +278,13 @@ static func cup_result(won: bool) -> Dictionary:
 	if out.done:
 		var purse := int(CLASSES[int(q.k)][3])
 		out.prize = purse if out.won else int(roundf(purse * float(SHARE[int(q.round)]) / 10.0) * 10.0)
-		if out.prize > 0: Career.earn(int(out.prize), "%s de aceleración · %s" % [CLASSES[int(q.k)][0], "ganador" if out.won else ROUNDS[int(q.round)].to_lower()])
+		if out.prize > 0: Career.earn(int(out.prize), Loc.f("%s de aceleración · %s", [CLASSES[int(q.k)][0], "ganador" if out.won else Loc.low(ROUNDS[int(q.round)])]))
 		if out.won:
 			var w: Dictionary = data().wins
 			var key := str(int(q.k))
 			if not w.has(key):      # la primera vez en cada categoría, el doble
-				Career.earn(purse, "Primera victoria: %s" % CLASSES[int(q.k)][0])
-				out.notes.append(["Primera victoria en %s" % CLASSES[int(q.k)][0], purse])
+				Career.earn(purse, Loc.f("Primera victoria: %s", CLASSES[int(q.k)][0]))
+				out.notes.append([Loc.f("Primera victoria en %s", CLASSES[int(q.k)][0]), purse])
 			w[key] = int(w.get(key, 0)) + 1
 		out.notes += Career.add_xp(60 + 50 * int(q.round) + (120 if out.won else 0))
 		data().cup = {}
@@ -311,7 +311,7 @@ static func verdict(me: Dictionary, him: Dictionary, index: float, to: int) -> A
 	if him.is_empty(): return [0, ""]
 	var fa: bool = me.foul
 	var fb: bool = him.foul
-	if fa != fb: return [1 if fa else 0, "Salida en rojo%s" % ("" if fa else " de tu rival")]
+	if fa != fb: return [1 if fa else 0, Loc.f("Salida en rojo%s", ("" if fa else " de tu rival"))]
 	if fa and fb: return [0 if float(me.rt) > float(him.rt) else 1, "Los dos en rojo: pierde quien salió antes"]
 	var da: bool = me.t.size() > to
 	var db: bool = him.t.size() > to
@@ -320,12 +320,12 @@ static func verdict(me: Dictionary, him: Dictionary, index: float, to: int) -> A
 	if index > 0.0:
 		var ba := index - float(me.t[to])
 		var bb := index - float(him.t[to])
-		if ba > 0.0 and bb > 0.0: return [0 if ba < bb else 1, "Los dos bajáis de %.2f: gana quien menos se pasa" % index]
-		if ba > 0.0: return [1, "Has bajado de %.2f: demasiado rápido para la categoría" % index]
-		if bb > 0.0: return [0, "Tu rival baja de %.2f: demasiado rápido para la categoría" % index]
+		if ba > 0.0 and bb > 0.0: return [0 if ba < bb else 1, Loc.f("Los dos bajáis de %.2f: gana quien menos se pasa", index)]
+		if ba > 0.0: return [1, Loc.f("Has bajado de %.2f: demasiado rápido para la categoría", index)]
+		if bb > 0.0: return [0, Loc.f("Tu rival baja de %.2f: demasiado rápido para la categoría", index)]
 	var ma := float(me.rt) + float(me.t[to])
 	var mb := float(him.rt) + float(him.t[to])
-	return [0 if ma <= mb else 1, "Por %.3f s" % absf(ma - mb)]
+	return [0 if ma <= mb else 1, Loc.f("Por %.3f s", absf(ma - mb))]
 
 
 # --- Nitro y centralita -------------------------------------------------------------------------------------------------------------

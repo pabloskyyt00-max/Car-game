@@ -61,7 +61,7 @@ func build(c: Dictionary) -> void:
 	online = cfg.get("net", false)
 	CarAudio.ensure_buses()
 	var stage := String(cfg.get("stage", ""))      # tramo de rally: vienen dentro del juego, solo hay que bajar el coche
-	var bar := func(what: String) -> Callable: return func(a: float, b: float) -> void: loading.emit("%s  ·  %.1f de %.1f MB" % [what, a / 1048576.0, b / 1048576.0], 0.8 * a / b)
+	var bar := func(what: String) -> Callable: return func(a: float, b: float) -> void: loading.emit(Loc.f("%s  ·  %.1f de %.1f MB", [what, a / 1048576.0, b / 1048576.0]), 0.8 * a / b)
 	if not await Packs.fetch(([Packs.circuit(cfg.track)] if stage == "" else []) + Packs.need([cfg.vehicle], true, Look.of(cfg.look).eng), 0.0, bar.call("Descargando circuito y coche" if stage == "" else "Descargando el coche")) and stage == "":
 		if not Packs.has(Packs.circuit(cfg.track)):
 			failed.emit("No se ha podido descargar el circuito. Comprueba la conexión y vuelve a intentarlo.")
@@ -303,14 +303,14 @@ func _net_sync() -> void:
 	for id in mates.keys() + _seen.keys():
 		if Net.players.has(id) and (Net.in_game(id) or not _seen.has(id)): continue
 		if mates.has(id):
-			hud.show_message("%s ha salido" % mates[id].driver_name, "info")
+			hud.show_message(Loc.f("%s ha salido", mates[id].driver_name), "info")
 			_net_drop(id)
 		_seen.erase(id)
 
 
 func _net_enter(id: int) -> void:
 	if int(cfg.play) != Net.Play.FREE: return      # en carrera ya está en la parrilla
-	hud.show_message("%s sale a pista" % Net.players[id].name, "go")
+	hud.show_message(Loc.f("%s sale a pista", Net.players[id].name), "go")
 	await Packs.fetch(Packs.need([Net.ride(id).car], not Lite.on(), Look.of(Net.ride(id).look).eng), 20.0, func(_a: float, _b: float) -> void: pass)
 	if mates.has(id) or not Net.in_game(id) or not is_inside_tree(): return
 	var c := RemoteCar.make(Net.ride(id), bool(cfg.contact))
@@ -478,7 +478,7 @@ func _ride() -> void:
 		if b.asleep: return
 		hud.show_message({"trazada": "Se te ha ido la rueda", "golpe": "¡Al suelo!"}.get(k, "¡Has volcado!"), "warn")
 		PlayerInput.rumble(1.0, 1.0, 0.45))
-	b.stunt.connect(func(d: float) -> void: if d >= 15.0: hud.show_message("Caballito: %d m" % roundi(d), "record" if Career.wheelie(d) else "go"))
+	b.stunt.connect(func(d: float) -> void: if d >= 15.0: hud.show_message(Loc.f("Caballito: %d m", roundi(d)), "record" if Career.wheelie(d) else "go"))
 
 
 ## Lo que solo tiene la edición Ultra: reflejos del entorno en la pintura y sombras de los faros propios

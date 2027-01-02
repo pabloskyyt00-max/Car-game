@@ -43,7 +43,7 @@ func setup(r: Roam) -> void:
 		areas.append({"pos": Vector3(a.pos[0], a.pos[1], a.pos[2]), "yaw": atan2(-f.x, -f.z), "at": a.at, "side": Vector3(-f.z, 0, f.x).normalized()})
 	for k in 3:      # y en las plazas, sobre el enlosado que rodea los parterres
 		var m := _plaza(k)
-		areas.append({"pos": Vector3(m.x - 26.0, r.people.ground_y(m.y), m.y + 1.0), "yaw": 0.0, "at": "la plaza %s" % ["de la Costa", "de los Jardines", "del Muelle"][k], "side": Vector3.RIGHT})
+		areas.append({"pos": Vector3(m.x - 26.0, r.people.ground_y(m.y), m.y + 1.0), "yaw": 0.0, "at": Loc.f("la plaza %s", ["de la Costa", "de los Jardines", "del Muelle"][k]), "side": Vector3.RIGHT})
 	for i in d.ocultos.size():
 		var a: Dictionary = d.ocultos[i]
 		var f := (r.net.edges[int(a.e)] as RoadNet.Edge).dir(float(a.s))
@@ -300,7 +300,7 @@ func plan_for(f: Dictionary) -> Dictionary:
 
 func start_dash(f: Dictionary, stake: int) -> bool:
 	var to := plan_for(f)
-	if to.is_empty() or not StreetTalk.put(stake, "Apuesta con %s" % f.who): return false
+	if to.is_empty() or not StreetTalk.put(stake, Loc.f("Apuesta con %s", f.who)): return false
 	_drop_dash()
 	var e: RoadNet.Edge = to.e
 	var s: float = to.s
@@ -344,7 +344,7 @@ func _end_dash(won: bool, why := "") -> void:
 	roam.set_dest(null)
 	StreetTalk.mark(int(f.ed), int(f.i))
 	f.beat = true
-	var l := StreetTalk.settle("Reto con %s" % f.who, won, st, 60 + int(120.0 * float(f.hard)), "won")
+	var l := StreetTalk.settle(Loc.f("Reto con %s", f.who), won, st, 60 + int(120.0 * float(f.hard)), "won")
 	message.emit(why if why != "" else ("¡Reto ganado!" if won else "Has perdido el reto"), "record" if won else "warn")
 	said.emit(f.who, StreetTalk.WIN[_rng.randi() % StreetTalk.WIN.size()] if won else StreetTalk.LOSE[_rng.randi() % StreetTalk.LOSE.size()])
 	for q in l: paid.emit(q[0], int(q[1]))
@@ -393,7 +393,7 @@ func cannot_take(f: Dictionary) -> String:
 func take(f: Dictionary) -> bool:
 	if cannot_take(f) != "": return false
 	var tow := Scrap.tow_cost(f.lot)
-	if not Career.spend_extra(tow, "Grúa: %s" % VehicleSpec.peek(f.lot.id).display_name()): return false
+	if not Career.spend_extra(tow, Loc.f("Grúa: %s", VehicleSpec.peek(f.lot.id).display_name())): return false
 	StreetTalk.state().finds.append(int(f.i))
 	Scrap._adopt(f.lot, 0, tow, "grua")
 	f.open = false
@@ -432,16 +432,16 @@ func near(p: Vector3) -> Array:
 		if d > (9.0 if w.who.has("shop") or w.who.get("cast", "") == "marga" else 5.0): continue
 		var text := "Hablar"
 		if w.who.has("shop"): text = "Pedir un café"
-		elif w.who.has("who"): text = "Hablar con %s" % w.who.who
+		elif w.who.has("who"): text = Loc.f("Hablar con %s", w.who.who)
 		var job := {}
 		if roam.jobs and w.tag == JobKeeper.PERSON:
 			for o in roam.jobs.offers: if not Jobs.taken(o) and w.home.distance_to(Jobs.kerb(roam.net, o.from)[0]) < 3.0: job = o
 			if job.is_empty() or roam.jobs.on(): continue
-			text = "Hablar con %s" % job.who
+			text = Loc.f("Hablar con %s", job.who)
 		l.append({"at": w.pos, "r": 3.0, "text": text, "act": _greet.bind(w, job), "pri": -0.3 if w.who.has("cast") or w.who.has("foe") else 0.0})
 	for f in finds:
 		if f.node and not f.get("open", false) and f.pos.distance_squared_to(p) < 30.0: l.append({"at": f.pos, "r": 4.6, "text": "Levantar la lona", "act": _find.bind(f), "car": true})
-	if _item and bet.get("kind", "") == "perdido" and not bet.got and _item.global_position.distance_squared_to(p) < 6.0: l.append({"at": _item.global_position, "r": 2.2, "text": "Recoger %s" % bet.what[1], "act": _pick_up, "pri": -1.0})
+	if _item and bet.get("kind", "") == "perdido" and not bet.got and _item.global_position.distance_squared_to(p) < 6.0: l.append({"at": _item.global_position, "r": 2.2, "text": Loc.f("Recoger %s", bet.what[1]), "act": _pick_up, "pri": -1.0})
 	if bet.get("kind", "") == "foto":
 		var fr := frame()
 		if fr.ok: l.append({"at": p, "r": 1.0, "text": "Hacer la foto", "act": func() -> void: talk.emit({"kind": "snap", "mark": int(frame().mark)}), "pri": -5.0})
@@ -451,7 +451,7 @@ func near(p: Vector3) -> Array:
 		for i in m.cars.size():
 			if m.cars[i] == null: continue
 			var g := OnFoot._gap_to(m.cars[i], p)
-			if g < 1.2: l.append({"at": m.cars[i].global_position, "r": 9.0, "text": "Ver el %s de %s" % [m.cars[i].spec.model, String(m.guests[i].who).get_slice(" ", 0)], "act": func() -> void: talk.emit({"kind": "meet", "meet": m, "i": i}), "pri": 1.5 + g, "car": true})
+			if g < 1.2: l.append({"at": m.cars[i].global_position, "r": 9.0, "text": Loc.f("Ver el %s de %s", [m.cars[i].spec.model, String(m.guests[i].who).get_slice(" ", 0)]), "act": func() -> void: talk.emit({"kind": "meet", "meet": m, "i": i}), "pri": 1.5 + g, "car": true})
 	return l
 
 
@@ -493,10 +493,10 @@ func bye(w: People.Person) -> void:
 
 # --- Apuestas, recados y carreras a pie --------------------------------------------------------------------------------------------
 func start_dare(d: Dictionary, who: String, stake: int) -> bool:
-	if d.is_empty() or not StreetTalk.put(stake, "Apuesta con %s" % who): return false
+	if d.is_empty() or not StreetTalk.put(stake, Loc.f("Apuesta con %s", who)): return false
 	bet = {"kind": "dare", "d": d, "who": who, "stake": stake, "t": float(d.time), "best": 0.0}
 	roam.set_dest(d.pos)
-	message.emit("Tienes %s" % LapTimer.fmt(float(d.time)).get_slice(".", 0), "go")
+	message.emit(Loc.f("Tienes %s", LapTimer.fmt(float(d.time)).get_slice(".", 0)), "go")
 	return true
 
 
@@ -504,13 +504,13 @@ func _scored(kind: String, name_: String, v: float) -> void:
 	if bet.get("kind", "") != "dare" or bet.d.kind != kind or bet.d.name != name_: return
 	bet.best = maxf(float(bet.best), v)
 	if v >= float(bet.d.need): _end_dare(true)
-	else: message.emit("Te falta poco: %s de %s" % [Goals.show_value(kind, v), Goals.show_value(kind, float(bet.d.need))], "info")
+	else: message.emit(Loc.f("Te falta poco: %s de %s", [Goals.show_value(kind, v), Goals.show_value(kind, float(bet.d.need))]), "info")
 
 
 func _end_dare(won: bool) -> void:
 	var q := bet
 	bet = {}
-	var l := StreetTalk.settle("Apuesta con %s" % q.who, won, int(q.stake), 60, "cups")
+	var l := StreetTalk.settle(Loc.f("Apuesta con %s", q.who), won, int(q.stake), 60, "cups")
 	message.emit("¡Apuesta ganada!" if won else "Se acabó el tiempo: apuesta perdida", "record" if won else "warn")
 	said.emit(q.who, "Vale, vale. Retiro lo dicho." if won else "Ya decía yo…")
 	for n in l: paid.emit(n[0], int(n[1]))
@@ -559,7 +559,7 @@ func _pick_up() -> void:
 	Kit.sound("ui_ok")
 	_item.queue_free()
 	_item = null
-	message.emit("Tienes %s: llévaselo a %s" % [bet.what[1], bet.who], "go")
+	message.emit(Loc.f("Tienes %s: llévaselo a %s", [bet.what[1], bet.who]), "go")
 	roam.set_dest(null)
 
 
@@ -582,7 +582,7 @@ func make_lift(w: People.Person) -> Dictionary:
 	var g := RandomNumberGenerator.new()
 	g.seed = int(w.who.get("seed", 1))
 	var mood: String = ["prisa", "calma", "mareo"][g.randi() % 3] if w.who.get("kind", "") != "prisa" else "prisa"
-	var o := {"ed": roam.jobs.ed, "i": 90 + absi(g.randi()) % 900, "kind": "viaje", "who": w.who.who, "rank": 0, "mood": mood, "name": "%s · %s" % [w.who.who, String(Jobs.MOOD[mood].name).to_lower()], "text": "%s. %s" % [Jobs.TRIP[g.randi() % Jobs.TRIP.size()], Jobs.MOOD[mood].tip],
+	var o := {"ed": roam.jobs.ed, "i": 90 + absi(g.randi()) % 900, "kind": "viaje", "who": w.who.who, "rank": 0, "mood": mood, "name": Loc.f("%s · %s", [w.who.who, Loc.low(String(Jobs.MOOD[mood].name))]), "text": Loc.f("%s. %s", [Jobs.TRIP[g.randi() % Jobs.TRIP.size()], Jobs.MOOD[mood].tip]),
 		"from": {"pos": RoadNet.level(e, e.side(s, float(e.lanes[-1]) * way)), "e": e.i, "s": s, "way": way, "at": e.name}, "to": []}
 	for t in 60:
 		var to := Jobs._spot(roam.net, g, g.randf() < 0.6)
@@ -603,7 +603,7 @@ func start_lift(w: People.Person, o: Dictionary) -> void:
 	if roam.jobs._folk.size():
 		var n: People.Person = roam.jobs._folk[-1][0]
 		n.body = w.body; n.kind = w.kind; n.size = w.size; n.col = w.col; n.look = w.look
-	message.emit("Trae el coche: %s te espera aquí" % o.who, "go")
+	message.emit(Loc.f("Trae el coche: %s te espera aquí", o.who), "go")
 
 
 ## «¿Nos haces una foto?»: posa, y la foto se hace de verdad
@@ -612,7 +612,7 @@ func start_photo(w: People.Person) -> void:
 	w.pose = 8
 	w.usual = 8
 	bet = {"kind": "foto", "w": w, "who": w.who.who, "t": 150.0}
-	message.emit("Encuadra a %s de cuerpo entero y haz la foto" % bet.who, "go")
+	message.emit(Loc.f("Encuadra a %s de cuerpo entero y haz la foto", bet.who), "go")
 
 
 ## Cómo queda ahora mismo la foto: {ok, say, mark 0 a 3}
@@ -621,7 +621,7 @@ func frame() -> Dictionary:
 	var cam := roam.rig.cam
 	var feet := w.pos + Vector3(0, 0.05, 0)
 	var head := w.pos + Vector3(0, 1.75 * w.size, 0)
-	if not cam.is_position_in_frustum((feet + head) * 0.5): return {"ok": false, "say": "Mira hacia %s" % bet.who, "mark": 0}
+	if not cam.is_position_in_frustum((feet + head) * 0.5): return {"ok": false, "say": Loc.f("Mira hacia %s", bet.who), "mark": 0}
 	var sz := get_viewport().get_visible_rect().size
 	var a := cam.unproject_position(head) / sz
 	var b := cam.unproject_position(feet) / sz
@@ -652,7 +652,7 @@ func shot(mark: int) -> void:
 func start_run(who: String, look: Dictionary, stake: int, hard: float) -> bool:
 	var p := roam.foot.pos()
 	var b := roam.people.block_at(p, true)
-	if b < 0 or not StreetTalk.put(stake, "Apuesta con %s" % who): return false
+	if b < 0 or not StreetTalk.put(stake, Loc.f("Apuesta con %s", who)): return false
 	var r: Rect2 = roam.people.blocks[b][0]
 	var per := 2.0 * (r.size.x - 5.6 + r.size.y - 5.6)
 	var s0 := roam.people.along(b, p)
@@ -684,8 +684,8 @@ func _end_run(won: bool, why := "") -> void:
 	_runner = null
 	_ring.queue_free()
 	_ring = null
-	var l := StreetTalk.settle("Carrera a pie con %s" % q.who, won, int(q.stake), 60, "foot")
-	message.emit(why if why != "" else ("¡Has ganado la carrera!" if won else "Ha ganado %s" % q.who), "record" if won else "warn")
+	var l := StreetTalk.settle(Loc.f("Carrera a pie con %s", q.who), won, int(q.stake), 60, "foot")
+	message.emit(why if why != "" else ("¡Has ganado la carrera!" if won else Loc.f("Ha ganado %s", q.who)), "record" if won else "warn")
 	said.emit(q.who, "Uf… uf… vale. Ganas tú." if won else "¿Ves? Menos coche.")
 	for n in l: paid.emit(n[0], int(n[1]))
 	over.emit({"kind": "pie", "won": won, "stake": q.stake})
@@ -789,17 +789,17 @@ func card() -> Dictionary:
 		"meta", "sigue": return dash.card()
 		"dare":
 			var d: Dictionary = bet.d
-			return {"title": "Apuesta con %s · %s" % [bet.who, d.name], "text": "%s · mínimo %s" % [LapTimer.fmt(maxf(0.0, float(bet.t))).get_slice(".", 0), Goals.show_value(d.kind, float(d.need))], "frac": float(bet.t) / float(d.time), "bad": float(bet.t) < 30.0}
+			return {"title": Loc.f("Apuesta con %s · %s", [bet.who, d.name]), "text": Loc.f("%s · mínimo %s", [LapTimer.fmt(maxf(0.0, float(bet.t))).get_slice(".", 0), Goals.show_value(d.kind, float(d.need))]), "frac": float(bet.t) / float(d.time), "bad": float(bet.t) < 30.0}
 		"pie":
 			if float(bet.t) < 0.0: return {"title": "Vuelta a la manzana", "text": "%d" % ceili(-float(bet.t)), "frac": 0.0}
 			var d := float(bet.me) - float(bet.s)
-			return {"title": "Vuelta a la manzana · quedan %d m" % roundi(float(bet.per) - float(bet.me)), "text": ("Vas %d m por delante" if d >= 0.0 else "Vas %d m por detrás") % roundi(absf(d)), "frac": float(bet.me) / float(bet.per), "bad": d < 0.0, "breath": roam.foot.body.breath}
-		"foto": return {"title": "Una foto para %s" % bet.who, "text": frame().say, "frac": float(bet.t) / 150.0}
+			return {"title": Loc.f("Vuelta a la manzana · quedan %d m", roundi(float(bet.per) - float(bet.me))), "text": Loc.f("Vas %d m por delante" if d >= 0.0 else "Vas %d m por detrás", roundi(absf(d))), "frac": float(bet.me) / float(bet.per), "bad": d < 0.0, "breath": roam.foot.body.breath}
+		"foto": return {"title": Loc.f("Una foto para %s", bet.who), "text": frame().say, "frac": float(bet.t) / 150.0}
 		"perdido":
 			var p := roam.me()
 			var d := p.distance_to(bet.at if not bet.got else bet.from)
-			if bet.got: return {"title": "Tienes %s de %s" % [bet.what[1], bet.who], "text": "Llévaselo: %d m" % roundi(d), "frac": 1.0}
-			return {"title": "%s ha perdido %s" % [bet.who, bet.what[0]], "text": "¡Está por aquí!" if d < 9.0 else ("Caliente" if d < 28.0 else ("Templado" if d < 65.0 else "Frío")), "frac": clampf(1.0 - d / 130.0, 0.02, 1.0)}
+			if bet.got: return {"title": Loc.f("Tienes %s de %s", [bet.what[1], bet.who]), "text": Loc.f("Llévaselo: %d m", roundi(d)), "frac": 1.0}
+			return {"title": Loc.f("%s ha perdido %s", [bet.who, bet.what[0]]), "text": "¡Está por aquí!" if d < 9.0 else ("Caliente" if d < 28.0 else ("Templado" if d < 65.0 else "Frío")), "frac": clampf(1.0 - d / 130.0, 0.02, 1.0)}
 	return {}
 
 

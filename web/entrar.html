@@ -40,16 +40,18 @@ section{display:grid;gap:18px}[hidden]{display:none!important}
 </section>
 <p id="aviso" role="status"></p>
 </main>
+<script src="idioma.js"></script>
 <script src="google.js"></script>
 <script>
 {
-const $ = i => document.getElementById(i), ABC = '/*ABECEDARIO*/';
+const $ = i => document.getElementById(i), { T } = IDIOMA, ABC = '/*ABECEDARIO*/';
 const pide = new URLSearchParams(location.search).get('api') || '', API = /^http:\/\/127\.0\.0\.1:\d+$/.test(pide) ? pide : '/*NUBE*/';      // el servicio local es para las pruebas
 const vale = location.hash.slice(1);
+IDIOMA.pagina();
 const di = (t, c) => {
-	$('aviso').textContent = t; $('aviso').className = c === 'mal' ? 'mal' : '';
+	$('aviso').textContent = T(t); $('aviso').className = c === 'mal' ? 'mal' : '';
 	if (c !== 'hecho') return;
-	$('titulo').textContent = 'Hecho'; $('dos').hidden = true; $('aviso').textContent = 'Ya puedes volver al juego y cerrar esta página.';
+	$('titulo').textContent = T('Hecho'); $('dos').hidden = true; $('aviso').textContent = T('Ya puedes volver al juego y cerrar esta página.');
 };
 if (!/^[0-9a-f]{64}$/.test(vale)) di('Esta página se abre desde el juego: «Guardar en la nube» y «Entrar con Google».', '');
 else {
@@ -57,7 +59,7 @@ else {
 	$('codigo').textContent = c.slice(0, 3) + ' ' + c.slice(3);
 	$('uno').hidden = false;
 	$('si').onclick = () => { $('uno').hidden = true; $('dos').hidden = false; botonGoogle($('caja'), API, vale, di); };
-	$('no').onclick = () => { $('uno').hidden = true; $('titulo').textContent = 'No has entrado'; di('No se ha hecho nada. Cierra esta página.', ''); };
+	$('no').onclick = () => { $('uno').hidden = true; $('titulo').textContent = T('No has entrado'); di('No se ha hecho nada. Cierra esta página.', ''); };
 }
 }
 </script>

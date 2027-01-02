@@ -1,0 +1,42 @@
+Yarış|Yarışmalar|Açık dünya|Çok oyunculu|Zamana karşı|Antrenman|Sürücü kursu|Garaj|Galeri|Hurdalık
+Müşteriler|Atölyem|Açık artırmalar|Pazar|Sponsorluklar|İlerleme|Tekrarlar|Ayarlar|Emeği geçenler|Çıkış
+Geri|Devam|Sonraki|Kabul et|İptal|Başla|İlk arabamı seç|Zaten bir kaydım var|Sürüş simülasyonu|Duraklatıldı
+Sürmeye devam et|Yarışı tekrarla|Menüye çık|Baştan başla|Sürümünü seç|Düşük|Orta|Önerilen|Yükleniyor|Kayıtlı oyun
+Bakiye|Seviye|Dil|%s sürüm|Kaydet|Sil|Satın al|Sat|Test sürüşü|Karşılaştır
+Grafik|Sürüş|Kontroller|Ses|Tam ekran|Dikey eşitleme|FPS sınırı|Sınırsız|Dinamik çözünürlük|Çizim mesafesi
+Gölge ayrıntısı|Düşük|Orta|Yüksek|En yüksek|Bitki örtüsü|Seyirciler|Kenar yumuşatma|Otomatik|Manuel
+Şanzıman|Çekiş kontrolü|Kapalı|Tam|Denge kontrolü|Direksiyon yardımı|Drift yardımı|İdeal çizgi|Görünür hasar|Lastik aşınması
+Zamana karşı hayalet|Kamera|Görüş alanı|Birimler|Titreşim|Yaya|Dokunmatik ekran|Sanal direksiyon|Cihazı eğ|Düğmeler
+Opaklık|Genel ses|Motorlar|Menüler|Araba radyosu|Müzik|Efektler|Gaz|Fren|El freni
+TUR|ÇIKIŞ TURU|En iyi|Rekor|TERS YÖN|BAŞLA!|START!|Start|Bitiş|Turlar
+Rakipler|Rakip seviyesi|Birinci|Sonuncu|Gridin ortası|Start yeri|Hava durumu|Saat|Açık|Bulutlu
+Yağmur|Sis|Karlı|Kuru|Islak|Piste çık|Pisti değiştir|Pist|Sıralama dışı|Zafer!
+Yarış dışı|GEÇERSİZ|En hızlı tur|Damalı bayrak|Amatör|Orta|Profesyonel|Elit|Ödüller|Ödül
+Para|Mesafe|Süre|Hazır|MOTOR|LASTİKLER|Hasar|Rekorun|Lastikler|Motor
+Araba|Arabalar|Motosikletler|Küçük şehir arabası|Sportif hatchback|Klasik|Klasikler|Arazi aracı|Süper otomobil|Hiper otomobil
+Üstü açık|Station wagon|Sedan|Spor sedan|Panelvan|Minivan|Tek kişilik|Prototip|Spor coupé|Elektrikli
+Yarış araçları|Spor arabalar|Güç|Ağırlık|Fiyat|Marka|Sınıf|Tür|Çekiş|Önden
+Arkadan|Dört çeker|Tümü|Tümü|Filtreler|Filtreleri temizle|Onar|Yükseltmeler|Araç ayarları|Kişiselleştir
+Standart|Özellikler|Kullan|Durum|Yeni|Tak|Çıkar|Kullanımda|Boya|Bakiyen
+Frenler|Süspansiyon|Direksiyon|Tekerlekler|Kaporta|Egzoz ve emme|Eksantrik milleri|Sokak turbosu|Büyük turbo|Güçlendirilmiş debriyaj
+Kısa vites|Sıralı|Hafifletilmiş|Spor balatalar|Büyük diskler|Kısa yaylar|Ayarlanabilir|Diferansiyel|Kilitli diferansiyel|Güçlendirilmiş biyeller
+Dövme pistonlar|Motor beyni|Turbo basıncı|Devir sınırı|Ön yaylar|Arka yaylar|Ön viraj demiri|Arka viraj demiri|Amortisörler|Fren dengesi
+Son dişli oranı|Ön bastırma kuvveti|Arka bastırma kuvveti|Azami tork|Frenleme 100-0|Viraj tutuşu|Aşama 1|Aşama 2|Aşama 3|Spor
+Ekonomik|Mükemmel|Atölye|Motoru değişmiş|Kabin|Kaput|Nitro dolu|Dinamometre|Çıkartmalar|Plaka
+Drift|Şampiyonalar|Dayanıklılık|Eleme|Trafik|Trafik yok|Polis|Polis yok|Az|Az
+Çok|Biraz|Harita|Seyahat et|Şimdi değil|İşler|Haftanın görevleri|Karakterin|Düello|Azami hız
+Mevsim|İlkbahar|Yaz|Sonbahar|Kış|Ceza|Kovalamaca|Tutuklandın|Kaçtın!|Oda oluştur
+Kod|Oyuncular|Ev sahibi|Odadan çık|Herkese açık oda|Hızlı oyun|Etap|Kopyala|Hesap yok|Buluta kaydet
+Sen|Evet|Yürü|Yarış|Zıpla|El feneri|Korna|Fotoğraf modu|Fotoğraf|Şu anki buluşmalar
+FREN|EL FRENİ|KAM|PİST|FAR|İN|KORNA|KULLAN|KOŞ|ZIPLA
+BİN|ARABA|FENER|LASTİK|TOPRAK|ASFALT|KALDIN|SAKLAN|SAĞA ÇEK|Vites yükselt
+Vites düşür|Kamerayı değiştir|Arkaya bak|Işıklar|Gaza bas|Fren ve geri vites|Sola dön|Sağa dön|Bronz|Gümüş
+Altın|Başarımlar|Mücadeleler|Rekorlar|Kazanıldı|Bekliyor|Şampiyon|Katılım ücreti|Katıl|Boş
+Tamam|Hiçbiri|QR kodu|Oda|Oyun kaydedildi|Adın
+yarış|yarış|araba|araba|biten araba|biten araba|tur|tur|galibiyet|galibiyet
+gün|gün|saat|saat|şey|şey|start|start|zıplama|zıplama
+teslimat|teslimat|kurtarma|kurtarma|takım|takım|kestirme|kestirme|keskin viraj|keskin viraj
+değişen tekerlek|değişen tekerlek|rakip|rakip|ralli|ralli|koşulan etap|koşulan etap|oy|oy
+sol|sağ|sol|sağ|katman|katman|ücretsiz|çeyrek final|yarı final|düz
+motosiklet|benzin|çekici|durak|durak|ıslak|kuru|yok|yeni|sürücü
+sürücü|düz|kazanan|senden

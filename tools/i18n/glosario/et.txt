@@ -1,0 +1,42 @@
+Võidusõit|Võistlused|Avatud maailm|Mitmikmäng|Ajasõit|Treening|Autokool|Garaaž|Automüük|Autolammutus
+Kliendid|Minu töökoda|Oksjonid|Turg|Sponsorid|Edenemine|Kordused|Seaded|Tegijad|Välju
+Tagasi|Jätka|Järgmine|Nõustu|Tühista|Alusta|Vali mu esimene auto|Mul on juba salvestus|Sõidusimulatsioon|Paus
+Sõida edasi|Korda võidusõitu|Välju menüüsse|Alusta uuesti|Vali oma väljaanne|Madal|Keskmine|Soovitatav|Laadimine|Salvestus
+Saldo|Tase|Keel|Väljaanne: %s|Salvesta|Kustuta|Osta|Müü|Proovisõit|Võrdle
+Graafika|Sõitmine|Juhtimine|Heli|Täisekraan|Vertikaalne sünkroonimine|FPS-i piirang|Piiranguta|Dünaamiline eraldusvõime|Joonistuskaugus
+Varjude detailsus|Madal|Keskmine|Kõrge|Maksimaalne|Taimestik|Publik|Servade silumine|Automaatne|Käsitsi
+Käigukast|Veojõukontroll|Väljas|Täielik|Stabiilsuskontroll|Rooliabi|Driftiabi|Ideaaljoon|Nähtavad kahjustused|Rehvide kulumine
+Kummitus ajasõidus|Kaamera|Vaateväli|Ühikud|Vibratsioon|Jalgsi|Puuteekraan|Virtuaalne rool|Kalluta seadet|Nupud
+Läbipaistmatus|Üldine helitugevus|Mootorid|Menüüd|Autoraadio|Muusika|Efektid|Gaas|Pidur|Käsipidur
+RING|VÄLJASÕIDURING|Parim|Rekord|VALE SUUND|MINE!|START!|Start|Finiš|Ringid
+Vastased|Vastaste tase|Esimene|Viimane|Stardirivi keskel|Stardikoht|Ilm|Kellaaeg|Selge|Pilves
+Vihm|Udu|Lumesadu|Kuiv|Märg|Mine rajale|Vaheta rada|Rada|Klassifitseerimata|Võit!
+Katkestas|EI LÄHE ARVESSE|Kiireim ring|Ruuduline lipp|Amatöör|Keskmine|Professionaal|Eliit|Auhinnad|Auhind
+Raha|Vahemaa|Aeg|Valmis|MOOTOR|REHVID|Kahjustused|Sinu rekord|Rehvid|Mootor
+Auto|Autod|Mootorrattad|Väikeauto|Sportlik luukpära|Klassika|Klassikud|Maastur|Superauto|Hüperauto
+Kabriolett|Universaal|Sedaan|Sportsedaan|Kaubik|Mahtuniversaal|Ühekohaline|Prototüüp|Sportkupee|Elektriline
+Võidusõiduautod|Sportautod|Võimsus|Kaal|Hind|Mark|Klass|Tüüp|Vedu|Esi
+Taga|Nelikvedu|Kõik|Kõik|Filtrid|Eemalda filtrid|Paranda|Täiustused|Häälestus|Kohanda
+Tehase|Andmed|Kasuta|Seisukord|Uued|Paigalda|Eemalda|Kasutusel|Värv|Sinu saldo
+Pidurid|Vedrustus|Roolimine|Rattad|Kere|Väljalase ja sisselase|Nukkvõllid|Tänavaturbo|Suur turbo|Tugevdatud sidur
+Lühike käigukang|Järjestikune|Kergendus|Spordiklotsid|Suured kettad|Lühikesed vedrud|Reguleeritav|Diferentsiaal|Diferentsiaalilukk|Tugevdatud kepsud
+Sepistatud kolvid|Mootori juhtplokk|Turborõhk|Pöörete piiraja|Esivedrud|Tagavedrud|Eesmine stabilisaator|Tagumine stabilisaator|Amortisaatorid|Pidurdusjaotus
+Peaülekanne|Eesmine surujõud|Tagumine surujõud|Maksimaalne pöördemoment|Pidurdus 100-0|Haare kurvis|Aste 1|Aste 2|Aste 3|Sport
+Säästlik|Täiuslik|Töökoda|Mootor vahetatud|Salong|Kapott|Nitro täis|Võimsuspink|Kleebised|Numbrimärk
+Drift|Meistrivõistlused|Kestvus|Väljalangemine|Liiklus|Liikluseta|Politsei|Politseita|Vähe|Vähe
+Palju|Veidi|Kaart|Reisi|Mitte praegu|Tööotsad|Nädala väljakutsed|Sinu tegelane|Duell|Tippkiirus
+Aastaaeg|Kevad|Suvi|Sügis|Talv|Trahv|Tagaajamine|Sind arreteeriti|Pääsesid minema!|Loo tuba
+Kood|Mängijad|Võõrustaja|Lahku toast|Avalik tuba|Kiirmäng|Katse|Kopeeri|Kontota|Salvesta pilve
+Sina|Jah|Kõnni|Võistle|Hüppa|Taskulamp|Signaal|Fotorežiim|Foto|Praegused kokkutulekud
+PIDUR|KÄSIP.|KAAM|RADA|TULED|VÄLJU|SIGNAAL|KASUTA|JOOKSE|HÜPE
+SISENE|AUTO|LAMP|REHV|KRUUS|ASFALT|LÄBI KUKKUNUD|PEIDA END|PEATU PAREMAL|Käik üles
+Käik alla|Vaheta kaamerat|Vaata taha|Tuled|Anna gaasi|Pidurda ja tagurda|Pööra vasakule|Pööra paremale|Pronks|Hõbe
+Kuld|Saavutused|Väljakutsed|Rekordid|Saavutatud|Ootel|Meister|Osalustasu|Liitu|Vaba
+Tehtud|Puudub|QR-kood|Tuba|Mäng salvestatud|Sinu nimi
+võidusõit|võidusõitu|auto|autot|valmis auto|valmis autot|ring|ringi|võit|võitu
+päev|päeva|tund|tundi|asi|asja|start|starti|hüpe|hüpet
+tarne|tarnet|päästmine|päästmist|tiim|tiimi|otsetee|otseteed|juuksenõelakurv|juuksenõelakurvi
+vahetatud ratas|vahetatud ratast|vastane|vastast|ralli|rallit|sõidetud katse|sõidetud katset|hääl|häält
+vasak|parem|vasak|parem|kiht|kihti|tasuta|veerandfinaal|poolfinaal|tasane
+mootorratast|bensiin|puksiirauto|peatus|peatust|märg|kuiv|puudub|uued|sõitja
+sõitjat|otse|võitja|sinult

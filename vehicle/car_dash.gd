@@ -29,7 +29,7 @@ class DashPanel extends Control:
 			var c := Color(0.2, 0.5, 1.0).lerp(Color(0.2, 0.9, 0.35), clampf((tc - 45.0) / 25.0, 0, 1)).lerp(Color(1.0, 0.25, 0.1), clampf((tc - 95.0) / 25.0, 0, 1))
 			draw_rect(Rect2(350 + (i % 2) * 74, 108 + (i / 2) * 44, 62, 38), c)
 			draw_string(f, Vector2(350 + (i % 2) * 74, 136 + (i / 2) * 44), str(int(tc)), HORIZONTAL_ALIGNMENT_CENTER, 62, 24, Color(0, 0, 0))
-		draw_string(f, Vector2(14, 200), "%s  %s" % ["ABS" if b.abs_on else "", "TC" if b.tc_level > 0 else ""], HORIZONTAL_ALIGNMENT_CENTER, 170, 20, Color(1, 0.7, 0.1) if b.tc_active or b.abs_active else Color(0.4, 0.45, 0.5))
+		draw_string(f, Vector2(14, 200), Loc.f("%s  %s", ["ABS" if b.abs_on else "", "TC" if b.tc_level > 0 else ""]), HORIZONTAL_ALIGNMENT_CENTER, 170, 20, Color(1, 0.7, 0.1) if b.tc_active or b.abs_active else Color(0.4, 0.45, 0.5))
 
 ## Relojes de aguja de los clásicos: velocímetro a la izquierda y cuentavueltas a la derecha
 class DialPanel extends DashPanel:
@@ -76,9 +76,9 @@ class RacePanel extends DashPanel:
 		draw_string(f, Vector2(186, 190), b.gear_label(), HORIZONTAL_ALIGNMENT_CENTER, 140, 168, Color(1.0, 0.85, 0.1))
 		draw_string(f, Vector2(10, 108), str(int(absf(b.speed) * 3.6)), HORIZONTAL_ALIGNMENT_CENTER, 176, 64, Color.WHITE)
 		draw_string(f, Vector2(10, 146), "%d rpm" % (roundi(b.rpm() / 50.0) * 50), HORIZONTAL_ALIGNMENT_CENTER, 176, 26, Color(0.4, 0.95, 0.6))
-		draw_string(f, Vector2(10, 190), "TC" if b.tc_active else ("ABS" if b.abs_active else ""), HORIZONTAL_ALIGNMENT_CENTER, 176, 30, Color(1, 0.6, 0.1))
+		draw_string(f, Vector2(10, 190), Loc.t("TC" if b.tc_active else ("ABS" if b.abs_active else "")), HORIZONTAL_ALIGNMENT_CENTER, 176, 30, Color(1, 0.6, 0.1))
 		draw_string(f, Vector2(330, 92), lap, HORIZONTAL_ALIGNMENT_CENTER, 176, 36, Color(0.85, 0.95, 1.0))
-		for i in 4: draw_string(f, Vector2(334 + (i % 2) * 88, 142 + (i / 2) * 44), "%d°" % int(b.wheels[i].temp), HORIZONTAL_ALIGNMENT_CENTER, 84, 30, Color(1, 0.35, 0.2) if b.wheels[i].temp > 110.0 else (Color(0.4, 0.65, 1.0) if b.wheels[i].temp < 60.0 else Color(0.35, 0.95, 0.45)))
+		for i in 4: draw_string(f, Vector2(334 + (i % 2) * 88, 142 + (i / 2) * 44), Loc.f("%d°", int(b.wheels[i].temp)), HORIZONTAL_ALIGNMENT_CENTER, 84, 30, Color(1, 0.35, 0.2) if b.wheels[i].temp > 110.0 else (Color(0.4, 0.65, 1.0) if b.wheels[i].temp < 60.0 else Color(0.35, 0.95, 0.45)))
 
 
 var _aspect := 208.0 / 512.0
@@ -189,8 +189,8 @@ class MotoPanel extends DashPanel:
 		draw_arc(c0, h * 0.40, PI * 1.12, PI * 1.88, 30, Color(0.35, 0.42, 0.5), 4.0, true)
 		var a := -PI * 0.5 + clampf(ln, -1.2, 1.2)
 		draw_line(c0, c0 + Vector2(cos(a), sin(a)) * h * 0.40, Color(0.15, 0.75, 1.0), 7.0, true)
-		draw_string(f, Vector2(20, h * 0.60), "%d°" % int(absf(rad_to_deg(ln))), HORIZONTAL_ALIGNMENT_CENTER, 160, int(h * 0.17), Color(0.85, 0.95, 1.0))
-		draw_string(f, Vector2(326, h * 0.95), lap if lap != "" else ("TC" if b.tc_active else ("ABS" if b.abs_active else "")), HORIZONTAL_ALIGNMENT_CENTER, 176, int(h * 0.12), Color(1, 0.7, 0.1))
+		draw_string(f, Vector2(20, h * 0.60), Loc.f("%d°", int(absf(rad_to_deg(ln)))), HORIZONTAL_ALIGNMENT_CENTER, 160, int(h * 0.17), Color(0.85, 0.95, 1.0))
+		draw_string(f, Vector2(326, h * 0.95), Loc.t(lap if lap != "" else ("TC" if b.tc_active else ("ABS" if b.abs_active else ""))), HORIZONTAL_ALIGNMENT_CENTER, 176, int(h * 0.12), Color(1, 0.7, 0.1))
 
 
 ## Un solo reloj, con la marcha dentro

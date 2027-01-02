@@ -1,0 +1,44 @@
+Cursă|Competiții|Lume deschisă|Multiplayer|Contra cronometru|Antrenament|Școală de șoferi|Garaj|Dealer auto|Dezmembrări
+Clienți|Atelierul meu|Licitații|Piață|Sponsorizări|Progres|Reluări|Setări|Credite|Ieșire
+Înapoi|Continuă|Următorul|Acceptă|Anulează|Începe|Alege prima mea mașină|Am deja o salvare|Simulare de condus|Pauză
+Condu mai departe|Repetă cursa|Ieși în meniu|Ia-o de la capăt|Alege-ți ediția|Scăzută|Medie|Recomandată|Se încarcă|Salvare
+Sold|Nivel|Limbă|Ediția %s|Salvează|Șterge|Cumpără|Vinde|Test drive|Compară
+Grafică|Condus|Comenzi|Sunet|Ecran complet|Sincronizare verticală|Limită FPS|Fără limită|Rezoluție dinamică|Distanță de afișare
+Detaliul umbrelor|Scăzut|Mediu|Ridicat|Maxim|Vegetație|Public|Netezirea marginilor|Automat|Manual
+Cutie de viteze|Controlul tracțiunii|Oprit|Complet|Controlul stabilității|Asistență la direcție|Asistență la drift|Traiectoria ideală|Daune vizibile|Uzura anvelopelor
+Fantomă contra cronometru|Cameră|Câmp vizual|Unități|Vibrații|Pe jos|Ecran tactil|Volan virtual|Înclină dispozitivul|Butoane
+Opacitate|Volum general|Motoare|Meniuri|Radioul mașinii|Muzică|Efecte|Accelerație|Frână|Frână de mână
+TUR|TUR DE IEȘIRE|Cel mai bun|Record|SENS GREȘIT|START!|START!|Start|Sosire|Tururi
+Rivali|Nivelul rivalilor|Primul|Ultimul|Mijlocul grilei|Poziția pe grilă|Vreme|Oră|Senin|Înnorat
+Ploaie|Ceață|Ninge|Uscat|Ud|Ieși pe pistă|Schimbă circuitul|Circuit|Neclasat|Victorie!
+Abandon|NU E VALABIL|Cel mai rapid tur|Steag în carouri|Amator|Intermediar|Profesionist|Elită|Premii|Premiu
+Bani|Distanță|Timp|Gata|MOTOR|ANVELOPE|Daune|Recordul tău|Anvelope|Motor
+Mașină|Mașini|Motociclete|Mașină mică|Hatchback sport|Clasică|Clasice|De teren|Supercar|Hypercar
+Decapotabilă|Break|Berlină|Berlină sport|Furgonetă|Monovolum|Monopost|Prototip|Coupé sport|Electric
+Competiție|Sport|Putere|Greutate|Preț|Marcă|Clasă|Tip|Tracțiune|Față
+Spate|Integrală|Toate|Toate|Filtre|Șterge filtrele|Repară|Îmbunătățiri|Reglaje|Personalizează
+De serie|Fișă|Folosește|Stare|Noi|Montează|Scoate|În uz|Vopsea|Soldul tău
+Frâne|Suspensie|Direcție|Roți|Caroserie|Evacuare și admisie|Axe cu came|Turbo de stradă|Turbo mare|Ambreiaj întărit
+Schimbător scurt|Secvențială|Ușurare|Plăcuțe sport|Discuri mari|Arcuri scurte|Reglabilă|Diferențial|Autoblocant|Biele întărite
+Pistoane forjate|Calculator motor|Presiunea turbo|Limita de turații|Arcuri față|Arcuri spate|Bară stabilizatoare față|Bară stabilizatoare spate|Amortizoare|Balansul frânelor
+Raport final|Apăsare față|Apăsare spate|Cuplu maxim|Frânare 100-0|Aderență în viraje|Etapa 1|Etapa 2|Etapa 3|Sport
+Economic|Perfect|Atelier|Motor schimbat|Habitaclu|Capotă|Nitro plin|Stand de putere|Autocolante|Număr de înmatriculare
+Drift|Campionate|Anduranță|Eliminare|Trafic|Fără trafic|Poliție|Fără poliție|Puțină|Puțin
+Mult|Ceva|Hartă|Călătorește|Nu acum|Comenzi|Provocările săptămânii|Personajul tău|Duel|Viteză maximă
+Anotimp|Primăvară|Vară|Toamnă|Iarnă|Amendă|Urmărire|Ai fost arestat|Ai scăpat!|Creează o cameră
+Cod|Jucători|Gazdă|Părăsește camera|Cameră publică|Meci rapid|Probă|Copiază|Fără cont|Salvează în cloud
+Tu|Da|Mergi|Concurează|Sari|Lanternă|Claxon|Mod foto|Fotografie|Întâlniri de acum
+FRÂNĂ|FR. MÂNĂ|CAM|PISTĂ|FARURI|COBOARĂ|CLAXON|FOLOSEȘTE|FUGI|SARI
+URCĂ|MAȘINĂ|LANTERNĂ|ROATĂ|PĂMÂNT|ASFALT|PICAT|ASCUNDE-TE|TRAGE PE DREAPTA|Treaptă superioară
+Treaptă inferioară|Schimbă camera|Privește înapoi|Lumini|Accelerează|Frânează și marșarier|Virează la stânga|Virează la dreapta|Bronz|Argint
+Aur|Realizări|Provocări|Recorduri|Obținut|În așteptare|Campion|Taxă de înscriere|Intră|Liber
+Gata|Niciunul|Cod QR|Cameră|Joc salvat|Numele tău
+cursă|de curse|mașină|de mașini|mașină terminată|de mașini terminate|tur|de tururi|victorie|de victorii
+zi|de zile|oră|de ore|lucru|de lucruri|start|de starturi|săritură|de sărituri
+livrare|de livrări|salvare|de salvări|echipă|de echipe|scurtătură|de scurtături|ac de păr|de ace de păr
+roată schimbată|de roți schimbate|rival|de rivali|raliu|de raliuri|probă parcursă|de probe parcurse|vot|de voturi
+stânga|dreapta|stâng|drept|strat|straturi|gratuit|sferturi de finală|semifinale|plat
+motociclete|benzină|camion de tractare|oprire|opriri|ud|uscat|niciuna|noi|pilot
+piloți|drept|câștigător|tine
+curse|mașini|mașini terminate|tururi|victorii|zile|ore|lucruri|starturi|sărituri
+livrări|salvări|echipe|scurtături|ace de păr|roți schimbate|rivali|raliuri|probe parcurse|voturi

@@ -1,0 +1,42 @@
+Gara|Competizioni|Mondo aperto|Multigiocatore|Prova a tempo|Allenamento|Scuola guida|Garage|Concessionaria|Autodemolizione
+Clienti|La mia officina|Aste|Mercato|Sponsor|Progressi|Replay|Impostazioni|Crediti|Esci
+Indietro|Continua|Avanti|Accetta|Annulla|Inizia|Scegli la mia prima auto|Ho già una partita|Simulazione di guida|Pausa
+Continua a guidare|Ripeti la gara|Esci al menu|Ricomincia|Scegli la tua edizione|Bassa|Media|Consigliata|Caricamento|Partita
+Saldo|Livello|Lingua|Edizione %s|Salva|Elimina|Compra|Vendi|Prova|Confronta
+Grafica|Guida|Comandi|Audio|Schermo intero|Sincronizzazione verticale|Limite FPS|Nessun limite|Risoluzione dinamica|Distanza visiva
+Dettaglio ombre|Basso|Medio|Alto|Massimo|Vegetazione|Pubblico|Levigatura bordi|Automatico|Manuale
+Cambio|Controllo di trazione|Disattivato|Completo|Controllo di stabilità|Aiuto allo sterzo|Aiuto al drift|Traiettoria ideale|Danni visibili|Usura gomme
+Fantasma nella prova a tempo|Telecamera|Campo visivo|Unità|Vibrazione|A piedi|Schermo tattile|Volante virtuale|Inclina il dispositivo|Pulsanti
+Opacità|Volume generale|Motori|Menu|Autoradio|Musica|Effetti|Acceleratore|Freno|Freno a mano
+GIRO|GIRO DI USCITA|Migliore|Record|CONTROMANO|VIA!|VIA!|Partenza|Arrivo|Giri
+Rivali|Livello dei rivali|Primo|Ultimo|Metà griglia|Posizione in griglia|Meteo|Ora|Sereno|Nuvoloso
+Pioggia|Nebbia|Nevica|Asciutto|Bagnato|Scendi in pista|Cambia circuito|Circuito|Non classificato|Vittoria!
+Ritirato|NON VALIDO|Giro veloce|Bandiera a scacchi|Amatore|Intermedio|Professionista|Élite|Premi|Premio
+Denaro|Distanza|Tempo|Pronto|MOTORE|GOMME|Danni|Il tuo record|Gomme|Motore
+Auto|Auto|Moto|Utilitaria|Compatta sportiva|Classica|Classiche|Fuoristrada|Supercar|Hypercar
+Cabriolet|Familiare|Berlina|Berlina sportiva|Furgone|Monovolume|Monoposto|Prototipo|Coupé sportivo|Elettrica
+Competizione|Sportive|Potenza|Peso|Prezzo|Marca|Classe|Tipo|Trazione|Anteriore
+Posteriore|Integrale|Tutti|Tutte|Filtri|Rimuovi filtri|Ripara|Miglioramenti|Assetto|Personalizza
+Di serie|Scheda|Usa|Condizioni|Nuove|Monta|Togli|In uso|Verniciatura|Il tuo saldo
+Freni|Sospensioni|Sterzo|Ruote|Carrozzeria|Scarico e aspirazione|Alberi a camme|Turbo stradale|Turbo grande|Frizione rinforzata
+Leva corta|Sequenziale|Alleggerimento|Pastiglie sportive|Dischi grandi|Molle corte|Regolabile|Differenziale|Autobloccante|Bielle rinforzate
+Pistoni forgiati|Centralina|Pressione del turbo|Limite di giri|Molle anteriori|Molle posteriori|Barra antirollio anteriore|Barra antirollio posteriore|Ammortizzatori|Ripartizione di frenata
+Rapporto finale|Deportanza anteriore|Deportanza posteriore|Coppia massima|Frenata 100-0|Tenuta in curva|Fase 1|Fase 2|Fase 3|Sportivo
+Economico|Perfetto|Officina|Motore sostituito|Abitacolo|Cofano|Nitro pieno|Banco prova|Vinili|Targa
+Drift|Campionati|Resistenza|Eliminazione|Traffico|Senza traffico|Polizia|Senza polizia|Poca|Poco
+Molto|Un po'|Mappa|Viaggia|Non ora|Incarichi|Sfide della settimana|Il tuo personaggio|Duello|Velocità massima
+Stagione|Primavera|Estate|Autunno|Inverno|Multa|Inseguimento|Ti hanno arrestato|Sei scappato!|Crea una stanza
+Codice|Giocatori|Host|Esci dalla stanza|Stanza pubblica|Partita rapida|Prova speciale|Copia|Senza account|Salva nel cloud
+Tu|Sì|Cammina|Corri|Salta|Torcia|Clacson|Modalità foto|Foto|Raduni in corso
+FRENO|F. A MANO|CAM|PISTA|LUCI|SCENDI|CLACSON|USA|CORRI|SALTO
+SALI|AUTO|TORCIA|GOMMA|STERRATO|ASFALTO|BOCCIATO|NASCONDITI|ACCOSTA A DESTRA|Marcia superiore
+Marcia inferiore|Cambia telecamera|Guarda indietro|Luci|Accelera|Frena e retromarcia|Sterza a sinistra|Sterza a destra|Bronzo|Argento
+Oro|Obiettivi|Sfide|Record|Ottenuto|In sospeso|Campione|Iscrizione|Entra|Libero
+Fatto|Nessuno|Codice QR|Stanza|Partita salvata|Il tuo nome
+gara|gare|auto|auto|auto finita|auto finite|giro|giri|vittoria|vittorie
+giorno|giorni|ora|ore|cosa|cose|partenza|partenze|salto|salti
+consegna|consegne|recupero|recuperi|squadra|squadre|scorciatoia|scorciatoie|tornante|tornanti
+ruota cambiata|ruote cambiate|rivale|rivali|rally|rally|prova corsa|prove corse|voto|voti
+sinistra|destra|sinistro|destro|livello|livelli|gratis|quarti di finale|semifinali|pianeggiante
+moto|benzina|carro attrezzi|sosta|soste|bagnato|asciutto|nessuna|nuove|pilota
+piloti|dritta|vincitore|te

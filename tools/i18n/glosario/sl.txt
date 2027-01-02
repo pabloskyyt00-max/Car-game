@@ -1,0 +1,44 @@
+Dirka|Tekmovanja|Odprti svet|Več igralcev|Vožnja na čas|Trening|Avtošola|Garaža|Avtosalon|Avtoodpad
+Stranke|Moja delavnica|Dražbe|Trg|Sponzorji|Napredek|Posnetki|Nastavitve|Avtorji|Izhod
+Nazaj|Nadaljuj|Naprej|Sprejmi|Prekliči|Začni|Izberi moj prvi avto|Že imam shranjeno igro|Simulacija vožnje|Premor
+Vozi naprej|Ponovi dirko|Izhod v meni|Začni znova|Izberi svojo izdajo|Nizka|Srednja|Priporočena|Nalaganje|Shranjena igra
+Stanje|Raven|Jezik|Izdaja %s|Shrani|Izbriši|Kupi|Prodaj|Testna vožnja|Primerjaj
+Grafika|Vožnja|Upravljanje|Zvok|Celoten zaslon|Navpična sinhronizacija|Omejitev FPS|Brez omejitve|Dinamična ločljivost|Razdalja izrisa
+Podrobnost senc|Nizko|Srednje|Visoko|Največ|Rastlinje|Gledalci|Glajenje robov|Samodejno|Ročno
+Menjalnik|Nadzor oprijema|Izklopljeno|Polno|Nadzor stabilnosti|Pomoč pri krmiljenju|Pomoč pri driftu|Idealna linija|Vidne poškodbe|Obraba pnevmatik
+Duh pri vožnji na čas|Kamera|Vidno polje|Enote|Tresenje|Peš|Zaslon na dotik|Navidezni volan|Nagibanje naprave|Gumbi
+Prekrivnost|Skupna glasnost|Motorji|Meniji|Avtoradio|Glasba|Učinki|Plin|Zavora|Ročna zavora
+KROG|IZHODNI KROG|Najboljši|Rekord|NAPAČNA SMER|ZDAJ!|START!|Start|Cilj|Krogi
+Tekmeci|Raven tekmecev|Prvi|Zadnji|Sredina vrste|Štartno mesto|Vreme|Ura|Jasno|Oblačno
+Dež|Megla|Sneži|Suho|Mokro|Na stezo|Zamenjaj stezo|Steza|Brez uvrstitve|Zmaga!
+Odstopil|NE VELJA|Najhitrejši krog|Karirasta zastava|Amater|Srednji|Profesionalec|Elita|Nagrade|Nagrada
+Denar|Razdalja|Čas|Pripravljeno|MOTOR|PNEVMATIKE|Poškodbe|Tvoj rekord|Pnevmatike|Motor
+Avto|Avti|Motocikli|Mestni avto|Športni kompakt|Klasika|Klasike|Terenec|Superavto|Hiperavto
+Kabriolet|Karavan|Limuzina|Športna limuzina|Kombi|Enoprostorec|Enosed|Prototip|Športni kupe|Električni
+Dirkalni|Športni|Moč|Masa|Cena|Znamka|Razred|Vrsta|Pogon|Spredaj
+Zadaj|Štirikolesni|Vsi|Vse|Filtri|Počisti filtre|Popravi|Izboljšave|Nastavitev avta|Prilagodi
+Serijsko|Podatki|Uporabi|Stanje|Nove|Vgradi|Odstrani|V uporabi|Barva|Tvoje stanje
+Zavore|Vzmetenje|Krmiljenje|Kolesa|Karoserija|Izpuh in sesanje|Odmične gredi|Cestni turbo|Veliki turbo|Ojačana sklopka
+Kratka ročica|Sekvenčni|Olajšanje|Športne ploščice|Veliki koluti|Kratke vzmeti|Nastavljivo|Diferencial|Samozaporni|Ojačane ojnice
+Kovani bati|Računalnik motorja|Tlak turba|Omejitev vrtljajev|Sprednje vzmeti|Zadnje vzmeti|Sprednji stabilizator|Zadnji stabilizator|Amortizerji|Porazdelitev zaviranja
+Končno razmerje|Sprednji potisk|Zadnji potisk|Največji navor|Zaviranje 100-0|Oprijem v ovinku|Stopnja 1|Stopnja 2|Stopnja 3|Šport
+Varčno|Odlično|Delavnica|Zamenjan motor|Kabina|Pokrov motorja|Nitro poln|Merilna miza|Nalepke|Registrska tablica
+Drift|Prvenstva|Vzdržljivost|Izločanje|Promet|Brez prometa|Policija|Brez policije|Malo|Malo
+Veliko|Nekaj|Zemljevid|Potuj|Ne zdaj|Naročila|Izzivi tedna|Tvoj lik|Dvoboj|Najvišja hitrost
+Letni čas|Pomlad|Poletje|Jesen|Zima|Kazen|Zasledovanje|Prijeli so te|Ušel si!|Ustvari sobo
+Koda|Igralci|Gostitelj|Zapusti sobo|Javna soba|Hitra igra|Preizkušnja|Kopiraj|Brez računa|Shrani v oblak
+Ti|Da|Hodi|Dirkaj|Skoči|Svetilka|Hupa|Foto način|Fotografija|Srečanja prav zdaj
+ZAVORA|ROČNA|KAM|STEZA|LUČI|IZSTOPI|HUPA|UPORABI|TECI|SKOK
+VSTOPI|AVTO|SVETILKA|GUMA|MAKADAM|ASFALT|PADEC|SKRIJ SE|USTAVI NA DESNI|Višja prestava
+Nižja prestava|Zamenjaj kamero|Poglej nazaj|Luči|Pospeši|Zaviraj in vzvratno|Zavij levo|Zavij desno|Bron|Srebro
+Zlato|Dosežki|Izzivi|Rekordi|Doseženo|V teku|Prvak|Prijavnina|Pridruži se|Prosto
+Opravljeno|Nobeden|Koda QR|Soba|Igra shranjena|Tvoje ime
+dirka|dirk|avto|avtov|končan avto|končanih avtov|krog|krogov|zmaga|zmag
+dan|dni|ura|ur|stvar|stvari|start|startov|skok|skokov
+dostava|dostav|reševanje|reševanj|ekipa|ekip|bližnjica|bližnjic|lasnica|lasnic
+zamenjano kolo|zamenjanih koles|tekmec|tekmecev|reli|relijev|odpeljana preizkušnja|odpeljanih preizkušenj|glas|glasov
+levo|desno|levi|desni|plast|plasti|brezplačno|četrtfinale|polfinale|ravno
+motociklov|bencin|vlečna služba|postanek|postankov|mokrem|suhem|nobena|nove|voznik
+voznikov|naravnost|zmagovalec|tebe
+dirke|avti|končani avti|krogi|zmage|dnevi|ure|stvari|starti|skoki
+dostave|reševanja|ekipe|bližnjice|lasnice|zamenjana kolesa|tekmeci|reliji|odpeljane preizkušnje|glasovi

@@ -53,7 +53,7 @@ static func _tier(goal: Array, need: Dictionary, margin: float) -> int:
 	return 1
 
 
-static func _medal(t: int) -> String: return Goals.MEDAL[t].to_lower()
+static func _medal(t: int) -> String: return Loc.low(Goals.MEDAL[t])
 
 
 ## Los seis de una semana
@@ -77,13 +77,13 @@ static func events(w := -1) -> Array:
 		out.append({"i": out.size(), "kind": kind, "name": name_, "tier": tier, "need": need[0] if need.size() else {}, "ask": need[1] if need.size() else "", "text": text, "n": n, "pay": int(roundf(pay / 100.0) * 100.0)})
 	var r: Dictionary = pick.call(d.radars)
 	var t := _tier(r.goal, needs[0][0], 1.12)
-	add.call("radar", r.name, t, needs[0], "Pasa por el radar a %d km/h o más" % int(r.goal[t - 1]))
+	add.call("radar", r.name, t, needs[0], Loc.f("Pasa por el radar a %d km/h o más", int(r.goal[t - 1])))
 	r = pick.call(d.zones)
-	add.call("zone", r.name, 2, [], "Mantén una media de %d km/h o más" % int(r.goal[1]))
+	add.call("zone", r.name, 2, [], Loc.f("Mantén una media de %d km/h o más", int(r.goal[1])))
 	r = pick.call(d.drifts)
-	add.call("drift", r.name, 1 + int(s == Season.SUMMER), [], "Consigue %s puntos en un derrape" % Career.fmt(int(r.goal[int(s == Season.SUMMER)])).trim_suffix(" Cr"))
+	add.call("drift", r.name, 1 + int(s == Season.SUMMER), [], Loc.f("Consigue %s puntos en un derrape", Career.fmt(int(r.goal[int(s == Season.SUMMER)])).trim_suffix(" Cr")))
 	r = pick.call(d.routes)
-	add.call("route", r.name, 2, needs[1], "Haz la ruta en tiempo de %s" % _medal(2))
+	add.call("route", r.name, 2, needs[1], Loc.f("Haz la ruta en tiempo de %s", _medal(2)))
 	r = pick.call(StreetData.index())
 	add.call("race", r.name, 1, needs[2], "Gana la carrera, con el nivel de rivales que quieras")
 	match [ "job", "km", "meet"][posmod(w, 3)]:
@@ -129,8 +129,8 @@ static func hit(kind: String, name_: String, tier: int, sp: VehicleSpec, amount 
 		SaveGame.data.weekly = st
 		st.have[e.i] = snappedf(minf(float(st.have[e.i]) + amount, float(e.n)), 0.01)
 		if not done(e.i): continue
-		Career.earn(int(e.pay), "Reto de la semana: " + e.name)
-		out.append(["Reto de la semana: " + e.name, int(e.pay)])
+		Career.earn(int(e.pay), Loc.t("Reto de la semana: ") + e.name)
+		out.append([Loc.t("Reto de la semana: ") + e.name, int(e.pay)])
 		out.append_array(Career.add_xp(XP))
 		SaveGame.data.stats.weekly = int(SaveGame.data.stats.get("weekly", 0)) + 1
 	if out.is_empty(): return []
@@ -184,7 +184,7 @@ static func prize_look(w := -1) -> Dictionary:
 		add.call(int(tones[4]), Vinyl.LEFT, 0.26 + 0.70 * f + g.randf_range(-0.03, 0.03), g.randf_range(0.34, 0.80), lerpf(0.030, 0.105, f) * g.randf_range(0.75, 1.25), g.randf_range(0.0, 360.0), tones[1] if i % 3 else tones[2], lerpf(0.65, 1.0, f))
 	for i in 5: add.call(int(tones[4]), Vinyl.TOP, g.randf_range(0.12, 0.92), g.randf_range(0.22, 0.78), g.randf_range(0.05, 0.12), g.randf_range(0.0, 360.0), tones[1 + i % 2], 0.9)
 	var t := Vinyl.layer(Vinyl.TEXT, Vinyl.LEFT)
-	t.merge({"t": Season.NAMES[s].to_upper(), "f": 1, "x": 0.50, "y": 0.60, "h": 0.034, "c": tones[2], "sym": true}, true)
+	t.merge({"t": Loc.up(Season.NAMES[s]), "f": 1, "x": 0.50, "y": 0.60, "h": 0.034, "c": tones[2], "sym": true}, true)
 	if tones.size() > 5: t.c = tones[5]
 	t.w = t.h * Vinyl.aspect(t)
 	l.append(t)

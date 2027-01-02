@@ -30,7 +30,7 @@ static func summary(n: RoadNet) -> String:
 	var won := 0
 	for k in st.medals: won += int(st.medals[k])
 	var r: String = st.roads
-	return "Carreteras %d%%  ·  Carteles %d/%d  ·  Medallas %d/%d" % [roundi(100.0 * r.count("1") / maxf(1.0, r.length())), st.boards.size(), n.meta.boards.size(), won, Goals.list(n).size() * 3]
+	return Loc.f("Carreteras %d%%  ·  Carteles %d/%d  ·  Medallas %d/%d", [roundi(100.0 * r.count("1") / maxf(1.0, r.length())), st.boards.size(), n.meta.boards.size(), won, Goals.list(n).size() * 3])
 
 
 func page_setup() -> void:
@@ -47,15 +47,15 @@ func page_setup() -> void:
 	c.add_child(Kit.row("Empezar en", Kit.option((["Donde lo dejaste"] if has_pos else []) + names, int(d.free_start) + (1 if has_pos else 0), func(i: int) -> void: Settings.data.free_start = i - (1 if has_pos else 0))))
 	var now := Meets.open_at(Meets.edition(), Meets.fame_level())
 	if not now.any(func(o: Dictionary) -> bool: return o.place == _meet): _meet = -1
-	c.add_child(Kit.row("Quedadas de ahora", Kit.option(["Ninguna"] + now.map(func(o: Dictionary) -> String: return "%s · %s" % [String(Meets.PLACES[o.place].name).trim_prefix("Quedada "), Meets.title(o)]), 1 + now.map(func(o: Dictionary) -> int: return o.place).find(_meet), func(i: int) -> void: _meet = -1 if i == 0 else int(now[i - 1].place), 330), "Quedan %d min. Elige una para empezar en su puerta." % ceili(Meets.left() / 60.0)))
+	c.add_child(Kit.row("Quedadas de ahora", Kit.option(["Ninguna"] + now.map(func(o: Dictionary) -> String: return Loc.f("%s · %s", [Meets.short_place(o.place), Meets.title(o)])), 1 + now.map(func(o: Dictionary) -> int: return o.place).find(_meet), func(i: int) -> void: _meet = -1 if i == 0 else int(now[i - 1].place), 330), Loc.f("Quedan %d min. Elige una para empezar en su puerta.", ceili(Meets.left() / 60.0))))
 	c.add_child(Kit.row("Tráfico", Kit.option(DENSITY.map(func(q: Array) -> String: return q[0]), int(d.free_traffic), func(i: int) -> void: Settings.data.free_traffic = i)))
 	c.add_child(Kit.row("Policía", Kit.option(POLICE, int(d.free_police), func(i: int) -> void: Settings.data.free_police = i)))
-	c.add_child(Kit.row("Estación", Kit.option(["La de la semana: " + Season.NAMES[Season.of_week(Season.week())]] + Season.NAMES, int(d.free_season), func(i: int) -> void:
+	c.add_child(Kit.row("Estación", Kit.option([Loc.t("La de la semana: ") + Season.NAMES[Season.of_week(Season.week())]] + Season.NAMES, int(d.free_season), func(i: int) -> void:
 		Settings.data.free_season = i
 		m._rebuild.call_deferred())))
 	c.add_child(Kit.row("Meteorología", Kit.option(Season.weather_names(Season.chosen()), int(d.weather), func(i: int) -> void: Settings.data.weather = i)))
 	if Season.chosen() == Season.WINTER and not car.is_empty() and VehicleSpec.LOOSE[car.compound][2] < 0.45:
-		c.add_child(Kit.flow(Kit.label("Si nieva, tu «%s» agarrará muy poco: en el garaje tienes neumáticos de invierno." % car.compound, 20, Color(1.0, 0.72, 0.2))))
+		c.add_child(Kit.flow(Kit.label(Loc.f("Si nieva, tu «%s» agarrará muy poco: en el garaje tienes neumáticos de invierno.", car.compound), 20, Color(1.0, 0.72, 0.2))))
 	c.add_child(Kit.row("Hora", Kit.slider(float(d.hour), 0, 23.75, 0.25, Kit.hhmm, func(x: float) -> void: Settings.data.hour = x, 260)))
 	c.add_child(Kit.row("Paso del tiempo", Kit.option(["Detenido", "Tiempo real", "60 veces más rápido"], int(d.free_clock), func(i: int) -> void: Settings.data.free_clock = i)))
 	var h := HBoxContainer.new()
@@ -109,7 +109,7 @@ func page_pause() -> void:
 		g.goals.abort_route()
 		m.resume(), 32))
 	var cost := g.repair_price()
-	if cost > 0: l.append(Kit.guarded("Reparar el coche · %s" % Career.fmt(cost), "Con la policía detrás no puedes reparar" if g.wanted() else "" if Career.money() >= cost else "Te faltan %s" % Career.fmt(cost - Career.money()), func() -> void:
+	if cost > 0: l.append(Kit.guarded(Loc.f("Reparar el coche · %s", Career.fmt(cost)), "Con la policía detrás no puedes reparar" if g.wanted() else "" if Career.money() >= cost else Loc.f("Te faltan %s", Career.fmt(cost - Career.money())), func() -> void:
 		if g.repair(): m.toast("Coche reparado")
 		m._rebuild(), 32, false))
 	l.append(m.replays.button(32, "todo"))
@@ -143,9 +143,9 @@ func page_caught(q: Dictionary) -> void:
 	m._dim()
 	var v: VBoxContainer = m._panel(minf(680.0, m.size.x - 2.0 * m.margin() - 2.0 * m._safe()), "Te han detenido", String(q.why))
 	var c: VBoxContainer = m._scroll(v)
-	m._fact(c, "Nivel de la persecución", "%d de 5" % int(q.level))
+	m._fact(c, "Nivel de la persecución", Loc.f("%d de 5", int(q.level)))
 	m._fact(c, "Has aguantado", LapTimer.fmt(float(q.time)).get_slice(".", 0))
-	m._fact(c, "Velocidad máxima", "%d %s" % [roundi(float(q.top) * (2.23694 if Settings.data.units == "mph" else 3.6)), "mph" if Settings.data.units == "mph" else "km/h"])
+	m._fact(c, "Velocidad máxima", Loc.f("%d %s", [roundi(float(q.top) * (2.23694 if Settings.data.units == "mph" else 3.6)), "mph" if Settings.data.units == "mph" else "km/h"]))
 	if int(q.rammed) > 0: m._fact(c, "Golpes a la policía", str(int(q.rammed)))
 	if not q.get("seized", false): m._fact(c, "Multa", "-" + Career.fmt(int(q.fine)) if int(q.fine) > 0 else "Sin multa", Kit.BAD if int(q.fine) > 0 else Kit.OK)
 	c.add_child(m.replays.button(24, "todo", "Ver la persecución"))
@@ -176,7 +176,7 @@ func page_race(rid: String) -> void:
 	var won := StreetSession.won(rid)
 	if _level < 0 or _level > won: _level = mini(won, 2)
 	m._dim()
-	var v: VBoxContainer = m._panel(minf(860.0, m.size.x - 2.0 * m.margin() - 2.0 * m._safe()), r.name, "%s%s  ·  %s" % [KINDS[r.kind], " nocturno" if int(r.night) and r.kind != "drag" else "", r.about])
+	var v: VBoxContainer = m._panel(minf(860.0, m.size.x - 2.0 * m.margin() - 2.0 * m._safe()), r.name, Loc.f("%s%s  ·  %s", [KINDS[r.kind], " nocturno" if int(r.night) and r.kind != "drag" else "", r.about]))
 	var c: VBoxContainer = m._scroll(v)
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 22)
@@ -188,17 +188,17 @@ func page_race(rid: String) -> void:
 	var facts := VBoxContainer.new()
 	facts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(facts)
-	m._fact(facts, "Distancia", ("%d m" % roundi(float(r.km) * 1000.0)) if float(r.km) < 1.0 else "%.1f km%s" % [r.km, " en %d vueltas" % int(r.laps) if int(r.laps) > 1 else ""])
+	m._fact(facts, "Distancia", (Loc.f("%d m", roundi(float(r.km) * 1000.0))) if float(r.km) < 1.0 else Loc.f("%.1f km%s", [r.km, Loc.f(" en %d vueltas", int(r.laps)) if int(r.laps) > 1 else ""]))
 	m._fact(facts, "Rivales", str(int(r.rivals)))
 	m._fact(facts, "Tráfico", "Calles cortadas" if float(r.traffic) == 0.0 else ("Sin tráfico" if float(g.cfg.traffic) == 0.0 else ("Mucho" if float(r.traffic) > 0.7 else "Algo")))
-	if g.snowy() and r.kind != "drag" and VehicleSpec.LOOSE[g.player.spec.compound][2] < 0.45: c.add_child(Kit.flow(Kit.label("Hay nieve en la calzada: los rivales llevan neumáticos de invierno y tú, «%s»." % g.player.spec.compound, 21, Color(1.0, 0.72, 0.2))))
+	if g.snowy() and r.kind != "drag" and VehicleSpec.LOOSE[g.player.spec.compound][2] < 0.45: c.add_child(Kit.flow(Kit.label(Loc.f("Hay nieve en la calzada: los rivales llevan neumáticos de invierno y tú, «%s».", g.player.spec.compound), 21, Color(1.0, 0.72, 0.2))))
 	var b := Goals.best("race", r.name)
 	m._fact(facts, "Tu mejor tiempo", LapTimer.fmt(b) if b > 0.0 else "Sin correr", Kit.BEST if b > 0.0 else Kit.DIM)
 	c.add_child(Kit.label("Nivel de los rivales", 20, Kit.DIM, "Bold"))
 	var h := HBoxContainer.new()
 	c.add_child(h)
 	for i in 3:
-		var q := Kit.guarded(StreetSession.LEVELS[i][0] + ("  ·  ganada" if won > i else ""), "" if i <= won else "Gana antes en %s" % StreetSession.LEVELS[i - 1][0], func() -> void:
+		var q := Kit.guarded(StreetSession.LEVELS[i][0] + Loc.t("  ·  ganada" if won > i else ""), "" if i <= won else Loc.f("Gana antes en %s", StreetSession.LEVELS[i - 1][0]), func() -> void:
 			_level = i
 			m._rebuild(), 21, i == _level)
 		q.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -351,34 +351,34 @@ func _detail() -> void:
 		var km := 0.0
 		for k in t.size() - 1: km += t[k].distance_to(t[k + 1])
 		var gl := g.goals.goal_of(i)
-		_info.add_child(Kit.label("Ruta contra el reloj · %.1f km" % (km / 1000.0), 20, Kit.DIM))
-		_info.add_child(Kit.label("Oro %s  ·  Plata %s  ·  Bronce %s" % [LapTimer.fmt(gl[2]).trim_suffix(".000"), LapTimer.fmt(gl[1]).trim_suffix(".000"), LapTimer.fmt(gl[0]).trim_suffix(".000")], 19))
+		_info.add_child(Kit.label(Loc.f("Ruta contra el reloj · %.1f km", (km / 1000.0)), 20, Kit.DIM))
+		_info.add_child(Kit.label(Loc.f("Oro %s  ·  Plata %s  ·  Bronce %s", [LapTimer.fmt(gl[2]).trim_suffix(".000"), LapTimer.fmt(gl[1]).trim_suffix(".000"), LapTimer.fmt(gl[0]).trim_suffix(".000")]), 19))
 	elif kind == "race":
 		var r := StreetData.find(_sel.id)
-		_info.add_child(Kit.label("%s · %.1f km · %d rival%s%s" % [KINDS[r.kind], r.km, int(r.rivals), "" if int(r.rivals) == 1 else "es", " · de noche" if int(r.night) else ""], 20, Kit.DIM))
+		_info.add_child(Kit.label(Loc.f("%s · %.1f km · %s%s", [KINDS[r.kind], r.km, Loc.n_of(int(r.rivals), "rival", "rivales"), " · de noche" if int(r.night) else ""]), 20, Kit.DIM))
 	elif kind == "outlaw":
 		var r := Outlaw.find(_sel.id)
-		_info.add_child(Kit.label("Ilegal · %.1f km · %s" % [r.km, "cara a cara" if Outlaw.duel(r) else "%d rivales" % int(r.rivals)], 20, RoadMap.ICON.outlaw, "Bold"))
+		_info.add_child(Kit.label(Loc.f("Ilegal · %.1f km · %s", [r.km, "cara a cara" if Outlaw.duel(r) else Loc.f("%d rivales", int(r.rivals))]), 20, RoadMap.ICON.outlaw, "Bold"))
 		var won := int(Outlaw.data().best.get(_sel.id, 0))
-		_info.add_child(Kit.label("Ganada apostando %s" % Career.fmt(int(Outlaw.STAKES[won - 1][0])) if won > 0 else "Sin ganar  ·  desde %s" % Career.fmt(int(Outlaw.STAKES[0][0])), 19))
+		_info.add_child(Kit.label(Loc.f("Ganada apostando %s", Career.fmt(int(Outlaw.STAKES[won - 1][0]))) if won > 0 else Loc.f("Sin ganar  ·  desde %s", Career.fmt(int(Outlaw.STAKES[0][0]))), 19))
 	elif kind == "drag":
 		_info.add_child(Kit.flow(Kit.label("Pasadas de 201, 402 y 805 metros con semáforo, y torneos por categorías.", 20, Kit.DIM)))
 		var t := Drag.best_of(Career.car(int(g.cfg.uid)), 4) if not g.cfg.trial else []
-		_info.add_child(Kit.label("Tu coche, en 402 m: %.3f s" % float(t[0]) if t.size() else "Este coche no ha corrido todavía", 19))
+		_info.add_child(Kit.label(Loc.f("Tu coche, en 402 m: %.3f s", float(t[0])) if t.size() else "Este coche no ha corrido todavía", 19))
 	elif kind == "job":
-		_info.add_child(Kit.label("%s  ·  %s" % [Jobs.KIND[_sel.o.kind], Career.fmt(Jobs.pay(_sel.o))], 20, JobPages.tint(_sel.o.kind), "Bold"))
+		_info.add_child(Kit.label(Loc.f("%s  ·  %s", [Jobs.KIND[_sel.o.kind], Career.fmt(Jobs.pay(_sel.o))]), 20, JobPages.tint(_sel.o.kind), "Bold"))
 		_info.add_child(Kit.flow(Kit.label(JobPages.place(_sel.o), 19, Kit.DIM)))
 	elif kind == "meet":
-		_info.add_child(Kit.label("%s  ·  quedan %d min" % [Meets.title(_sel.o), ceili(g.meets.left() / 60.0)], 20, RoadMap.ICON.meet.lightened(0.3), "Bold"))
-		_info.add_child(Kit.flow(Kit.label("%s. %s." % [Meets.THEMES[_sel.o.theme][1], Meets.PLACES[_sel.o.place].at], 19, Kit.DIM)))
+		_info.add_child(Kit.label(Loc.f("%s  ·  quedan %d min", [Meets.title(_sel.o), ceili(g.meets.left() / 60.0)]), 20, RoadMap.ICON.meet.lightened(0.3), "Bold"))
+		_info.add_child(Kit.flow(Kit.label(Loc.f("%s. %s.", [Meets.THEMES[_sel.o.theme][1], Meets.PLACES[_sel.o.place].at]), 19, Kit.DIM)))
 	elif kind != "travel" and kind != "point":
-		_info.add_child(Kit.label({"radar": "Pasa por el radar lo más rápido que puedas", "zone": "Mantén la media entre los dos puntos", "drift": "Derrapa sin parar dentro de la zona", "limit": "Adelanta muy cerca de los demás, a más de %d km/h. Cada pasada seguida sube el multiplicador; un golpe lo devuelve a uno" % int(LimitRun.SLOW)}[kind], 19, Kit.DIM))
-		_info.add_child(Kit.label("Oro %d  ·  Plata %d  ·  Bronce %d%s" % [int(_sel.goal[2]), int(_sel.goal[1]), int(_sel.goal[0]), " puntos" if kind in ["drift", "limit"] else " km/h"], 19))
+		_info.add_child(Kit.label({"radar": "Pasa por el radar lo más rápido que puedas", "zone": "Mantén la media entre los dos puntos", "drift": "Derrapa sin parar dentro de la zona", "limit": Loc.f("Adelanta muy cerca de los demás, a más de %d km/h. Cada pasada seguida sube el multiplicador; un golpe lo devuelve a uno", int(LimitRun.SLOW))}[kind], 19, Kit.DIM))
+		_info.add_child(Kit.label(Loc.f("Oro %d  ·  Plata %d  ·  Bronce %d%s", [int(_sel.goal[2]), int(_sel.goal[1]), int(_sel.goal[0]), " puntos" if kind in ["drift", "limit"] else " km/h"]), 19))
 	if not kind in ["travel", "point", "meet", "job", "outlaw", "drag"]:
 		var b := Goals.best(kind, _sel.name)
-		_info.add_child(Kit.label(("Tu marca: %s · %s" % [Goals.show_value(kind, b), Goals.MEDAL[Goals.medal(kind, _sel.name)] if kind != "race" else ["sin ganar", "nivel Aficionados", "nivel Expertos", "nivel Leyendas"][Goals.medal(kind, _sel.name)]]) if b > 0.0 else "Sin marca todavía", 19, Kit.BEST if b > 0.0 else Kit.DIM))
+		_info.add_child(Kit.label((Loc.f("Tu marca: %s · %s", [Goals.show_value(kind, b), Goals.MEDAL[Goals.medal(kind, _sel.name)] if kind != "race" else ["sin ganar", "nivel Aficionados", "nivel Expertos", "nivel Leyendas"][Goals.medal(kind, _sel.name)]])) if b > 0.0 else "Sin marca todavía", 19, Kit.BEST if b > 0.0 else Kit.DIM))
 	var wk := Weekly.about(kind, _sel.name)
-	if not wk.is_empty(): _info.add_child(Kit.flow(Kit.label("Reto de la semana: %s%s." % [wk.text, ", con un coche " + wk.ask if wk.ask != "" else ""], 19, Season.COLOR[Season.of_week(Season.week())], "Bold")))
+	if not wk.is_empty(): _info.add_child(Kit.flow(Kit.label(Loc.f("Reto de la semana: %s%s.", [wk.text, Loc.t(", con un coche ") + Loc.t(wk.ask) if wk.ask != "" else ""]), 19, Season.COLOR[Season.of_week(Season.week())], "Bold")))
 	var h := HBoxContainer.new()
 	_info.add_child(h)
 	var a := Kit.button("Guiarme", func() -> void:
@@ -391,7 +391,7 @@ func _detail() -> void:
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(t)
 	if kind == "drag":
-		var t := Kit.guarded("Entrar", g.engaged(), m.go.bind(m.drag.page_strip), 24, true)
+		var t := Kit.guarded("Ir a la pista", g.engaged(), m.go.bind(m.drag.page_strip), 24, true)
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(t)
 	if kind == "job":

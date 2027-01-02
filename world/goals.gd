@@ -126,8 +126,8 @@ static func best(kind: String, name_: String) -> float:
 
 static func show_value(kind: String, v: float) -> String:
 	if kind == "route" or kind == "race": return LapTimer.fmt(v)
-	if kind == "drift" or kind == "limit": return "%s puntos" % Career.fmt(int(v)).replace(" Cr", "")
-	return "%d km/h" % roundi(v)
+	if kind == "drift" or kind == "limit": return Loc.f("%s puntos", Career.fmt(int(v)).replace(" Cr", ""))
+	return Loc.f("%d km/h", roundi(v))
 
 
 func road_share() -> float:
@@ -213,7 +213,7 @@ func _zones(dt: float) -> void:
 				var c := _crossed(int(z.edge), float(q[0]) * L)
 				if c != 0 and (c > 0) == (float(q[1]) > float(q[0])):
 					_zone = {"z": z, "to": float(q[1]) * L, "from": float(q[0]) * L, "t": 0.0, "off": 0.0}
-					message.emit("%s: mantén la media" % z.name, "info")
+					message.emit(Loc.f("%s: mantén la media", z.name), "info")
 	else:
 		var z: Dictionary = _zone.z
 		_zone.t += dt
@@ -225,7 +225,7 @@ func _zones(dt: float) -> void:
 			return
 		var done := absf(here[1] - float(_zone.from)) if not here.is_empty() and here[0].i == int(z.edge) else 0.0
 		var avg := done / maxf(_zone.t, 0.1) * 3.6
-		active = {"kind": "zone", "name": z.name, "text": "%d km/h de media" % roundi(avg), "value": avg, "goal": z.goal, "frac": done / absf(float(_zone.to) - float(_zone.from))}
+		active = {"kind": "zone", "name": z.name, "text": Loc.f("%d km/h de media", roundi(avg)), "value": avg, "goal": z.goal, "frac": done / absf(float(_zone.to) - float(_zone.from))}
 		if _crossed(int(z.edge), _zone.to) != 0:
 			_score("zone", z.name, absf(float(_zone.to) - float(_zone.from)) / _zone.t * 3.6, z.goal)
 			_zone = {}
@@ -248,7 +248,7 @@ func _drifts(dt: float) -> void:
 		for d in net.meta.drifts:
 			if _in_drift(d) and player.speed > 6.0:
 				_drift = {"d": d, "pts": 0.0, "off": 0.0, "idle": 0.0}
-				message.emit("Zona de derrape: %s" % d.name, "info")
+				message.emit(Loc.f("Zona de derrape: %s", d.name), "info")
 				break
 		return
 	var d: Dictionary = _drift.d
@@ -445,15 +445,15 @@ func _score(kind: String, name_: String, v: float, goal: Array) -> void:
 	var old := float(st.best.get(k, 0.0))
 	var better := old == 0.0 or (v < old if kind == "route" else v > old)
 	if better: st.best[k] = snappedf(v, 0.001)
-	var txt := "%s · %s" % [name_, show_value(kind, v)]
+	var txt := Loc.f("%s · %s", [name_, show_value(kind, v)])
 	if m > had:
 		st.medals[k] = m
 		var sum := 0
 		for i in range(had, m): sum += int(PRIZE[kind][i])
-		message.emit("%s · %s" % [txt, MEDAL[m]], "record")
-		_pay("%s: %s" % [MEDAL[m], name_], sum, XP[m - 1])
+		message.emit(Loc.f("%s · %s", [txt, MEDAL[m]]), "record")
+		_pay(Loc.f("%s: %s", [MEDAL[m], name_]), sum, XP[m - 1])
 	else:
-		message.emit(txt + ("  ·  tu mejor marca" if better and old > 0.0 else ""), "record" if better and old > 0.0 else "info")
+		message.emit(txt + Loc.t("  ·  tu mejor marca" if better and old > 0.0 else ""), "record" if better and old > 0.0 else "info")
 		if better: SaveGame.save_game()
 	weekly(kind, name_, m)
 	scored.emit(kind, name_, v)
@@ -493,8 +493,8 @@ func _discover(e: RoadNet.Edge, s: float) -> void:
 	while int(st.road_step) < ROADS.size() and road_share() >= float(ROADS[int(st.road_step)][0]) - 0.0001:
 		var q: Array = ROADS[int(st.road_step)]
 		st.road_step = int(st.road_step) + 1
-		message.emit("Has recorrido el %d%% de las carreteras" % roundi(float(q[0]) * 100.0), "record")
-		_pay("Explorador: %d%% de la comarca" % roundi(float(q[0]) * 100.0), int(q[1]), 120)
+		message.emit(Loc.f("Has recorrido el %d%% de las carreteras", roundi(float(q[0]) * 100.0)), "record")
+		_pay(Loc.f("Explorador: %d%% de la comarca", roundi(float(q[0]) * 100.0)), int(q[1]), 120)
 
 
 # --- Carteles ------------------------------------------------------------------------------------------------------------
@@ -574,7 +574,7 @@ func _smash(i: int) -> void:
 	var st := state()
 	st.boards.append(i)
 	var left := boards_left()
-	message.emit("Cartel roto · quedan %d" % left if left > 0 else "¡Todos los carteles rotos!", "record")
+	message.emit(Loc.f("Cartel roto · quedan %d", left) if left > 0 else "¡Todos los carteles rotos!", "record")
 	var snd := AudioStreamPlayer3D.new()
 	snd.stream = load("res://assets/audio/impact_hard.wav")
 	snd.bus = "Efectos"
@@ -582,7 +582,7 @@ func _smash(i: int) -> void:
 	add_child(snd)
 	snd.global_position = xf.origin
 	snd.play()
-	_pay("Cartel %d de %d" % [st.boards.size(), net.meta.boards.size()], BOARD_PRIZE, 20)
+	_pay(Loc.f("Cartel %d de %d", [st.boards.size(), net.meta.boards.size()]), BOARD_PRIZE, 20)
 	if left == 0: _pay("Todos los carteles de la comarca", ALL_BOARDS, 300)
 
 

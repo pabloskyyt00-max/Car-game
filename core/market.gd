@@ -122,7 +122,7 @@ static func after_fee(n: int) -> int: return int(roundf(n * (1.0 - FEE)))
 static func cannot_put(c: Dictionary) -> String:
 	if not Cloud.on(): return "Hace falta tener la partida en la nube"
 	if c.has("gift"): return "Un premio no se vende aquí"
-	if int(data().ads) + data().pend.filter(func(p: Dictionary) -> bool: return p.que == "poner").size() >= MAX: return "Ya tienes %d coches en el mercado" % MAX
+	if int(data().ads) + data().pend.filter(func(p: Dictionary) -> bool: return p.que == "poner").size() >= MAX: return Loc.f("Ya tienes %d coches en el mercado", MAX)
 	if Career.garage().size() <= 1 and Career.money() < Career.cheapest(): return "Es tu único coche y no podrías comprar otro"
 	return Career.cannot_sell(c)
 
@@ -130,7 +130,7 @@ static func cannot_put(c: Dictionary) -> String:
 static func cannot_buy(price: int) -> String:
 	if not Cloud.on(): return "Hace falta tener la partida en la nube"
 	if Career.full(): return "Garaje lleno"
-	return "" if Career.money() >= price else "Te faltan %s" % Career.fmt(price - Career.money())
+	return "" if Career.money() >= price else Loc.f("Te faltan %s", Career.fmt(price - Career.money()))
 
 
 # --- Operaciones ----------------------------------------------------------------------------------------------------------
@@ -145,7 +145,7 @@ static func put(uid: int, price: int) -> String:
 static func buy(ad: Dictionary) -> String:
 	var price := int(ad.precio)
 	var c := checked(ad.coche)
-	if c.is_empty() or cannot_buy(price) != "" or not Career.spend(price, "Mercado: " + name_of(c)): return "No se puede comprar"
+	if c.is_empty() or cannot_buy(price) != "" or not Career.spend(price, Loc.t("Mercado: ") + name_of(c)): return "No se puede comprar"
 	return await _do({"que": "comprar", "n": int(ad.n), "price": price, "name": name_of(c)})
 
 
@@ -227,9 +227,9 @@ static func _good(p: Dictionary, b: Dictionary) -> void:
 		"cobrar":
 			kept.erase(str(int(p.n)))
 			var n := after_fee(int(b.get("precio", 0)))
-			Career.earn_sale(n, "Mercado, vendido: " + String(p.name))
+			Career.earn_sale(n, Loc.t("Mercado, vendido: ") + String(p.name))
 			SaveGame.data.stats.sold = int(SaveGame.data.stats.sold) + 1
-			Cloud.market_said.emit("Has vendido tu %s: +%s" % [p.name, Career.fmt(n)])
+			Cloud.market_said.emit(Loc.f("Has vendido tu %s: +%s", [p.name, Career.fmt(n)]))
 
 
 ## Ha dicho que no: el coche vuelve al garaje, el dinero a la cuenta
@@ -242,7 +242,7 @@ static func _bad(p: Dictionary) -> void:
 static func _refund(p: Dictionary) -> void:
 	SaveGame.data.money = Career.money() + int(p.price)
 	SaveGame.data.stats.spent = maxi(0, int(SaveGame.data.stats.spent) - int(p.price))
-	Career._note(int(p.price), "Devuelto por el mercado: " + String(p.name))
+	Career._note(int(p.price), Loc.t("Devuelto por el mercado: ") + String(p.name))
 
 
 static func _take(b: Dictionary) -> void:

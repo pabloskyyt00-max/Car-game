@@ -8,6 +8,7 @@ const ORIG := 0
 const RACE := 3
 const QUAL := ["De origen", "De desguace", "Nueva", "De competición"]
 const CORNERS := ["delantera izquierda", "delantera derecha", "trasera izquierda", "trasera derecha"]
+const CORNERS_M := ["delantero izquierdo", "delantero derecho", "trasero izquierdo", "trasero derecho"]
 const C4 := ["di", "dd", "ti", "td"]
 ## clave: nombre, parte del precio del coche, mínimo, arreglo posible ("" = solo se cambia), pieza de competición
 const ENGINE := {
@@ -114,13 +115,13 @@ static func of(id: String) -> Dictionary:
 	for q: String in e:
 		if skip.call(q): continue
 		var s := split(q)
-		var t: Array = ENGINE.get(s[0], ["Pieza " + q, 0.003, 30, "", false])
+		var t: Array = ENGINE.get(s[0], [Loc.t("Pieza ") + q, 0.003, 30, "", false])
 		var nm: String = t[0]
 		var many := int(n[s[0]])
 		if s[1] > 0 and many > 1:
-			nm += (" izquierda" if s[1] == 1 else " derecha") if many == 2 and s[0] in ["culata", "junta", "tapa", "valvulas", "arboles", "escape", "turbo"] else " %d" % s[1]
-			if s[0] in ["turbo", "escape"] and many == 2: nm = nm.replace("izquierda", "izquierdo").replace("derecha", "derecho")
-			if s[0] in ["valvulas", "arboles"]: nm = "%s, bancada %d" % [t[0], s[1]]
+			if many != 2 or not s[0] in ["culata", "junta", "tapa", "valvulas", "arboles", "escape", "turbo"]: nm = Loc.f("%s %d", [nm, s[1]])
+			else: nm = Loc.f("%s %s", [nm, [["izquierda", "derecha"], ["izquierdo", "derecho"]][int(s[0] in ["turbo", "escape"])][0 if s[1] == 1 else 1]])
+			if s[0] in ["valvulas", "arboles"]: nm = Loc.f("%s, bancada %d", [t[0], s[1]])
 		if s[0] == "turbo" and tb == 1: nm = "Turbo"
 		if diesel and q == "bujias": nm = "Calentadores"
 		var need := []
@@ -131,7 +132,7 @@ static func of(id: String) -> Dictionary:
 			var t: Array = CORNER[q]
 			var c: String = C4[i]
 			var need: Array = {"llanta": [], "neum": ["llanta_"], "pinza": ["llanta_"], "pastilla": ["pinza_"], "disco": ["pinza_"], "amort": ["llanta_"], "brazo": ["amort_"], "buje": ["disco_"]}[q].map(func(x: String) -> String: return x + c)
-			d["%s_%s" % [q, c]] = {"n": "%s %s" % [t[0], CORNERS[i] if q in ["llanta", "pinza", "pastilla"] else (CORNERS[i] as String).replace("era", "ero").replace("izquierda", "izquierdo").replace("derecha", "derecho")], "g": "Ruedas y suspensión", "w": t[1], "f": t[2], "fix": t[3], "st": "elevador", "need": need, "bolts": t[4], "race": q in ["amort", "pinza", "pastilla"], "eng": false, "corner": i}
+			d["%s_%s" % [q, c]] = {"n": Loc.f("%s %s", [t[0], CORNERS[i] if q in ["llanta", "pinza", "pastilla"] else CORNERS_M[i]]), "g": "Ruedas y suspensión", "w": t[1], "f": t[2], "fix": t[3], "st": "elevador", "need": need, "bolts": t[4], "race": q in ["amort", "pinza", "pastilla"], "eng": false, "corner": i}
 	var old := sp.year < 1980
 	var rear_seats := (ZoneMap.panels(id).get("d", []) as Array).size() > 1
 	for q: String in REST:

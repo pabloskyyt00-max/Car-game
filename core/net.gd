@@ -237,7 +237,7 @@ func join(c: String, listed := false) -> void:
 	_tries = 0
 	_again = -1.0
 	phase = Phase.CONNECTING
-	note = "Buscando la sala %s…" % code
+	note = Loc.f("Buscando la sala %s…", code)
 	changed.emit()
 	_sig.open(_url, "vertice-c%x%x" % [randi(), randi()])
 
@@ -348,7 +348,7 @@ func _on_signal(type: String, src: String, p: Dictionary) -> void:
 			var id := int(meta.get("id", 0))
 			# A quien no puede entrar también se le contesta, para decirle el motivo; el margen evita que lo haga una multitud
 			if id < 2 or players.has(id) or _rtc.has_peer(id) or _links.has(src) or players.size() + _links.size() >= MAX + 4: return
-			if String(meta.get("ver", "")) != version(): _no[id] = "El anfitrión tiene otra versión del juego (%s). Recargad los dos la página." % version()
+			if String(meta.get("ver", "")) != version(): _no[id] = Loc.f("El anfitrión tiene otra versión del juego (%s). Recargad los dos la página.", version())
 			var pc := _link(src, id, String(p.get("connectionId", "")).left(64))
 			if pc: pc.set_remote_description("offer", String(_dict(p, "sdp").get("sdp", "")))
 		"ANSWER":
@@ -367,9 +367,9 @@ func _on_signal(type: String, src: String, p: Dictionary) -> void:
 					get_tree().create_timer(2.5).timeout.connect(func() -> void: if _meet and phase == Phase.CONNECTING and not is_host(): _meet_as(true))
 					return
 				_again = 4.0
-				note = "Nadie contesta en la sala %s. ¿Está bien el código? Sigo intentándolo…" % code
+				note = Loc.f("Nadie contesta en la sala %s. ¿Está bien el código? Sigo intentándolo…", code)
 				changed.emit()
-				if _tries > 14: leave("No hay ninguna sala abierta con el código %s" % code)
+				if _tries > 14: leave(Loc.f("No hay ninguna sala abierta con el código %s", code))
 
 
 static func _dict(d: Dictionary, k: String) -> Dictionary:
@@ -516,7 +516,7 @@ func _host_got(from: int, kind: int, d: Dictionary) -> void:
 			var base: String = p.name
 			while players.values().any(func(q: Dictionary) -> bool: return q.name == p.name):      # dos nombres iguales se distinguen
 				same += 1
-				p.name = "%s %d" % [base.left(12), same]
+				p.name = Loc.f("%s %d", [base.left(12), same])
 			players[from] = p
 			_send(from, WELCOME, {"room": room, "players": players, "running": running, "cfg": cfg if running else {}, "t": now()})
 			_share()

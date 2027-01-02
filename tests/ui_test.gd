@@ -27,6 +27,7 @@ func _ready() -> void:
 		if x.begins_with("pista="): m.pick_circuit(x.substr(6))
 		if x.begins_with("fotos="): _pics = x.substr(6)
 		if x.begins_with("solo="): _only = x.substr(5).replace("_", " ")
+		if x.begins_with("lengua="): _tongue(x.substr(7))
 		if x.begins_with("parte="):      # las páginas se reparten entre varios procesos
 			_part = int(x.substr(6))
 			_parts = 4
@@ -66,6 +67,9 @@ func _ready() -> void:
 	elif "clientes" in a: await _business_pages()
 	elif "paginas" in a: await _yard_pages()
 	else: await _press_all()
+	if _lang == "falsa":      # lo que se dibuja a mano y se ha quedado en español
+		for s: String in Loc._shown:
+			if Loc._shown[s] == s and not _said.has(s) and RegEx.create_from_string("[A-Za-zÁÉÍÓÚÑáéíóúñü]{3,}").search(s): print("  SIN TRADUCIR: dibujado | ", s.replace("\n", "⏎").left(150))
 	get_tree().quit(1 if fails > 0 else 0)
 
 
@@ -357,6 +361,9 @@ func _page(title: String, open: Callable) -> void:
 	open.call()
 	for i in 3: await get_tree().process_frame
 	_layout(title)
+	if _lang != "":
+		_read_page(title)
+		return
 	var cnt := _controls(m.layer).size()
 	var done := 0
 	var why := 0
@@ -429,6 +436,88 @@ func _is_current(c: Button, title: String) -> bool:
 
 
 ## Los paneles y la barra de saldo caben en la pantalla y no se pisan
+## «lengua=xx»: las páginas en otro idioma, sin pulsar nada. Apunta lo que se sale de su sitio y los signos sin letra.
+## «lengua=falsa»: cada frase traducida cambia sus letras latinas por otras; lo que siga en latín es que nadie lo traduce.
+const LATIN := "abcdefghijklmnopqrstuvwxyzáéíóúñü"
+const FALSE := "абцдефгхийклмнопярстувшхузаеиоуню"
+var _lang := ""
+var _said := {}
+func _tongue(c: String) -> void:
+	_lang = c
+	if c != "falsa":
+		Loc.set_lang(c)
+		if Loc.code != c: fails += 1
+		return
+	var o := Translation.new()
+	o.locale = "ru"
+	var re := RegEx.create_from_string("%[+0-9.]*[dsf]|\\{[a-z_]+\\}")
+	for k in Loc._lines("claves"):
+		var s := k.c_unescape()
+		var t := ""
+		var at := 0
+		for h in re.search_all(s):
+			t += _false(s.substr(at, h.get_start() - at)) + h.get_string()
+			at = h.get_end()
+		o.add_message(s, t + _false(s.substr(at)))
+	Loc._tr = o
+	Loc.code = "ru"
+	Loc.on = true
+	TranslationServer.add_translation(o)
+	TranslationServer.set_locale("ru")
+	Loc._forget()
+
+
+static func _false(s: String) -> String:
+	var o := ""
+	for ch in s:
+		var i := LATIN.find(ch.to_lower())
+		o += ch if i < 0 else (FALSE[i] if ch == ch.to_lower() else FALSE[i].to_upper())
+	return o
+
+
+func _read_page(title: String) -> void:
+	n += 1
+	for c in _all(m.layer):
+		if not c is Control or not c.is_visible_in_tree(): continue
+		var s := ""
+		if c is Label or c is Button or c is RichTextLabel: s = c.atr(c.text) if c.can_auto_translate() else c.text
+		if s.strip_edges() == "": continue
+		if _lang == "falsa":
+			if RegEx.create_from_string("[A-Za-zÁÉÍÓÚÑáéíóúñü]{3,}").search(s) and not _said.has(s):
+				_said[s] = 1
+				print("  SIN TRADUCIR: %s | %s" % [title, s.replace("\n", "⏎").left(150)])
+			continue
+		var f: Font = c.get_theme_font("font") if not c is RichTextLabel else c.get_theme_font("normal_font")
+		for ch in s:
+			if ch.unicode_at(0) > 32 and not f.has_char(ch.unicode_at(0)) and not _said.has(ch):
+				_said[ch] = 1
+				fails += 1
+				print("  SIN LETRA: %s U+%04X en %s | %s" % [ch, ch.unicode_at(0), title, s.left(60)])
+		var bad := ""
+		if c is Label:
+			if c.get_visible_line_count() < c.get_line_count() : bad = "no cabe"
+			elif c.autowrap_mode == TextServer.AUTOWRAP_OFF and c.get_minimum_size().x > c.size.x + 1.0: bad = "más ancho que su hueco"
+		elif c is Button and f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, c.get_theme_font_size("font_size")).x > c.size.x - 6.0: bad = "botón corto"
+		if bad == "":      # fuera de la ventana que lo contiene, a lo ancho
+			var p: Control = c.get_parent_control()
+			var r: Rect2 = c.get_global_rect()
+			while p and p != m.layer:
+				if p.clip_contents or p is PanelContainer:
+					var q: Rect2 = p.get_global_rect()
+					if r.size.x > 1.0 and (r.end.x > q.end.x + 2.0 or r.position.x < q.position.x - 2.0): bad = "se sale de " + p.get_class()
+					break
+				p = p.get_parent_control()
+		if bad != "" and not _said.has([title, s]):
+			_said[[title, s]] = 1
+			print("  ESTRECHO: %s | %s | %s" % [title, bad, s.replace("\n", "⏎").left(110)])
+
+
+func _all(q: Node) -> Array:
+	var o := [q]
+	for c in q.get_children(): o.append_array(_all(c))
+	return o
+
+
 func _layout(title: String) -> void:
 	if m.stack.size(): _spread(title)      # todo lo que se ve se alcanza también con el mando
 	var l: Array[Control] = []
@@ -896,7 +985,7 @@ func _button(t: String) -> bool:
 ## Pulsa la tarjeta que lleva ese título dentro
 func _click_tile(t: String) -> bool:
 	for l: Label in m.layer.find_children("*", "Label", true, false):
-		if l.text != t: continue
+		if l.text != t and l.text != _say(t): continue
 		var p: Node = l
 		while p and not p is Button: p = p.get_parent()
 		if p == null: continue
@@ -1394,7 +1483,19 @@ func _wait_game() -> void:
 
 
 func _has(t: String) -> bool:
-	return m.layer.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return t in l.text)
+	return m.layer.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return _hit(t, l.text))
+
+
+## ¿Está ese texto ahí, en español o en el idioma de la prueba?
+func _hit(t: String, where: String) -> bool:
+	return t in where or (_lang != "" and (_say(t) in where or _half(t) in _half(where)))
+
+
+func _say(t: String) -> String: return _false(t) if _lang == "falsa" else Loc.t(Loc.show(t))
+
+
+## Mezcla de las dos lenguas: todo a la falsa, para frases montadas con nombres propios
+func _half(t: String) -> String: return _false(t) if _lang == "falsa" else t
 
 
 ## Campeonato por la interfaz: inscribirse, correr una ronda, cobrar, ver la clasificación, siguiente ronda, salir y abandonar
@@ -1474,7 +1575,7 @@ func _skill_flow() -> void:
 ## Pulsa el botón que lleva ese texto (o empieza por él) en la página abierta
 func _click(t: String) -> bool:
 	for c in _controls(m.layer):
-		if c is Button and not c.disabled and (c.text == t or c.text.begins_with(t)):
+		if c is Button and not c.disabled and (c.text.begins_with(t) or (_lang != "" and _half(c.text).begins_with(_half(_say(t))))):
 			c.pressed.emit()
 			for i in 2: await get_tree().process_frame
 			return true
@@ -1485,7 +1586,7 @@ func _click(t: String) -> bool:
 ## Pulsa la fila de una lista que contiene ese texto
 func _row(t: String) -> bool:
 	for c in _controls(m.layer):
-		if c is Button and c.text == "" and c.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return t in l.text):
+		if c is Button and c.text == "" and c.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return _hit(t, l.text)):
 			c.pressed.emit()
 			for i in 2: await get_tree().process_frame
 			return true
@@ -3531,7 +3632,7 @@ func _auction_flow() -> void:
 
 
 func _reads(t: String) -> bool:
-	return m.layer.find_children("*", "", true, false).any(func(c: Node) -> bool: return (c is Button or c is Label) and t in c.text)
+	return m.layer.find_children("*", "", true, false).any(func(c: Node) -> bool: return (c is Button or c is Label) and _hit(t, c.text))
 
 
 func _ticks(until: Callable, n: int) -> void:

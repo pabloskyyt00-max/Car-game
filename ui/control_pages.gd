@@ -13,7 +13,7 @@ func _init(main: Control) -> void:
 func connected() -> String:
 	var l := Input.get_connected_joypads()
 	if l.is_empty(): return "No hay ningún mando conectado. Pulsa cualquier botón del tuyo." if Settings.is_web() else "No hay ningún mando conectado"
-	return "Conectado: " + ", ".join(l.map(func(d: int) -> String: return PlayerInput.nice_name(d)))
+	return Loc.t("Conectado: ") + Loc.list(l.map(func(d: int) -> String: return PlayerInput.nice_name(d)))
 
 
 static func key_name(k: int) -> String:
@@ -33,7 +33,7 @@ func page_binds() -> void:
 		n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		n.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		lb[1].add_child(n)
-		var k := Kit.label("  o  ".join(PlayerInput.keys_of(q[0]).map(key_name)), 23, Kit.DIM, "Bold")
+		var k := Kit.label(Loc.list(PlayerInput.keys_of(q[0]).map(key_name), "  /  "), 23, Kit.DIM, "Bold")
 		k.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		lb[1].add_child(k)
 		var box := CenterContainer.new()
@@ -70,7 +70,7 @@ func ask(a: String) -> void:
 		if not is_instance_valid(me) or me != _wait: return
 		if kind != "":
 			var other := PlayerInput.assign(a, kind, x)
-			if other != "": m.toast("Se ha cambiado con «%s»" % other)
+			if other != "": m.toast(Loc.f("Se ha cambiado con «%s»", other))
 		_wait = null
 		m._rebuild())
 	await m.get_tree().create_timer(8.0).timeout      # con solo un mando no hay tecla de cancelar: se cancela solo
@@ -120,7 +120,7 @@ class Tester extends Control:
 			draw_circle(o, maxf(2.0, r * (dz if i == 0 else maxf(dz, 0.15))), Color(Kit.BAD, 0.35), true, -1.0, true)
 			var p := Vector2(Input.get_joy_axis(d, (i * 2) as JoyAxis), Input.get_joy_axis(d, (i * 2 + 1) as JoyAxis))
 			draw_circle(o + p * r, 13.0 * k, Kit.ACC, true, -1.0, true)
-			draw_string(f, o + Vector2(-90, 124) * k, ["Palanca izquierda", "Palanca derecha"][i], HORIZONTAL_ALIGNMENT_CENTER, 180 * k, int(20 * k), Kit.DIM)
+			draw_string(f, o + Vector2(-90, 124) * k, Loc.t(["Palanca izquierda", "Palanca derecha"][i]), HORIZONTAL_ALIGNMENT_CENTER, 180 * k, int(20 * k), Kit.DIM)
 		for i in 2:
 			var b := Rect2(Vector2(470 + i * 70, 20) * k, Vector2(44, 184) * k)
 			draw_rect(b, Color(1, 1, 1, 0.10))
@@ -141,7 +141,7 @@ class Tester extends Control:
 		_inp.shift_down = false
 		var o2 := Vector2(640, 30) * k
 		for q in [["Dirección", _inp.steer * 0.5 + 0.5, true], ["Acelerador", _inp.throttle, false], ["Freno", _inp.brake, false], ["Freno de mano", _inp.handbrake, false]]:
-			draw_string(f, o2 + Vector2(0, 14) * k, q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, int(20 * k), Kit.DIM)
+			draw_string(f, o2 + Vector2(0, 14) * k, Loc.t(q[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, int(20 * k), Kit.DIM)
 			var b := Rect2(o2 + Vector2(0, 22) * k, Vector2(maxf(120.0, size.x - o2.x - 10.0), 12 * k))
 			draw_rect(b, Color(1, 1, 1, 0.12))
 			if q[2]: draw_rect(Rect2(b.position + Vector2(b.size.x * minf(0.5, q[1]), 0), Vector2(b.size.x * absf(q[1] - 0.5) + 2.0, b.size.y)), Kit.ACC)

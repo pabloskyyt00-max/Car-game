@@ -701,7 +701,7 @@ static func _thin(m: Mesh, goal: int) -> ArrayMesh:
 	if best.size() > 0: a[Mesh.ARRAY_INDEX] = best
 	var out := ArrayMesh.new()
 	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
-	print_verbose("gente: %d → %d" % [m.surface_get_arrays(0)[Mesh.ARRAY_INDEX].size() / 3, a[Mesh.ARRAY_INDEX].size() / 3])
+	print_verbose(Loc.f("gente: %d → %d", [m.surface_get_arrays(0)[Mesh.ARRAY_INDEX].size() / 3, a[Mesh.ARRAY_INDEX].size() / 3]))
 	return out
 
 

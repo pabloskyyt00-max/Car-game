@@ -49,7 +49,7 @@ func fill(c: VBoxContainer, v: VBoxContainer) -> void:
 	if Team.live.is_empty():
 		m._gap(c)
 		c.add_child(Kit.flow(Kit.label("Buscando tu equipo…" if Team.busy else Team.note, 26, Kit.TXT, "Bold")))
-		if Team.mine(): c.add_child(Kit.flow(Kit.label("Mientras no haya conexión, las mejoras de %s siguen valiendo." % Team.data().name, 21, Kit.DIM)))
+		if Team.mine(): c.add_child(Kit.flow(Kit.label(Loc.f("Mientras no haya conexión, las mejoras de %s siguen valiendo.", Team.data().name), 21, Kit.DIM)))
 		if not Team.busy: c.add_child(Kit.button("Reintentar", Team.refresh, 25))
 		return
 	if Team.team().is_empty(): _none(c)
@@ -62,7 +62,7 @@ func _none(c: VBoxContainer) -> void:
 	c.add_child(q[0])
 	q[1].add_child(Kit.label("Fundar un equipo", 28, Kit.TXT, "Black"))
 	q[1].add_child(Kit.flow(Kit.label("Tuyo y de hasta tres amigos más, con vuestro nombre y vuestros colores. Empieza con 150.000 Cr en la caja.", 21, Kit.DIM)))
-	q[1].add_child(Kit.button("Fundar mi equipo · %s" % Career.fmt(Team.PRICE), m.go.bind(page_found), 25, true))
+	q[1].add_child(Kit.button(Loc.f("Fundar mi equipo · %s", Career.fmt(Team.PRICE)), m.go.bind(page_found), 25, true))
 	q = m.rally._box()
 	c.add_child(q[0])
 	q[1].add_child(Kit.label("Entrar en el de un amigo", 28, Kit.TXT, "Black"))
@@ -92,10 +92,10 @@ func _team(c: VBoxContainer) -> void:
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(nm)
 	if t.get("oculto", false): c.add_child(Kit.flow(Kit.label("Varias personas han denunciado el nombre del equipo y los demás no lo ven. Quien lo lleva puede poner otro.", 22, Kit.BAD, "Bold")))
-	top.add_child(Kit.label("Caja  %s" % Career.fmt(int(t.caja)), 27, Kit.OK, "Black"))
+	top.add_child(Kit.label(Loc.f("Caja  %s", Career.fmt(int(t.caja))), 27, Kit.OK, "Black"))
 	var a: Variant = t.get("anterior")
 	if a is Dictionary and int(a.n) == int(Team.week().n) - 1:
-		c.add_child(Kit.flow(Kit.label("La semana pasada: %s. %s a la caja." % ["%dº de %s" % [int(a.puesto), Career.n_of(int(a.total), "equipo", "equipos")] if int(a.puesto) > 0 else "no acabasteis los tres tramos", Career.fmt(int(a.premio))], 22, Kit.BEST, "Bold")))
+		c.add_child(Kit.flow(Kit.label(Loc.f("La semana pasada: %s. %s a la caja.", [Loc.f("%dº de %s", [int(a.puesto), Career.n_of(int(a.total), "equipo", "equipos")]) if int(a.puesto) > 0 else "no acabasteis los tres tramos", Career.fmt(int(a.premio))]), 22, Kit.BEST, "Bold")))
 	var box: Container = HBoxContainer.new() if wide else VBoxContainer.new()
 	box.add_theme_constant_override("separation", 26)
 	c.add_child(box)
@@ -125,7 +125,7 @@ static func swatch(c1: int, c2: int, h: float) -> Control:
 
 
 func _crew(c: VBoxContainer, t: Dictionary) -> void:
-	c.add_child(Kit.label("PILOTOS · %d de %d" % [t.pilotos.size(), Team.CREW], 18, Kit.ACC, "Bold"))
+	c.add_child(Kit.label(Loc.f("PILOTOS · %d de %d", [t.pilotos.size(), Team.CREW]), 18, Kit.ACC, "Bold"))
 	for p in t.pilotos:
 		var me: bool = int(p.hueco) == int(t.yo)
 		var q := PanelContainer.new()
@@ -133,13 +133,13 @@ func _crew(c: VBoxContainer, t: Dictionary) -> void:
 		c.add_child(q)
 		var h := HBoxContainer.new()
 		q.add_child(h)
-		var a := Kit.label(p.apodo + ("  ·  jefe" if p.jefe else ""), 23, Kit.TXT, "Bold")
+		var a := Kit.label(p.apodo + Loc.t("  ·  jefe" if p.jefe else ""), 23, Kit.TXT, "Bold")
 		a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(CircuitPages._fit(a))
-		h.add_child(Kit.label("ha puesto %s" % Career.fmt(int(p.aportado)), 20, Kit.DIM))
+		h.add_child(Kit.label(Loc.f("ha puesto %s", Career.fmt(int(p.aportado))), 20, Kit.DIM))
 		if t.jefe and not me: h.add_child(Kit.button("Sacar", m.go.bind(page_kick.bind(int(p.hueco), String(p.apodo))), 19))
 	if t.pilotos.size() < Team.CREW:
-		c.add_child(Kit.button("Invitar · código %s %s" % [String(t.codigo).left(4), String(t.codigo).substr(4)], _share, 23, t.pilotos.size() == 1))
+		c.add_child(Kit.button(Loc.f("Invitar · código %s %s", [String(t.codigo).left(4), String(t.codigo).substr(4)]), _share, 23, t.pilotos.size() == 1))
 	var h2 := HFlowContainer.new()
 	c.add_child(h2)
 	h2.add_child(Kit.button("Sala del equipo", _room, 22))
@@ -148,11 +148,10 @@ func _crew(c: VBoxContainer, t: Dictionary) -> void:
 
 
 func _share() -> void:
-	var t := "Entra en mi equipo de rally de VÉRTICE (%s). Abre %s y en Rally › Equipo pon el código %s" % [Team.data().name, Net.PAGE, Team.data().code]
-	if m.net._can_share(): JavaScriptBridge.eval("navigator.share({title:'VÉRTICE',text:%s}).catch(()=>{})" % JSON.stringify(t))
+	var t := Loc.f("Entra en mi equipo de rally de VÉRTICE (%s). Abre %s y en Rally › Equipo pon el código %s", [Team.data().name, Net.PAGE, Team.data().code])
+	if m.net._can_share(): Kit.share(t)
 	else:
-		if Settings.is_web(): JavaScriptBridge.eval("navigator.clipboard.writeText(%s).catch(()=>prompt('Copia la invitación',%s))" % [JSON.stringify(t), JSON.stringify(t)])
-		else: DisplayServer.clipboard_set(t)
+		Kit.copy(t, "Copia la invitación")
 		m.toast("Invitación copiada: pégala en un mensaje")
 
 
@@ -173,11 +172,11 @@ func _perks(c: VBoxContainer, t: Dictionary) -> void:
 		a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		a.add_theme_constant_override("separation", 1)
 		h.add_child(a)
-		a.add_child(Kit.label("%s · nivel %d" % [q[1], n], 23, Kit.TXT, "Bold"))
-		a.add_child(Kit.flow(Kit.label(q[2] % roundi(q[3][maxi(n, 1)] * 100.0) + ("" if n > 0 else ", en el nivel 1"), 19, Kit.OK if n > 0 else Kit.DIM)))
+		a.add_child(Kit.label(Loc.f("%s · nivel %d", [q[1], n]), 23, Kit.TXT, "Bold"))
+		a.add_child(Kit.flow(Kit.label(Loc.f(q[2], roundi(q[3][maxi(n, 1)] * 100.0)) + Loc.t("" if n > 0 else ", en el nivel 1"), 19, Kit.OK if n > 0 else Kit.DIM)))
 		if n >= 3: h.add_child(Kit.label("al máximo", 20, Kit.BEST, "Bold"))
 		else:
-			var b := Kit.guarded("Nivel %d · %s" % [n + 1, Career.fmt(Team.UP[n])], "" if int(t.caja) >= Team.UP[n] else "A la caja le faltan %s" % Career.fmt(Team.UP[n] - int(t.caja)), _do.bind("mejorar", {"cual": q[0], "nivel": n + 1}, 0, "", "%s, nivel %d" % [q[1], n + 1]), 20, false)
+			var b := Kit.guarded(Loc.f("Nivel %d · %s", [n + 1, Career.fmt(Team.UP[n])]), "" if int(t.caja) >= Team.UP[n] else Loc.f("A la caja le faltan %s", Career.fmt(Team.UP[n] - int(t.caja))), _do.bind("mejorar", {"cual": q[0], "nivel": n + 1}, 0, "", Loc.f("%s, nivel %d", [q[1], n + 1])), 20, false)
 			b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			h.add_child(b)
 	var h3 := HBoxContainer.new()
@@ -188,20 +187,20 @@ func _perks(c: VBoxContainer, t: Dictionary) -> void:
 	o.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h3.add_child(o)
 	var n: int = Team.GIFTS[_gift]
-	h3.add_child(Kit.guarded("Poner en la caja", "" if Career.free_money() >= n else "Tienes %s" % Career.fmt(Career.money()), _do.bind("aportar", {"cantidad": n}, n, "Caja del equipo de rally", "%s a la caja del equipo" % Career.fmt(n)), 22, false))
+	h3.add_child(Kit.guarded("Poner en la caja", "" if Career.free_money() >= n else Loc.f("Tienes %s", Career.fmt(Career.money())), _do.bind("aportar", {"cantidad": n}, n, "Caja del equipo de rally", Loc.f("%s a la caja del equipo", Career.fmt(n))), 22, false))
 	c.add_child(Kit.flow(Kit.label("Lo que entra en la caja ya no sale: solo sirve para mejorar el equipo.", 19, Kit.DIM)))
 
 
 # --- Rally de la semana ---------------------------------------------------------------------------------------------------
 static func left(until: int) -> String:
 	var s := maxi(0, until - int(Time.get_unix_time_from_system()))
-	return Career.n_of(s / 86400, "día", "días") if s >= 172800 else "%d h" % (s / 3600) if s >= 3600 else "%d min" % (s / 60)
+	return Career.n_of(s / 86400, "día", "días") if s >= 172800 else Loc.f("%d h", (s / 3600)) if s >= 3600 else Loc.f("%d min", (s / 60))
 
 
 func _week(c: VBoxContainer, mine: bool) -> void:
 	var w := Team.week()
-	c.add_child(Kit.label("RALLY DE LA SEMANA · quedan %s" % left(int(w.fin)), 18, Kit.ACC, "Bold"))
-	c.add_child(Kit.flow(Kit.label("Tres tramos, los mismos para todos los equipos y con el mismo coche prestado: %s. En cada tramo cuenta el mejor tiempo del equipo.%s" % [VehicleSpec.peek(w.coche).display_name(), " El premio va a la caja." if mine else ""], 20, Kit.DIM)))
+	c.add_child(Kit.label(Loc.f("RALLY DE LA SEMANA · quedan %s", left(int(w.fin))), 18, Kit.ACC, "Bold"))
+	c.add_child(Kit.flow(Kit.label(Loc.f("Tres tramos, los mismos para todos los equipos y con el mismo coche prestado: %s. En cada tramo cuenta el mejor tiempo del equipo.%s", [VehicleSpec.peek(w.coche).display_name(), " El premio va a la caja." if mine else ""]), 20, Kit.DIM)))
 	if mine:
 		for i in w.tramos.size():
 			var s: Dictionary = w.tramos[i]
@@ -215,10 +214,10 @@ func _week(c: VBoxContainer, mine: bool) -> void:
 			a.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			lb[1].add_child(a)
 			var best := Team.times_of(i)
-			for q in [CircuitPages._fit(Kit.label("%d. %s" % [i + 1, info.name], 23, Kit.TXT, "Bold")), CircuitPages._fit(Kit.label("%s · %s · %s" % [RallyPages._surface(info.surface).to_lower(), Rally.weather_name(s.id, int(s.clima)).to_lower(), Kit.hhmm(float(s.hora))], 19, Kit.DIM))]:
+			for q in [CircuitPages._fit(Kit.label(Loc.f("%d. %s", [i + 1, info.name]), 23, Kit.TXT, "Bold")), CircuitPages._fit(Kit.label(Loc.f("%s · %s · %s", [Loc.low(RallyPages._surface(info.surface)), Loc.low(Rally.weather_name(s.id, int(s.clima))), Kit.hhmm(float(s.hora))]), 19, Kit.DIM))]:
 				a.add_child(q)
 				CircuitPages._mute(q)
-			var t := Kit.label("%s\n%s" % [LapTimer.fmt(best[0].ms / 1000.0), Team.pilot(int(best[0].hueco))] if best.size() else "sin tiempo", 20, Kit.BEST if best.size() else Kit.DIM, "Bold")
+			var t := Kit.label(Loc.f("%s\n%s", [LapTimer.fmt(best[0].ms / 1000.0), Team.pilot(int(best[0].hueco))]) if best.size() else "sin tiempo", 20, Kit.BEST if best.size() else Kit.DIM, "Bold")
 			t.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 			t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			CircuitPages._mute(t)
@@ -238,7 +237,7 @@ func _week(c: VBoxContainer, mine: bool) -> void:
 		var a := CircuitPages._fit(Kit.label(x.nombre, 22, Kit.TXT, "Bold"))
 		a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(a)
-		h.add_child(Kit.label(LapTimer.fmt(x.ms / 1000.0) if int(x.tramos) == 3 else "%d de 3 tramos" % int(x.tramos), 21, Kit.TXT if int(x.tramos) == 3 else Kit.DIM, "Bold"))
+		h.add_child(Kit.label(LapTimer.fmt(x.ms / 1000.0) if int(x.tramos) == 3 else Loc.f("%d de 3 tramos", int(x.tramos)), 21, Kit.TXT if int(x.tramos) == 3 else Kit.DIM, "Bold"))
 		if not x.tuyo and str(x.get("ref", "")) != "": h.add_child(m.safety.button({"name": x.nombre, "rep": {"tipo": "equipo", "ref": str(x.ref)}}))
 
 
@@ -250,7 +249,7 @@ func page_week(i: int) -> void:
 	var s: Dictionary = w.tramos[i]
 	var info := StageData.info(s.id)
 	var rw := 640.0 if m.size.x > 1560.0 else 560.0
-	var v: VBoxContainer = m._panel(minf(760.0, m.size.x - rw - 3.0 * m.margin() - 2.0 * m._safe()), info.name, "Rally de la semana · tramo %d de 3" % (i + 1))
+	var v: VBoxContainer = m._panel(minf(760.0, m.size.x - rw - 3.0 * m.margin() - 2.0 * m._safe()), info.name, Loc.f("Rally de la semana · tramo %d de 3", (i + 1)))
 	var c: VBoxContainer = m._scroll(v)
 	m.rally._stage_facts(c, info, int(s.clima), float(s.hora))
 	v.add_child(Kit.button("Volver", m.back))
@@ -273,7 +272,7 @@ func page_week(i: int) -> void:
 ## Al llegar, dentro de la página de resultados del tramo
 func result(c: VBoxContainer, cfg: Dictionary, me: Dictionary) -> void:
 	c.add_child(Kit.label("¡Mejoras tu tiempo!" if cfg.get("team_better", false) else "No mejoras tu tiempo", 26, Kit.OK if cfg.get("team_better", false) else Kit.DIM, "Bold"))
-	for x in m._results: if not x.player: m._fact(c, x.name, "%s   %+.3f" % [LapTimer.fmt(float(x.time)), float(x.time) - float(me.time)])
+	for x in m._results: if not x.player: m._fact(c, x.name, Loc.f("%s   %+.3f", [LapTimer.fmt(float(x.time)), float(x.time) - float(me.time)]))
 
 
 func pages(i: int) -> Array:
@@ -302,11 +301,11 @@ func page_found() -> void:
 	c.add_child(Kit.row("Tu nombre de piloto", m.net._field(_alias, "Tu nombre", 14, func(t: String) -> void: _alias = t, 380)))
 	_colours(c)
 	c.add_child(Kit.flow(Kit.label("El nombre del equipo se ve en la clasificación. El tuyo, solo entre los pilotos del equipo.", 20, Kit.DIM)))
-	v.add_child(Kit.guarded("Fundarlo · %s" % Career.fmt(Team.PRICE), "Espera un momento…" if Team.busy else "" if Career.free_money() >= Team.PRICE else "Te faltan %s" % Career.fmt(Team.PRICE - Career.free_money()), func() -> void:
-		if _name.strip_edges().length() < 3:
+	v.add_child(Kit.guarded(Loc.f("Fundarlo · %s", Career.fmt(Team.PRICE)), "Espera un momento…" if Team.busy else "" if Career.free_money() >= Team.PRICE else Loc.f("Te faltan %s", Career.fmt(Team.PRICE - Career.free_money())), func() -> void:
+		if _name.strip_edges().length() < 2 or (_name.strip_edges().length() < 3 and _name.strip_edges().unicode_at(0) < 0x250):      # en chino o japonés basta con dos signos
 			m.toast("El nombre necesita al menos tres letras")
 			return
-		m.safety.gate(_do.bind("fundar", {"nombre": _name, "c1": _c1, "c2": _c2, "apodo": _alias}, Team.PRICE, "Fundar el equipo de rally", "%s ya existe. ¡Suerte!" % _name.strip_edges())), 28))
+		m.safety.gate(_do.bind("fundar", {"nombre": _name, "c1": _c1, "c2": _c2, "apodo": _alias}, Team.PRICE, "Fundar el equipo de rally", Loc.f("%s ya existe. ¡Suerte!", _name.strip_edges()))), 28))
 	v.add_child(Kit.button("Volver", m.back))
 	_show(_c1, _c2)
 
@@ -349,14 +348,14 @@ func page_leave() -> void:
 		_open()
 		return
 	var last: bool = t.pilotos.size() == 1
-	var v: VBoxContainer = m._panel(760, "¿Dejar %s?" % t.nombre)
-	v.add_child(Kit.flow(Kit.label("Eres el último: el equipo desaparece, con su caja (%s) y sus mejoras. No se devuelve lo que costó." % Career.fmt(int(t.caja)) if last else "Pierdes las mejoras y tus tiempos de esta semana. Lo que pusiste en la caja se queda en el equipo.%s Para volver hará falta el código." % (" El mando pasa a otro piloto." if t.jefe else ""), 24)))
+	var v: VBoxContainer = m._panel(760, Loc.f("¿Dejar %s?", t.nombre))
+	v.add_child(Kit.flow(Kit.label(Loc.f("Eres el último: el equipo desaparece, con su caja (%s) y sus mejoras. No se devuelve lo que costó.", Career.fmt(int(t.caja))) if last else Loc.f("Pierdes las mejoras y tus tiempos de esta semana. Lo que pusiste en la caja se queda en el equipo.%s Para volver hará falta el código.", (" El mando pasa a otro piloto." if t.jefe else "")), 24)))
 	v.add_child(Kit.button("Dejar el equipo", _do.bind("salir", {}, 0, "", "Has dejado el equipo"), 26))
 	v.add_child(Kit.button("Quedarme", m.back, 26, true))
 
 
 func page_kick(slot: int, who: String) -> void:
-	var v: VBoxContainer = m._panel(760, "¿Sacar a %s?" % who)
+	var v: VBoxContainer = m._panel(760, Loc.f("¿Sacar a %s?", who))
 	v.add_child(Kit.flow(Kit.label("Pierde las mejoras y sus tiempos de esta semana. El código del equipo cambia: el que tiene ya no le servirá.", 24)))
-	v.add_child(Kit.button("Sacar del equipo", _do.bind("echar", {"hueco": slot}, 0, "", "%s ya no está en el equipo" % who), 26))
+	v.add_child(Kit.button("Sacar del equipo", _do.bind("echar", {"hueco": slot}, 0, "", Loc.f("%s ya no está en el equipo", who)), 26))
 	v.add_child(Kit.button("Dejarlo como está", m.back, 26, true))

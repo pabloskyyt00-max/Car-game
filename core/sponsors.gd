@@ -98,7 +98,7 @@ static func terms(o: Dictionary, slot: String) -> Array:
 
 
 static func goal_text(a: Dictionary) -> String:
-	return GOALS[a.goal][0 if int(a.n) == 1 else 1] % int(a.n)
+	return Loc.f(GOALS[a.goal][0 if int(a.n) == 1 else 1], int(a.n))
 
 
 static func sign_deal(i: int, uid: int, slot: String) -> bool:
@@ -108,7 +108,7 @@ static func sign_deal(i: int, uid: int, slot: String) -> bool:
 	var t := terms(o, slot)
 	d.offers.remove_at(i)
 	d.active.append({"brand": int(o.brand), "uid": uid, "slot": slot, "sign": t[0], "per": t[1], "bonus": t[2], "goal": o.goal, "n": int(o.n), "have": 0, "left": int(o.total), "total": int(o.total), "paid": false})
-	Career.earn(t[0], "Patrocinio: firma con %s" % BRANDS[int(o.brand)][0])
+	Career.earn(t[0], Loc.f("Patrocinio: firma con %s", BRANDS[int(o.brand)][0]))
 	d.stats.signed = int(d.stats.signed) + 1
 	d.stats.earned = int(d.stats.earned) + int(t[0])
 	Career.check_achievements()
@@ -120,7 +120,7 @@ static func break_cost(a: Dictionary) -> int: return _r(float(a.sign) * BREAK_K)
 
 
 static func break_deal(a: Dictionary) -> bool:
-	if not Career.spend(break_cost(a), "Patrocinio: contrato roto con %s" % BRANDS[int(a.brand)][0]): return false
+	if not Career.spend(break_cost(a), Loc.f("Patrocinio: contrato roto con %s", BRANDS[int(a.brand)][0])): return false
 	var d := data()
 	d.active.erase(a)
 	d.friend[str(int(a.brand))] = int(d.friend.get(str(int(a.brand)), 0)) - 1
@@ -137,12 +137,12 @@ static func event_done(uid: int, info: Dictionary) -> Array:
 	var out := []
 	for a in of_car(uid):
 		var nm: String = BRANDS[int(a.brand)][0]
-		if info.finished: out.append(["%s te paga la salida" % nm, int(a.per)])
+		if info.finished: out.append([Loc.f("%s te paga la salida", nm), int(a.per)])
 		var ok: bool = info.finished and {"wins": int(info.pos) == 1 and int(info.cars) > 1, "podium": int(info.pos) <= 3 and int(info.cars) > 3, "clean": info.clean, "finish": true, "rally": info.rally}[a.goal]
 		if ok: a.have = int(a.have) + 1
 		if not a.paid and int(a.have) >= int(a.n):
 			a.paid = true
-			out.append(["%s: objetivo cumplido" % nm, int(a.bonus)])
+			out.append([Loc.f("%s: objetivo cumplido", nm), int(a.bonus)])
 			d.stats.goals = int(d.stats.goals) + 1
 		a.left = int(a.left) - 1
 		if int(a.left) <= 0:
@@ -150,6 +150,6 @@ static func event_done(uid: int, info: Dictionary) -> Array:
 			d.stats.done = int(d.stats.done) + 1
 			d.friend[str(int(a.brand))] = int(d.friend.get(str(int(a.brand)), 0)) + (1 if a.paid else 0)
 	for l in out:
-		Career.earn(l[1], "Patrocinio: " + String(l[0]))
+		Career.earn(l[1], Loc.t("Patrocinio: ") + String(l[0]))
 		d.stats.earned = int(d.stats.earned) + int(l[1])
 	return out

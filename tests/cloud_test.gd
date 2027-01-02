@@ -108,16 +108,16 @@ func _a_crea() -> void:
 func _b_entra() -> void:
 	await _page()
 	m.saves._key = "aaaa bbbb"
-	await press("Entrar")
+	await press("Abrir con la clave")
 	ok(says("La clave tiene 16"), "clave corta: lo explica")
 	m.saves._key = "AAAABBBBCCCCDDDD"
-	await press("Entrar")
+	await press("Abrir con la clave")
 	ok(await until(func() -> bool: return Cloud.state == Cloud.OFF), "clave falsa")
 	await frames()
 	ok(says("no corresponde a ninguna cuenta") and not Cloud.on(), "clave falsa: lo explica y no entra")
 	var k: String = share("clave")
 	m.saves._key = "%s-%s-%s-%s" % [k.left(4).to_lower(), k.substr(4, 4), k.substr(8, 4), k.substr(12)]
-	await press("Entrar")
+	await press("Abrir con la clave")
 	ok(await until(func() -> bool: return idle() and got != ""), "entra con la clave en minúsculas y con guiones")
 	ok(int(SaveGame.data.money) == int(share("dinero")) and Career.garage().size() == 1 and Career.garage()[0].id == "hoshiro_mame", "recién instalado, trae la partida sin preguntar")
 	ok(m.stack.size() == 1, "vuelve al inicio con ella")
@@ -180,7 +180,7 @@ func _c_entra() -> void:
 	var mine := int(SaveGame.data.money)
 	await _page()
 	m.saves._key = share("clave")
-	await press("Entrar")
+	await press("Abrir con la clave")
 	ok(await until(func() -> bool: return Cloud.state == Cloud.CONFLICT), "un dispositivo que ya tenía partida: pregunta")
 	await frames()
 	await press("Seguir con la de aquí")
@@ -479,11 +479,11 @@ func _f_entra() -> void:
 	await until(_ready_team)
 	await frames()
 	m.team._code = "ZZZZ ZZZZ"
-	await press("Entrar")
+	await press("Abrir con la clave")
 	ok(await until(func() -> bool: return not Team.busy) and Team.team().is_empty(), "código falso: no entra")
 	var c: String = share("codigo")
 	m.team._code = c.left(4).to_lower() + " " + c.substr(4)
-	await press("Entrar")
+	await press("Abrir con la clave")
 	ok(await until(func() -> bool: return not Team.busy and not Team.team().is_empty()), "entra con el código")
 	await frames()
 	ok(says("PILOTOS · 2 de 4") and says("Marta") and says("Iker") and Career.money() == Career.START_MONEY - _spent(), "ve a los demás y no le cuesta nada")

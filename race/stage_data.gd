@@ -39,7 +39,7 @@ static func info(sid: String) -> Dictionary:
 			d.rally = r.id
 			d.key = sid
 			if rev:
-				d.name = String(s.name) + " (al revés)"
+				d.name = String(s.name) + Loc.t(" (al revés)")
 				d.up = s.down
 				d.down = s.up
 				d.map = s.map.duplicate()

@@ -31,16 +31,16 @@ func tab(v: VBoxContainer, c: Dictionary, _s: VehicleSpec) -> void:
 	a.add_theme_constant_override("separation", 4)
 	p.add_child(a)
 	a.add_child(Kit.flow(Kit.label(Engines.name_of(now) if now != "" else "Motor de serie", 27, Kit.TXT, "Bold")))
-	a.add_child(Kit.flow(Kit.label("%s  ·  %d CV  ·  %d Nm  ·  %d kg el coche" % [sp.tech.engine, roundi(sp.peak_power().x), roundi(sp.peak_torque().x), roundi(sp.mass)], 21, Kit.DIM)))
+	a.add_child(Kit.flow(Kit.label(Loc.f("%s  ·  %d CV  ·  %d Nm  ·  %d kg el coche", [sp.tech.engine, roundi(sp.peak_power().x), roundi(sp.peak_torque().x), roundi(sp.mass)]), 21, Kit.DIM)))
 	if why != "":
 		b.add_child(Kit.flow(Kit.label(why + ".", 23, Kit.DIM)))
 		return
 	var bay := Engines.bay(c.id)
-	a.add_child(Kit.flow(Kit.label(("Hueco: %d × %d × %d cm. %s." if Kit.big() else "Hueco: %d cm de largo, %d de ancho y %d de alto. %s.") % [cm(bay.bay[0]), cm(bay.bay[1]), cm(bay.bay[2]), Engines.PLACE[bay.at]], 21, Kit.TXT)))
-	if now != "": b.add_child(Kit.guarded("Volver a poner el de serie  ·  %s" % Career.fmt(Engines.cost(c, "")), Engines.cannot_fit(c, ""), func() -> void: _mount(uid, "", -1), 24, false))
+	a.add_child(Kit.flow(Kit.label(Loc.f("Hueco: %d × %d × %d cm. %s." if Kit.big() else "Hueco: %d cm de largo, %d de ancho y %d de alto. %s.", [cm(bay.bay[0]), cm(bay.bay[1]), cm(bay.bay[2]), Engines.PLACE[bay.at]]), 21, Kit.TXT)))
+	if now != "": b.add_child(Kit.guarded(Loc.f("Volver a poner el de serie  ·  %s", Career.fmt(Engines.cost(c, ""))), Engines.cannot_fit(c, ""), func() -> void: _mount(uid, "", -1), 24, false))
 	var st := Engines.store()
 	if st.size():
-		b.add_child(Kit.label("EN TU ALMACÉN  ·  %d de %d" % [st.size(), Engines.STORE], 20, Kit.ACC, "Bold"))
+		b.add_child(Kit.label(Loc.f("EN TU ALMACÉN  ·  %d de %d", [st.size(), Engines.STORE]), 20, Kit.ACC, "Bold"))
 		for i in st.size(): _stored(b, c, i)
 	b.add_child(Kit.row("Motores a la venta", Kit.option(Engines.FAMILIES.map(func(q: Array) -> String: return q[1]), fam, func(i: int) -> void:
 		fam = i
@@ -55,17 +55,18 @@ func tab(v: VBoxContainer, c: Dictionary, _s: VehicleSpec) -> void:
 func _row(b: VBoxContainer, c: Dictionary, e: String, now: bool) -> void:
 	var d := Engines.of(e)
 	var why := Engines.why_not(c.id, e)
+	var lack := Engines.lack(c.id, e)
 	var w := Engines.work(c.id, e)
 	var lb := Kit.list_button(now, func() -> void:
 		in_car = false
 		m.go(page_engine.bind(int(c.uid), e, -1)), 112.0 if Kit.big() else 92.0)
 	lb[0].set_meta("engine", e)
-	_two(lb[1], Engines.name_of(e), "%s  ·  %d CV  ·  %d kg" % [d.tech, Engines.power(e), int(d.kg)])
+	_two(lb[1], Engines.name_of(e), Loc.f("%s  ·  %d CV  ·  %d kg", [d.tech, Engines.power(e), int(d.kg)]))
 	var r := VBoxContainer.new()
 	r.alignment = BoxContainer.ALIGNMENT_CENTER
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	r.add_theme_constant_override("separation", 2)
-	var state := "Lo lleva puesto" if now else (("No cabe" if Kit.big() and why.begins_with("No cabe") else short(why)) if why != "" else ("Cabe con obra" if w > 0 else "Cabe"))
+	var state := "Lo lleva puesto" if now else (("No cabe" if Kit.big() and lack != "" else _short(lack)) if why != "" else ("Cabe con obra" if w > 0 else "Cabe"))
 	for q in [[Career.fmt(int(d.price)), 22, Kit.TXT], [state, 18, Kit.ACC if now else (Color(1.0, 0.62, 0.45) if why != "" else (Color(1.0, 0.82, 0.35) if w > 0 else Kit.OK))]]:
 		var t := Kit.label(q[0], q[1], q[2], "Bold")
 		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -74,8 +75,8 @@ func _row(b: VBoxContainer, c: Dictionary, e: String, now: bool) -> void:
 	b.add_child(lb[0])
 
 
-static func short(why: String) -> String:
-	return why.replace("No cabe: le faltan", "Faltan").replace("No cabe: le falta", "Falta") if why.begins_with("No cabe") else "Muy poco motor"
+static func _short(lack: String) -> String:
+	return Loc.f("Faltan %s", lack) if lack != "" else "Muy poco motor"
 
 
 func _two(h: HBoxContainer, a: String, b: String) -> void:
@@ -101,12 +102,12 @@ func _stored(b: VBoxContainer, c: Dictionary, i: int) -> void:
 	var h := HBoxContainer.new()
 	h.custom_minimum_size.y = 84 if Kit.big() else 66
 	b.add_child(h)
-	_two(h, Engines.name_of(q.id), "%s  ·  %s%s" % [d.tech, "%d %% de daños" % dm if dm > 0 else "en buen estado", "  ·  %s" % ("1 mejora" if n == 1 else "%d mejoras" % n) if n else ""])
+	_two(h, Engines.name_of(q.id), Loc.f("%s  ·  %s%s", [d.tech, Loc.f("%d %% de daños", dm) if dm > 0 else "en buen estado", Loc.f("  ·  %s", ("1 mejora" if n == 1 else Loc.f("%d mejoras", n))) if n else ""]))
 	var why := Engines.why_not(c.id, q.id)
 	var go := Kit.guarded("Montar", "No cabe" if why != "" else "", func() -> void:
 		in_car = false
 		m.go(page_engine.bind(int(c.uid), q.id, i)), 21, false)
-	var sell := Kit.button("Vender  ·  %s" % Career.fmt(Engines.used_price(q)), m.go.bind(page_sell.bind(i)), 21)
+	var sell := Kit.button(Loc.f("Vender  ·  %s", Career.fmt(Engines.used_price(q))), m.go.bind(page_sell.bind(i)), 21)
 	for x in [go, sell]:
 		x.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		h.add_child(x)
@@ -125,25 +126,25 @@ func page_engine(uid: int, e: String, from := -1) -> void:
 	var hood := _no_hood(c)
 	if in_car and why == "" and hood == "": show_in_car(c, e)
 	else: show_alone(e)
-	var v: VBoxContainer = m._panel(740, Engines.name_of(e), "%s · %d" % [d.tech, int(d.year)], true)
+	var v: VBoxContainer = m._panel(740, Engines.name_of(e), Loc.f("%s · %d", [d.tech, int(d.year)]), true)
 	var b: VBoxContainer = m._scroll(v)
 	var h := HBoxContainer.new()
 	b.add_child(h)
 	h.add_child(Kit.expand(Kit.button("Escucharlo", hear.bind(e), 23)))
-	h.add_child(Kit.expand(Kit.guarded("Verlo suelto" if in_car else "Verlo en el coche", "No cabe" if why.begins_with("No cabe") else ("No se puede montar" if why != "" else ("Sin capó que abrir" if hood != "" else "")), func() -> void:
+	h.add_child(Kit.expand(Kit.guarded("Verlo suelto" if in_car else "Verlo en el coche", "No cabe" if Engines.lack(c.id, e) != "" else ("No se puede montar" if why != "" else ("Sin capó que abrir" if hood != "" else "")), func() -> void:
 		in_car = not in_car
 		m._rebuild(), 23, false)))
 	b.add_child(Kit.flow(Kit.label(d.about, 22)))
 	# ¿cabe?
-	b.add_child(Kit.label("EN EL HUECO DEL %s" % VehicleSpec.peek(c.id).model.to_upper(), 20, Kit.ACC, "Bold"))
+	b.add_child(Kit.label(Loc.f("EN EL HUECO DEL %s", Loc.up(VehicleSpec.peek(c.id).model)), 20, Kit.ACC, "Bold"))
 	var bay: Array = Engines.bay(c.id).get("bay", [1, 1, 1])
 	var g := Engines.gaps(c.id, e)
 	for i in 3:
 		var over := -int(g[i])
 		var col: Color = Kit.OK if over <= 0 else (Color(1.0, 0.82, 0.35) if over <= cm(Engines.WORK) else Kit.BAD)
-		b.add_child(Kit.bar(String(Engines.DIM[i]).capitalize(), "%d cm de %d%s" % [cm(d.size[i]), cm(bay[i]), "  ·  sobran %d" % over if over > 0 else ""], float(d.size[i]) / maxf(float(bay[i]), float(d.size[i])), col))
+		b.add_child(Kit.bar(Loc.cap(String(Engines.DIM[i])), Loc.f("%d cm de %d%s", [cm(d.size[i]), cm(bay[i]), Loc.f("  ·  sobran %d", over) if over > 0 else ""]), float(d.size[i]) / maxf(float(bay[i]), float(d.size[i])), col))
 	var w := Engines.work(c.id, e)
-	b.add_child(Kit.flow(Kit.label(why + "." if why != "" else ("Entra, pero hay que cortar y soldar: %d cm entre todo." % w if w > 0 else "Entra tal cual."), 21, Kit.BAD.lightened(0.25) if why != "" else (Color(1.0, 0.82, 0.35) if w > 0 else Kit.OK))))
+	b.add_child(Kit.flow(Kit.label(why + "." if why != "" else (Loc.f("Entra, pero hay que cortar y soldar: %d cm entre todo.", w) if w > 0 else "Entra tal cual."), 21, Kit.BAD.lightened(0.25) if why != "" else (Color(1.0, 0.82, 0.35) if w > 0 else Kit.OK))))
 	# lo que cambia
 	var was := Career.spec_of(c)
 	var t := Career.tune_of(c)
@@ -165,17 +166,17 @@ func page_engine(uid: int, e: String, from := -1) -> void:
 	_measure(pend, was, will)
 	# cuentas
 	var k := Engines.cost(c, e, from)
-	if why == "": m._fact(v, "Mano de obra%s" % (" y chapa" if w > 0 else ""), Career.fmt(Engines.labour(c.id, e)))
+	if why == "": m._fact(v, Loc.f("Mano de obra%s", (" y chapa" if w > 0 else "")), Career.fmt(Engines.labour(c.id, e)))
 	var no := Engines.cannot_fit(c, e, from)
-	v.add_child(Kit.guarded("%s  ·  %s" % ["Montarlo" if from >= 0 else "Comprar y montar", Career.fmt(k)], short(no) if no.begins_with("No cabe") else no, func() -> void: _mount(uid, e, from), 27, true))
+	v.add_child(Kit.guarded(Loc.f("%s  ·  %s", ["Montarlo" if from >= 0 else "Comprar y montar", Career.fmt(k)]), _short(Engines.lack(c.id, e)) if Engines.lack(c.id, e) != "" else no, func() -> void: _mount(uid, e, from), 27, true))
 	v.add_child(Kit.button("Volver", m.back))
 
 
 func _change(b: Container, q: Array) -> void:
-	var a: String = q[3] % roundi(q[1])
-	var z: String = q[3] % roundi(q[2])
+	var a := Loc.f(q[3], roundi(q[1]))
+	var z := Loc.f(q[3], roundi(q[2]))
 	var up := signf(float(roundi(q[2]) - roundi(q[1]))) * float(q[4])
-	m._fact(b, q[0], a if a == z else "%s  →  %s" % [a, z], Kit.TXT if up == 0.0 else (Kit.OK if up > 0.0 else Color(1.0, 0.62, 0.45)))
+	m._fact(b, q[0], a if a == z else Loc.f("%s  →  %s", [a, z]), Kit.TXT if up == 0.0 else (Kit.OK if up > 0.0 else Color(1.0, 0.62, 0.45)))
 
 
 ## Índice, aceleración y velocidad: se calculan un momento después para no parar el menú
@@ -189,10 +190,10 @@ func _measure(b: VBoxContainer, was: VehicleSpec, will: VehicleSpec) -> void:
 	if n != _n or not is_instance_valid(b): return
 	var f0 := Engines.figures(was)
 	var f1 := Engines.figures(will)
-	var s := func(x: float) -> String: return "%.1f s" % x if x > 0.0 else "no llega"
-	m._fact(b, "0-100 km/h (calculado)", "%s  →  %s" % [s.call(f0[0]), s.call(f1[0])], Kit.OK if f1[0] > 0.0 and (f0[0] == 0.0 or f1[0] < f0[0] - 0.05) else (Kit.TXT if absf(f1[0] - f0[0]) <= 0.05 else Color(1.0, 0.62, 0.45)))
+	var s := func(x: float) -> String: return Loc.f("%.1f s", x) if x > 0.0 else "no llega"
+	m._fact(b, "0-100 km/h (calculado)", Loc.f("%s  →  %s", [s.call(f0[0]), s.call(f1[0])]), Kit.OK if f1[0] > 0.0 and (f0[0] == 0.0 or f1[0] < f0[0] - 0.05) else (Kit.TXT if absf(f1[0] - f0[0]) <= 0.05 else Color(1.0, 0.62, 0.45)))
 	_change(b, ["Velocidad máxima (calculada)", f0[1], f1[1], "%d km/h", 1])
-	_change(b, ["Índice en %s" % m.track_ref.name, i0, i1, "%d", 1])
+	_change(b, [Loc.f("Índice en %s", m.track_ref.name), i0, i1, "%d", 1])
 
 
 func hear(e: String) -> void:
@@ -216,7 +217,7 @@ func _mount(uid: int, e: String, from: int) -> void:
 		return
 	if not Engines.fit(uid, e, from): return
 	Kit.sound("ui_ok")
-	m.toast("Vuelve a llevar su motor" if e == "" else "%s montado: %d CV" % [Engines.name_of(e), roundi(Career.spec_of(Career.car(uid)).peak_power().x)])
+	m.toast("Vuelve a llevar su motor" if e == "" else Loc.f("%s montado: %d CV", [Engines.name_of(e), roundi(Career.spec_of(Career.car(uid)).peak_power().x)]))
 	if m.stack[-1].get_method() == "page_engine": m.back()
 	else: m._rebuild()
 
@@ -233,7 +234,7 @@ func page_sell(i: int) -> void:
 	c.add_child(Kit.flow(Kit.label(Engines.of(q.id).about, 22)))
 	m._fact(c, "Nuevo costaba", Career.fmt(int(Engines.of(q.id).price)))
 	var dm := float(q.get("dmg", 0.0))
-	m._fact(c, "Estado", "Perfecto" if dm < 0.005 else "%d %% de daños" % roundi(dm * 100.0))
+	m._fact(c, "Estado", "Perfecto" if dm < 0.005 else Loc.f("%d %% de daños", roundi(dm * 100.0)))
 	for k in q.get("up", {}): m._fact(c, VehicleSpec.upgrade(k)[1], VehicleSpec.upgrade(k)[2][int(q.up[k]) - 1][0])
 	m._fact(v, "Te dan", Career.fmt(Engines.used_price(q)), Kit.OK)
 	v.add_child(Kit.button("Venderlo", func() -> void:

@@ -96,11 +96,11 @@ func page_market() -> void:
 			_forget()
 			_got = ""
 			m._rebuild(), 25))
-	elif _list.is_empty(): c.add_child(Kit.flow(Kit.label("Ahora mismo no hay ningún coche a la venta%s." % (" de clase " + cls if cls != "" else ""), 25, Kit.DIM)))
+	elif _list.is_empty(): c.add_child(Kit.flow(Kit.label(Loc.f("Ahora mismo no hay ningún coche de clase %s a la venta.", cls) if cls != "" else "Ahora mismo no hay ningún coche a la venta.", 25, Kit.DIM)))
 	else:
 		for q in _list: if not Safety.blocked("c:" + str(q.get("quien", ""))): c.add_child(_row(q, _car(q), m.go.bind(page_ad.bind(q))))
 		if _total > _list.size() and _list.size() % 20 == 0: c.add_child(Kit.button("Ver más", _load.bind(true), 24))
-	v.add_child(Kit.button("Mis anuncios%s" % (" (%d)" % int(Market.data().ads) if int(Market.data().ads) else ""), m.go.bind(page_mine), 26, true))
+	v.add_child(Kit.button(Loc.f("Mis anuncios%s", (Loc.f(" (%d)", int(Market.data().ads)) if int(Market.data().ads) else "")), m.go.bind(page_mine), 26, true))
 	v.add_child(Kit.button("Volver", m.back))
 
 
@@ -116,7 +116,7 @@ func _row(ad: Dictionary, car: Dictionary, cb: Callable, note := "") -> Control:
 	a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b[1].add_child(a)
 	a.add_child(CircuitPages._fit(Kit.label(Market.name_of(car), 25, Kit.TXT, "Bold")))
-	a.add_child(CircuitPages._fit(Kit.label(note if note != "" else "%s km · de %s" % [YardPages._thousands(int(car.km)), "ti" if ad.get("tuyo", false) else _seller(ad)], 19, Kit.DIM)))
+	a.add_child(CircuitPages._fit(Kit.label(note if note != "" else Loc.f("%s km · de %s", [YardPages._thousands(int(car.km)), "ti" if ad.get("tuyo", false) else _seller(ad)]), 19, Kit.DIM)))
 	b[1].add_child(Kit.label(Career.fmt(int(ad.precio)), 25, Kit.TXT if ad.get("tuyo", false) or Career.money() >= int(ad.precio) else Kit.DIM, "Bold"))
 	CircuitPages._mute(b[1])
 	return b[0]
@@ -129,20 +129,20 @@ func _facts(c: Container, car: Dictionary) -> void:
 	var h := HBoxContainer.new()
 	c.add_child(h)
 	h.add_child(Kit.badge(Market.index(car), 24))
-	h.add_child(Kit.label("%d · %s" % [sp.year, sp.category], 22, Kit.DIM))
-	m._fact(c, "Potencia", "%d CV" % roundi(t.peak_power().x))
-	m._fact(c, "Peso", "%d kg" % roundi(t.mass))
-	m._fact(c, "Kilómetros", "%s km" % YardPages._thousands(int(car.km)))
+	h.add_child(Kit.label(Loc.f("%d · %s", [sp.year, sp.category]), 22, Kit.DIM))
+	m._fact(c, "Potencia", Loc.f("%d CV", roundi(t.peak_power().x)))
+	m._fact(c, "Peso", Loc.f("%d kg", roundi(t.mass)))
+	m._fact(c, "Kilómetros", Loc.f("%s km", YardPages._thousands(int(car.km))))
 	var d := Career.damage_level(car)
-	m._fact(c, "Daños", "Ninguno" if d < 0.005 else "Arreglarlo costaría %s" % Career.fmt(Career.repair_cost(car)), Kit.OK if d < 0.005 else Kit.BAD)
+	m._fact(c, "Daños", "Ninguno" if d < 0.005 else Loc.f("Arreglarlo costaría %s", Career.fmt(Career.repair_cost(car))), Kit.OK if d < 0.005 else Kit.BAD)
 	if Engines.mounted(car) != "": m._fact(c, "Motor cambiado", Engines.name_of(car.eng), Kit.ACC)
-	if car.has("rest"): m._fact(c, "Restaurado", "Acabado al %d %%" % roundi(float(car.rest.q) * 100.0), Kit.ACC)
+	if car.has("rest"): m._fact(c, "Restaurado", Loc.f("Acabado al %d %%", roundi(float(car.rest.q) * 100.0)), Kit.ACC)
 	if RallyKit.has_kit(car): m._fact(c, "Preparado para rally", RallyKit.group_of(RallyKit.index(car.id, Career.tune_of(car, true))), Kit.ACC)
 	var up: Array = car.get("up", {}).keys().map(func(k: String) -> String:
-		for u in sp.upgrades(): if u[0] == k: return String(u[2][int(car.up[k]) - 1][0]).to_lower()
+		for u in sp.upgrades(): if u[0] == k: return Loc.low(String(u[2][int(car.up[k]) - 1][0]))
 		return "")
-	c.add_child(Kit.flow(Kit.label("Mejoras: %s." % ", ".join(up) if up.size() else "Sin mejoras.", 21, Kit.DIM)))
-	c.add_child(Kit.flow(Kit.label("Neumáticos: %s." % ", ".join(car.sets.keys().map(func(k: String) -> String: return k.to_lower() + (" (%d %% gastados)" % roundi(Career.wear_of(car, k) * 100.0) if Career.wear_of(car, k) > 0.02 else ""))), 21, Kit.DIM)))
+	c.add_child(Kit.flow(Kit.label(Loc.f("Mejoras: %s.", Loc.list(up)) if up.size() else "Sin mejoras.", 21, Kit.DIM)))
+	c.add_child(Kit.flow(Kit.label(Loc.f("Neumáticos: %s.", Loc.list(car.sets.keys().map(func(k: String) -> String: return Loc.low(k) + (Loc.f(" (%d %% gastados)", roundi(Career.wear_of(car, k) * 100.0)) if Career.wear_of(car, k) > 0.02 else "")))), 21, Kit.DIM)))
 	m._fact(c, "Nuevo, de serie", Career.fmt(sp.price))
 
 
@@ -150,13 +150,13 @@ func page_ad(ad: Dictionary) -> void:
 	var car := _car(ad)
 	if m.show3d: m.show3d.show_car(car.id, Look.of_car(car))
 	var price := int(ad.precio)
-	var v: VBoxContainer = m._panel(560, Market.name_of(car), "Lo vende %s" % ("tú" if ad.get("tuyo", false) else _seller(ad)), true)
+	var v: VBoxContainer = m._panel(560, Market.name_of(car), Loc.f("Lo vende %s", ("tú" if ad.get("tuyo", false) else _seller(ad))), true)
 	var c: VBoxContainer = m._scroll(v)
 	m._fact(c, "Precio", Career.fmt(price), Kit.OK)
 	_facts(c, car)
 	if _why != "": v.add_child(Kit.flow(Kit.label(_why, 23, Kit.BAD, "Bold")))
 	if ad.get("tuyo", false): v.add_child(Kit.button("Es tuyo: ver mis anuncios", m.go.bind(page_mine), 25))
-	elif Cloud.on(): v.add_child(Kit.guarded("Comprar por %s" % Career.fmt(price), _wait if _wait != "" else Market.cannot_buy(price), _buy.bind(ad), 27))
+	elif Cloud.on(): v.add_child(Kit.guarded(Loc.f("Comprar por %s", Career.fmt(price)), _wait if _wait != "" else Market.cannot_buy(price), _buy.bind(ad), 27))
 	else: v.add_child(Kit.button("Guarda en la nube para comprar", m.go.bind(m.saves.page_saves), 25, true))
 	if not ad.get("tuyo", false) and str(ad.get("quien", "")) != "": v.add_child(Kit.button("Bloquear o denunciar a quien vende", m.go.bind(m.safety.page_person.bind({"name": _seller(ad), "who": "c:" + str(ad.quien), "rep": {"tipo": "anuncio", "n": int(ad.n)}})), 21))
 	v.add_child(Kit.button("Volver", _back))
@@ -181,7 +181,7 @@ func _buy(ad: Dictionary) -> void:
 		if here: _why = why
 		else: m.toast(why)
 		return
-	m.toast("%s es tuyo" % Market.name_of(Career.current()))
+	m.toast(Loc.f("%s es tuyo", Market.name_of(Career.current())))
 	if here:
 		m.garage.sel = int(SaveGame.data.current)
 		m.stack = [m.page_home, m.garage.page_garage]
@@ -190,7 +190,7 @@ func _buy(ad: Dictionary) -> void:
 
 # --- Lo mío ---------------------------------------------------------------------------------------------------------------
 func page_mine() -> void:
-	var v: VBoxContainer = m._panel(W, "Mis anuncios", "El mercado se queda el %d %% de cada venta" % roundi(Market.FEE * 100.0))
+	var v: VBoxContainer = m._panel(W, "Mis anuncios", Loc.f("El mercado se queda el %d %% de cada venta", roundi(Market.FEE * 100.0)))
 	if m.show3d: m.show3d.show_current()
 	var c: VBoxContainer = m._scroll(v)
 	if not Cloud.on():
@@ -199,14 +199,14 @@ func page_mine() -> void:
 	else:
 		if Market.age() > 20.0 and not Market.busy: _look()
 		if _why != "": c.add_child(Kit.flow(Kit.label(_why, 23, Kit.BAD, "Bold")))
-		for p in Market.data().pend: c.add_child(Kit.flow(Kit.label({"poner": "Poniendo a la venta: %s", "comprar": "Comprando: %s", "retirar": "Recogiendo: %s", "cobrar": "Cobrando: %s"}.get(p.que, "Cambiando un precio…%s") % p.name, 22, Kit.ACC)))
+		for p in Market.data().pend: c.add_child(Kit.flow(Kit.label(Loc.f({"poner": "Poniendo a la venta: %s", "comprar": "Comprando: %s", "retirar": "Recogiendo: %s", "cobrar": "Cobrando: %s"}.get(p.que, "Cambiando un precio…%s"), p.name), 22, Kit.ACC)))
 		if Market.age() == INF: c.add_child(Kit.label("Mirando tus anuncios…", 25, Kit.DIM))
 		elif Market.mine.is_empty(): c.add_child(Kit.flow(Kit.label("No tienes ningún coche a la venta. Los anuncios duran siete días; si nadie lo compra, lo recoges cuando quieras.", 24, Kit.DIM)))
 		for q in Market.mine:
 			var car := _car(q)
 			if car.is_empty(): continue
 			var left := int(q.hasta) - int(Time.get_unix_time_from_system())
-			c.add_child(_row(q, car, m.go.bind(page_own.bind(q)), "Vendido" if int(q.estado) == 1 else ("Caducado: recógelo" if left <= 0 else "Quedan " + _left(left))))
+			c.add_child(_row(q, car, m.go.bind(page_own.bind(q)), "Vendido" if int(q.estado) == 1 else ("Caducado: recógelo" if left <= 0 else Loc.t("Quedan ") + Loc.t(_left(left)))))
 	v.add_child(Kit.guarded("Poner un coche a la venta", "" if Cloud.on() and Career.garage().size() else ("Sin partida en la nube" if not Cloud.on() else "No tienes coches"), func() -> void:
 		_why = ""
 		_sel = 0
@@ -220,14 +220,14 @@ func _look() -> void:
 
 
 static func _left(s: int) -> String:
-	if s >= 172800: return "%d días" % ceili(s / 86400.0)
-	return "%d horas" % maxi(1, int(s / 3600.0)) if s >= 7200 else "menos de dos horas"
+	if s >= 172800: return Loc.f("%d días", ceili(s / 86400.0))
+	return Loc.f("%d horas", maxi(1, int(s / 3600.0))) if s >= 7200 else "menos de dos horas"
 
 
 func page_own(ad: Dictionary) -> void:
 	var car := _car(ad)
 	if m.show3d: m.show3d.show_car(car.id, Look.of_car(car))
-	var v: VBoxContainer = m._panel(560, Market.name_of(car), "A la venta por %s" % Career.fmt(int(ad.precio)), true)
+	var v: VBoxContainer = m._panel(560, Market.name_of(car), Loc.f("A la venta por %s", Career.fmt(int(ad.precio))), true)
 	var c: VBoxContainer = m._scroll(v)
 	_facts(c, car)
 	var lim := Market.limits(car)
@@ -283,7 +283,7 @@ func page_put() -> void:
 	var c: VBoxContainer = m._scroll(v)
 	var o := [_price]
 	var got := Kit.label("", 24, Kit.OK, "Bold")
-	var tell := func() -> void: got.text = "Recibes %s" % Career.fmt(Market.after_fee(o[0]))
+	var tell := func() -> void: got.text = Loc.f("Recibes %s", Career.fmt(Market.after_fee(o[0])))
 	tell.call()
 	c.add_child(Kit.row("Coche", Kit.option(l.map(func(q: Dictionary) -> String: return Market.name_of(q)), l.find(car), func(i: int) -> void:
 		_sel = int(l[i].uid)

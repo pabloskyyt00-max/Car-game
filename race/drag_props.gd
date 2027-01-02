@@ -185,4 +185,4 @@ func _process(_dt: float) -> void:
 		var s: Dictionary = d.slips[ses.cars[i]]
 		if s.t.size() > d.to and not s.has("shown"):
 			s.shown = true
-			_boards[i].text = "%.3f\n%d km/h" % [float(s.t[d.to]), roundi(float(s.v[d.to]))]
+			_boards[i].text = Loc.f("%.3f\n%d km/h", [float(s.t[d.to]), roundi(float(s.v[d.to]))])

@@ -1,0 +1,42 @@
+Lasterketa|Txapelketak|Mundu irekia|Jokalari anitz|Erlojupekoa|Entrenamendua|Autoeskola|Garajea|Kontzesionarioa|Desegitegia
+Bezeroak|Nire tailerra|Enkanteak|Merkatua|Babesleak|Aurrerapena|Errepikapenak|Ezarpenak|Kredituak|Irten
+Atzera|Jarraitu|Hurrengoa|Onartu|Utzi|Hasi|Nire lehen autoa aukeratu|Badut partida bat|Gidatze-simulazioa|Etenaldia
+Gidatzen jarraitu|Lasterketa errepikatu|Menura irten|Berriz hasi|Aukeratu zure edizioa|Baxua|Ertaina|Gomendatua|Kargatzen|Partida
+Saldoa|Maila|Hizkuntza|%s edizioa|Gorde|Ezabatu|Erosi|Saldu|Probatu|Alderatu
+Grafikoak|Gidatzea|Kontrolak|Soinua|Pantaila osoa|Sinkronizazio bertikala|FPS muga|Mugarik gabe|Bereizmen dinamikoa|Marrazte-distantzia
+Itzalen xehetasuna|Baxua|Ertaina|Altua|Gehienezkoa|Landaredia|Ikusleak|Ertzak leuntzea|Automatikoa|Eskuzkoa
+Abiadura-kaxa|Trakzio-kontrola|Desgaituta|Osoa|Egonkortasun-kontrola|Direkzio-laguntza|Derrapatze-laguntza|Gomendatutako trazada|Kolpeak ikusgai|Pneumatikoen higadura
+Mamua erlojupekoan|Kamera|Ikus-eremua|Unitateak|Bibrazioa|Oinez|Ukipen-pantaila|Bolante birtuala|Gailua makurtu|Botoiak
+Opakutasuna|Bolumen orokorra|Motorrak|Menuak|Autoko irratia|Musika|Efektuak|Azeleragailua|Balazta|Esku-balazta
+ITZULIA|IRTEERAKO ITZULIA|Onena|Errekorra|KONTRAKO NORANZKOA|ORAIN!|IRTEERA!|Irteera|Helmuga|Itzuliak
+Aurkariak|Aurkarien maila|Lehena|Azkena|Parrillaren erdian|Irteera-postua|Eguraldia|Ordua|Oskarbi|Hodeitsu
+Euria|Lainoa|Elurra|Lehorra|Bustia|Pistara irten|Zirkuitua aldatu|Zirkuitua|Sailkatu gabe|Garaipena!
+Erretiratua|EZ DU BALIO|Itzuli azkarrena|Xake-bandera|Zalea|Ertaina|Profesionala|Elitea|Sariak|Saria
+Dirua|Distantzia|Denbora|Prest|MOTORRA|PNEUMATIKOAK|Kalteak|Zure errekorra|Pneumatikoak|Motorra
+Autoa|Autoak|Motoak|Hiriko autoa|Konpaktu kirola|Klasikoa|Klasikoak|Lur orotakoa|Superkirol-autoa|Hiperkirol-autoa
+Deskapotablea|Familiarra|Berlina|Berlina kirola|Furgoneta|Monobolumena|Eserleku bakarrekoa|Prototipoa|Kupe kirola|Elektrikoa
+Lehiakoak|Kirol-autoak|Potentzia|Pisua|Prezioa|Marka|Klasea|Mota|Trakzioa|Aurrekoa
+Atzekoa|Osoa|Guztiak|Guztiak|Iragazkiak|Iragazkiak kendu|Konpondu|Hobekuntzak|Doikuntzak|Pertsonalizatu
+Seriekoa|Fitxa|Erabili|Egoera|Berriak|Muntatu|Kendu|Erabiltzen|Pintura|Zure saldoa
+Balaztak|Esekidura|Direkzioa|Gurpilak|Karrozeria|Ihesa eta sarrera|Espeka-ardatzak|Kaleko turboa|Turbo handia|Enbrage indartua
+Aldaketa laburra|Sekuentziala|Arindua|Kirol-pastillak|Disko handiak|Malguki laburrak|Doigarria|Diferentziala|Autoblokeatzailea|Biela indartuak
+Pistoi forjatuak|Zentralita|Turboaren presioa|Bira-muga|Aurreko malgukiak|Atzeko malgukiak|Aurreko egonkortzailea|Atzeko egonkortzailea|Moteltzaileak|Balaztatze-banaketa
+Azken garapena|Aurreko karga|Atzeko karga|Gehienezko parea|Balaztatzea 100-0|Itsaspena bihurgunean|1. fasea|2. fasea|3. fasea|Kirola
+Ekonomikoa|Bikaina|Tailerra|Motorra aldatuta|Kabina|Kapota|Nitroa beteta|Potentzia-bankua|Biniloak|Matrikula
+Derrapatzea|Txapelketak|Erresistentzia|Kanporaketa|Trafikoa|Trafikorik ez|Polizia|Poliziarik ez|Gutxi|Gutxi
+Asko|Zerbait|Mapa|Bidaiatu|Orain ez|Enkarguak|Asteko erronkak|Zure pertsonaia|Dueloa|Gehienezko abiadura
+Urtaroa|Udaberria|Uda|Udazkena|Negua|Isuna|Jazarpena|Atxilotu zaituzte|Ihes egin duzu!|Sortu gela bat
+Kodea|Jokalariak|Anfitrioia|Gelatik irten|Gela publikoa|Partida azkarra|Tartea|Kopiatu|Konturik gabe|Hodeian gorde
+Zu|Bai|Ibili|Lasterka egin|Salto egin|Linterna|Klaxona|Argazki modua|Argazkia|Oraingo topaketak
+BALAZTA|ESKU-B.|KAM|PISTA|ARGIA|JAITSI|KLAXONA|ERABILI|KORRIKA|SALTOA
+IGO|AUTOA|LINT.|GURPILA|LURRA|ASFALTOA|GAINDITU GABE|EZKUTATU|GELDITU ESKUINEAN|Martxa igo
+Martxa jaitsi|Kamera aldatu|Atzera begiratu|Argiak|Azeleratu|Balaztatu eta atzera|Ezkerrera biratu|Eskuinera biratu|Brontzea|Zilarra
+Urrea|Lorpenak|Erronkak|Errekorrak|Lortuta|Zain|Txapelduna|Izen-ematea|Sartu|Libre
+Eginda|Bat ere ez|QR kodea|Gela|Partida gordeta|Zure izena
+lasterketa|lasterketa|auto|auto|auto amaitu|auto amaitu|itzuli|itzuli|garaipen|garaipen
+egun|egun|ordu|ordu|gauza|gauza|irteera|irteera|salto|salto
+entrega|entrega|erreskate|erreskate|talde|talde|lasterbide|lasterbide|bihurgune itxi|bihurgune itxi
+gurpil aldatu|gurpil aldatu|aurkari|aurkari|rally|rally|tarte egin|tarte egin|boto|boto
+ezkerra|eskuina|ezkerrekoa|eskuinekoa|geruza|geruza|doan|final-laurdenak|finalerdiak|laua
+moto|gasolina|garabia|geldialdi|geldialdi|bustian|lehorrean|bat ere ez|berriak|pilotu
+pilotu|zuzen|irabazlea|zu

@@ -1,0 +1,42 @@
+Carrera|Competiciones|Mundo abierto|Multijugador|Contrarreloj|Entrenamiento|Autoescuela|Garaje|Concesionario|Desguace
+Clientes|Mi taller|Subastas|Mercado|Patrocinios|Progreso|Repeticiones|Ajustes|Créditos|Salir
+Volver|Continuar|Siguiente|Aceptar|Cancelar|Empezar|Elegir mi primer coche|Ya tengo una partida|Simulación de conducción|Pausa
+Seguir conduciendo|Repetir la carrera|Salir al menú|Volver a empezar|Elige tu edición|Baja|Media|Recomendada|Cargando|Partida
+Saldo|Nivel|Idioma|Edición %s|Guardar|Borrar|Comprar|Vender|Probar|Comparar
+Gráficos|Conducción|Controles|Sonido|Pantalla completa|Sincronización vertical|Límite de FPS|Sin límite|Resolución dinámica|Distancia de dibujado
+Detalle de las sombras|Bajo|Medio|Alto|Máximo|Vegetación|Público|Suavizado de bordes|Automático|Manual
+Cambio|Control de tracción|Desactivado|Completo|Control de estabilidad|Ayuda a la dirección|Ayuda de derrape|Trazada recomendada|Golpes a la vista|Desgaste de neumáticos
+Fantasma en contrarreloj|Cámara|Campo de visión|Unidades|Vibración|A pie|Pantalla táctil|Volante virtual|Inclinar el dispositivo|Botones
+Opacidad|Volumen general|Motores|Menús|Radio del coche|Música|Efectos|Acelerador|Freno|Freno de mano
+VUELTA|VUELTA DE SALIDA|Mejor|Récord|SENTIDO CONTRARIO|¡YA!|¡SALIDA!|Salida|Llegada|Vueltas
+Rivales|Nivel de los rivales|Primero|Último|Mitad de parrilla|Posición de salida|Meteorología|Hora|Despejado|Nublado
+Lluvia|Niebla|Nieva|Seco|Mojado|Salir a pista|Cambiar de circuito|Circuito|Sin clasificar|¡Victoria!
+Retirado|NO VALE|Vuelta rápida|Bandera a cuadros|Aficionado|Intermedio|Profesional|Élite|Premios|Premio
+Dinero|Distancia|Tiempo|Listo|MOTOR|NEUMÁTICOS|Daños|Tu récord|Neumáticos|Motor
+Coche|Coches|Motos|Utilitario|Compacto deportivo|Clásico|Clásicos|Todoterreno|Superdeportivo|Hiperdeportivo
+Descapotable|Familiar|Berlina|Berlina deportiva|Furgoneta|Monovolumen|Monoplaza|Prototipo|Coupé deportivo|Eléctrico
+Competición|Deportivos|Potencia|Peso|Precio|Marca|Clase|Tipo|Tracción|Delantera
+Trasera|Total|Todos|Todas|Filtros|Quitar filtros|Reparar|Mejoras|Reglajes|Personalizar
+De serie|Ficha|Usar|Estado|Nuevos|Montar|Quitar|En uso|Pintura|Tu saldo
+Frenos|Suspensión|Dirección|Ruedas|Carrocería|Escape y admisión|Árboles de levas|Turbo de calle|Turbo grande|Embrague reforzado
+Cambio corto|Secuencial|Aligerado|Pastillas deportivas|Discos grandes|Muelles cortos|Regulable|Diferencial|Autoblocante|Bielas reforzadas
+Pistones forjados|Centralita|Presión del turbo|Tope de vueltas|Muelles delanteros|Muelles traseros|Estabilizadora delantera|Estabilizadora trasera|Amortiguadores|Reparto de frenada
+Desarrollo final|Carga delantera|Carga trasera|Par máximo|Frenada 100-0|Agarre en curva|Fase 1|Fase 2|Fase 3|Deportivo
+Económico|Perfecto|Taller|Motor cambiado|Habitáculo|Capó|Nitro lleno|Banco de potencia|Vinilos|Matrícula
+Derrape|Campeonatos|Resistencia|Eliminación|Tráfico|Sin tráfico|Policía|Sin policía|Poca|Poco
+Mucho|Algo|Mapa|Viajar|Ahora no|Encargos|Retos de la semana|Tu personaje|Duelo|Velocidad máxima
+Estación|Primavera|Verano|Otoño|Invierno|Multa|Persecución|Te han detenido|¡Has escapado!|Crear una sala
+Código|Jugadores|Anfitrión|Salir de la sala|Sala pública|Partida rápida|Tramo|Copiar|Sin cuenta|Guardar en la nube
+Tú|Sí|Andar|Correr|Saltar|Linterna|Claxon|Modo foto|Foto|Quedadas de ahora
+FRENO|F. MANO|CÁM|PISTA|LUZ|BAJAR|PITO|USAR|CORRER|SALTO
+SUBIR|COCHE|LINT.|RUEDA|TIERRA|ASFALTO|SUSPENSO|ESCÓNDETE|PARA A LA DERECHA|Subir marcha
+Bajar marcha|Cambiar de cámara|Mirar atrás|Luces|Acelerar|Frenar y marcha atrás|Girar a la izquierda|Girar a la derecha|Bronce|Plata
+Oro|Logros|Desafíos|Récords|Conseguido|Pendiente|Campeón|Inscripción|Entrar|Libre
+Hecho|Ninguno|Código QR|Sala|Partida guardada|Tu nombre
+carrera|carreras|coche|coches|coche acabado|coches acabados|vuelta|vueltas|victoria|victorias
+día|días|hora|horas|cosa|cosas|salida|salidas|salto|saltos
+entrega|entregas|rescate|rescates|equipo|equipos|atajo|atajos|horquilla|horquillas
+rueda cambiada|ruedas cambiadas|rival|rivales|rally|rallies|tramo corrido|tramos corridos|voto|votos
+izquierda|derecha|izquierdo|derecho|capa|capas|gratis|cuartos|semifinales|llano
+motos|gasolina|grúa|parada|paradas|mojado|seco|ninguna|nuevos|piloto
+pilotos|recta|ganador|ti

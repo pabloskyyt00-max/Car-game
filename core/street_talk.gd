@@ -167,7 +167,7 @@ static func claim(id: String) -> Array:
 	var out := []
 	if st.get("gift", "") == "cafe": state().free = true
 	if pays():
-		Career.earn(int(st.cr), "%s: %s" % [c.who, st.text])
+		Career.earn(int(st.cr), Loc.f("%s: %s", [c.who, st.text]))
 		out.append([c.who, int(st.cr)])
 		out.append_array(Career.add_xp(int(st.xp)))
 		out.append_array(Career.check_achievements())
@@ -194,7 +194,7 @@ static func person(seed_: int) -> Dictionary:
 
 static func hello(w: Dictionary, car: String) -> String:
 	var l: Array = FOLK[w.kind].hola
-	return String(l[int(w.hola) % l.size()]).replace("{coche}", car)
+	return Loc.t(String(l[int(w.hola) % l.size()])).replace("{coche}", car)
 
 
 ## Algo que comentar según la hora, el tiempo y lo que has hecho
@@ -214,7 +214,7 @@ static func small_talk(roam: Roam, n: int) -> String:
 		3: l.append("En invierno hay que mimar los frenos.")
 	var s := SaveGame.data
 	var won := int(s.stats.get("wins", 0))
-	if won > 0: l.append("¡Tú ganaste una carrera hace poco! %s, ¿no? Lo leí en el periódico." % ("Una" if won == 1 else "Llevas %d" % won))
+	if won > 0: l.append(Loc.f("¡Tú ganaste una carrera hace poco! %s, ¿no? Lo leí en el periódico.", ("Una" if won == 1 else Loc.f("Llevas %d", won))))
 	if roam.player.damage.values().any(func(v: Variant) -> bool: return float(v) > 0.25): l.append("Tu coche ha tenido días mejores, ¿eh?")
 	l.append_array(["En esta ciudad todo el mundo conoce a alguien que tiene un coche debajo de una lona.", "Si te aburres, siéntate en un banco. Se piensa mejor.", "Los camiones de comida de las quedadas valen el viaje."])
 	return l[n % l.size()]
@@ -231,9 +231,9 @@ static func tip(roam: Roam, n: int) -> Dictionary:
 	var b: Array = roam.net.meta.boards
 	for i in b.size():
 		if not (i in st.boards or float(i) in st.boards): l.append([me.distance_to(Vector3(b[i][0], b[i][1], b[i][2])) * 1.2, "Junto a la carretera, por ahí, sigue en pie uno de esos carteles viejos.", Vector3(b[i][0], b[i][1], b[i][2])])
-	for q in roam.meets.list(): l.append([me.distance_to(q.pos) * 0.8, "Hoy hay reunión de coches: %s." % q.name, q.pos])
+	for q in roam.meets.list(): l.append([me.distance_to(q.pos) * 0.8, Loc.f("Hoy hay reunión de coches: %s.", q.name), q.pos])
 	if roam.street:
-		for f in roam.street.foes: if not f.beat: l.append([me.distance_to(f.pos) * 0.8, "Hay alguien con un %s buscando rival en %s." % [f.name, f.at], f.pos])
+		for f in roam.street.foes: if not f.beat: l.append([me.distance_to(f.pos) * 0.8, Loc.f("Hay alguien con un %s buscando rival en %s.", [f.name, f.at]), f.pos])
 	l.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0])
 	l = l.slice(0, 6)
 	if l.is_empty(): return {"text": "¿Por aquí? Ya lo has visto todo. De verdad.", "pos": null}

@@ -203,7 +203,7 @@ func create() -> void:
 func enter(k: String) -> void:
 	k = clean(k)
 	if k.length() != LEN:
-		_go(OFF, "La clave tiene %d letras y números" % LEN)
+		_go(OFF, Loc.f("La clave tiene %d letras y números", LEN))
 		return
 	_go(BUSY, "Entrando…")
 	key = k
@@ -400,8 +400,8 @@ func _fail(r: Dictionary) -> void:
 
 
 func _why(r: Dictionary) -> String:
-	if r.body.has("error"): return str(r.body.error).left(160)
-	return "No se ha podido llegar a la nube. Comprueba la conexión." if r.code == 0 else "La nube ha respondido con un error (%d)." % r.code
+	if r.body.has("error"): return Loc.t(str(r.body.error).left(160))
+	return "No se ha podido llegar a la nube. Comprueba la conexión." if r.code == 0 else Loc.f("La nube ha respondido con un error (%d).", r.code)
 
 
 func _store() -> void:

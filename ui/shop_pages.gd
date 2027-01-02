@@ -52,14 +52,14 @@ func _on_work() -> bool:
 func tick(dt: float) -> void:
 	if s3() and s3().job.has("key") and is_instance_valid(_bar):
 		_bar.value = s3().bolt_progress() * 100.0
-		if is_instance_valid(_lbl): _lbl.text = "Tornillo %d de %d%s" % [mini(int(s3().job.i) + 1, int(s3().job.n)), int(s3().job.n), " · ¡agarrotado!" if s3().job.get("stuck", false) and s3()._hold else ""]
+		if is_instance_valid(_lbl): _lbl.text = Loc.f("Tornillo %d de %d%s", [mini(int(s3().job.i) + 1, int(s3().job.n)), int(s3().job.n), " · ¡agarrotado!" if s3().job.get("stuck", false) and s3()._hold else ""])
 	_t -= dt
 	if _t > 0.0: return
 	_t = 0.25
 	if m.stack[-1].get_method() != "page_shop" or _arriving: return
 	s3().set_sign(Business.title())
 	var q := p()
-	if not q.is_empty() and q.where == "camino" and is_instance_valid(_clock): _clock.text = "Llega en " + clock(int(q.eta) - Scrap.now())
+	if not q.is_empty() and q.where == "camino" and is_instance_valid(_clock): _clock.text = Loc.t("Llega en ") + clock(int(q.eta) - Scrap.now())
 	var before: bool = not q.is_empty() and q.where == "camino"
 	Scrap.arrivals()
 	if before and q.where == "llega": m._rebuild()
@@ -82,7 +82,7 @@ func page_shop() -> void:
 	if not q.is_empty() and q.where == "llega":
 		_arrival(q)
 		return
-	var v: VBoxContainer = m._panel(560, "Mi taller", "" if Kit.big() else "%d de %d plazas ocupadas" % [Scrap.bays_used(), int(d.bays)])
+	var v: VBoxContainer = m._panel(560, "Mi taller", "" if Kit.big() else Loc.f("%d de %d plazas ocupadas", [Scrap.bays_used(), int(d.bays)]))
 	var c: VBoxContainer = m._scroll(v)
 	if q.is_empty():
 		s3().open({})
@@ -92,16 +92,16 @@ func page_shop() -> void:
 	for x in Scrap.projects():
 		if x.has("client"): continue
 		var sp := VehicleSpec.load_id(x.id)
-		var sub: String = "En la grúa" if x.where == "camino" else ("Acaba de llegar" if x.where == "llega" else ("ITV pasada" if x.itv else "Restaurado al %d %%" % roundi(total(x) * 100.0)))
+		var sub: String = "En la grúa" if x.where == "camino" else ("Acaba de llegar" if x.where == "llega" else ("ITV pasada" if x.itv else Loc.f("Restaurado al %d %%", roundi(total(x) * 100.0))))
 		c.add_child(line(int(x.uid) == int(d.sel), func() -> void:
 			d.sel = int(x.uid)
 			_fresh()
-			m._rebuild(), sp.display_name(), "%s · %s" % [Scrap.STORIES[x.story][0], sub], Career.fmt(Scrap.invested(x))))
+			m._rebuild(), sp.display_name(), Loc.f("%s · %s", [Scrap.STORIES[x.story][0], sub]), Career.fmt(Scrap.invested(x))))
 	if not q.is_empty():
 		if q.where == "camino":
 			s3().open({})
 			s3()._view(Vector3(0, 0.9, -0.3), 0.72, 0.17, 5.2, 50.0)
-			_clock = Kit.label("Llega en " + clock(int(q.eta) - Scrap.now()), 28, Kit.ACC, "Bold")
+			_clock = Kit.label(Loc.t("Llega en ") + clock(int(q.eta) - Scrap.now()), 28, Kit.ACC, "Bold")
 			v.add_child(_clock)
 			v.add_child(YardPages._paid("Que venga ya", Scrap.tow_cost(q, true) - Scrap.tow_cost(q), func() -> void:
 				if Scrap.hurry(int(q.uid)): m._rebuild()))
@@ -112,11 +112,11 @@ func page_shop() -> void:
 	var f := HBoxContainer.new()
 	v.add_child(f)
 	add(f, Kit.button("Herramientas", m.go.bind(page_tools), 24))
-	add(f, Kit.button("Almacén (%d)" % d.inv.size(), m.go.bind(page_store), 24))
-	v.add_child(Kit.button("Clientes" + (" (%d)" % Business.cars().size() if Business.cars().size() else "") if Business.open_() else "Abrir el taller al público", m.go.bind(m.business.page_desk), 24))
+	add(f, Kit.button(Loc.f("Almacén (%d)", d.inv.size()), m.go.bind(page_store), 24))
+	v.add_child(Kit.button(Loc.t("Clientes") + (Loc.f(" (%d)", Business.cars().size()) if Business.cars().size() else "") if Business.open_() else "Abrir el taller al público", m.go.bind(m.business.page_desk), 24))
 	if not q.is_empty(): v.add_child(Kit.button("Ir al desguace", _to_yard, 24))
 	v.add_child(Kit.button("Volver", m.back))
-	if int(d.done) > 0: v.add_child(Kit.label("%s · %s de ganancia" % [Career.n_of(int(d.done), "coche acabado", "coches acabados"), Career.fmt(int(d.profit))], 19, Kit.DIM))
+	if int(d.done) > 0: v.add_child(Kit.label(Loc.f("%s · %s de ganancia", [Career.n_of(int(d.done), "coche acabado", "coches acabados"), Career.fmt(int(d.profit))]), 19, Kit.DIM))
 
 
 func _to_yard() -> void:
@@ -156,7 +156,7 @@ func _arrival(q: Dictionary) -> void:
 				m.stack = base(q)
 				if not q.has("client"): m.stack.append(page_work)
 				m._rebuild()
-				m.toast(VehicleSpec.peek(q.id).display_name() + " ya está en el taller"), CONNECT_ONE_SHOT)
+				m.toast(VehicleSpec.peek(q.id).display_name() + Loc.t(" ya está en el taller")), CONNECT_ONE_SHOT)
 		s.arrive()
 	s3().frame(0.0)
 	var l := Kit.label("Toca para saltar", 22, Kit.TXT)
@@ -245,7 +245,7 @@ static func state(q: Dictionary, k: String) -> Array:
 	if int(a[Scrap.M]) == Scrap.ST_NONE: return ["Falta", Kit.BAD]
 	if int(a[Scrap.K]) == 0: return ["Sin revisar", Kit.DIM]
 	var c := float(a[Scrap.C])
-	return [("Fuera · " if int(a[Scrap.M]) == Scrap.ST_OFF else "") + "%d %%" % roundi(c * 100.0), tint(c)]
+	return [("Fuera · " if int(a[Scrap.M]) == Scrap.ST_OFF else "") + Loc.f("%d %%", roundi(c * 100.0)), tint(c)]
 
 
 static func pending(q: Dictionary, k: String) -> bool:
@@ -264,7 +264,7 @@ func _fill() -> void:
 	var t := Kit.label(VehicleSpec.peek(q.id).display_name(), 30, Kit.TXT, "Black")
 	t.clip_text = true
 	_head.add_child(t)
-	_head.add_child(Kit.label("%d %% hecho   ·   llevas %s%s" % [roundi(total(q) * 100.0), Career.fmt(Scrap.invested(q)), "   ·   paga " + Career.fmt(int(q.client.pay)) if q.has("client") else ""], 20, Kit.DIM))
+	_head.add_child(Kit.label(Loc.f("%d %% hecho   ·   llevas %s%s", [roundi(total(q) * 100.0), Career.fmt(Scrap.invested(q)), Loc.t("   ·   paga ") + Career.fmt(int(q.client.pay)) if q.has("client") else ""]), 20, Kit.DIM))
 	var nx := Scrap.next_step(q)
 	var lb := Kit.list_button(false, func() -> void:
 		if nx[1] == st and nx[2] == part: m.toast(nx[0])      # ya se está en ello
@@ -293,16 +293,16 @@ func _fill() -> void:
 ## Nombre recortado para la lista: «delantera izquierda» no cabe
 static func _brief(t: String) -> String:
 	if t.length() < 26: return t
-	t = t.replace("Amortiguador y muelle", "Amortiguador")
+	t = Loc.t(t).replace(Loc.t("Amortiguador y muelle"), Loc.t("Amortiguador"))
 	for q in [["delantera izquierda", "del. izq."], ["delantera derecha", "del. der."], ["trasera izquierda", "tras. izq."], ["trasera derecha", "tras. der."], ["delantero izquierdo", "del. izq."], ["delantero derecho", "del. der."], ["trasero izquierdo", "tras. izq."], ["trasero derecho", "tras. der."]]:
-		t = t.replace(q[0], q[1])
+		t = t.replace(Loc.t(q[0]), Loc.t(q[1]))
 	return t
 
 
 func _engine_buttons(q: Dictionary) -> void:
 	if q.engine == "coche":
 		var ch := Scrap.engine_chain(q)
-		_list.add_child(Kit.button("Sacar el motor" + (" (antes, %d piezas)" % (ch.size() - 1) if ch.size() > 1 else ""), func() -> void: s3().quick(Scrap.engine_chain(p()), false), 23, true))
+		_list.add_child(Kit.button(Loc.t("Sacar el motor") + (Loc.f(" (antes, %d piezas)", (ch.size() - 1)) if ch.size() > 1 else ""), func() -> void: s3().quick(Scrap.engine_chain(p()), false), 23, true))
 	else:
 		_list.add_child(Kit.button("Girar el motor en el soporte", func() -> void: s3().flip(), 22))
 		var why := Scrap.cannot_drop_engine(q)
@@ -361,7 +361,7 @@ func _card_body() -> void:
 			var ch := Scrap.chain_off(q, part)
 			_card.add_child(Kit.label(why, 20, Color(1.0, 0.62, 0.45)))
 			_card.move_child(_card.get_child(-1), f.get_index())
-			add(f, Kit.button("Quitar lo que estorba (%d) y esta" % (ch.size() - 1), _quick.bind(ch, false), 23, true))
+			add(f, Kit.button(Loc.f("Quitar lo que estorba (%d) y esta", (ch.size() - 1)), _quick.bind(ch, false), 23, true))
 	elif off:
 		var why := Scrap.cannot_mount(q, part)
 		if why == "":
@@ -371,13 +371,13 @@ func _card_body() -> void:
 			var ch := Scrap.chain_on(q, part)
 			_card.add_child(Kit.label(why, 20, Color(1.0, 0.62, 0.45)))
 			_card.move_child(_card.get_child(-1), f.get_index())
-			if ch.miss.is_empty() and ch.keys.size() > 1: add(f, Kit.button("Montar lo de antes (%d) y esta" % (ch.keys.size() - 1), _quick.bind(ch.keys, true), 23, true))
+			if ch.miss.is_empty() and ch.keys.size() > 1: add(f, Kit.button(Loc.f("Montar lo de antes (%d) y esta", (ch.keys.size() - 1)), _quick.bind(ch.keys, true), 23, true))
 	if not d.has("zone") and int(a[Scrap.M]) != Scrap.ST_NONE and int(a[Scrap.K]) == 1 and Scrap.can_fix(q.id, part, float(a[Scrap.C])):
 		var n := Scrap.fix_cost(q.id, part, float(a[Scrap.C]))
 		var why := ""
-		if d.eng and up and Scrap.cannot_remove(q, part) != "" and not part in ["bloque", "caja"]: why = d.fix + ": hay que llegar a la pieza"
-		elif Career.free_money() < n: why = "%s: te faltan %s" % [d.fix, Career.fmt(n - Career.free_money())]
-		add(f, Kit.guarded("%s · %s" % [d.fix, Career.fmt(n)], why, func() -> void:
+		if d.eng and up and Scrap.cannot_remove(q, part) != "" and not part in ["bloque", "caja"]: why = d.fix + Loc.t(": hay que llegar a la pieza")
+		elif Career.free_money() < n: why = Loc.f("%s: te faltan %s", [d.fix, Career.fmt(n - Career.free_money())])
+		add(f, Kit.guarded(Loc.f("%s · %s", [d.fix, Career.fmt(n)]), why, func() -> void:
 			if Scrap.repair(q, part):
 				s.sound("martillo" if d.has("zone") else "encaje")
 				s.refresh()
@@ -385,10 +385,10 @@ func _card_body() -> void:
 	if not up and not d.get("weld", false):
 		for qn in ([CarParts.USED, CarParts.NEW, CarParts.RACE] if d.race else [CarParts.USED, CarParts.NEW]):
 			var n := CarParts.price(q.id, part, qn)
-			add(f, Kit.guarded("%s · %s" % [QN[qn], Career.fmt(n)], "" if Career.free_money() >= n else "%s · te faltan %s" % [QN[qn], Career.fmt(n - Career.free_money())], _buy.bind(qn), 23, int(a[Scrap.M]) == Scrap.ST_NONE and qn == CarParts.NEW))
+			add(f, Kit.guarded(Loc.f("%s · %s", [QN[qn], Career.fmt(n)]), "" if Career.free_money() >= n else Loc.f("%s · te faltan %s", [QN[qn], Career.fmt(n - Career.free_money())]), _buy.bind(qn), 23, int(a[Scrap.M]) == Scrap.ST_NONE and qn == CarParts.NEW))
 		var inv: Array = Scrap.data().inv
 		for i in inv.size():
-			if inv[i].k == part and CarParts.fits(part, inv[i].id, q.id): add(f, Kit.button("Del almacén: %d %%" % roundi(float(inv[i].c) * 100.0), func() -> void:
+			if inv[i].k == part and CarParts.fits(part, inv[i].id, q.id): add(f, Kit.button(Loc.f("Del almacén: %d %%", roundi(float(inv[i].c) * 100.0)), func() -> void:
 				if Scrap.take(q, i):
 					s.sound("pieza")
 					s.refresh()
@@ -435,7 +435,7 @@ func _job_card() -> void:
 	_card.add_child(_bar)
 	var f := HBoxContainer.new()
 	_card.add_child(f)
-	var b := add(f, Kit.button("Mantén pulsado para " + ("apretar" if j.on else "aflojar"), Callable(self, "_noop"), 26, true))
+	var b := add(f, Kit.button("Mantén pulsado para apretar" if j.on else "Mantén pulsado para aflojar", Callable(self, "_noop"), 26, true))
 	b.custom_minimum_size.y = 84
 	b.button_down.connect(func() -> void: if s3(): s3().hold(true))
 	b.button_up.connect(func() -> void: if s3(): s3().hold(false))
@@ -447,7 +447,7 @@ func _noop() -> void:
 
 
 func _done(k: String, res: Dictionary) -> void:
-	if res.has("find"): m.toast("¡Mira lo que había! %s: +%s" % [res.find[0], Career.fmt(int(res.find[1]))])
+	if res.has("find"): m.toast(Loc.f("¡Mira lo que había! %s: +%s", [res.find[0], Career.fmt(int(res.find[1]))]))
 	SaveGame.save_game()
 	if k != "" and s3() and s3().busy: return
 	_fill()
@@ -478,7 +478,7 @@ func _tools(q: Dictionary) -> HFlowContainer:
 			for i in 4:
 				if e.base == 1 and i in [1, 2]: continue
 				var f: float = e.cov[i]
-				g.add_child(Kit.expand(Kit.bar(["Lavado", "Lijado", "Imprimación", "Pintura"][i], "%d %%" % roundi(minf(1.0, f / 0.9) * 100.0), f / 0.9, Kit.OK if f >= 0.9 else Kit.ACC)))
+				g.add_child(Kit.expand(Kit.bar(["Lavado", "Lijado", "Imprimación", "Pintura"][i], Loc.f("%d %%", roundi(minf(1.0, f / 0.9) * 100.0)), f / 0.9, Kit.OK if f >= 0.9 else Kit.ACC)))
 	var fl := flowbox(_card)
 	for t: String in TOOL_N:
 		if not need.has(t): continue
@@ -499,7 +499,7 @@ func _tools(q: Dictionary) -> HFlowContainer:
 		if not q.aligned: add(fl, _align_button(q))
 		if e.here and not e.ok and not e.bent:
 			var n := Scrap.pro_cost(q, z)
-			add(fl, Kit.guarded("Que lo haga el chapista · %s" % Career.fmt(n), "" if Career.free_money() >= n else "Chapista: te faltan %s" % Career.fmt(n - Career.free_money()), func() -> void:
+			add(fl, Kit.guarded(Loc.f("Que lo haga el chapista · %s", Career.fmt(n)), "" if Career.free_money() >= n else Loc.f("Chapista: te faltan %s", Career.fmt(n - Career.free_money())), func() -> void:
 				if Scrap.pro_zone(q, z):
 					s.set_tool("")
 					s.wreck.fill(z, 15)
@@ -513,7 +513,7 @@ func _tools(q: Dictionary) -> HFlowContainer:
 
 func _align_button(q: Dictionary) -> Button:
 	var n := 0 if Scrap.has_tool("bancada") else Scrap.align_cost(q)
-	return Kit.guarded("Enderezar el chasis" + (" · " + Career.fmt(n) if n else ""), "" if Career.free_money() >= n else "Enderezar: te faltan " + Career.fmt(n - Career.free_money()), func() -> void:
+	return Kit.guarded(Loc.t("Enderezar el chasis") + (" · " + Career.fmt(n) if n else ""), "" if Career.free_money() >= n else Loc.t("Enderezar: te faltan ") + Career.fmt(n - Career.free_money()), func() -> void:
 		if Scrap.align(q):
 			s3().sound("prensa")
 			s3().refresh()
@@ -562,7 +562,7 @@ func page_bulk() -> void:
 	var c: VBoxContainer = m._scroll(v)
 	var off := Scrap.bad_off(q, st)
 	c.add_child(Kit.flow(Kit.label("El ayudante desmonta todo lo que se sabe que está mal en este puesto, con lo que estorbe.", 20, Kit.DIM)))
-	c.add_child(Kit.guarded("Desmontar lo malo (%d piezas)" % off.size(), "" if off.size() else "Nada malo montado a la vista", func() -> void: _bulk(off, false), 24, false))
+	c.add_child(Kit.guarded(Loc.f("Desmontar lo malo (%d piezas)", off.size()), "" if off.size() else "Nada malo montado a la vista", func() -> void: _bulk(off, false), 24, false))
 	m._gap(c, 10)
 	var buy := Scrap.to_order(q)
 	c.add_child(Kit.flow(Kit.label("Pide de una vez todas las piezas que faltan o que están desmontadas y no sirven, de todo el coche.", 20, Kit.DIM)))
@@ -570,16 +570,16 @@ func page_bulk() -> void:
 		bulk_q = i + 1
 		m._rebuild(), 300)))
 	var n := Scrap.order_cost(q, buy, bulk_q)
-	c.add_child(Kit.guarded("Pedir %d piezas · %s" % [buy.size(), Career.fmt(n)], "No hay nada que pedir" if buy.is_empty() else ("Te faltan " + Career.fmt(n - Career.free_money()) if Career.free_money() < n else ""), func() -> void:
+	c.add_child(Kit.guarded(Loc.f("Pedir %d piezas · %s", [buy.size(), Career.fmt(n)]), "No hay nada que pedir" if buy.is_empty() else (Loc.t("Te faltan ") + Career.fmt(n - Career.free_money()) if Career.free_money() < n else ""), func() -> void:
 		var k := Scrap.order(q, buy, bulk_q)
 		s3().sound("caja")
 		s3().refresh()
 		m._rebuild()
-		m.toast("%d piezas en la bandeja" % k), 24, false))
+		m.toast(Loc.f("%d piezas en la bandeja", k)), 24, false))
 	m._gap(c, 10)
 	var on := Scrap.ready_on(q, st)
 	c.add_child(Kit.flow(Kit.label("Y monta en orden todo lo que ya está en condiciones para este puesto.", 20, Kit.DIM)))
-	c.add_child(Kit.guarded("Montar lo que está listo (%d piezas)" % on.size(), "" if on.size() else "No hay piezas listas para montar", func() -> void: _bulk(on, true), 24, false))
+	c.add_child(Kit.guarded(Loc.f("Montar lo que está listo (%d piezas)", on.size()), "" if on.size() else "No hay piezas listas para montar", func() -> void: _bulk(on, true), 24, false))
 	if st == "motor":
 		if q.engine == "coche": c.add_child(Kit.button("Sacar el motor", func() -> void: _bulk(Scrap.engine_chain(p()), false), 24))
 		else: c.add_child(Kit.guarded("Meter el motor", Scrap.cannot_drop_engine(q), func() -> void: _bulk(["#motor"], true), 24, false))
@@ -609,7 +609,7 @@ func page_papers() -> void:
 	var val := Scrap.market(q, ql)
 	m._fact(c, "Pagado por el coche", Career.fmt(int(q.paid)))
 	m._fact(c, "Grúa, piezas y material", Career.fmt(int(q.spent)))
-	m._fact(c, "Conservación", "%d %%" % roundi(ql * 100.0), tint(ql))
+	m._fact(c, "Conservación", Loc.f("%d %%", roundi(ql * 100.0)), tint(ql))
 	m._fact(c, "Valdría con la ITV, sobre", Career.fmt(val), Kit.OK if val > Scrap.invested(q) else Kit.ACC)
 	c.add_child(Kit.label("Diagnosis", 27, Kit.TXT, "Bold"))
 	c.add_child(Kit.button("Girar la llave", func() -> void:
@@ -621,15 +621,15 @@ func page_papers() -> void:
 		for x in run.sym: c.add_child(Kit.flow(Kit.label("· " + x[1], 20, Kit.DIM)))
 	for x in [["escaner", "Pasar el escáner"], ["compresimetro", "Medir la compresión"]]:
 		if x[0] == "compresimetro" and sp.is_electric(): continue
-		c.add_child(Kit.guarded(x[1], "" if Scrap.has_tool(x[0]) else "%s: te falta la herramienta" % x[1], func() -> void:
+		c.add_child(Kit.guarded(x[1], "" if Scrap.has_tool(x[0]) else Loc.f("%s: te falta la herramienta", x[1]), func() -> void:
 			var r := Scrap.scan(q, x[0])
 			SaveGame.save_game()
 			var bad := r.filter(func(k: String) -> bool: return float(q.parts[k][Scrap.C]) < 0.5)
 			m._rebuild()
-			m.toast("Nada nuevo: esas piezas ya estaban revisadas" if r.is_empty() else ("%d piezas medidas, todas bien" % r.size() if bad.is_empty() else "%d piezas medidas: %d están mal" % [r.size(), bad.size()])), 24, false))
+			m.toast("Nada nuevo: esas piezas ya estaban revisadas" if r.is_empty() else (Loc.f("%d piezas medidas, todas bien", r.size()) if bad.is_empty() else Loc.f("%d piezas medidas: %d están mal", [r.size(), bad.size()]))), 24, false))
 	c.add_child(Kit.guarded("Medir la potencia", "" if Scrap.has_tool("banco") and Scrap.start(q).ok else ("Medir la potencia: te falta el banco" if not Scrap.has_tool("banco") else "Medir la potencia: el motor no arranca"), func() -> void:
 		var t := Perf.tuned(q.id, Scrap.tune(q))
-		power = "%d CV en el banco, de %d que daba nuevo" % [roundi(t.peak_power().x * Scrap.power_factor(q)), roundi(sp.peak_power().x)]
+		power = Loc.f("%d CV en el banco, de %d que daba nuevo", [roundi(t.peak_power().x * Scrap.power_factor(q)), roundi(sp.peak_power().x)])
 		s3().crank(Scrap.start(q))
 		m._rebuild(), 24, false))
 	if power != "": c.add_child(Kit.flow(Kit.label(power, 22, Kit.ACC, "Bold")))
@@ -642,25 +642,25 @@ func page_papers() -> void:
 		c.add_child(Kit.guarded("Matricularlo: a mi garaje", Scrap.cannot_register(q), _register, 26))
 		c.add_child(Kit.button("Subastarlo", m.go.bind(page_sell), 25))
 	else:
-		c.add_child(Kit.guarded("Pasar la ITV · %s" % Career.fmt(Scrap.ITV_COST), "" if Career.money() >= Scrap.ITV_COST else "ITV: no te llega para la tasa", func() -> void:
+		c.add_child(Kit.guarded(Loc.f("Pasar la ITV · %s", Career.fmt(Scrap.ITV_COST)), "" if Career.money() >= Scrap.ITV_COST else "ITV: no te llega para la tasa", func() -> void:
 			var r := Scrap.itv(q)
 			faults = r.faults
 			s3().sound("encaje" if r.ok else "clac")
 			m._rebuild()
-			m.toast("¡ITV pasada!" if r.ok else "ITV desfavorable: %d defectos" % r.faults.size()), 25))
+			m.toast("¡ITV pasada!" if r.ok else Loc.f("ITV desfavorable: %d defectos", r.faults.size())), 25))
 		if faults.size():
-			c.add_child(Kit.label("Defectos: %d" % faults.size(), 22, Kit.BAD, "Bold"))
+			c.add_child(Kit.label(Loc.f("Defectos: %d", faults.size()), 22, Kit.BAD, "Bold"))
 			for x in faults:
 				var stn: String = CarParts.of(q.id)[x[0]].st if x[0] != "" else ("motor" if "arranca" in String(x[1]) else "chapa")
 				c.add_child(line(false, _go_part.bind(stn, x[0]), x[1], "", "", Kit.TXT, 52.0))
 	c.add_child(Kit.label("Deshacerse de él", 27, Kit.TXT, "Bold"))
-	c.add_child(Kit.button("Venderlo como está · %s" % Career.fmt(Scrap.as_is(q)), m.go.bind(page_sure.bind("as_is")), 23))
-	c.add_child(Kit.button("A la prensa · %s" % Career.fmt(Scrap.crush_value(q)), m.go.bind(page_sure.bind("press")), 23))
+	c.add_child(Kit.button(Loc.f("Venderlo como está · %s", Career.fmt(Scrap.as_is(q))), m.go.bind(page_sure.bind("as_is")), 23))
+	c.add_child(Kit.button(Loc.f("A la prensa · %s", Career.fmt(Scrap.crush_value(q))), m.go.bind(page_sure.bind("press")), 23))
 	v.add_child(Kit.button("Volver", m.back))
 
 
 static func _short(t: String, why: String) -> String:
-	return "" if why == "" else "%s: %s" % [t, Scrap._low(why)]
+	return "" if why == "" else Loc.f("%s: %s", [t, Scrap._low(why)])
 
 
 func _test() -> void:
@@ -682,7 +682,7 @@ func _register() -> void:
 	m.garage.sel = u
 	m.stack = [m.page_home, m.garage.page_garage]
 	m._rebuild()
-	m.toast(nm + " restaurado: ya está en tu garaje")
+	m.toast(nm + Loc.t(" restaurado: ya está en tu garaje"))
 
 
 func page_sell() -> void:
@@ -697,7 +697,7 @@ func page_sell() -> void:
 	for i in bs.size():
 		var g: int = int(bs[i].n) - Scrap.invested(q)
 		c.add_child(Kit.label(bs[i].who, 24, Kit.TXT, "Bold"))
-		c.add_child(Kit.button("Vender por %s (%s%s)" % [Career.fmt(int(bs[i].n)), "+" if g >= 0 else "−", Career.fmt(absi(g))], func() -> void:
+		c.add_child(Kit.button(Loc.f("Vender por %s (%s%s)", [Career.fmt(int(bs[i].n)), "+" if g >= 0 else "−", Career.fmt(absi(g))]), func() -> void:
 			var nm := VehicleSpec.peek(q.id).display_name()
 			var n := Scrap.sell_restored(q, i)
 			if n == 0: return
@@ -705,7 +705,7 @@ func page_sell() -> void:
 			_fresh()
 			m.stack = [m.page_home, page_shop]
 			m._rebuild()
-			m.toast("%s vendido por %s" % [nm, Career.fmt(n)]), 25, i == 0))
+			m.toast(Loc.f("%s vendido por %s", [nm, Career.fmt(n)])), 25, i == 0))
 		m._gap(c, 6)
 	v.add_child(Kit.button("Volver", m.back))
 
@@ -718,7 +718,7 @@ func page_sure(what: String) -> void:
 	var press := what == "press"
 	var n := Scrap.crush_value(q) if press else Scrap.as_is(q)
 	var v: VBoxContainer = m._panel(600, "¿Seguro?", VehicleSpec.peek(q.id).display_name())
-	v.add_child(Kit.flow(Kit.label(("Se convierte en un cubo de chatarra. Las piezas que estén desmontadas se quedan en tu almacén." if press else "Se va tal y como está, con todas sus piezas, a otro que lo termine.") + " No se puede deshacer.", 23)))
+	v.add_child(Kit.flow(Kit.label(Loc.t("Se convierte en un cubo de chatarra. Las piezas que estén desmontadas se quedan en tu almacén." if press else "Se va tal y como está, con todas sus piezas, a otro que lo termine.") + Loc.t(" No se puede deshacer."), 23)))
 	m._fact(v, "Has puesto", Career.fmt(Scrap.invested(q)))
 	m._fact(v, "Te dan", Career.fmt(n))
 	m._gap(v)
@@ -730,7 +730,7 @@ func page_sure(what: String) -> void:
 		m.stack = [m.page_home, page_shop]
 		m._rebuild()
 		s3().sound("prensa" if press else "caja")
-		m.toast("Cobrados " + Career.fmt(n)), 27, true))
+		m.toast(Loc.t("Cobrados ") + Career.fmt(n)), 27, true))
 	v.add_child(Kit.button("Volver", m.back))
 
 
@@ -756,7 +756,7 @@ func page_tools() -> void:
 	var bays := int(Scrap.data().bays)
 	var bp := Scrap.bay_price()
 	s3().set_sign(Business.title())
-	add_row.call("Plazas del taller: %d de %d" % [bays, Scrap.BAYS.size()], "Cada plaza te deja arreglar un coche más a la vez", Kit.label("Al máximo", 22, Kit.OK, "Bold") if bp <= 0 else Kit.guarded(Career.fmt(bp), "" if Career.free_money() >= bp else Career.fmt(bp), func() -> void:
+	add_row.call(Loc.f("Plazas del taller: %d de %d", [bays, Scrap.BAYS.size()]), "Cada plaza te deja arreglar un coche más a la vez", Kit.label("Al máximo", 22, Kit.OK, "Bold") if bp <= 0 else Kit.guarded(Career.fmt(bp), "" if Career.free_money() >= bp else Career.fmt(bp), func() -> void:
 		if Scrap.buy_bay():
 			m._rebuild()
 			m.toast("Taller ampliado"), 23))
@@ -765,7 +765,7 @@ func page_tools() -> void:
 		add_row.call(x[0], x[2], Kit.label("La tienes", 22, Kit.OK, "Bold") if Scrap.has_tool(t) else Kit.guarded(Career.fmt(x[1]), "" if Career.free_money() >= int(x[1]) else Career.fmt(x[1]), func() -> void:
 			if Scrap.buy_tool(t):
 				m._rebuild()
-				m.toast(x[0] + " en el taller"), 23))
+				m.toast(x[0] + Loc.t(" en el taller")), 23))
 	v.add_child(Kit.button("Volver", m.back))
 
 
@@ -788,20 +788,20 @@ func page_store() -> void:
 		var nm := Kit.label(CarParts.of(x.id)[x.k].n, 23, Kit.TXT, "Bold")
 		nm.clip_text = true
 		a.add_child(nm)
-		var su := Kit.label("De un %s · %s" % [VehicleSpec.peek(x.id).display_name(), QN[int(x.q)].to_lower()], 18, Kit.DIM)
+		var su := Kit.label(Loc.f("De un %s · %s", [VehicleSpec.peek(x.id).display_name(), Loc.low(QN[int(x.q)])]), 18, Kit.DIM)
 		su.clip_text = true
 		a.add_child(su)
-		var q := Kit.label("%d %%" % roundi(float(x.c) * 100.0), 22, tint(float(x.c)), "Bold")
+		var q := Kit.label(Loc.f("%d %%", roundi(float(x.c) * 100.0)), 22, tint(float(x.c)), "Bold")
 		q.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		h.add_child(q)
-		var b := Kit.button("Vender · " + Career.fmt(Scrap.scrap_value(x)), func() -> void:
+		var b := Kit.button(Loc.t("Vender · ") + Career.fmt(Scrap.scrap_value(x)), func() -> void:
 			Scrap.sell_part(i)
 			m._rebuild(), 21)
 		b.custom_minimum_size.x = 190
 		h.add_child(b)
 	var junk := inv.filter(func(x: Dictionary) -> bool: return float(x.c) < 0.5)
-	if junk.size(): v.add_child(Kit.button("Vender la chatarra (%d piezas) · %s" % [junk.size(), Career.fmt(junk.reduce(func(t: int, x: Dictionary) -> int: return t + Scrap.scrap_value(x), 0))], func() -> void:
+	if junk.size(): v.add_child(Kit.button(Loc.f("Vender la chatarra (%d piezas) · %s", [junk.size(), Career.fmt(junk.reduce(func(t: int, x: Dictionary) -> int: return t + Scrap.scrap_value(x), 0))]), func() -> void:
 		var n := Scrap.sell_junk()
 		m._rebuild()
-		m.toast("Chatarra vendida: +" + Career.fmt(n)), 24))
+		m.toast(Loc.t("Chatarra vendida: +") + Career.fmt(n)), 24))
 	v.add_child(Kit.button("Volver", m.back))

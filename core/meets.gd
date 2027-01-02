@@ -84,6 +84,12 @@ static func open_at(ed: int, fame := 0) -> Array:
 	return o
 
 
+## Nombre del sitio sin repetir «Quedada», donde ya se sabe que lo es
+static func short_place(i: int) -> String:
+	var n := String(PLACES[i].name)
+	return Loc.t(n) if Loc.on else n.trim_prefix("Quedada ")
+
+
 static func title(o: Dictionary) -> String: return THEMES[o.theme][0]
 
 
@@ -227,7 +233,7 @@ static func owner_of(id: String, style: String, who: String, sd: int) -> Diction
 			for i in 4: c.sets[c.compound][i] = snappedf(g.randf_range(0.2, 0.5), 0.01)
 		_:      # de origen: ni un tornillo cambiado
 			c.km = g.randf_range(40.0, 700.0)
-			if g.randf() < 0.3: l.plate = "H %04d" % (g.randi() % 10000)
+			if g.randf() < 0.3: l.plate = Loc.f("H %04d", (g.randi() % 10000))
 	if sp.year < 1985: l.neon = -1
 	var h := RandomNumberGenerator.new()      # sorteo aparte: vinilos de la casa en uno de cada tres coches de calle
 	h.seed = sd ^ 0x71f3
@@ -361,10 +367,10 @@ static func greet(o: Dictionary, w: Dictionary) -> int:
 # --- Charla ----------------------------------------------------------------------------------------------------------------------
 static func _mods(c: Dictionary) -> Array:
 	var r := []
-	if Engines.mounted(c) != "": r.append("un motor %s de %s" % [Engines.of(c.eng).name, Engines.of(c.eng).maker])
+	if Engines.mounted(c) != "": r.append(Loc.f("un motor %s de %s", [Engines.of(c.eng).name, Engines.of(c.eng).maker]))
 	for k in ["engine", "turbo", "gear", "weight", "brakes", "susp", "lsd", "width"]:
 		var lv := Career.upgrade_level(c, k)
-		if lv > 0: r.append(String(VehicleSpec.upgrade(k)[2][lv - 1][0]).to_lower())
+		if lv > 0: r.append(Loc.low(String(VehicleSpec.upgrade(k)[2][lv - 1][0])))
 	var l := Look.of_car(c)
 	if l.rim != "": r.append("llantas nuevas")
 	if l.wing > 0: r.append("alerón")
@@ -374,7 +380,7 @@ static func _mods(c: Dictionary) -> Array:
 
 
 static func _join(l: Array) -> String:
-	return "" if l.is_empty() else String(l[0]) if l.size() == 1 else ", ".join(l.slice(0, -1)) + " y " + String(l[-1])
+	return "" if l.is_empty() else String(l[0]) if l.size() == 1 else Loc.list(l.slice(0, -1)) + " y " + String(l[-1])
 
 
 ## Lo que contesta cada cual, con los datos de verdad de su coche. topic: hola, hecho, corre, venta
@@ -398,11 +404,11 @@ static func talk(w: Dictionary, topic: String, o: Dictionary) -> String:
 		"hecho":
 			var l := _mods(c)
 			if l.is_empty(): return _k(g, ["Nada. De serie y así se queda.", "Solo mantenimiento: aceite, filtros y mucho mimo.", "Ni un tornillo que no sea suyo."])
-			return "%s %s. %s" % [_k(g, ["Lleva", "De momento, lleva", "Le he montado"]), _join(l), ("Se me han ido unos %s." % Career.fmt(int(c.invested))) if int(c.invested) > 0 else ""]
+			return Loc.f("%s %s. %s", [_k(g, ["Lleva", "De momento, lleva", "Le he montado"]), _join(l), (Loc.f("Se me han ido unos %s.", Career.fmt(int(c.invested)))) if int(c.invested) > 0 else ""])
 		"corre":
 			var kg := roundi(t.mass)
-			var b := "Son %d CV para %d kilos, con tracción %s." % [cv, kg, Career.DRIVES[sp.drivetrain]]
-			return b + " " + (_k(g, ["Si quieres te lo enseño en la pista del aeródromo.", "¿Te atreves con una recta?"]) if w.races else _k(g, ["Pero yo no lo aprieto, que me duele.", "Para correr ya hay otros: este es para pasear."]))
+			var b := Loc.f("Son %d CV para %d kilos, con tracción %s.", [cv, kg, Career.DRIVES[sp.drivetrain]])
+			return b + " " + Loc.t(_k(g, ["Si quieres te lo enseño en la pista del aeródromo.", "¿Te atreves con una recta?"]) if w.races else _k(g, ["Pero yo no lo aprieto, que me duele.", "Para correr ya hay otros: este es para pasear."]))
 		"venta":
 			if done(o, "v%d" % w.seed): return "Ya es tuyo. ¡Cuídamelo!"
 			if w.sells: return _k(g, ["Todo tiene un precio, y el suyo son %s.", "Me da pena, pero si alguien llega a %s se lo lleva hoy."]) % Career.fmt(int(w.ask))
@@ -449,7 +455,7 @@ static func cannot_buy(w: Dictionary, o: Dictionary) -> String:
 	if done(o, "v%d" % w.seed): return "Ya es tuyo"
 	if not w.sells: return "No lo vende"
 	if Career.full(): return "Garaje lleno"
-	if Career.money() < price(w, o): return "Te faltan %s" % Career.fmt(price(w, o) - Career.money())
+	if Career.money() < price(w, o): return Loc.f("Te faltan %s", Career.fmt(price(w, o) - Career.money()))
 	return ""
 
 
@@ -467,7 +473,7 @@ static func _adopt(w: Dictionary, paid: int) -> int:
 static func buy(w: Dictionary, o: Dictionary) -> int:
 	if cannot_buy(w, o) != "": return 0
 	var n := price(w, o)
-	if not Career.spend(n, "Quedada: %s de %s" % [VehicleSpec.peek(w.car.id).model, String(w.who).get_slice(" ", 0)]): return 0
+	if not Career.spend(n, Loc.f("Quedada: %s de %s", [VehicleSpec.peek(w.car.id).model, String(w.who).get_slice(" ", 0)])): return 0
 	var uid := _adopt(w, n)
 	mark(o, "v%d" % w.seed)
 	add_fame(o, 5)
@@ -491,14 +497,14 @@ static func cannot_swap(w: Dictionary, o: Dictionary, mine: Dictionary) -> Strin
 	var d := swap_diff(w, o, mine)
 	if d < -0.35 * int(w.ask): return "Vale mucho más que el suyo"
 	if d > 0.6 * int(w.ask): return "No llega a lo que pide"
-	if d > Career.money(): return "Te faltan %s" % Career.fmt(d - Career.money())
+	if d > Career.money(): return Loc.f("Te faltan %s", Career.fmt(d - Career.money()))
 	return ""
 
 
 static func swap(w: Dictionary, o: Dictionary, mine: Dictionary) -> int:
 	if mine.is_empty() or cannot_swap(w, o, mine) != "": return 0
 	var d := swap_diff(w, o, mine)
-	var what := "Cambio: %s por %s" % [VehicleSpec.peek(mine.id).model, VehicleSpec.peek(w.car.id).model]
+	var what := Loc.f("Cambio: %s por %s", [VehicleSpec.peek(mine.id).model, VehicleSpec.peek(w.car.id).model])
 	if d > 0 and not Career.spend(d, what): return 0
 	if d < 0: Career.earn_sale(-d, what)
 	var uid := _adopt(w, maxi(0, int(mine.get("paid", 0)) + d))
@@ -531,7 +537,7 @@ static func cannot_sell(o: Dictionary, mine: Dictionary) -> String:
 static func sell_mine(o: Dictionary, mine: Dictionary) -> int:
 	var q := suitor(o, mine)
 	if q.is_empty() or cannot_sell(o, mine) != "": return 0
-	Career.earn_sale(int(q.offer), "Quedada: vendido el %s" % VehicleSpec.peek(mine.id).model)
+	Career.earn_sale(int(q.offer), Loc.f("Quedada: vendido el %s", VehicleSpec.peek(mine.id).model))
 	Career.garage().erase(mine)
 	if int(SaveGame.data.current) == int(mine.uid): SaveGame.data.current = int(Career.garage()[0].uid)
 	SaveGame.data.stats.sold = int(SaveGame.data.stats.sold) + 1
@@ -580,7 +586,7 @@ static func enter(o: Dictionary, list: Array, mine: Dictionary) -> Dictionary:
 	var s := _edit(o)
 	s.last = {"key": o.key, "rows": rows.slice(0, 6), "me": rows[pos], "pos": pos, "money": r.money, "fame": r.fame}
 	if pos == 0: _count(o, "wins")
-	_reward(o, r, "Concurso: " + title(o))
+	_reward(o, r, Loc.t("Concurso: ") + title(o))
 	return r
 
 
@@ -589,8 +595,8 @@ static func _reward(o: Dictionary, r: Dictionary, what: String) -> void:
 	r.up = add_fame(o, r.fame)
 	if r.up > 0:
 		var gift: int = [0, 2000, 6000, 15000, 50000][r.up]
-		Career.earn(gift, "Fama: " + FAME[r.up][0])
-		r.notes.append(["Ahora eres: %s" % FAME[r.up][0], gift])
+		Career.earn(gift, Loc.t("Fama: ") + FAME[r.up][0])
+		r.notes.append([Loc.f("Ahora eres: %s", FAME[r.up][0]), gift])
 	r.notes += Career.add_xp(r.xp)
 	r.notes += Career.check_achievements()
 	SaveGame.save_game()
@@ -612,5 +618,5 @@ static func duel_done(o: Dictionary, w: Dictionary, won: bool, prize_: int) -> D
 		r.money = prize_
 		r.xp = 45
 		_count(o, "duels")
-	_reward(o, r, "Pique con " + String(w.who).get_slice(" ", 0))
+	_reward(o, r, Loc.t("Pique con ") + String(w.who).get_slice(" ", 0))
 	return r

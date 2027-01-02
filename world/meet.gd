@@ -241,7 +241,7 @@ func _gate() -> void:
 		add_child(b)
 		b.global_transform = a * Transform3D(Basis(), Vector3(5.0 * s, 1.75, 0))
 	for q in [0.0, PI]:
-		_sign(title().to_upper(), a * Transform3D(Basis(Vector3.UP, q), Vector3(0, 4.90, 0)) * Transform3D(Basis(), Vector3(0, 0.12, -0.312)), minf(0.62, 7.6 / maxf(8.0, title().length())), Color(1, 1, 1), 300.0)
+		_sign(Loc.up(title()), a * Transform3D(Basis(Vector3.UP, q), Vector3(0, 4.90, 0)) * Transform3D(Basis(), Vector3(0, 0.12, -0.312)), minf(0.62, 7.6 / maxf(8.0, title().length())), Color(1, 1, 1), 300.0)
 		_sign("VÉRTICE", a * Transform3D(Basis(Vector3.UP, q), Vector3(0, 4.90, 0)) * Transform3D(Basis(), Vector3(0, -0.38, -0.312)), 0.24, Color(1, 1, 1, 0.8), 160.0)
 
 
@@ -445,7 +445,7 @@ func _process(dt: float) -> void:
 	if roam.session or not roam.ready_to_run: return
 	if d < float(place.r) and not _told and built:
 		_told = true
-		roam.hud.show_message("%s · %s" % [place.name, title()], "go")
+		roam.hud.show_message(Loc.f("%s · %s", [place.name, title()]), "go")
 	elif d > float(place.r) + 80.0: _told = false
 	for q in _cones:
 		if q[1].freeze and (q[1] as Node3D).global_position.distance_squared_to(roam.player.global_position + roam.player.linear_velocity * 0.2) < 16.0: q[1].freeze = false
@@ -491,7 +491,7 @@ func _noise(d: float) -> void:
 	if Meets.done(o, "ruido"): return
 	Meets.mark(o, "ruido")
 	Meets.add_fame(o, 4)
-	roam.hud.show_message("¡Cómo suena! La gente se anima" + ("" if roam.online else "  ·  +4 de fama"), "go")
+	roam.hud.show_message(Loc.t("¡Cómo suena! La gente se anima") + Loc.t("" if roam.online else "  ·  +4 de fama"), "go")
 
 
 ## Tu coche ha dado contra algo: si era un coche de la quedada, su dueño no lo olvida
@@ -504,7 +504,7 @@ func bumped(at: Vector3, dv: float) -> void:
 		touched[i] = dv
 		var who := String(guests[i].who).get_slice(" ", 0)
 		if Meets.fame() > 0: Meets.add_fame(o, -3)
-		roam.hud.show_message("¡Eh! Le has dado al %s de %s" % [c.spec.model, who], "warn")
+		roam.hud.show_message(Loc.f("¡Eh! Le has dado al %s de %s", [c.spec.model, who]), "warn")
 		return
 
 

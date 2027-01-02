@@ -1,0 +1,42 @@
+Løb|Konkurrencer|Åben verden|Flere spillere|Tidskørsel|Træning|Køreskole|Garage|Bilforhandler|Autoophug
+Kunder|Mit værksted|Auktioner|Marked|Sponsorer|Fremskridt|Genudsendelser|Indstillinger|Medvirkende|Afslut
+Tilbage|Fortsæt|Næste|Acceptér|Annuller|Start|Vælg min første bil|Jeg har allerede et gemt spil|Kørselssimulering|Pause
+Kør videre|Kør løbet igen|Afslut til menuen|Start forfra|Vælg din udgave|Lav|Mellem|Anbefalet|Indlæser|Gemt spil
+Saldo|Niveau|Sprog|Udgave: %s|Gem|Slet|Køb|Sælg|Prøvekør|Sammenlign
+Grafik|Kørsel|Styring|Lyd|Fuld skærm|Lodret synkronisering|FPS-grænse|Ingen grænse|Dynamisk opløsning|Synsafstand
+Skyggedetaljer|Lav|Mellem|Høj|Højeste|Bevoksning|Tilskuere|Kantudjævning|Automatisk|Manuel
+Gearkasse|Antispin|Fra|Fuld|Stabilitetskontrol|Styrehjælp|Drifthjælp|Ideallinje|Synlige skader|Dækslid
+Spøgelse i tidskørsel|Kamera|Synsfelt|Enheder|Vibration|Til fods|Berøringsskærm|Virtuelt rat|Vip enheden|Knapper
+Gennemsigtighed|Samlet lydstyrke|Motorer|Menuer|Bilradio|Musik|Effekter|Gas|Bremse|Håndbremse
+OMGANG|UDKØRSEL|Bedste|Rekord|FORKERT VEJ|KØR!|START!|Start|Mål|Omgange
+Rivaler|Rivalernes niveau|Først|Sidst|Midt i feltet|Startplads|Vejr|Tidspunkt|Klart|Overskyet
+Regn|Tåge|Sne|Tørt|Vådt|Kør ud på banen|Skift bane|Bane|Ikke klassificeret|Sejr!
+Udgået|UGYLDIG|Hurtigste omgang|Ternet flag|Amatør|Øvet|Professionel|Elite|Præmier|Præmie
+Penge|Afstand|Tid|Klar|MOTOR|DÆK|Skader|Din rekord|Dæk|Motor
+Bil|Biler|Motorcykler|Minibil|Sporty hatchback|Klassiker|Klassikere|Terrængående|Superbil|Hyperbil
+Cabriolet|Stationcar|Sedan|Sportssedan|Varevogn|Familiebil|Enkeltsædet|Prototype|Sportscoupé|Elbil
+Racerløb|Sportsvogne|Effekt|Vægt|Pris|Mærke|Klasse|Type|Træk|For
+Bag|Firehjul|Alle|Alle|Filtre|Ryd filtre|Reparer|Opgraderinger|Indstilling|Tilpas
+Standard|Data|Brug|Stand|Nye|Monter|Fjern|I brug|Lak|Din saldo
+Bremser|Affjedring|Styretøj|Hjul|Karrosseri|Udstødning og indsugning|Knastaksler|Gadeturbo|Stor turbo|Forstærket kobling
+Kort gearstang|Sekventiel|Lettet|Sportsklodser|Store skiver|Korte fjedre|Justerbar|Differentiale|Spærredifferentiale|Forstærkede plejlstænger
+Smedede stempler|Motorstyring|Ladetryk|Omdrejningsgrænse|Fjedre for|Fjedre bag|Krængningsstabilisator for|Krængningsstabilisator bag|Støddæmpere|Bremsebalance
+Slutudveksling|Marktryk for|Marktryk bag|Maks. moment|Bremselængde 100-0|Vejgreb i sving|Trin 1|Trin 2|Trin 3|Sport
+Økonomisk|Perfekt|Værksted|Motor skiftet|Kabine|Motorhjelm|Nitro fuld|Rullefelt|Klistermærker|Nummerplade
+Drift|Mesterskaber|Udholdenhed|Udskilning|Trafik|Ingen trafik|Politi|Intet politi|Lidt|Lidt
+Meget|Noget|Kort|Rejs|Ikke nu|Opgaver|Ugens udfordringer|Din figur|Duel|Topfart
+Årstid|Forår|Sommer|Efterår|Vinter|Bøde|Forfølgelse|Du blev anholdt|Du slap væk!|Opret et rum
+Kode|Spillere|Vært|Forlad rummet|Offentligt rum|Hurtigt spil|Etape|Kopiér|Ingen konto|Gem i skyen
+Dig|Ja|Gå|Kør løb|Hop|Lommelygte|Horn|Fototilstand|Foto|Træf lige nu
+BREMSE|HÅNDBR.|KAM|BANE|LYS|STIG UD|HORN|BRUG|LØB|HOP
+STIG IND|BIL|LYGTE|DÆK|GRUS|ASFALT|DUMPET|GEM DIG|HOLD IND TIL HØJRE|Gear op
+Gear ned|Skift kamera|Se bagud|Lys|Giv gas|Brems og bak|Styr til venstre|Styr til højre|Bronze|Sølv
+Guld|Bedrifter|Udfordringer|Rekorder|Opnået|Mangler|Mester|Startgebyr|Deltag|Ledig
+Færdig|Ingen|QR-kode|Rum|Spillet er gemt|Dit navn
+løb|løb|bil|biler|færdig bil|færdige biler|omgang|omgange|sejr|sejre
+dag|dage|time|timer|ting|ting|start|starter|hop|hop
+levering|leveringer|redning|redninger|hold|hold|genvej|genveje|hårnålesving|hårnålesving
+skiftet hjul|skiftede hjul|rival|rivaler|rally|rallyer|kørt etape|kørte etaper|stemme|stemmer
+venstre|højre|venstre|højre|lag|lag|gratis|kvartfinalen|semifinalen|fladt
+motorcykler|benzin|kranvogn|stop|stop|vådt|tørt|ingen|nye|kører
+kørere|lige|vinder|dig

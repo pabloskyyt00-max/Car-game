@@ -1,0 +1,42 @@
+Sacīkstes|Sacensības|Atvērtā pasaule|Vairāki spēlētāji|Laika brauciens|Treniņš|Autoskola|Garāža|Auto salons|Autolūžņi
+Klienti|Mana darbnīca|Izsoles|Tirgus|Sponsori|Progress|Ieraksti|Iestatījumi|Autori|Iziet
+Atpakaļ|Turpināt|Tālāk|Pieņemt|Atcelt|Sākt|Izvēlēties manu pirmo auto|Man jau ir saglabāta spēle|Braukšanas simulācija|Pauze
+Braukt tālāk|Atkārtot sacīkstes|Iziet uz izvēlni|Sākt no jauna|Izvēlies savu izdevumu|Zema|Vidēja|Ieteicams|Ielādē|Saglabāta spēle
+Atlikums|Līmenis|Valoda|Izdevums: %s|Saglabāt|Dzēst|Pirkt|Pārdot|Izmēģināt|Salīdzināt
+Grafika|Braukšana|Vadība|Skaņa|Pilnekrāns|Vertikālā sinhronizācija|FPS ierobežojums|Bez ierobežojuma|Dinamiska izšķirtspēja|Redzamības attālums
+Ēnu detalizācija|Zema|Vidēja|Augsta|Maksimāla|Veģetācija|Skatītāji|Malu gludināšana|Automātiski|Manuāli
+Pārnesumkārba|Vilces kontrole|Izslēgts|Pilna|Stabilitātes kontrole|Stūrēšanas palīgs|Drifta palīgs|Ideālā līnija|Redzami bojājumi|Riepu nodilums
+Spoks laika braucienā|Kamera|Redzes lauks|Mērvienības|Vibrācija|Kājām|Skārienekrāns|Virtuāla stūre|Sasvērt ierīci|Pogas
+Necaurredzamība|Kopējais skaļums|Dzinēji|Izvēlnes|Auto radio|Mūzika|Efekti|Gāze|Bremze|Rokas bremze
+APLIS|IZBRAUKŠANAS APLIS|Labākais|Rekords|NEPAREIZS VIRZIENS|AIDĀ!|STARTS!|Starts|Finišs|Apļi
+Sāncenši|Sāncenšu līmenis|Pirmais|Pēdējais|Starta rindas vidus|Starta vieta|Laikapstākļi|Diennakts laiks|Skaidrs|Mākoņains
+Lietus|Migla|Snieg|Sauss|Slapjš|Doties trasē|Mainīt trasi|Trase|Nav klasificēts|Uzvara!
+Izstājās|NEDER|Ātrākais aplis|Rūtainais karogs|Amatieris|Vidējs|Profesionālis|Elite|Balvas|Balva
+Nauda|Attālums|Laiks|Gatavs|DZINĒJS|RIEPAS|Bojājumi|Tavs rekords|Riepas|Dzinējs
+Auto|Auto|Motocikli|Mazauto|Sportisks hečbeks|Klasika|Klasika|Apvidus|Superauto|Hiperauto
+Kabriolets|Universālis|Sedans|Sporta sedans|Furgons|Minivens|Vienvietīgs|Prototips|Sporta kupeja|Elektriskais
+Sacīkšu|Sporta auto|Jauda|Svars|Cena|Marka|Klase|Tips|Piedziņa|Priekšējā
+Aizmugurējā|Pilnpiedziņa|Visi|Visas|Filtri|Notīrīt filtrus|Remontēt|Uzlabojumi|Regulējumi|Pielāgot
+Rūpnīcas|Dati|Lietot|Stāvoklis|Jaunas|Uzstādīt|Noņemt|Lietošanā|Krāsa|Tavs atlikums
+Bremzes|Balstiekārta|Stūre|Riteņi|Virsbūve|Izplūde un ieplūde|Sadales vārpstas|Ielas turbo|Liels turbo|Pastiprināts sajūgs
+Īsa pārslēgšana|Sekvenciālā|Atvieglots|Sporta kluči|Lieli diski|Īsas atsperes|Regulējama|Diferenciālis|Pašbloķējošs|Pastiprināti klaņi
+Kalti virzuļi|Dzinēja vadības bloks|Turbo spiediens|Apgriezienu ierobežotājs|Priekšējās atsperes|Aizmugurējās atsperes|Priekšējais stabilizators|Aizmugurējais stabilizators|Amortizatori|Bremžu sadalījums
+Galvenais pārvads|Priekšējā piespiedējspēka|Aizmugurējā piespiedējspēka|Maksimālais griezes moments|Bremzēšana 100-0|Saķere līkumā|1. pakāpe|2. pakāpe|3. pakāpe|Sports
+Ekonomisks|Ideāls|Darbnīca|Nomainīts dzinējs|Salons|Motora pārsegs|Nitro pilns|Jaudas stends|Uzlīmes|Numura zīme
+Drifts|Čempionāti|Izturība|Izslēgšana|Satiksme|Bez satiksmes|Policija|Bez policijas|Maz|Maz
+Daudz|Nedaudz|Karte|Ceļot|Ne tagad|Darbi|Nedēļas izaicinājumi|Tavs tēls|Duelis|Maksimālais ātrums
+Gadalaiks|Pavasaris|Vasara|Rudens|Ziema|Sods|Pakaļdzīšanās|Tevi aizturēja|Tu aizbēgi!|Izveidot istabu
+Kods|Spēlētāji|Rīkotājs|Pamest istabu|Publiska istaba|Ātrā spēle|Posms|Kopēt|Bez konta|Saglabāt mākonī
+Tu|Jā|Iet|Sacensties|Lēkt|Lukturītis|Taure|Foto režīms|Foto|Salidojumi šobrīd
+BREMZE|ROKAS BR.|KAM|TRASE|GAISMAS|IZKĀPT|TAURE|LIETOT|SKRIET|LĒCIENS
+IEKĀPT|AUTO|LUKTURIS|RIEPA|GRANTS|ASFALTS|NENOKĀRTOTS|PASLĒPIES|APSTĀJIES LABAJĀ PUSĒ|Augstāks pārnesums
+Zemāks pārnesums|Mainīt kameru|Skatīties atpakaļ|Gaismas|Dot gāzi|Bremzēt un braukt atpakaļ|Griezt pa kreisi|Griezt pa labi|Bronza|Sudrabs
+Zelts|Sasniegumi|Izaicinājumi|Rekordi|Sasniegts|Gaida|Čempions|Dalības maksa|Pievienoties|Brīvs
+Gatavs|Neviens|QR kods|Istaba|Spēle saglabāta|Tavs vārds
+sacīkstes|sacīkstes|auto|auto|pabeigts auto|pabeigti auto|aplis|apļi|uzvara|uzvaras
+diena|dienas|stunda|stundas|lieta|lietas|starts|starti|lēciens|lēcieni
+piegāde|piegādes|glābšana|glābšanas|komanda|komandas|īsceļš|īsceļi|asais līkums|asie līkumi
+nomainīts ritenis|nomainīti riteņi|sāncensis|sāncenši|rallijs|ralliji|nobraukts posms|nobraukti posmi|balss|balsis
+pa kreisi|pa labi|kreisais|labais|slānis|slāņi|bez maksas|ceturtdaļfināls|pusfināls|līdzens
+motocikli|benzīns|evakuators|pietura|pieturas|slapjš|sauss|neviens|jaunas|braucējs
+braucēji|taisni|uzvarētājs|tevis

@@ -62,7 +62,7 @@ func why_not() -> String:
 	if roam.wanted(): return "Con la policía detrás no puedes bajarte"
 	if roam.goals.route.size() > 0: return "Termina antes la ruta"
 	if c is Moto and (c as Moto).down: return "Espera a levantarte"
-	if absf(c.speed) > 1.5 or c.linear_velocity.length() > 2.0: return "Para %s para bajarte" % ("la moto" if c.spec.bike else "el coche")
+	if absf(c.speed) > 1.5 or c.linear_velocity.length() > 2.0: return Loc.f("Para %s para bajarte", ("la moto" if c.spec.bike else "el coche"))
 	if c.global_position.y < -0.2: return "Aquí hay demasiada agua"
 	_seat = _door(c.global_position + c.global_basis.x * (-1.0 if c.spec.bike else float(signf(c.spec.cam_cockpit.x))))      # de una moto se baja por el lado de la pata
 	return "" if _seat.size() else "No hay sitio para bajarse" if c.spec.bike else "No hay sitio para abrir la puerta"
@@ -117,7 +117,7 @@ func toggle() -> void:
 		else: roam.hud.show_message(no, "warn")
 	elif state == WALK:
 		if _near_car(4.5): enter()
-		else: roam.hud.show_message("Acércate a tu %s para subir" % roam.player.spec.noun(), "info")
+		else: roam.hud.show_message(Loc.f("Acércate a tu %s para subir", roam.player.spec.noun()), "info")
 
 
 func leave() -> void:

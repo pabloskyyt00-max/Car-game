@@ -33,6 +33,15 @@ open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(page.replace(
 for f in ("index.js", "index.audio.worklet.js", "index.audio.position.worklet.js"): shutil.copy(os.path.join(src, f), out)
 shutil.copy(os.path.join(R, "web", "portada.jpg"), out)
 shutil.copy(os.path.join(R, "web", "google.js"), out)
+# los textos de las páginas, de las mismas traducciones que el juego
+sys.path.insert(0, os.path.join(R, "tools", "i18n")); from common import load
+keys = [l for l in open(os.path.join(R, "tools", "i18n", "pagina.txt"), encoding="utf-8").read().splitlines() if l]; en = load(os.path.join(R, "tools/i18n/langs/en.json")); tx = {}
+for p in sorted(glob.glob(os.path.join(R, "tools/i18n/langs/*.json"))):
+    if p.endswith(".fix.json"): continue
+    d = load(p); fx = p[:-5] + ".fix.json"; d.update(load(fx) if os.path.exists(fx) else {}); tx[os.path.basename(p)[:-5]] = [d.get(k, en[k]) for k in keys]
+J = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")); idx = json.load(open("data/packs.json", encoding="utf-8")) if os.path.exists("data/packs.json") else {}      # se llama desde la carpeta de trabajo
+js = read(R, "web", "idioma.js").decode().replace("/*CLAVES*/[]", J(keys)).replace("/*TEXTOS*/{}", J(tx)).replace("/*HUELLAS*/{}", J({k[8:]: v[1] for k, v in idx.items() if k.startswith("idiomas/")}))
+open(os.path.join(out, "idioma.js"), "w", encoding="utf-8").write(js)
 const = lambda f, n: re.search(r'const %s := "([^"]+)"' % n, read(R, *f).decode()).group(1)      # lo que las páginas sueltas comparten con el juego
 for f in ("entrar.html", "privacidad.html", "normas.html", "borrar.html"):
     t = read(R, "web", f).decode().replace("/*LETRA*/", css).replace("/*ABECEDARIO*/", const(("core", "net.gd"), "ABC")).replace("/*NUBE*/", const(("core", "cloud.gd"), "SERVER"))

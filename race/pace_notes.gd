@@ -13,7 +13,7 @@ static func side(n: Array) -> String:
 
 static func title(n: Array) -> String:
 	match n[2]:
-		"c": return "Horquilla " + side(n) if int(n[4]) == 0 else "%s %d" % [side(n).capitalize(), int(n[4])]
+		"c": return Loc.t("Horquilla ") + side(n) if int(n[4]) == 0 else Loc.f("%s %d", [Loc.cap(side(n)), int(n[4])])
 		"salto": return "Salto largo" if int(n[4]) > 0 else "Salto"
 		"rasante": return "Rasante"
 		"a_tierra": return "A tierra"
@@ -22,7 +22,7 @@ static func title(n: Array) -> String:
 
 
 static func detail(n: Array) -> String:
-	return ", ".join((n[5] as Array).map(func(m: String) -> String: return MODS.get(m, m)))
+	return Loc.list((n[5] as Array).map(func(m: String) -> String: return MODS.get(m, m)))
 
 
 ## Lo que dice el copiloto: nombres de las grabaciones, en orden

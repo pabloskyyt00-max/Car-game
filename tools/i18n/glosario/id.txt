@@ -1,0 +1,42 @@
+Balapan|Kompetisi|Dunia terbuka|Multipemain|Uji waktu|Latihan|Sekolah mengemudi|Garasi|Diler|Tempat barang bekas
+Pelanggan|Bengkelku|Lelang|Pasar|Sponsor|Kemajuan|Tayangan ulang|Pengaturan|Kredit|Keluar
+Kembali|Lanjutkan|Berikutnya|Terima|Batal|Mulai|Pilih mobil pertamaku|Aku sudah punya simpanan|Simulasi mengemudi|Jeda
+Lanjut mengemudi|Ulangi balapan|Keluar ke menu|Mulai lagi|Pilih edisimu|Rendah|Sedang|Disarankan|Memuat|Simpanan
+Saldo|Level|Bahasa|Edisi %s|Simpan|Hapus|Beli|Jual|Uji coba|Bandingkan
+Grafis|Mengemudi|Kontrol|Suara|Layar penuh|Sinkronisasi vertikal|Batas FPS|Tanpa batas|Resolusi dinamis|Jarak pandang
+Detail bayangan|Rendah|Sedang|Tinggi|Maksimum|Tumbuhan|Penonton|Penghalusan tepi|Otomatis|Manual
+Girboks|Kontrol traksi|Mati|Penuh|Kontrol stabilitas|Bantuan kemudi|Bantuan drift|Jalur balap|Kerusakan terlihat|Keausan ban
+Bayangan di uji waktu|Kamera|Bidang pandang|Satuan|Getaran|Jalan kaki|Layar sentuh|Setir virtual|Miringkan perangkat|Tombol
+Opasitas|Volume utama|Mesin|Menu|Radio mobil|Musik|Efek|Gas|Rem|Rem tangan
+PUTARAN|PUTARAN KELUAR|Terbaik|Rekor|ARAH SALAH|JALAN!|MULAI!|Mulai|Finis|Putaran
+Lawan|Level lawan|Pertama|Terakhir|Tengah grid|Posisi start|Cuaca|Jam|Cerah|Berawan
+Hujan|Kabut|Salju|Kering|Basah|Masuk lintasan|Ganti sirkuit|Sirkuit|Tidak terklasifikasi|Menang!
+Mundur|TIDAK SAH|Putaran tercepat|Bendera kotak-kotak|Amatir|Menengah|Profesional|Elite|Hadiah|Hadiah
+Uang|Jarak|Waktu|Siap|MESIN|BAN|Kerusakan|Rekormu|Ban|Mesin
+Mobil|Mobil|Motor|Mobil kecil|Hatchback sport|Klasik|Klasik|Off-road|Mobil super|Mobil hiper
+Atap terbuka|Station wagon|Sedan|Sedan sport|Van|Minivan|Kursi tunggal|Prototipe|Coupé sport|Listrik
+Balap|Mobil sport|Tenaga|Bobot|Harga|Merek|Kelas|Tipe|Penggerak|Depan
+Belakang|Semua roda|Semua|Semua|Filter|Hapus filter|Perbaiki|Peningkatan|Setelan|Modifikasi
+Standar|Spesifikasi|Pakai|Kondisi|Baru|Pasang|Lepas|Dipakai|Cat|Saldomu
+Rem|Suspensi|Kemudi|Roda|Bodi|Knalpot dan saluran masuk|Noken as|Turbo jalanan|Turbo besar|Kopling diperkuat
+Tuas pendek|Sekuensial|Diringankan|Kampas sport|Cakram besar|Per pendek|Dapat disetel|Diferensial|Slip terbatas|Setang piston diperkuat
+Piston tempa|ECU|Tekanan turbo|Batas putaran|Per depan|Per belakang|Anti-roll bar depan|Anti-roll bar belakang|Peredam kejut|Keseimbangan rem
+Rasio akhir|Gaya tekan depan|Gaya tekan belakang|Torsi maksimum|Pengereman 100-0|Cengkeraman tikungan|Tahap 1|Tahap 2|Tahap 3|Sport
+Ekonomis|Sempurna|Bengkel|Mesin diganti|Kabin|Kap mesin|Nitro penuh|Dinamometer|Stiker|Pelat nomor
+Drift|Kejuaraan|Ketahanan|Eliminasi|Lalu lintas|Tanpa lalu lintas|Polisi|Tanpa polisi|Sedikit|Sedikit
+Banyak|Sedang|Peta|Bepergian|Jangan sekarang|Pekerjaan|Tantangan mingguan|Karaktermu|Duel|Kecepatan maksimum
+Musim|Musim semi|Musim panas|Musim gugur|Musim dingin|Denda|Pengejaran|Kamu ditangkap|Kamu lolos!|Buat ruang
+Kode|Pemain|Tuan rumah|Keluar dari ruang|Ruang publik|Main cepat|Etape|Salin|Tanpa akun|Simpan ke cloud
+Kamu|Ya|Jalan|Balapan|Lompat|Senter|Klakson|Mode foto|Foto|Kopdar saat ini
+REM|REM TANGAN|KAM|LINTASAN|LAMPU|TURUN|KLAKSON|PAKAI|LARI|LOMPAT
+NAIK|MOBIL|SENTER|BAN|TANAH|ASPAL|GAGAL|SEMBUNYI|MENEPI KE KANAN|Naik gigi
+Turun gigi|Ganti kamera|Lihat belakang|Lampu|Gas|Rem dan mundur|Belok kiri|Belok kanan|Perunggu|Perak
+Emas|Pencapaian|Tantangan|Rekor|Didapat|Belum|Juara|Biaya pendaftaran|Gabung|Bebas
+Selesai|Tidak ada|Kode QR|Ruang|Permainan disimpan|Namamu
+balapan|balapan|mobil|mobil|mobil selesai|mobil selesai|putaran|putaran|kemenangan|kemenangan
+hari|hari|jam|jam|hal|hal|start|start|lompatan|lompatan
+pengantaran|pengantaran|penyelamatan|penyelamatan|tim|tim|jalan pintas|jalan pintas|tikungan tajam|tikungan tajam
+roda diganti|roda diganti|lawan|lawan|reli|reli|etape selesai|etape selesai|suara|suara
+kiri|kanan|kiri|kanan|lapisan|lapisan|gratis|perempat final|semifinal|datar
+motor|bensin|mobil derek|perhentian|perhentian|basah|kering|tidak ada|baru|pembalap
+pembalap|lurus|pemenang|kamu

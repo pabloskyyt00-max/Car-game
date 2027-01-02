@@ -39,8 +39,11 @@ export async function body(req, max = 2000) {
 // --- Nombres que ven otros ------------------------------------------------------------------------------------------------
 const BAD = ['puta', 'puto', 'putas', 'polla', 'coño', 'cono', 'zorra', 'verga', 'nazi', 'kkk', 'shit', 'cunt', 'rape', 'dick', 'cock', 'pene', 'sexo', 'fuck', 'whore', 'bitch', 'pussy'];      // palabras enteras
 const BAD_IN = ['mierda', 'follar', 'follad', 'maricon', 'subnormal', 'retrasad', 'gilipoll', 'cabron', 'pendej', 'chinga', 'culiao', 'hitler', 'nigg', 'negrata', 'fagg', 'violad', 'fuck', 'bitch', 'porn', 'pedof', 'vagina', 'suicid'];      // también dentro de otra
-export const strip = t => String(t || '').normalize('NFKC').replace(/[^\p{L}\p{N} .'\-]/gu, '').replace(/\s+/g, ' ').trim();
+export const strip = t => String(t || '').normalize('NFKC').replace(/[^\p{L}\p{M}\p{N} .'\-]/gu, '').replace(/\s+/g, ' ').trim();
 export const plain = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+// Lo mismo para alfabetos sin equivalente latino: el nombre tal cual, en minúsculas y sin separadores. Con dos signos ya es un nombre
+export const nkey = t => plain(t).length > 2 ? plain(t) : 'u:' + t.toLowerCase().replace(/[ .'\-]/g, '');
+export const short = t => plain(t).length < 3 && (t.match(/[\p{L}\p{N}]/gu) || []).filter(x => x > '\u024f').length < 2;
 const unleet = t => plain(t).replace(/[013457]/g, x => ({ 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't' })[x]);
 export const rude = t => {
   const words = t.split(/[ .'\-]+/).map(unleet), loose = words.map(w => w.length < 3 ? w : ' ').join('').split(' ');      // y las letras sueltas, juntas

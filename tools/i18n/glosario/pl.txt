@@ -1,0 +1,44 @@
+Wyścig|Zawody|Otwarty świat|Tryb wieloosobowy|Jazda na czas|Trening|Szkoła jazdy|Garaż|Salon|Złomowisko
+Klienci|Mój warsztat|Aukcje|Rynek|Sponsorzy|Postęp|Powtórki|Ustawienia|Twórcy|Wyjdź
+Wstecz|Kontynuuj|Dalej|Akceptuj|Anuluj|Start|Wybierz mój pierwszy samochód|Mam już zapis gry|Symulacja jazdy|Pauza
+Jedź dalej|Powtórz wyścig|Wyjdź do menu|Zacznij od nowa|Wybierz edycję|Niska|Średnia|Zalecana|Wczytywanie|Zapis gry
+Saldo|Poziom|Język|Edycja %s|Zapisz|Usuń|Kup|Sprzedaj|Jazda próbna|Porównaj
+Grafika|Jazda|Sterowanie|Dźwięk|Pełny ekran|Synchronizacja pionowa|Limit FPS|Bez limitu|Dynamiczna rozdzielczość|Zasięg rysowania
+Szczegółowość cieni|Niska|Średnia|Wysoka|Maksymalna|Roślinność|Publiczność|Wygładzanie krawędzi|Automatycznie|Ręcznie
+Skrzynia biegów|Kontrola trakcji|Wyłączona|Pełna|Kontrola stabilności|Wspomaganie kierowania|Wspomaganie driftu|Idealny tor jazdy|Widoczne uszkodzenia|Zużycie opon
+Duch w jeździe na czas|Kamera|Pole widzenia|Jednostki|Wibracje|Pieszo|Ekran dotykowy|Wirtualna kierownica|Przechylanie urządzenia|Przyciski
+Krycie|Głośność ogólna|Silniki|Menu|Radio samochodowe|Muzyka|Efekty|Gaz|Hamulec|Hamulec ręczny
+OKR.|OKRĄŻENIE WYJAZDOWE|Najlepsze|Rekord|ZŁY KIERUNEK|START!|START!|Start|Meta|Okrążenia
+Rywale|Poziom rywali|Pierwszy|Ostatni|Środek stawki|Pozycja startowa|Pogoda|Godzina|Bezchmurnie|Pochmurno
+Deszcz|Mgła|Śnieg|Sucho|Mokro|Wyjedź na tor|Zmień tor|Tor|Niesklasyfikowany|Zwycięstwo!
+Wycofany|NIEWAŻNE|Najszybsze okrążenie|Flaga w szachownicę|Amator|Średni|Profesjonalista|Elita|Nagrody|Nagroda
+Pieniądze|Dystans|Czas|Gotowe|SILNIK|OPONY|Uszkodzenia|Twój rekord|Opony|Silnik
+Samochód|Samochody|Motocykle|Auto miejskie|Hot hatch|Klasyk|Klasyki|Terenowy|Supersamochód|Hipersamochód
+Kabriolet|Kombi|Limuzyna|Sportowa limuzyna|Furgonetka|Minivan|Bolid jednomiejscowy|Prototyp|Sportowe coupé|Elektryczny
+Wyścigowe|Sportowe|Moc|Masa|Cena|Marka|Klasa|Typ|Napęd|Przedni
+Tylny|Na cztery koła|Wszystkie|Wszystkie|Filtry|Wyczyść filtry|Napraw|Ulepszenia|Ustawienia auta|Personalizuj
+Seryjne|Dane|Użyj|Stan|Nowe|Zamontuj|Zdejmij|W użyciu|Lakier|Twoje saldo
+Hamulce|Zawieszenie|Układ kierowniczy|Koła|Nadwozie|Wydech i dolot|Wałki rozrządu|Turbo drogowe|Duże turbo|Wzmocnione sprzęgło
+Krótki skok lewarka|Sekwencyjna|Odchudzenie|Sportowe klocki|Duże tarcze|Krótkie sprężyny|Regulowane|Dyferencjał|Blokada dyferencjału|Wzmocnione korbowody
+Kute tłoki|Sterownik silnika|Ciśnienie doładowania|Limit obrotów|Sprężyny przednie|Sprężyny tylne|Stabilizator przedni|Stabilizator tylny|Amortyzatory|Rozkład hamowania
+Przełożenie główne|Docisk z przodu|Docisk z tyłu|Maksymalny moment|Hamowanie 100-0|Przyczepność w zakręcie|Etap 1|Etap 2|Etap 3|Sport
+Ekonomiczne|Idealny|Warsztat|Silnik wymieniony|Kabina|Maska|Nitro pełne|Hamownia|Naklejki|Tablica rejestracyjna
+Drift|Mistrzostwa|Wytrzymałość|Eliminacja|Ruch uliczny|Bez ruchu|Policja|Bez policji|Mało|Mały
+Duży|Trochę|Mapa|Podróżuj|Nie teraz|Zlecenia|Wyzwania tygodnia|Twoja postać|Pojedynek|Prędkość maksymalna
+Pora roku|Wiosna|Lato|Jesień|Zima|Mandat|Pościg|Aresztowano cię|Udało ci się uciec!|Utwórz pokój
+Kod|Gracze|Gospodarz|Opuść pokój|Pokój publiczny|Szybka gra|Odcinek|Kopiuj|Bez konta|Zapisz w chmurze
+Ty|Tak|Idź|Ścigaj się|Skocz|Latarka|Klakson|Tryb foto|Zdjęcie|Zloty w tej chwili
+HAMULEC|RĘCZNY|KAM|TOR|ŚWIATŁA|WYSIĄDŹ|KLAKSON|UŻYJ|BIEG|SKOK
+WSIĄDŹ|AUTO|LATARKA|OPONA|SZUTER|ASFALT|NIEZALICZONE|UKRYJ SIĘ|ZJEDŹ NA PRAWO|Bieg w górę
+Bieg w dół|Zmień kamerę|Spójrz do tyłu|Światła|Przyspiesz|Hamuj i cofaj|Skręć w lewo|Skręć w prawo|Brąz|Srebro
+Złoto|Osiągnięcia|Wyzwania|Rekordy|Zdobyte|Do zdobycia|Mistrz|Wpisowe|Dołącz|Wolny
+Zrobione|Brak|Kod QR|Pokój|Gra zapisana|Twoje imię
+wyścig|wyścigów|samochód|samochodów|ukończony samochód|ukończonych samochodów|okrążenie|okrążeń|zwycięstwo|zwycięstw
+dzień|dni|godzina|godzin|rzecz|rzeczy|start|startów|skok|skoków
+dostawa|dostaw|akcja ratunkowa|akcji ratunkowych|zespół|zespołów|skrót|skrótów|ostry nawrót|ostrych nawrotów
+zmienione koło|zmienionych kół|rywal|rywali|rajd|rajdów|przejechany odcinek|przejechanych odcinków|głos|głosów
+lewa|prawa|lewy|prawy|warstwa|warstw|za darmo|ćwierćfinał|półfinał|płasko
+motocykli|paliwo|laweta|postój|postojów|mokrym|suchym|żadne|nowe|kierowca
+kierowców|prosto|zwycięzca|ciebie
+wyścigi|samochody|ukończone samochody|okrążenia|zwycięstwa|dni|godziny|rzeczy|starty|skoki
+dostawy|akcje ratunkowe|zespoły|skróty|ostre nawroty|zmienione koła|rywale|rajdy|przejechane odcinki|głosy

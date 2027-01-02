@@ -24,7 +24,7 @@ static func board(track: String, wet: bool, cls: String) -> String: return "%s|%
 ## Todos los trazados con tabla: [identificador, nombre]
 static func tracks() -> Array:
 	var o := Circuits.all().map(func(q: Dictionary) -> Array: return [q.id, q.name])
-	for r in StageData.rallies(): for q in r.stages: for back in ["", "_r"]: o.append(["tramo_" + String(q.id) + back, "Rally · %s%s" % [q.name, " al revés" if back != "" else ""]])
+	for r in StageData.rallies(): for q in r.stages: for back in ["", "_r"]: o.append(["tramo_" + String(q.id) + back, Loc.f("Rally · %s%s", [q.name, " al revés" if back != "" else ""])])
 	return o
 
 
@@ -129,11 +129,11 @@ static func flush() -> void:
 			data().best[q.k] = int(r.body.get("ms", q.ms))
 			data().pend.erase(q)
 			SaveGame.save_game()
-			if r.body.get("mejora", false): Cloud.world_said.emit("Tabla mundial, clase %s: puesto %d de %d" % [p[2], int(r.body.get("puesto", 0)), int(r.body.get("total", 0))])
+			if r.body.get("mejora", false): Cloud.world_said.emit(Loc.f("Tabla mundial, clase %s: puesto %d de %d", [p[2], int(r.body.get("puesto", 0)), int(r.body.get("total", 0))]))
 		elif r.code >= 400 and r.code < 500 and not r.code in [401, 408, 429]:      # no lo va a admitir nunca
 			data().pend.erase(q)
 			SaveGame.save_game()
-			Cloud.world_said.emit("Tabla mundial: " + Cloud._why(r))
+			Cloud.world_said.emit(Loc.t("Tabla mundial: ") + Cloud._why(r))
 		else: break
 	busy = false
 

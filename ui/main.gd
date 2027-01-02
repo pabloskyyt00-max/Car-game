@@ -78,6 +78,8 @@ func _ready() -> void:
 	add_child(pad)
 	go(page_home)
 	if not Settings.data.edition_seen and not OS.has_feature("editor") and not "--autoprueba" in OS.get_cmdline_user_args(): go(page_editions)
+	var mine := Loc.known(Settings.first_lang())
+	if mine != Loc.code: _speak.call_deferred(mine, false)      # en el navegador, si la página no lo ha traído ya
 	Net.changed.connect(func() -> void: net.dirty = true)
 	Net.open.changed.connect(func() -> void: net.dirty = true)
 	Net.started.connect(_net_started)
@@ -568,7 +570,7 @@ func _self_test_drag(g: Roam, to: int) -> void:
 	Input.action_release("freno")
 	var me: Dictionary = s.slips[g.player]
 	var ok: bool = me.t.size() > to and not me.foul
-	print("AUTOPRUEBA PASADA %s · %s · %s" % ["CORRECTA" if ok else "FALLIDA", OS.get_name(), "%.3f s a %d km/h, reacción %.3f" % [me.t[to], roundi(me.v[to]), me.rt] if ok else str(me)])
+	print("AUTOPRUEBA PASADA %s · %s · %s" % ["CORRECTA" if ok else "FALLIDA", OS.get_name(), Loc.f("%.3f s a %d km/h, reacción %.3f", [me.t[to], roundi(me.v[to]), me.rt]) if ok else str(me)])
 	if not Settings.is_web(): get_tree().quit(0 if ok else 1)
 
 
@@ -944,7 +946,7 @@ func swatches(c: Container, cur: int, price: Callable, cb: Callable) -> void:
 	g.add_theme_constant_override("v_separation", 12)
 	c.add_child(g)
 	c.add_child(nm)
-	var tag := func(i: int) -> void: nm.text = "%s  ·  %s" % [CarVisual.PAINTS[i][0], price.call(i)]
+	var tag := func(i: int) -> void: nm.text = Loc.f("%s  ·  %s", [CarVisual.PAINTS[i][0], price.call(i)])
 	tag.call(cur)
 	var bs: Array[Button] = []
 	for i in CarVisual.PAINTS.size():
@@ -1104,7 +1106,7 @@ func page_home() -> void:
 	v.add_child(g)
 	var l := []
 	if Career.garage().is_empty():
-		v.add_child(Kit.flow(Kit.label("Tienes %s para tu primer coche. Pruébalos antes de decidir." % Career.fmt(Career.money()), 23)))
+		v.add_child(Kit.flow(Kit.label(Loc.f("Tienes %s para tu primer coche. Pruébalos antes de decidir.", Career.fmt(Career.money())), 23)))
 		v.move_child(g, -1)
 		l.append(["Elegir mi primer coche", go.bind(dealer.page_dealer), true])
 		l.append(["Desguace", go.bind(yard.page_yard), false])
@@ -1116,10 +1118,10 @@ func page_home() -> void:
 		l.append(["Ya tengo una partida", go.bind(saves.page_saves), false])
 	else:
 		l += [["Carrera", go.bind(page_setup.bind(RaceSession.Mode.RACE)), true], ["Competiciones", go.bind(cups.page_cups), false], ["Mundo abierto", go.bind(roam.page_setup), false], [_net_name(), _open_net, false], ["Contrarreloj", go.bind(page_setup.bind(RaceSession.Mode.TIME_TRIAL)), false], ["Entrenamiento", go.bind(practice.page_practice), false], [school.home_name(), go.bind(school.page_school), false], ["Rally", go.bind(rally.page_rally), false],
-			["Garaje", go.bind(garage.page_garage), false], ["Concesionario", go.bind(dealer.page_dealer), false], ["Desguace", go.bind(yard.page_yard), false], ["Clientes" + (" (%d)" % Business.cars().size() if Business.cars().size() else ""), go.bind(business.page_desk), false], ["Mi taller", go.bind(shop.page_shop), false], ["Subastas", go.bind(auction.page_hall), false], ["Mercado", go.bind(market.page_market), false], ["Patrocinios", go.bind(sponsors.page_sponsors), false], ["Progreso", go.bind(career.page_progress), false]]
+			["Garaje", go.bind(garage.page_garage), false], ["Concesionario", go.bind(dealer.page_dealer), false], ["Desguace", go.bind(yard.page_yard), false], [Loc.t("Clientes") + (Loc.f(" (%d)", Business.cars().size()) if Business.cars().size() else ""), go.bind(business.page_desk), false], ["Mi taller", go.bind(shop.page_shop), false], ["Subastas", go.bind(auction.page_hall), false], ["Mercado", go.bind(market.page_market), false], ["Patrocinios", go.bind(sponsors.page_sponsors), false], ["Progreso", go.bind(career.page_progress), false]]
 		l.append([replays.home_name(), go.bind(replays.page_list), false])
 		l.append([saves.home_name(), go.bind(saves.page_saves), false])
-	var ed: String = "Edición " + Settings.Q_NAMES[int(Settings.data.quality)]
+	var ed := Loc.f("Edición %s", Settings.Q_NAMES[int(Settings.data.quality)])
 	if not Kit.big(): l.append([ed, go.bind(page_editions), false])
 	l.append(["Ajustes", go.bind(page_settings), false])
 	if Kit.big():      # en el teléfono, arriba: así la rejilla son cinco filas justas
@@ -1127,6 +1129,7 @@ func page_home() -> void:
 		fill.size_flags_horizontal = SIZE_EXPAND_FILL
 		top.add_child(fill)
 		top.add_child(Kit.button(ed, go.bind(page_editions), 22))
+		top.add_child(lang_button(22))
 		top.add_child(Kit.button("Créditos", go.bind(page_credits), 22))
 	else: l.append(["Créditos", go.bind(page_credits), false])
 	if not (OS.has_feature("ios") or Settings.is_web()):
@@ -1143,7 +1146,7 @@ func page_home() -> void:
 	_gap(v)
 	var st: Dictionary = SaveGame.data.stats
 	v.add_child(saves.home_line())
-	if int(st.races) > 0 or float(st.km) > 1.0: v.add_child(Kit.label("%.0f km   ·   %s   ·   %s" % [float(st.km), Career.n_of(int(st.races), "carrera", "carreras"), Career.n_of(int(st.wins), "victoria", "victorias")], 19, Kit.DIM))
+	if int(st.races) > 0 or float(st.km) > 1.0: v.add_child(Kit.label(Loc.f("%.0f km   ·   %s   ·   %s", [float(st.km), Career.n_of(int(st.races), "carrera", "carreras"), Career.n_of(int(st.wins), "victoria", "victorias")]), 19, Kit.DIM))
 
 
 ## Las tres ediciones, con la misma escena dibujada en cada una. Se abre sola la primera vez.
@@ -1195,7 +1198,7 @@ func page_editions() -> void:
 		about.custom_minimum_size.y = 116 if Kit.big() else 128
 		c.add_child(about)
 		var on: bool = not first and q == int(Settings.data.quality)
-		var b := Kit.button("En uso" if on else "Elegir " + Settings.Q_NAMES[q], func() -> void:
+		var b := Kit.button("En uso" if on else Loc.t("Elegir ") + Loc.t(Settings.Q_NAMES[q]), func() -> void:
 			Settings.data.edition_seen = true
 			Settings.set_quality(q)
 			back(), 27, q == best if first else on)
@@ -1261,7 +1264,7 @@ func page_setup(mode: int) -> void:
 			if rl == Cups.ELIM: cfg.laps = cfg.rivals
 			elif rl == Cups.CHASE: cfg.grid = 2
 		cfg.hour_speed = float(_last_cfg.get("hour_speed", 0.0))
-		start(cfg), 30, true) if lic else Kit.button("Sacar la licencia %s" % klass, func() -> void:
+		start(cfg), 30, true) if lic else Kit.button(Loc.f("Sacar la licencia %s", klass), func() -> void:
 		career.tab = 2
 		go(career.page_progress), 28, true)
 	b2.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -1270,7 +1273,7 @@ func page_setup(mode: int) -> void:
 	var hb := HBoxContainer.new()
 	r.add_child(hb)
 	hb.add_child(Kit.badge(Perf.index(sp, track_ref), 24))
-	var ch := Kit.button("Cambiar de %s" % sp.noun(), go.bind(garage.page_garage), 21)
+	var ch := Kit.button(Loc.f("Cambiar de %s", sp.noun()), go.bind(garage.page_garage), 21)
 	ch.custom_minimum_size.y = 52 if Kit.big() else 42
 	ch.size_flags_horizontal = SIZE_EXPAND_FILL
 	ch.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1280,7 +1283,7 @@ func page_setup(mode: int) -> void:
 	mv.size_flags_vertical = SIZE_EXPAND_FILL
 	mv.mouse_filter = MOUSE_FILTER_IGNORE
 	r.add_child(mv)
-	_fact(r, track_info.name, "%.3f km · %d curvas" % [track_info.length / 1000.0, track_info.corners.size()])
+	_fact(r, track_info.name, Loc.f("%.3f km · %d curvas", [track_info.length / 1000.0, track_info.corners.size()]))
 	var bt := Kit.button("Cambiar de circuito", go.bind(circuits.page), 21)
 	bt.custom_minimum_size.y = 52 if Kit.big() else 42
 	bt.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1292,8 +1295,8 @@ func page_setup(mode: int) -> void:
 		r.add_child(bw)
 	var dl := Career.damage_level(car)
 	var wl := Career.wear_of(car, car.compound)
-	if dl > 0.05: _fact(r, "Daños sin reparar", "%d %%" % roundi(dl * 100.0), Color(1.0, 0.72, 0.2))
-	_fact(r, "Neumáticos", "%s%s" % [car.compound, " · %d %% gastados" % roundi(wl * 100.0) if wl > 0.02 else ""], Color(1.0, 0.72, 0.2) if wl > 0.6 else Kit.TXT)
+	if dl > 0.05: _fact(r, "Daños sin reparar", Loc.f("%d %%", roundi(dl * 100.0)), Color(1.0, 0.72, 0.2))
+	_fact(r, "Neumáticos", "%s%s" % [car.compound, Loc.f(" · %d %% gastados", roundi(wl * 100.0)) if wl > 0.02 else ""], Color(1.0, 0.72, 0.2) if wl > 0.6 else Kit.TXT)
 	var box := VBoxContainer.new()
 	r.add_child(box)
 	upd[0] = func() -> void:
@@ -1304,18 +1307,61 @@ func page_setup(mode: int) -> void:
 		if wet and sp.wet_factor < 0.9: _fact(box, "Con agua agarran muy poco", car.compound, Kit.BAD)
 		if race:
 			var info := {"laps": _rivals(rl) if rl == Cups.ELIM else int(d.laps), "lap_km": track_info.length / 1000.0, "cars": _rivals(rl) + 1, "difficulty": int(d.difficulty), "class": klass}
-			_fact(box, "Premio: 1º / 2º / 3º", " / ".join([1, 2, 3].map(func(p: int) -> String: return Career.fmt(Career.prize(info, p)).trim_suffix(" Cr"))) + " Cr", Kit.OK)
+			_fact(box, "Premio: 1º / 2º / 3º", " / ".join([1, 2, 3].map(func(p: int) -> String: return Career.fmt(Career.prize(info, p)).trim_suffix(" Cr"))) + Loc.t(" Cr"), Kit.OK)
 		else:
 			var ref := Perf.lap(sp, track_info, 1.0 if wet else 0.0)
 			_fact(box, "Oro / plata / bronce", " / ".join([2, 1, 0].map(func(i: int) -> String: return LapTimer.fmt(ref * Career.MEDALS[i][1]).left(-4))), Kit.OK)
 		var rec := SaveGame.get_record(track_info.id, car.id, wet)
-		_fact(box, "Tu récord en %s" % ("mojado" if wet else "seco"), LapTimer.fmt(float(rec.get("time", 0.0))), Kit.BEST)
+		_fact(box, Loc.f("Tu récord en %s", ("mojado" if wet else "seco")), LapTimer.fmt(float(rec.get("time", 0.0))), Kit.BEST)
 	upd[0].call()
 	if show3d: show3d.frame(((760.0 if size.x > 1560.0 else size.x - rw) - rw) / size.x - 0.03, 0.0, 2.3 if size.x > 1560.0 else 1.5)
 
 
+## Cada idioma con su nombre, para que lo encuentre quien no entiende el que está puesto
+func page_language() -> void:
+	Kit.name_fonts()
+	var v := _panel(1040, "Idioma")
+	if Loc.code != "en": v.add_child(Kit.label('Language', 24, Kit.DIM, "Bold"))
+	var c := _scroll(v)
+	var g := GridContainer.new()
+	g.columns = 3
+	g.add_theme_constant_override("h_separation", 10)
+	g.add_theme_constant_override("v_separation", 10)
+	c.add_child(g)
+	for l: Array in Loc.LIST:
+		var b := Kit.button(l[1], func() -> void:
+			_speak(l[0]), 26, l[0] == Loc.code)
+		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		b.set_meta("lang", l[0])
+		b.size_flags_horizontal = SIZE_EXPAND_FILL
+		g.add_child(b)
+	if not Loc.code in Loc.BY_HAND: v.add_child(Kit.flow(Kit.label("La traducción a este idioma es automática y puede tener errores. Las voces del juego están en español.", 20, Kit.DIM)))
+	elif Loc.code != "es": v.add_child(Kit.flow(Kit.label("Las voces del juego están en español.", 20, Kit.DIM)))
+	v.add_child(Kit.button("Volver", back))
+
+
+## Cambia de idioma. En el navegador puede haber que bajar antes sus textos y su letra
+func _speak(c: String, keep := true) -> void:
+	var p := Packs.lang(c)
+	if not Packs.has(p):
+		toast("Descargando el idioma…")
+		if not await Packs.fetch([p], 30.0):
+			toast("No se ha podido descargar. Comprueba la conexión.")
+			return
+	if keep: Settings.set_lang(c)
+	else: Loc.set_lang(c)
+	_rebuild()
+
+
+func lang_button(size_ := 25) -> Button:
+	var b := Kit.button(Loc.row(Loc.code)[1], go.bind(page_language), size_)
+	b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	return b
+
+
 func page_settings() -> void:
 	var v := _panel(1040, "Ajustes")
+	v.add_child(Kit.row("Idioma" if Loc.code == "en" else "%s  ·  Language" % Loc.t("Idioma"), lang_button()))
 	var tabs := HBoxContainer.new()
 	v.add_child(tabs)
 	tabs.set_meta("tabs", _tab)
@@ -1360,7 +1406,7 @@ func _tab_graphics(c: Container) -> void:
 		h.add_child(b)
 	c.add_child(Kit.label("Edición del juego", 26, Kit.TXT, "Bold"))
 	c.add_child(h)
-	c.add_child(Kit.flow(Kit.label(Settings.Q_ABOUT[int(Settings.data.quality)] + ("" if int(Settings.data.quality) != Settings.best_for_device() else " Es la recomendada para este equipo.") + (" Se nota del todo al salir a la siguiente carrera." if game else ""), 21, Kit.DIM)))
+	c.add_child(Kit.flow(Kit.label(Loc.t(Settings.Q_ABOUT[int(Settings.data.quality)]) + Loc.t("" if int(Settings.data.quality) != Settings.best_for_device() else " Es la recomendada para este equipo.") + Loc.t(" Se nota del todo al salir a la siguiente carrera." if game else ""), 21, Kit.DIM)))
 	c.add_child(Kit.button("Comparar las tres ediciones", go.bind(page_editions), 23))
 	c.add_child(Kit.label("Ajuste fino", 26, Kit.TXT, "Bold"))
 	if not mob:
@@ -1386,12 +1432,12 @@ func _tab_graphics(c: Container) -> void:
 		Settings.setv("target_fps", tf[i])
 		Settings.apply_window())))
 	if mob: _s_toggle(c, "Protección térmica", "thermal", "Si el rendimiento cae de forma sostenida, limita a 30 FPS para que el teléfono se enfríe.")
-	c.add_child(Kit.row("Distancia de dibujado", Kit.slider(float(Settings.gfx("draw_dist")), 300, 5000, 100, func(x: float) -> String: return "%d m" % int(x), func(x: float) -> void: Settings.set_gfx("draw_dist", x))))
+	c.add_child(Kit.row("Distancia de dibujado", Kit.slider(float(Settings.gfx("draw_dist")), 300, 5000, 100, func(x: float) -> String: return Loc.f("%d m", int(x)), func(x: float) -> void: Settings.set_gfx("draw_dist", x))))
 	var ss := [1024, 2048, 4096, 8192]
 	if not Settings.lite: c.add_child(Kit.row("Detalle de las sombras", Kit.option(["Bajo", "Medio", "Alto", "Máximo"], maxi(0, ss.find(int(Settings.gfx("shadow_size")))), func(i: int) -> void:
 		Settings.data.gfx.shadow_filter = [0, 1, 3, 4][i]
 		Settings.set_gfx("shadow_size", ss[i]))))
-	if not Settings.lite: c.add_child(Kit.row("Distancia de las sombras", Kit.slider(float(Settings.gfx("shadow_dist")), 30, 320, 10, func(x: float) -> String: return "%d m" % int(x), func(x: float) -> void: Settings.set_gfx("shadow_dist", x))))
+	if not Settings.lite: c.add_child(Kit.row("Distancia de las sombras", Kit.slider(float(Settings.gfx("shadow_dist")), 30, 320, 10, func(x: float) -> String: return Loc.f("%d m", int(x)), func(x: float) -> void: Settings.set_gfx("shadow_dist", x))))
 	c.add_child(Kit.row("Vegetación", Kit.slider(float(Settings.gfx("foliage")), 0, 1, 0.05, Kit.pct, func(x: float) -> void: Settings.set_gfx("foliage", x))))
 	c.add_child(Kit.row("Público", Kit.slider(float(Settings.gfx("crowd")), 0, 1, 0.05, Kit.pct, func(x: float) -> void: Settings.set_gfx("crowd", x))))
 	c.add_child(Kit.row("Suavizado de bordes", Kit.option(["Automático", "MSAA 2×", "MSAA 4×"], clampi(int(Settings.gfx("msaa")), 0, 2), func(i: int) -> void: Settings.set_gfx("msaa", i))))
@@ -1425,7 +1471,7 @@ func _tab_driving(c: Container) -> void:
 	c.add_child(Kit.row("Cámara", Kit.option(CameraRig.NAMES, int(Settings.data.camera), func(i: int) -> void:
 		Settings.setv("camera", i)
 		if game: game.rig.set_mode(i))))
-	c.add_child(Kit.row("Campo de visión", Kit.slider(float(Settings.data.fov), 45, 85, 1, func(x: float) -> String: return "%d°" % int(x), func(x: float) -> void: Settings.setv("fov", x))))
+	c.add_child(Kit.row("Campo de visión", Kit.slider(float(Settings.data.fov), 45, 85, 1, func(x: float) -> String: return Loc.f("%d°", int(x)), func(x: float) -> void: Settings.setv("fov", x))))
 	c.add_child(Kit.row("Unidades", Kit.option(["km/h", "mph"], 1 if Settings.data.units == "mph" else 0, func(i: int) -> void: Settings.setv("units", ["kmh", "mph"][i]))))
 
 
@@ -1477,7 +1523,7 @@ func _tab_sound(c: Container) -> void:
 	_gap(c, 8)
 	c.add_child(Kit.row("Emisora en el mundo abierto", Kit.option(Radio.names(), int(Settings.data.radio_roam), func(i: int) -> void: Settings.setv("radio_roam", i))))
 	c.add_child(Kit.row("Emisora en las carreras", Kit.option(Radio.names(), int(Settings.data.radio_race), func(i: int) -> void: Settings.setv("radio_race", i))))
-	c.add_child(Kit.flow(Kit.label("También se cambia conduciendo: %s." % ("con el botón RADIO de la pantalla" if Kit.big() else "tecla %s, o el botón de la radio del mando" % ControlPages.key_name(PlayerInput.keys_of("radio")[0])), 21, Kit.DIM)))
+	c.add_child(Kit.flow(Kit.label(Loc.f("También se cambia conduciendo: %s.", ("con el botón RADIO de la pantalla" if Kit.big() else Loc.f("tecla %s, o el botón de la radio del mando", ControlPages.key_name(PlayerInput.keys_of("radio")[0])))), 21, Kit.DIM)))
 
 
 func _tab_save(c: Container) -> void:
@@ -1485,8 +1531,8 @@ func _tab_save(c: Container) -> void:
 	_fact(c, "Saldo", Career.fmt(Career.money()))
 	_fact(c, "Nivel", str(Career.level()))
 	_fact(c, "Coches", str(Career.garage().size()))
-	_fact(c, "Kilómetros", "%.0f km" % float(st.km))
-	_fact(c, "Tiempo al volante", "%d h %02d min" % [int(float(st.time) / 3600.0), int(fmod(float(st.time), 3600.0) / 60.0)])
+	_fact(c, "Kilómetros", Loc.f("%.0f km", float(st.km)))
+	_fact(c, "Tiempo al volante", Loc.f("%d h %02d min", [int(float(st.time) / 3600.0), int(fmod(float(st.time), 3600.0) / 60.0)]))
 	c.add_child(Kit.flow(Kit.label("La partida se guarda sola después de cada carrera, compra o cambio en el taller.", 21, Kit.DIM)))
 	_gap(c, 8)
 	c.add_child(Kit.button("Guardar y cargar", go.bind(saves.page_saves), 25))
@@ -1495,7 +1541,7 @@ func _tab_save(c: Container) -> void:
 
 func page_new_game() -> void:
 	var v := _panel(720, "Partida nueva")
-	v.add_child(Kit.flow(Kit.label("Se borrarán tu dinero, %s, tu nivel, tus récords y tus logros. Empezarás con %s. La partida de ahora queda guardada aparte por si te arrepientes, hasta que cambies otra vez de partida." % [Career.n_of(Career.garage().size(), "coche", "coches"), Career.fmt(Career.START_MONEY)], 25)))
+	v.add_child(Kit.flow(Kit.label(Loc.f("Se borrarán tu dinero, %s, tu nivel, tus récords y tus logros. Empezarás con %s. La partida de ahora queda guardada aparte por si te arrepientes, hasta que cambies otra vez de partida.", [Career.n_of(Career.garage().size(), "coche", "coches"), Career.fmt(Career.START_MONEY)]), 25)))
 	if Cloud.on(): v.add_child(Kit.flow(Kit.label("La partida nueva sustituye también a la de la nube, y con ella la de tus otros dispositivos.", 25, Kit.ACC, "Bold")))
 	_gap(v)
 	v.add_child(Kit.button("Volver sin borrar nada", back, 28, true))
@@ -1547,18 +1593,19 @@ func page_credits() -> void:
 	var v := _panel(1000, "Créditos")
 	var c := _scroll(v)
 	for t in [
-		["Vehículo", "La geometría del Tarvos Seren GT, y los neumáticos, discos y pinzas de los demás coches, parten de «Car Concept», de Eric Chadwick y Darmstadt Graphics Group GmbH para Khronos (glTF Sample Assets), con licencia CC BY 4.0, basado a su vez en un modelo CC0 de Unity Fan. Se han modificado proporciones, materiales, llantas, luces, zaga y cuadro digital, y se han retirado los logotipos.\nhttps://github.com/KhronosGroup/glTF-Sample-Assets\nhttps://creativecommons.org/licenses/by/4.0/"],
+		["Vehículo", "La geometría del Tarvos Seren GT, y los neumáticos, discos y pinzas de los demás coches, parten de «Car Concept», de Eric Chadwick y Darmstadt Graphics Group GmbH para Khronos (glTF Sample Assets), con licencia CC BY 4.0, basado a su vez en un modelo CC0 de Unity Fan. Se han modificado proporciones, materiales, llantas, luces, zaga y cuadro digital, y se han retirado los logotipos.", "\nhttps://github.com/KhronosGroup/glTF-Sample-Assets\nhttps://creativecommons.org/licenses/by/4.0/"],
 		["Marcas", "Todos los fabricantes, los modelos, los circuitos y los patrocinadores son ficticios. Los demás coches son diseños originales de este juego."],
-		["Motor", "Hecho con Godot Engine (licencia MIT) y Jolt Physics (licencia MIT). https://godotengine.org/license"],
+		["Motor", "Hecho con Godot Engine (licencia MIT) y Jolt Physics (licencia MIT).", " https://godotengine.org/license"],
 		["Multijugador", "Las salas usan PeerJS (peerjs.com), un servicio gratuito ajeno a este juego, para presentar a los jugadores; después se conectan entre sí. En PC y móvil la conexión la pone webrtc-native (MIT), con libdatachannel y libjuice (MPL 2.0, código en github.com/paullouisageneau), usrsctp y libsrtp (BSD), Mbed TLS (Apache 2.0) y plog (MIT)."],
 		["Copiloto, instructora, radio, policía y subastador", "Voz sintetizada con SVOX Pico, de SVOX AG (licencia Apache 2.0) y retocada para este juego."],
 		["Música", "Las canciones de la radio, sus grupos y el tema del menú son originales: están compuestos y sintetizados para este juego. Ningún artista ni emisora existe de verdad."],
-		["Tipografía", "Inter, de Rasmus Andersson, con licencia SIL Open Font License 1.1."],
+		["Idiomas", "El inglés está escrito para este juego. Los demás idiomas son traducciones automáticas hechas con los modelos de Firefox Translations, de Mozilla (licencia MPL 2.0), y con Apertium, más un glosario propio para los textos cortos."],
+		["Tipografía", "Inter, de Rasmus Andersson, y las familias Noto, de Google y Adobe, para japonés, coreano, chino, árabe, hindi y tailandés. Todas con licencia SIL Open Font License 1.1."],
 		["Letras de los vinilos", "Racing Sans One (Pablo Impallari y Rodrigo Fuenzalida), Black Ops One (The Black-Ops Project Authors), Bebas Neue (Dharma Type), Audiowide (Astigmatic), Bungee (The Bungee Project Authors), Pacifico (The Pacifico Project Authors), UnifrakturCook (j. «mach» wust y Peter Wiegel) y Press Start 2P (The Press Start 2P Project Authors), con licencia SIL Open Font License 1.1; y Permanent Marker (Font Diner), con licencia Apache 2.0."],
 		["Circuito, sonido y texturas", "Generados por código expresamente para este juego."],
 	]:
 		c.add_child(Kit.label(t[0], 28, Kit.ACC, "Black"))
-		var l := Kit.label(t[1], 23)
+		var l := Kit.label(Loc.t(t[1]) + (t[2] if t.size() > 2 else ""), 23)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		c.add_child(l)
 		_gap(c, 8)
@@ -1645,7 +1692,7 @@ func _online() -> bool:
 
 
 func _net_name() -> String:
-	return "Sala %s · %d" % [Net.code, Net.players.size()] if Net.active() else "Multijugador"
+	return Loc.f("Sala %s · %d", [Net.code, Net.players.size()]) if Net.active() else "Multijugador"
 
 
 func _open_net() -> void:
@@ -1878,7 +1925,7 @@ func quit_to_menu() -> void:
 ## Lo que ha pasado al cerrar: un logro, un desafío… o que te han quitado el coche
 func _tell(notes: Array) -> void:
 	if notes.is_empty(): return
-	toast(("%s  ·  +%s" % [notes[0][0], Career.fmt(int(notes[0][1]))]) if int(notes[0][1]) > 0 else String(notes[0][0]))
+	toast((Loc.f("%s  ·  +%s", [notes[0][0], Career.fmt(int(notes[0][1]))])) if int(notes[0][1]) > 0 else String(notes[0][0]))
 
 
 ## Cierra la sesión y devuelve los desafíos y logros que se hayan completado al sumar los kilómetros
@@ -1929,7 +1976,7 @@ func _title_of(pos: int) -> String:
 	if game.session.rule == Cups.TEAM:
 		var l: Array = _results.filter(func(r: Dictionary) -> bool: return r.finished).map(func(r: Dictionary) -> Car: return r.car)
 		return "¡Gana tu equipo!" if game.session.book.winner(l) == 0 else "Pierde tu equipo"
-	return "Has terminado %dº" % pos if pos > 1 else "¡Victoria!"
+	return Loc.f("Has terminado %dº", pos) if pos > 1 else "¡Victoria!"
 
 
 ## Marcador de una carrera por equipos
@@ -1941,7 +1988,7 @@ func _team_row(c: VBoxContainer) -> void:
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
 	h.add_theme_constant_override("separation", 24)
 	c.add_child(h)
-	for q in [["%s  %d" % [RaceRules.TEAMS[0], p[0]], RaceRules.TEAM_COL[0]], ["Gana tu equipo" if bk.winner(l) == 0 else "Gana el otro equipo", Kit.TXT], ["%d  %s" % [p[1], RaceRules.TEAMS[1]], RaceRules.TEAM_COL[1]]]:
+	for q in [[Loc.f("%s  %d", [RaceRules.TEAMS[0], p[0]]), RaceRules.TEAM_COL[0]], ["Gana tu equipo" if bk.winner(l) == 0 else "Gana el otro equipo", Kit.TXT], [Loc.f("%d  %s", [p[1], RaceRules.TEAMS[1]]), RaceRules.TEAM_COL[1]]]:
 		h.add_child(Kit.label(q[0], 30, q[1], "Black"))
 
 
@@ -1962,7 +2009,7 @@ func page_results() -> void:
 	var pos := 0
 	for i in _results.size():
 		if _results[i].player: pos = i + 1
-	var v := _panel(minf(1180.0, size.x - 2.0 * margin() - 2.0 * _safe()), _title_of(pos), game.track.data.name if game.cfg.has("stage") else "%s · %s" % [track_info.name, CupPages.RULES[game.session.rule] if CupPages.RULES.has(game.session.rule) else Career.n_of(int(game.cfg.laps), "vuelta", "vueltas")] if not game is Roam else "%s · nivel %s" % [game.race.name, StreetSession.LEVELS[game.race_level][0]])
+	var v := _panel(minf(1180.0, size.x - 2.0 * margin() - 2.0 * _safe()), _title_of(pos), game.track.data.name if game.cfg.has("stage") else Loc.f("%s · %s", [track_info.name, CupPages.RULES[game.session.rule] if CupPages.RULES.has(game.session.rule) else Career.n_of(int(game.cfg.laps), "vuelta", "vueltas")]) if not game is Roam else Loc.f("%s · nivel %s", [game.race.name, StreetSession.LEVELS[game.race_level][0]]))
 	var c := _scroll(v)
 	if game.session.rule == Cups.TEAM: _team_row(c)
 	var lead: float = _results[0].time
@@ -1982,15 +2029,15 @@ func page_results() -> void:
 			tg.custom_minimum_size = Vector2(8, 0)
 			h.add_child(tg)
 		var less := int(_results[0].laps) - int(r.laps)
-		var t: String = r.note if r.has("note") else ("Abandona" if r.get("out", false) else "Sin clasificar") if not r.finished else LapTimer.fmt(r.time) if i == 0 else ("+%d vuelta%s" % [less, "" if less == 1 else "s"] if less > 0 else "+%.3f" % (r.time - lead))
-		for q in [[str(i + 1), 60, "Black", Kit.TXT], [r.name, 250, "Bold", Kit.TXT], [r.model, 260, "Medium", Kit.DIM], [t, 200, "Bold", Kit.TXT], [LapTimer.fmt(r.best), 170, "Medium", Kit.BEST if r.best > 0.0 and r.best <= fast else Kit.DIM], ["+%d s" % int(r.penalty) if r.penalty > 0.0 else "", 80, "Medium", Color(1, 0.75, 0.2)]]:
+		var t: String = r.note if r.has("note") else ("Abandona" if r.get("out", false) else "Sin clasificar") if not r.finished else LapTimer.fmt(r.time) if i == 0 else ("+" + Loc.n_of(less, "vuelta", "vueltas") if less > 0 else Loc.f("+%.3f", (r.time - lead)))
+		for q in [[str(i + 1), 60, "Black", Kit.TXT], [r.name, 250, "Bold", Kit.TXT], [r.model, 260, "Medium", Kit.DIM], [t, 200, "Bold", Kit.TXT], [LapTimer.fmt(r.best), 170, "Medium", Kit.BEST if r.best > 0.0 and r.best <= fast else Kit.DIM], [Loc.f("+%d s", int(r.penalty)) if r.penalty > 0.0 else "", 80, "Medium", Color(1, 0.75, 0.2)]]:
 			var l := Kit.label(q[0], 25, q[3], q[2])
 			l.custom_minimum_size.x = q[1]
 			h.add_child(l)
 	if game.online: v.add_child(Kit.label("Con amigos se corre por gusto: aquí no hay premios ni gastos.", 20, Kit.DIM))
 	if not game.session.reward.is_empty():
 		v.add_child(replays.button(24))
-		v.add_child(Kit.button("Ver premios · %s" % Career.fmt(int(game.session.reward.total)), go.bind(career.page_rewards), 28, true))
+		v.add_child(Kit.button(Loc.f("Ver premios · %s", Career.fmt(int(game.session.reward.total))), go.bind(career.page_rewards), 28, true))
 		return
 	var h2 := HBoxContainer.new()
 	v.add_child(h2)

@@ -274,7 +274,7 @@ func _physics_process(dt: float) -> void:
 			if s.foul:
 				tree_changed.emit()
 				if c == player: message.emit("¡SALIDA EN ROJO!", "warn")
-				else: message.emit("%s ha salido en rojo" % c.driver_name, "info")
+				else: message.emit(Loc.f("%s ha salido en rojo", c.driver_name), "info")
 		if float(s.go) < 0.0: continue
 		while s.t.size() < Drag.MARKS.size() and x - Drag.ROLL >= float(Drag.MARKS[s.t.size()]):
 			s.t.append(_now - float(s.go) - (x - Drag.ROLL - float(Drag.MARKS[s.t.size()])) / v)

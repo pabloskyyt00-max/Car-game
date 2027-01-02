@@ -68,7 +68,7 @@ func page_privacy() -> void:
 ## Botón que abre las opciones de otra persona. p: {name, who, peer, rep: lo que pide Safety.report}
 func button(p: Dictionary) -> Button:
 	var b := Kit.button("···", m.go.bind(page_person.bind(p)), 22)
-	b.tooltip_text = "Bloquear o denunciar a %s" % p.name
+	b.tooltip_text = Loc.f("Bloquear o denunciar a %s", p.name)
 	b.custom_minimum_size = Vector2(64, 52 if Kit.big() else 40)
 	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -84,12 +84,12 @@ func page_person(p: Dictionary) -> void:
 	if who != "":
 		if Safety.blocked(who): c.add_child(Kit.button("Desbloquear", func() -> void:
 			Safety.unblock(who)
-			m.toast("Vuelves a ver a %s" % p.name)
+			m.toast(Loc.f("Vuelves a ver a %s", p.name))
 			m.back(), 26))
 		else:
 			c.add_child(Kit.button("Bloquear", func() -> void:
 				Safety.block(who, p.name)
-				m.toast("Has bloqueado a %s" % p.name)
+				m.toast(Loc.f("Has bloqueado a %s", p.name))
 				m.back()
 				if p.has("peer"): Net.shut(int(p.peer)), 26))
 			c.add_child(Kit.flow(Kit.label("Dejas de ver su nombre y sus vinilos, y no podrá entrar en las salas que crees. No se le avisa." if p.has("peer") else "Dejas de ver lo que publica. No se le avisa.", 21, Kit.DIM)))
@@ -102,7 +102,7 @@ func page_person(p: Dictionary) -> void:
 
 func page_report(p: Dictionary) -> void:
 	if m.game: m._dim()
-	var v: VBoxContainer = m._panel(_w(640), "Denunciar a %s" % p.name, "¿Qué ha pasado?")
+	var v: VBoxContainer = m._panel(_w(640), Loc.f("Denunciar a %s", p.name), "¿Qué ha pasado?")
 	var c: VBoxContainer = m._scroll(v)
 	var kind := String(p.rep.tipo)
 	for k: String in Safety.WHY:

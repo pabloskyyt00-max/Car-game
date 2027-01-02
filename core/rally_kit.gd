@@ -36,9 +36,9 @@ static func why_not(sp: VehicleSpec) -> String:
 	if sp.category in TOO_LOW: return "Va demasiado bajo: se dejaría la panza en la primera piedra"
 	if sp.category in NO_RULES: return "No hay reglamento de rally para este tipo de carrocería"
 	if not sp.body_roof(): return "Es descapotable: sin techo no se puede montar la jaula"
-	if sp.mass > MAX_MASS: return "Pesa %d kg y el máximo son %d" % [roundi(sp.mass), MAX_MASS]
+	if sp.mass > MAX_MASS: return Loc.f("Pesa %d kg y el máximo son %d", [roundi(sp.mass), MAX_MASS])
 	if sp.mass < MIN_MASS: return "Es demasiado ligero para llevar la jaula y a dos personas"
-	if sp.dimensions.x > MAX_WIDTH: return "Mide %.2f m de ancho: no cabe por los tramos" % sp.dimensions.x
+	if sp.dimensions.x > MAX_WIDTH: return Loc.f("Mide %.2f m de ancho: no cabe por los tramos", sp.dimensions.x)
 	return ""
 
 
@@ -82,7 +82,7 @@ static func fit(uid: int, k: String, opt: int) -> bool:
 	if why_not(sp) != "" or (k != "kit" and opt > 0 and not has_kit(c)): return false
 	if opt > 0 and not owned(c, k, opt):
 		var n := price(sp, k, opt)
-		if not Career.spend(n, "Rally: %s" % p[2][opt - 1][0]): return false
+		if not Career.spend(n, Loc.f("Rally: %s", p[2][opt - 1][0])): return false
 		if not c.has("rally"): c.rally = {"own": {}, "on": false}
 		if not c.rally.own.has(k): c.rally.own[k] = []
 		c.rally.own[k].append(opt)

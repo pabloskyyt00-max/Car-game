@@ -43,12 +43,12 @@ func _challenges(c: VBoxContainer) -> void:
 	for i in SaveGame.data.challenges.size():
 		var q: Dictionary = SaveGame.data.challenges[i]
 		var h := _card(c)
-		var b := Kit.bar("Premio %s" % Career.fmt(int(q.prize)), "%d de %d" % [int(q.have), int(q.goal)], float(q.have) / float(q.goal), Kit.OK)
+		var b := Kit.bar(Loc.f("Premio %s", Career.fmt(int(q.prize))), Loc.f("%d de %d", [int(q.have), int(q.goal)]), float(q.have) / float(q.goal), Kit.OK)
 		var t := Kit.flow(Kit.label(Career.challenge_text(q), 25, Kit.TXT, "Bold"))
 		b.add_child(t)
 		b.move_child(t, 0)
 		h.add_child(b)
-		var s := Kit.guarded("Cambiar · %s" % Career.fmt(Career.swap_price()), "" if Career.money() >= Career.swap_price() else Career.fmt(Career.swap_price()), func() -> void:
+		var s := Kit.guarded(Loc.f("Cambiar · %s", Career.fmt(Career.swap_price())), "" if Career.money() >= Career.swap_price() else Career.fmt(Career.swap_price()), func() -> void:
 			Career.swap_challenge(i)
 			m._rebuild(), 21, false)
 		s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -60,7 +60,7 @@ func _achievements(c: VBoxContainer) -> void:
 	for a in Career.achievements():
 		var got: bool = SaveGame.data.achievements.has(a[0])
 		var h := _card(c, got)
-		var val := "Conseguido" if got else ("%s de %s" % [Career.fmt(int(a[5])).trim_suffix(" Cr"), Career.fmt(a[3]).trim_suffix(" Cr")] if int(a[3]) > 1 else "Pendiente")
+		var val := "Conseguido" if got else (Loc.f("%s de %s", [Career.fmt(int(a[5])).trim_suffix(" Cr"), Career.fmt(a[3]).trim_suffix(" Cr")]) if int(a[3]) > 1 else "Pendiente")
 		var b := Kit.bar(a[2], val, 1.0 if got else float(a[5]) / float(a[3]), Kit.OK)
 		var hh := HBoxContainer.new()
 		var n := Kit.label(a[1], 25, Kit.TXT, "Bold")
@@ -89,19 +89,19 @@ func _licences(c: VBoxContainer) -> void:
 		var a := VBoxContainer.new()
 		a.add_theme_constant_override("separation", 2)
 		a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		a.add_child(Kit.label("Premio al ganador: %s por vuelta" % Career.fmt(Career.LAP_PRIZE[k]), 23, Kit.TXT, "Bold"))
+		a.add_child(Kit.label(Loc.f("Premio al ganador: %s por vuelta", Career.fmt(Career.LAP_PRIZE[k])), 23, Kit.TXT, "Bold"))
 		var cars := DealerPages.catalogue().filter(func(s: VehicleSpec) -> bool: return VehicleSpec.class_of(s.index) == k).size()
-		a.add_child(Kit.label("%d %s en el concesionario%s" % [cars, "coche" if cars == 1 else "coches", "" if Career.LICENCES[k][0] == 0 else "  ·  nivel %d" % Career.LICENCES[k][1]], 19, Kit.DIM))
+		a.add_child(Kit.label(Loc.f("%d %s en el concesionario%s", [cars, "coche" if cars == 1 else "coches", "" if Career.LICENCES[k][0] == 0 else Loc.f("  ·  nivel %d", Career.LICENCES[k][1])]), 19, Kit.DIM))
 		h.add_child(a)
 		if own:
 			var o := Kit.label("La tienes", 23, Kit.OK, "Bold")
 			o.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			h.add_child(o)
 		else:
-			var b := Kit.guarded("Sacarla · %s" % Career.fmt(Career.LICENCES[k][0]), Career.cannot_licence(k), func() -> void:
+			var b := Kit.guarded(Loc.f("Sacarla · %s", Career.fmt(Career.LICENCES[k][0])), Career.cannot_licence(k), func() -> void:
 				if Career.buy_licence(k):
 					m._rebuild()
-					m.toast("Licencia %s conseguida" % k), 22)
+					m.toast(Loc.f("Licencia %s conseguida", k)), 22)
 			b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			h.add_child(b)
 
@@ -141,18 +141,18 @@ func _ledger(c: VBoxContainer) -> void:
 	m._gap(c, 6)
 	if SaveGame.data.ledger.is_empty(): c.add_child(Kit.label("Sin movimientos todavía.", 23, Kit.DIM))
 	for l in SaveGame.data.ledger:
-		m._fact(c, "%s   %s" % [l[0], l[1]], ("+" if int(l[2]) > 0 else "") + Career.fmt(int(l[2])), Kit.OK if int(l[2]) > 0 else Kit.TXT)
+		m._fact(c, Loc.f("%s   %s", [l[0], l[1]]), ("+" if int(l[2]) > 0 else "") + Career.fmt(int(l[2])), Kit.OK if int(l[2]) > 0 else Kit.TXT)
 
 
 # --- Liquidación de la carrera ---------------------------------------------------------------------------
 func page_rewards() -> void:
 	m._dim()
 	var r: Dictionary = m.game.session.reward
-	var v: VBoxContainer = m._panel(820, "+%s" % Career.fmt(int(r.total)) if int(r.total) >= 0 else Career.fmt(int(r.total)), "Premios de la carrera")
+	var v: VBoxContainer = m._panel(820, Loc.f("+%s", Career.fmt(int(r.total))) if int(r.total) >= 0 else Career.fmt(int(r.total)), "Premios de la carrera")
 	var c: VBoxContainer = m._scroll(v)
 	for l in r.lines + r.done: m._fact(c, l[0], ("+" if int(l[1]) > 0 else "") + Career.fmt(int(l[1])), Kit.OK if int(l[1]) > 0 else (Kit.BAD if int(l[1]) < 0 else Kit.DIM))
 	m._gap(c, 8)
-	c.add_child(level_bar(" (+%d de experiencia)" % int(r.xp)))
+	c.add_child(level_bar(Loc.f(" (+%d de experiencia)", int(r.xp))))
 	var car := Career.car(int(m.game.cfg.uid))
 	if not car.is_empty():
 		var now: Car = m.game.player
@@ -175,7 +175,7 @@ func _street_buttons() -> Array:
 	if g.session is OutlawSession: return [Kit.button("Apostar otra vez", m.restart, 27), Kit.button("Seguir conduciendo", m.roam.keep_driving, 27, true)]
 	var l := [Kit.button("Repetir la carrera", m.restart, 27)]
 	if (g.session as StreetSession).medal_now and g.race_level < 2:
-		l.append(Kit.button("Correr en nivel %s" % StreetSession.LEVELS[g.race_level + 1][0], m.street_race.bind(g.race.id, g.race_level + 1), 27))
+		l.append(Kit.button(Loc.f("Correr en nivel %s", StreetSession.LEVELS[g.race_level + 1][0]), m.street_race.bind(g.race.id, g.race_level + 1), 27))
 	return l + [Kit.button("Seguir conduciendo", m.roam.keep_driving, 27, true)]
 
 
@@ -183,4 +183,4 @@ static func level_bar(extra := "") -> Control:
 	var l := Career.level()
 	var a := Career.xp_for(l)
 	var b := Career.xp_for(l + 1)
-	return Kit.bar("Nivel %d%s" % [l, extra], "%d / %d" % [int(SaveGame.data.xp) - a, b - a], float(int(SaveGame.data.xp) - a) / float(b - a), Kit.CLASS_COL["B"])
+	return Kit.bar(Loc.f("Nivel %d%s", [l, extra]), Loc.f("%d / %d", [int(SaveGame.data.xp) - a, b - a]), float(int(SaveGame.data.xp) - a) / float(b - a), Kit.CLASS_COL["B"])

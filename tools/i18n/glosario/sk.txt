@@ -1,0 +1,44 @@
+Preteky|Súťaže|Otvorený svet|Hra viacerých hráčov|Časovka|Tréning|Autoškola|Garáž|Predajňa áut|Vrakovisko
+Zákazníci|Moja dielňa|Aukcie|Trh|Sponzori|Postup|Záznamy|Nastavenia|Autori|Ukončiť
+Späť|Pokračovať|Ďalej|Prijať|Zrušiť|Začať|Vybrať moje prvé auto|Už mám uloženú hru|Simulácia jazdy|Pauza
+Jazdiť ďalej|Opakovať preteky|Odísť do menu|Začať znova|Vyber si edíciu|Nízka|Stredná|Odporúčaná|Načítava sa|Uložená hra
+Zostatok|Úroveň|Jazyk|Edícia %s|Uložiť|Vymazať|Kúpiť|Predať|Vyskúšať|Porovnať
+Grafika|Jazda|Ovládanie|Zvuk|Celá obrazovka|Vertikálna synchronizácia|Limit FPS|Bez limitu|Dynamické rozlíšenie|Vzdialenosť vykresľovania
+Detail tieňov|Nízky|Stredný|Vysoký|Maximálny|Vegetácia|Diváci|Vyhladzovanie hrán|Automaticky|Ručne
+Prevodovka|Kontrola trakcie|Vypnuté|Plná|Kontrola stability|Pomoc s riadením|Pomoc s driftom|Ideálna stopa|Viditeľné poškodenie|Opotrebenie pneumatík
+Duch v časovke|Kamera|Zorné pole|Jednotky|Vibrácie|Pešo|Dotyková obrazovka|Virtuálny volant|Nakláňať zariadenie|Tlačidlá
+Krytie|Celková hlasitosť|Motory|Ponuky|Autorádio|Hudba|Efekty|Plyn|Brzda|Ručná brzda
+KOLO|ZAHRIEVACIE KOLO|Najlepší|Rekord|ZLÝ SMER|CHOĎ!|ŠTART!|Štart|Cieľ|Kolá
+Súperi|Úroveň súperov|Prvý|Posledný|Stred roštu|Pozícia na štarte|Počasie|Hodina|Jasno|Zamračené
+Dážď|Hmla|Sneží|Sucho|Mokro|Vyjsť na trať|Zmeniť okruh|Okruh|Neklasifikovaný|Víťazstvo!
+Odstúpil|NEPLATÍ|Najrýchlejšie kolo|Šachovnicová vlajka|Amatér|Pokročilý|Profesionál|Elita|Ceny|Cena
+Peniaze|Vzdialenosť|Čas|Pripravené|MOTOR|PNEUMATIKY|Poškodenie|Tvoj rekord|Pneumatiky|Motor
+Auto|Autá|Motorky|Malé auto|Športový hatchback|Klasika|Klasiky|Terénne|Superšport|Hyperšport
+Kabriolet|Kombi|Sedan|Športový sedan|Dodávka|Rodinné MPV|Monopost|Prototyp|Športové kupé|Elektrické
+Pretekárske|Športové|Výkon|Hmotnosť|Cena|Značka|Trieda|Typ|Pohon|Predný
+Zadný|Všetkých kolies|Všetky|Všetky|Filtre|Zrušiť filtre|Opraviť|Vylepšenia|Nastavenie auta|Upraviť
+Sériové|Údaje|Použiť|Stav|Nové|Namontovať|Zložiť|Používa sa|Lak|Tvoj zostatok
+Brzdy|Odpruženie|Riadenie|Kolesá|Karoséria|Výfuk a nasávanie|Vačkové hriadele|Cestné turbo|Veľké turbo|Zosilnená spojka
+Krátke radenie|Sekvenčná|Odľahčenie|Športové platničky|Veľké kotúče|Krátke pružiny|Nastaviteľné|Diferenciál|Samosvorný|Zosilnené ojnice
+Kované piesty|Riadiaca jednotka|Plniaci tlak|Obmedzovač otáčok|Predné pružiny|Zadné pružiny|Predný stabilizátor|Zadný stabilizátor|Tlmiče|Rozloženie bŕzd
+Stály prevod|Prítlak vpredu|Prítlak vzadu|Maximálny moment|Brzdenie 100-0|Priľnavosť v zákrute|Stupeň 1|Stupeň 2|Stupeň 3|Šport
+Úsporné|Perfektný|Dielňa|Vymenený motor|Interiér|Kapota|Nitro plné|Valcová skúšobňa|Polepy|Evidenčné číslo
+Drift|Majstrovstvá|Vytrvalosť|Vyraďovanie|Premávka|Bez premávky|Polícia|Bez polície|Málo|Slabá
+Silná|Trochu|Mapa|Cestovať|Teraz nie|Zákazky|Výzvy týždňa|Tvoja postava|Súboj|Maximálna rýchlosť
+Ročné obdobie|Jar|Leto|Jeseň|Zima|Pokuta|Naháňačka|Zatkli ťa|Ušiel si!|Vytvoriť miestnosť
+Kód|Hráči|Hostiteľ|Opustiť miestnosť|Verejná miestnosť|Rýchla hra|Rýchlostná skúška|Kopírovať|Bez účtu|Uložiť do cloudu
+Ty|Áno|Ísť|Pretekať|Skočiť|Baterka|Klaksón|Režim fotiek|Fotka|Zrazy práve teraz
+BRZDA|RUČNÁ|KAM|TRAŤ|SVETLÁ|VYSTÚPIŤ|KLAKSÓN|POUŽIŤ|BEH|SKOK
+NASTÚPIŤ|AUTO|BATERKA|PNEU|ŠOTOLINA|ASFALT|NEPREŠIEL|SCHOVAJ SA|ZASTAV VPRAVO|Radiť nahor
+Radiť nadol|Zmeniť kameru|Pohľad dozadu|Svetlá|Pridať plyn|Brzdiť a cúvať|Zatočiť doľava|Zatočiť doprava|Bronz|Striebro
+Zlato|Úspechy|Výzvy|Rekordy|Získané|Čaká|Majster|Štartovné|Pripojiť sa|Voľno
+Hotovo|Žiadny|QR kód|Miestnosť|Hra uložená|Tvoje meno
+pretek|pretekov|auto|áut|dokončené auto|dokončených áut|kolo|kôl|víťazstvo|víťazstiev
+deň|dní|hodina|hodín|vec|vecí|štart|štartov|skok|skokov
+dodávka|dodávok|záchrana|záchran|tím|tímov|skratka|skratiek|vracačka|vracačiek
+vymenené koleso|vymenených kolies|súper|súperov|rally|rally|odjazdená skúška|odjazdených skúšok|hlas|hlasov
+vľavo|vpravo|ľavý|pravý|vrstva|vrstiev|zadarmo|štvrťfinále|semifinále|rovina
+motoriek|benzín|odťahovka|zastávka|zastávok|mokre|suchu|žiadne|nové|jazdec
+jazdcov|rovno|víťaz|teba
+preteky|autá|dokončené autá|kolá|víťazstvá|dni|hodiny|veci|štarty|skoky
+dodávky|záchrany|tímy|skratky|vracačky|vymenené kolesá|súperi|rally|odjazdené skúšky|hlasy

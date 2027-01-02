@@ -109,8 +109,8 @@ static func summary(d: Dictionary) -> String:
 	var when := "Sin estrenar"
 	if t > 0:
 		var z := Time.get_datetime_dict_from_unix_time(t + int(Time.get_time_zone_from_system().bias) * 60)
-		when = "Guardada el %02d/%02d/%d a las %02d:%02d" % [z.day, z.month, z.year, z.hour, z.minute]
-	return "Nivel %d · %s · %s · %s\n%s" % [Career.level_of(int(d.get("xp", 0))), Career.fmt(int(d.get("money", 0))), Career.n_of(g.size() if g is Array else 0, "coche", "coches"), Career.n_of(int(st.get("races", 0)) if st is Dictionary else 0, "carrera", "carreras"), when]
+		when = Loc.f("Guardada el %02d/%02d/%d a las %02d:%02d", [z.day, z.month, z.year, z.hour, z.minute])
+	return Loc.f("Nivel %d · %s · %s · %s\n%s", [Career.level_of(int(d.get("xp", 0))), Career.fmt(int(d.get("money", 0))), Career.n_of(g.size() if g is Array else 0, "coche", "coches"), Career.n_of(int(st.get("races", 0)) if st is Dictionary else 0, "carrera", "carreras"), when])
 
 
 ## La versión 0.3 no tenía garaje: se conserva el coche que conducías, tu pintura, tus récords y tus estadísticas.

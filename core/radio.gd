@@ -125,7 +125,7 @@ func length(q: Dictionary) -> float: return float(secs[q.f]) * float(q.get("x", 
 func station(i := -1) -> Dictionary: return {} if (at if i < 0 else i) == 0 else stations[(at if i < 0 else i) - 1]
 
 
-static func names() -> Array: return ["Apagada"] + (JSON.parse_string(FileAccess.get_file_as_string("res://data/radio.json")).stations as Array).map(func(s: Dictionary) -> String: return "%s · %s" % [s.name, String(s.dial).replace(".", ",")])
+static func names() -> Array: return ["Apagada"] + (JSON.parse_string(FileAccess.get_file_as_string("res://data/radio.json")).stations as Array).map(func(s: Dictionary) -> String: return Loc.f("%s · %s", [s.name, String(s.dial).replace(".", ",")]))
 
 
 ## Otra emisora (o apagarla), con el coche en marcha

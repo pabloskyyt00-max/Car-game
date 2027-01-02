@@ -223,7 +223,7 @@ func _watch(h: float) -> void:
 		_over += h
 		if _over > 0.45:
 			_excess = roundi(kmh) - lim
-			begin(seen, "%d km/h en zona de %d" % [roundi(kmh), lim])
+			begin(seen, Loc.f("%d km/h en zona de %d", [roundi(kmh), lim]))
 	else: _over = 0.0
 
 
@@ -305,7 +305,7 @@ func _ticket() -> void:
 	var n := roundi((60.0 + 4.0 * maxf(0.0, _excess)) / 10.0) * 10
 	n = _pay(n, "Multa de tráfico")
 	st().tickets = int(st().tickets) + 1
-	message.emit("Multa de %s: %s" % [Career.fmt(n), why] if n > 0 else "Esta vez te libras con un aviso", "info")
+	message.emit(Loc.f("Multa de %s: %s", [Career.fmt(n), why]) if n > 0 else "Esta vez te libras con un aviso", "info")
 	_end(75.0)
 
 
@@ -327,7 +327,7 @@ func _warm(k: float) -> void:
 	var was := level()
 	heat = minf(5.99, heat + k)
 	if level() > was:
-		message.emit("Nivel %d: %s" % [level(), TITLES[level()].to_lower()], "warn")
+		message.emit(Loc.f("Nivel %d: %s", [level(), Loc.low(TITLES[level()])]), "warn")
 		say("intervencion" if level() == 5 else ("refuerzos" if level() % 2 == 0 else "refuerzos2"), true)
 		_spawn_t = minf(_spawn_t, 1.0)
 
@@ -637,7 +637,7 @@ func _road_block() -> bool:
 	blocks.append(b)
 	roam.traffic.others = roam.traffic.others + b.cars
 	say("pinchos" if level() >= 4 and _rng.randf() < 0.5 else "control", true)
-	message.emit("Control en %d m" % (roundi(c.distance_to(player.global_position) / 10.0) * 10), "warn")
+	message.emit(Loc.f("Control en %d m", (roundi(c.distance_to(player.global_position) / 10.0) * 10)), "warn")
 	return true
 
 

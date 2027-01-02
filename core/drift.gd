@@ -69,8 +69,8 @@ static func settle(id: String, v: float, s: DriftScore, car: String, notes: Arra
 	if m > had:
 		var sum := 0
 		for i in range(had, m): sum += int(PRIZE[d.g][i])
-		Career.earn(sum, "Derrape: %s" % d.name)
-		out.lines.append(["Medalla de %s" % Career.MEDALS[m - 1][0].to_lower(), sum])
+		Career.earn(sum, Loc.f("Derrape: %s", d.name))
+		out.lines.append([Loc.f("Medalla de %s", Loc.low(Career.MEDALS[m - 1][0])), sum])
 		out.xp = XP[m - 1]
 		out.lines += Career.add_xp(out.xp)
 		if count(2) == LIST.size() and int(Cups.state().get("drift_gift", 0)) == 0:

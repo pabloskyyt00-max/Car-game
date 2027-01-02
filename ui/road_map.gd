@@ -149,7 +149,7 @@ func _marks(c: Control) -> void:
 		var p := to_screen(o[0])
 		Kit.dot(c, p, 8.0, Color(0, 0, 0, 0.7))
 		Kit.dot(c, p, 6.0, o[1])
-		if size.x > 400.0: c.draw_string(f, p + Vector2(12, 7), o[2], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
+		if size.x > 400.0: c.draw_string(f, p + Vector2(12, 7), Loc.t(o[2]), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
 	if me != Vector2.INF:
 		var p := to_screen(me)
 		var d := Vector2(0, -1).rotated(rot - heading)

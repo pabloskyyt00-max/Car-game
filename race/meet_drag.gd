@@ -11,7 +11,7 @@ var result := {}          ## {won, money, fame, xp, notes, again}
 ## Ficha de la carrera: la recta de siempre, a la hora que sea y sin tráfico
 static func card(w: Dictionary) -> Dictionary:
 	var r := StreetData.find("cuarto").duplicate(true)
-	r.name = "Pique con %s" % String(w.who).get_slice(" ", 0)
+	r.name = Loc.f("Pique con %s", String(w.who).get_slice(" ", 0))
 	r.night = 0
 	r.traffic = 0
 	r.rivals = 1

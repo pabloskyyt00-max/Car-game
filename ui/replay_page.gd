@@ -148,7 +148,7 @@ func _controls(r: Replay) -> Control:
 	_row.add_child(_speed)
 	_cam = Kit.option(ReplayCam.NAMES, r.cam.mode, func(i: int) -> void:
 		r.cam.set_mode(i)
-		if r.cam.mode != i: m.toast("Con este coche no se puede: %s" % ReplayCam.NAMES[r.cam.mode].to_lower())
+		if r.cam.mode != i: m.toast(Loc.f("Con este coche no se puede: %s", Loc.low(ReplayCam.NAMES[r.cam.mode])))
 		_cam.selected = r.cam.mode, 210)
 	_row.add_child(_cam)
 	_ids = []
@@ -188,7 +188,7 @@ func _cast(r: Replay) -> void:
 
 func _name(r: Replay, n: int) -> String:
 	var q: Dictionary = r.tape.actors[n]
-	return "Tú" if q.me else ("Patrulla %d" % (int(q.cop) + 1) if int(q.cop) >= 0 else String(q.name))
+	return "Tú" if q.me else (Loc.f("Patrulla %d", (int(q.cop) + 1)) if int(q.cop) >= 0 else String(q.name))
 
 
 ## Lo que ha pasado, sobre la línea de tiempo
@@ -230,10 +230,10 @@ func tick(dt: float) -> void:
 	if not is_instance_valid(_bar): return
 	var real := minf(dt / maxf(Engine.time_scale, 0.001), 0.1)
 	var c := r.car_of(r.who)
-	_time.text = "%s / %s" % [_clock(r.t - r.a), _clock(r.b - r.a)]
+	_time.text = Loc.f("%s / %s", [_clock(r.t - r.a), _clock(r.b - r.a)])
 	if absf(_line.value - r.t) > 0.01: _line.set_value_no_signal(r.t)
 	var mph: bool = Settings.data.units == "mph"
-	_tag.text = "%s  ·  %s  ·  %d %s%s" % [_name(r, r.who), c.spec.display_name(), roundi(absf(c.speed) * (2.23694 if mph else 3.6)), "mph" if mph else "km/h", "  ·  a cámara lenta" if Engine.time_scale < 0.9 else ""]
+	_tag.text = Loc.f("%s  ·  %s  ·  %d %s%s", [_name(r, r.who), c.spec.display_name(), roundi(absf(c.speed) * (2.23694 if mph else 3.6)), "mph" if mph else "km/h", "  ·  a cámara lenta" if Engine.time_scale < 0.9 else ""])
 	_cast(r)
 	_captions(r, real)
 	for d in PlayerInput.pads():
@@ -325,7 +325,7 @@ func _tap() -> void:
 func _keep() -> void:
 	var r := rep()
 	if ReplayStore.count() >= ReplayStore.MAX:
-		m.toast("Ya tienes %d guardadas: borra alguna en Repeticiones" % ReplayStore.MAX)
+		m.toast(Loc.f("Ya tienes %d guardadas: borra alguna en Repeticiones", ReplayStore.MAX))
 		return
 	var g: Game = m.game
 	var t := r.tape.slice(r.a, r.b)
@@ -362,11 +362,11 @@ static func base_cfg(g: Game, r: Replay) -> Dictionary:
 # --- La lista ------------------------------------------------------------------------------------------------------------------
 func home_name() -> String:
 	var n := ReplayStore.count()
-	return "Repeticiones" if n == 0 else "Repeticiones (%d)" % n
+	return "Repeticiones" if n == 0 else Loc.f("Repeticiones (%d)", n)
 
 
 func page_list() -> void:
-	var v: VBoxContainer = m._panel(minf(900.0, m.size.x - 2.0 * m.margin() - 2.0 * m._safe()), "Repeticiones", "%d de %d" % [ReplayStore.count(), ReplayStore.MAX])
+	var v: VBoxContainer = m._panel(minf(900.0, m.size.x - 2.0 * m.margin() - 2.0 * m._safe()), "Repeticiones", Loc.f("%d de %d", [ReplayStore.count(), ReplayStore.MAX]))
 	var c: VBoxContainer = m._scroll(v)
 	var l := ReplayStore.list()
 	if l.is_empty(): c.add_child(Kit.flow(Kit.label("Aquí se guardan las que tú quieras. Al terminar una carrera, o desde la pausa, elige «Ver la repetición» y dentro, «Guardar».", 23, Kit.DIM)))
@@ -385,8 +385,8 @@ func page_list() -> void:
 		t.add_theme_constant_override("separation", 0)
 		b[1].add_child(t)
 		var d := Time.get_datetime_dict_from_unix_time(int(h.when) + int(Time.get_time_zone_from_system().bias) * 60)
-		t.add_child(Kit.label(String(h.title) + (("  ·  %dº de %d" % [int(h.pos), int(h.of)]) if int(h.pos) > 0 else ""), 25, Kit.TXT, "Bold"))
-		t.add_child(Kit.label("%s  ·  %02d/%02d/%d %02d:%02d  ·  %s" % [h.car, d.day, d.month, d.year, d.hour, d.minute, _clock(float(h.secs)).get_slice(".", 0)], 19, Kit.DIM))
+		t.add_child(Kit.label(String(h.title) + ((Loc.f("  ·  %dº de %d", [int(h.pos), int(h.of)])) if int(h.pos) > 0 else ""), 25, Kit.TXT, "Bold"))
+		t.add_child(Kit.label(Loc.f("%s  ·  %02d/%02d/%d %02d:%02d  ·  %s", [h.car, d.day, d.month, d.year, d.hour, d.minute, _clock(float(h.secs)).get_slice(".", 0)]), 19, Kit.DIM))
 		var x := Kit.button("¿Borrar?" if _ask == q[0] else "Borrar", _erase.bind(q[0]), 22)
 		x.custom_minimum_size.x = 130
 		box.add_child(x)

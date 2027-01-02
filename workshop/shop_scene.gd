@@ -233,7 +233,7 @@ func crew(l: Array) -> void:
 static func sign_text(t: String, at: Vector3, px: float, c: Color) -> Label3D:
 	var l := Label3D.new()
 	l.text = t
-	l.font = load("res://assets/fonts/InterDisplay-Black.otf") if ResourceLoader.exists("res://assets/fonts/InterDisplay-Black.otf") else load("res://assets/fonts/InterDisplay-Bold.otf")
+	l.font = Kit.font("Black")
 	l.font_size = 96
 	l.outline_size = 0
 	l.pixel_size = px
@@ -1228,7 +1228,7 @@ func _use(at: Vector2, dt: float) -> void:
 		_drag = false
 		return
 	if layer >= 2 and (st.dents > 0 or st.hole > 0.0 or st.bent):
-		_nag("Antes hay que quitar " + ("las abolladuras" if st.dents > 0 else ("la chapa picada" if st.hole > 0.0 else "el golpe en la bancada")))
+		_nag(Loc.t("Antes hay que quitar ") + Loc.t("las abolladuras" if st.dents > 0 else ("la chapa picada" if st.hole > 0.0 else "el golpe en la bancada")))
 		return
 	if layer >= 1 and float(st.cov[layer - 1]) < 0.05 and not (layer == 3 and st.base == 1): _nag(["", "Primero lava la chapa", "Primero lija", "Primero da la imprimación"][layer])
 	var r := radius()

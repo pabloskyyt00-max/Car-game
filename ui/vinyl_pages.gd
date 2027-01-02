@@ -405,7 +405,7 @@ func page() -> void:
 	if sel >= layers.size(): sel = -1
 	_live()
 	if not turn: m.show3d.pose = VIEWS[zone]
-	var v: VBoxContainer = m._panel(_wide(), "Vinilos", "%d de %d capas" % [layers.size(), Vinyl.MAX], true)
+	var v: VBoxContainer = m._panel(_wide(), "Vinilos", Loc.f("%d de %d capas", [layers.size(), Vinyl.MAX]), true)
 	var tabs := HFlowContainer.new()
 	tabs.set_meta("tabs", zone)
 	v.add_child(tabs)
@@ -502,10 +502,10 @@ func _list(o: VBoxContainer) -> void:
 	var full := layers.size() >= Vinyl.MAX
 	var h := HBoxContainer.new()
 	o.add_child(h)
-	h.add_child(Kit.expand(Kit.guarded("+ Forma", "" if not full else "Máximo %d" % Vinyl.MAX, func() -> void:
+	h.add_child(Kit.expand(Kit.guarded("+ Forma", "" if not full else Loc.f("Máximo %d", Vinyl.MAX), func() -> void:
 		sel = -1
 		m.go(page_shapes), 26)))
-	h.add_child(Kit.expand(Kit.guarded("+ Texto", "" if not full else "Máximo %d" % Vinyl.MAX, func() -> void:
+	h.add_child(Kit.expand(Kit.guarded("+ Texto", "" if not full else Loc.f("Máximo %d", Vinyl.MAX), func() -> void:
 		sel = -1
 		word = ""
 		m.go(page_text), 26)))
@@ -545,7 +545,7 @@ func _slide(o: VBoxContainer, k: String, t: String, v: float, lo: float, hi: flo
 func _one(o: VBoxContainer) -> void:
 	var l: Dictionary = layers[sel]
 	var L := box.w - box.z
-	var cm := func(x: float) -> String: return "%d cm" % roundi(x * L * 100.0)
+	var cm := func(x: float) -> String: return Loc.f("%d cm", roundi(x * L * 100.0))
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 16)
 	o.add_child(h)
@@ -561,12 +561,12 @@ func _one(o: VBoxContainer) -> void:
 			m.go(page_text)
 		else: m.go(page_shapes), 22))
 	_slide(o, "size", "Tamaño", maxf(l.w, l.h), 0.01, 1.2, 0.002, cm, func(x: float) -> void: scale_by(x / maxf(maxf(l.w, l.h), 0.001)))
-	_slide(o, "r", "Giro", _signed(l.r), -180, 180, 1, func(x: float) -> String: return "%d°" % roundi(x), func(x: float) -> void: rotate_to(x))
+	_slide(o, "r", "Giro", _signed(l.r), -180, 180, 1, func(x: float) -> String: return Loc.f("%d°", roundi(x)), func(x: float) -> void: rotate_to(x))
 	_head(o, "Color")
 	_color(o, "c")
 	_slide(o, "a", "Opacidad", l.a, 0.05, 1.0, 0.01, Kit.pct, func(x: float) -> void: _put("a", x))
 	if l.s != Vinyl.FADE and l.s != Vinyl.GLOW:
-		o.add_child(Kit.row("Borde", Kit.slider(l.o, 0, 60, 1, func(x: float) -> String: return "Sin borde" if x < 1.0 else "%.1f cm" % (x * 0.03 * L), func(x: float) -> void:
+		o.add_child(Kit.row("Borde", Kit.slider(l.o, 0, 60, 1, func(x: float) -> String: return "Sin borde" if x < 1.0 else Loc.f("%.1f cm", (x * 0.03 * L)), func(x: float) -> void:
 			var was: int = l.o
 			_put("o", int(x))
 			if (was == 0) != (int(x) == 0): m._rebuild.call_deferred(), 236 if Kit.big() else 300)))
@@ -594,7 +594,7 @@ func _one(o: VBoxContainer) -> void:
 	g.columns = 2
 	o.add_child(g)
 	for q in [["Traer delante", "" if sel < layers.size() - 1 else "Ya está delante", shift.bind(1)], ["Llevar detrás", "" if sel > 0 else "Ya está detrás", shift.bind(-1)],
-		["Duplicar", "" if layers.size() < Vinyl.MAX else "Máximo %d" % Vinyl.MAX, copy], ["Quitar", "", remove]]:
+		["Duplicar", "" if layers.size() < Vinyl.MAX else Loc.f("Máximo %d", Vinyl.MAX), copy], ["Quitar", "", remove]]:
 		g.add_child(Kit.expand(Kit.guarded(q[0], q[1], q[2], 23, false)))
 	var a := Vinyl.aspect(l)
 	var b := Kit.guarded("Quitar deformación", "" if absf(l.w / maxf(l.h, 0.001) / a - 1.0) > 0.02 else "Sin deformar", func() -> void:
@@ -690,7 +690,7 @@ func page_text() -> void:
 	_live()
 	var v: VBoxContainer = m._panel(_wide(), "Texto", "", true)
 	var ok := Vinyl.clean_text(word).strip_edges() != ""
-	v.add_child(m.net._field(word, "Hasta %d letras" % Vinyl.LETTERS, Vinyl.LETTERS, func(t: String) -> void:
+	v.add_child(m.net._field(word, Loc.f("Hasta %d letras", Vinyl.LETTERS), Vinyl.LETTERS, func(t: String) -> void:
 		word = Vinyl.clean_text(t)
 		_preview(), _wide() - 60.0))
 	_head(v, "Letra")
@@ -764,7 +764,7 @@ func page_designs() -> void:
 	h.add_child(Kit.expand(Kit.guarded("Copiar enlace", "" if code != "" else "No hay capas", func() -> void: _share(code), 24)))
 	h.add_child(Kit.expand(Kit.button("Pegar un código", _paste, 24)))
 	o.add_child(Kit.flow(Kit.label("El enlace abre el juego con tu diseño. También vale pegar aquí el mensaje entero que te hayan mandado.", 19, Kit.DIM)))
-	_head(o, "Mis diseños · %d de %d" % [VinylBook.all().size(), VinylBook.MAX])
+	_head(o, Loc.f("Mis diseños · %d de %d", [VinylBook.all().size(), VinylBook.MAX]))
 	if code != "" and VinylBook.find(code) < 0:
 		var full := VinylBook.all().size() >= VinylBook.MAX
 		var r := HBoxContainer.new()
@@ -779,7 +779,7 @@ func page_designs() -> void:
 		var q: Dictionary = VinylBook.all()[i]
 		var r := HBoxContainer.new()
 		o.add_child(r)
-		r.add_child(Kit.expand(Kit.button("%s  ·  %d capas" % [q.n, Vinyl.count(q.c)], _use.bind(q.c), 23)))
+		r.add_child(Kit.expand(Kit.button(Loc.f("%s  ·  %d capas", [q.n, Vinyl.count(q.c)]), _use.bind(q.c), 23)))
 		r.add_child(Kit.button("¿Seguro?" if gone == i else "Borrar", func() -> void:
 			if gone == i:
 				VinylBook.erase(i)
@@ -802,19 +802,18 @@ static func link(code: String) -> String:
 	if Settings.is_web():
 		var u: Variant = JavaScriptBridge.eval("location.origin+location.pathname")
 		if u is String and u.begins_with("http"): base = u
-	return "%s#vinilo=%s" % [base, code]
+	return Loc.f("%s#vinilo=%s", [base, code])
 
 
 func _share(code: String) -> void:
 	var u := link(code)
-	if Settings.is_web(): JavaScriptBridge.eval("navigator.clipboard.writeText(%s).catch(()=>prompt('Copia el enlace',%s))" % [JSON.stringify(u), JSON.stringify(u)])
-	else: DisplayServer.clipboard_set(u)
+	Kit.copy(u)
 	m.toast("Enlace copiado: pégalo donde quieras")
 
 
 func _paste() -> void:
 	if Settings.is_web():
-		var r: Variant = JavaScriptBridge.eval("prompt('Pega aquí el enlace o el código','')")
+		var r: Variant = JavaScriptBridge.eval("prompt(%s,'')" % JSON.stringify(Loc.t("Pega aquí el enlace o el código")))
 		_receive(String(r) if r is String else "")
 	else: _receive(DisplayServer.clipboard_get())
 
@@ -824,7 +823,7 @@ func _receive(t: String) -> void:
 	if code == "":
 		m.toast("Ahí no hay ningún diseño, o está cortado" if t.strip_edges() != "" else "No hay nada copiado")
 		return
-	m.toast("Diseño puesto: %d capas" % Vinyl.count(code))
+	m.toast(Loc.f("Diseño puesto: %d capas", Vinyl.count(code)))
 	_use(code)
 
 
@@ -836,5 +835,5 @@ func from_link() -> void:
 	var code := Vinyl.find(h)
 	if code == "": m.toast("El enlace del diseño está cortado")
 	elif VinylBook.find(code) >= 0: m.toast("Ese diseño ya lo tenías guardado")
-	elif VinylBook.save("Recibido %d" % (VinylBook.all().size() + 1), code): m.toast("Diseño guardado: está en Garaje, Personalizar, Vinilos")
+	elif VinylBook.save(Loc.f("Recibido %d", (VinylBook.all().size() + 1)), code): m.toast("Diseño guardado: está en Garaje, Personalizar, Vinilos")
 	else: m.toast("No cabe: borra antes alguno de tus diseños")

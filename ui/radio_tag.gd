@@ -36,23 +36,23 @@ func _draw() -> void:
 	var a := clampf(_t * 2.5, 0.0, 1.0)
 	var st := Radio.station()
 	var big := "Radio apagada" if _off else String(st.name)
-	var small := "" if _off or Radio.now.is_empty() else (String(Radio.now.t) if Radio.now.talk else "%s  ·  %s" % [Radio.now.t, Radio.now.a])
+	var small := "" if _off or Radio.now.is_empty() else (String(Radio.now.t) if Radio.now.talk else Loc.f("%s  ·  %s", [Radio.now.t, Radio.now.a]))
 	var fs := 21
 	var stop := _pause_x()
 	var wide := minf(size.x * 0.30, 520.0) if stop < 0.0 else maxf(190.0, stop - size.x * 0.5 - 170.0)      # con el dedo, el hueco entre el navegador y la pausa
 	if small.length() > 40: fs = 19      # una locución va en dos o tres renglones
 	var box := _fm.get_multiline_string_size(small, HORIZONTAL_ALIGNMENT_LEFT, wide, fs, 3) if small != "" else Vector2.ZERO
 	var dial := "" if _off else String(st.dial).replace(".", ",")
-	var dw := 0.0 if _off else _fb.get_string_size(dial, 0, -1, 21).x + 14.0
-	var w := maxf(dw + _fk.get_string_size(big, 0, -1, 26).x, box.x) + 44.0
+	var dw := 0.0 if _off else _fb.get_string_size(Loc.t(dial), 0, -1, 21).x + 14.0
+	var w := maxf(dw + _fk.get_string_size(Loc.t(big), 0, -1, 26).x, box.x) + 44.0
 	var h := 46.0 + (box.y + 4.0 if small != "" else 0.0)
 	var o := spot(w, h, stop)
 	var col := Kit.DIM if _off else Color(String(st.col))
 	draw_style_box(Kit.dbox(Color(0.02, 0.025, 0.033, 0.66 * a), 8, Color(1, 1, 1, 0.0)), Rect2(o, Vector2(w, h)))
 	draw_rect(Rect2(o + Vector2(12, 12), Vector2(5, h - 24)), Color(col, a))
-	if not _off: draw_string(_fb, o + Vector2(28, 32), dial, HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Color(col, a))
-	draw_string(_fk, o + Vector2(28.0 + dw, 33), big, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(1, 1, 1, a))
-	if small != "": draw_multiline_string(_fm, o + Vector2(28, 42.0 + _fm.get_ascent(fs)), small, HORIZONTAL_ALIGNMENT_LEFT, wide, fs, 3, Color(0.80, 0.84, 0.90, a))
+	if not _off: draw_string(_fb, o + Vector2(28, 32), Loc.t(dial), HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Color(col, a))
+	draw_string(_fk, o + Vector2(28.0 + dw, 33), Loc.t(Loc.show(big)), HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(1, 1, 1, a))
+	if small != "": draw_multiline_string(_fm, o + Vector2(28, 42.0 + _fm.get_ascent(fs)), Loc.t(small), HORIZONTAL_ALIGNMENT_LEFT, wide, fs, 3, Color(0.80, 0.84, 0.90, a))
 
 
 ## Borde izquierdo del botón de pausa de la pantalla; negativo si no se juega con el dedo

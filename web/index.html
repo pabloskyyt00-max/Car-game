@@ -54,14 +54,16 @@ dl div{display:flex;gap:7px}dt{color:var(--ink);font-weight:700}dd{margin:0}
 </div></div>
 <div id="gira">Gira el móvil para conducir en horizontal</div>
 <!--MOTOR-->
+<script src="idioma.js"></script>
 <script>
 {
 /*PIEZAS*/
-const $ = i => document.getElementById(i), sleep = ms => new Promise(r => setTimeout(r, ms));
+const $ = i => document.getElementById(i), sleep = ms => new Promise(r => setTimeout(r, ms)), { T, lengua, paquete } = IDIOMA;      // idioma.js
+IDIOMA.pagina();
 const total = [...PACK, ...WASM].reduce((a, p) => a + p.n, 0), mb = n => Math.round(n / 1048576);
 let got = 0, motor = null;
 const say = t => { $('estado').textContent = t; };
-if (matchMedia('(pointer:coarse)').matches) $('teclas').innerHTML = '<div><dd>Volante, pedales, marchas y cámara aparecen en la pantalla. Se pueden mover y ajustar en Ajustes.</dd></div>';
+if (matchMedia('(pointer:coarse)').matches) $('teclas').innerHTML = '<div><dd>' + T('Volante, pedales, marchas y cámara aparecen en la pantalla. Se pueden mover y ajustar en Ajustes.') + '</dd></div>';
 
 const infla = async b => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 // Baja una pieza contando los bytes que llegan; si se corta, lo vuelve a intentar.
@@ -100,7 +102,7 @@ function pinta() {
 	if (now < due && got < total) return;
 	due = now + 100;
 	$('barra').firstElementChild.style.width = (100 * got / total).toFixed(1) + '%';
-	say(DENTRO ? `Preparando el juego: ${Math.round(100 * got / total)} %` : `Descargando el juego: ${mb(got)} de ${mb(total)} MB`);
+	say(DENTRO ? `${T('Preparando el juego…')} ${Math.round(100 * got / total)} %` : T('Descargando el juego: %s de %s MB', mb(got), mb(total)));
 }
 async function junta(list) {
 	const out = new Array(list.length); let i = 0;
@@ -112,18 +114,18 @@ async function junta(list) {
 function falla(e) {
 	console.error(e);
 	$('portada').hidden = false; $('portada').style.display = ''; document.body.classList.remove('jugando');
-	say('No se ha podido abrir el juego. ' + (e && e.message || e));
+	say(T('No se ha podido abrir el juego.') + ' ' + (e && e.message || e));
 	$('otra').hidden = false; $('jugar').hidden = $('completa').hidden = true;
 }
-let pack = null, wasm = null;
+let pack = null, wasm = null, textos = null;      // textos: el paquete del idioma, para que el juego ya arranque en él
 async function baja() {
 	$('otra').hidden = true; got = 0;
 	try {
 		const falta = Engine.getMissingFeatures({ threads: false });
-		if (falta.length) throw new Error('A este navegador le falta: ' + falta.join(', '));
-		[wasm, pack] = await Promise.all([junta(WASM), junta(PACK)]);
+		if (falta.length) throw new Error(T('A este navegador le falta: %s', falta.join(', ')));
+		[wasm, pack, textos] = await Promise.all([junta(WASM), junta(PACK), paquete()]);
 		$('barra').style.visibility = 'hidden';
-		say('Listo. Mejor con auriculares.');
+		say(T('Listo. Mejor con auriculares.'));
 		$('jugar').hidden = false; $('completa').hidden = !document.fullscreenEnabled;
 		if ($('completa').hidden) $('jugar').classList.add('go');
 		(document.fullscreenEnabled ? $('completa') : $('jugar')).focus();
@@ -154,7 +156,7 @@ async function arranca(full) {
 	radio.abre();
 	if (full) { try { await document.documentElement.requestFullscreen(); navigator.keyboard?.lock?.(['Escape']).catch(() => {}); screen.orientation?.lock?.('landscape').catch(() => {}); } catch (e) { console.warn(e); } }
 	$('jugar').hidden = $('completa').hidden = true;
-	say('Arrancando el motor…');
+	say(T('Arrancando el motor…'));
 	const real = window.fetch;
 	window.fetch = (u, o) => String(u.url || u).endsWith('index.wasm') ? Promise.resolve(new Response(wasm, { headers: { 'content-type': 'application/wasm' } })) : real(u, o);
 	try {
@@ -162,7 +164,7 @@ async function arranca(full) {
 		const extra = new URLSearchParams(location.search).get('args');      // solo para las pruebas automáticas
 		motor = new Engine({ canvas: $('canvas'), canvasResizePolicy: 2, executable: 'index', focusCanvas: true,
 			args: ['--main-pack', 'index.pck', ...(extra ? ['--', ...extra.split(' ')] : [])],
-			onExit: () => { falla('El juego se ha cerrado.'); } });
+			onExit: () => { falla(T('El juego se ha cerrado.')); } });
 		// Coches y circuitos completos: el juego los pide por aquí cuando hacen falta y quedan en su disco virtual.
 		// Con una sala abierta el juego sigue aunque la pestaña quede detrás; si se parase, se pararía la partida de todos.
 		const raf = window.requestAnimationFrame.bind(window), cola = new Map(); let nr = 0, reloj = null;
@@ -177,7 +179,7 @@ async function arranca(full) {
 			// Entrar con Google: el botón oficial va encima del juego. Lo que pase aquí lo lee el juego en «gestado».
 			this.gestado = 'abierto';
 			$('google').hidden = false; $('gcaja').replaceChildren();
-			const di = (t, c) => { $('gaviso').textContent = c === 'hecho' ? 'Hecho. Abriendo tu partida…' : t; $('gaviso').className = c === 'mal' ? 'mal' : ''; if (c === 'hecho') { this.gestado = 'hecho'; $('gcaja').replaceChildren(); } };
+			const di = (t, c) => { $('gaviso').textContent = c === 'hecho' ? T('Hecho. Abriendo tu partida…') : T(t); $('gaviso').className = c === 'mal' ? 'mal' : ''; if (c === 'hecho') { this.gestado = 'hecho'; $('gcaja').replaceChildren(); } };
 			di('Cargando el botón de Google…', '');
 			$('gfuera').onclick = () => { this.cierra(); this.gestado = 'cerrado'; };
 			$('google').onkeydown = e => { if (e.key === 'Escape') $('gfuera').click(); };
@@ -204,6 +206,7 @@ async function arranca(full) {
 		await motor.init('index');
 		window.fetch = real; wasm = null;
 		await motor.preloadFile(pack.buffer, 'index.pck'); pack = null;
+		if (textos) motor.copyToFS('/packs/idiomas_' + lengua + '.pck', textos);
 		await motor.start({});
 		await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 		$('portada').style.display = 'none'; document.body.classList.add('jugando'); $('canvas').focus();

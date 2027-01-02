@@ -3,7 +3,7 @@ extends Node3D
 ## Realización de las repeticiones. Como lo grabado ya se sabe entero, cada cámara se planta donde el coche va a pasar y se comprueba con
 ## rayos que nada lo tape. En «Realización» se van relevando; también se puede fijar una.
 enum { AUTO, TV, HELI, CHASE, FRONT, WHEEL, HOOD, COCKPIT, FREE }
-const NAMES := ["Realización", "A pie de pista", "Helicóptero", "Persecución", "Por delante", "Rueda", "Capó", "Habitáculo", "Libre"]
+const NAMES := ["Realización", "A pie de pista", "Helicóptero", "Persecución", "Por delante", "Rueda", "Capó", "Habitáculo", "Cámara libre"]
 const SPOTS := 12             ## sitios que se prueban para cada cámara fija
 var r: Replay
 var cam: Camera3D

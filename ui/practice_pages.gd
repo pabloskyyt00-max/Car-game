@@ -90,7 +90,7 @@ static func stage_rows(c: VBoxContainer, id: String, rev: bool, cb: Callable, w 
 	var names := []
 	for r in StageData.rallies(): for s in r.stages:
 		ids.append(String(s.id))
-		names.append("%s · %s" % [s.name, RallyPages._surface(r.surface).to_lower()])
+		names.append(Loc.f("%s · %s", [s.name, Loc.low(RallyPages._surface(r.surface))]))
 	c.add_child(Kit.row("Tramo", Kit.option(names, maxi(0, ids.find(id)), func(i: int) -> void: cb.call(ids[i], rev), w)))
 	c.add_child(Kit.row("Al revés", Kit.toggle(rev, func(x: bool) -> void: cb.call(id, x))))
 
@@ -114,7 +114,7 @@ func page_pick() -> void:
 	var h := HBoxContainer.new()
 	v.add_child(h)
 	var nf := D.active_filters()
-	var fb := Kit.button("Filtros%s" % (" (%d)" % nf if nf else ""), m.go.bind(D.page_filters), 24, nf > 0)
+	var fb := Kit.button(Loc.f("Filtros%s", (Loc.f(" (%d)", nf) if nf else "")), m.go.bind(D.page_filters), 24, nf > 0)
 	fb.custom_minimum_size.x = 170
 	h.add_child(fb)
 	var so := Kit.option(D.SORTS, D.sort, func(i: int) -> void:
@@ -143,7 +143,7 @@ func page_pick() -> void:
 	for s: VehicleSpec in l:
 		var lb := Kit.list_button(s.id == now, func() -> void: choose.call(s.id))
 		rows[s.id] = lb[0]
-		D._row(lb[1], s, "%d CV" % roundi(s.peak_power().x), Kit.DIM, s.drivetrain)
+		D._row(lb[1], s, Loc.f("%d CV", roundi(s.peak_power().x)), Kit.DIM, s.drivetrain)
 		c.add_child(lb[0])
 	v.add_child(Kit.button("Volver", m.back))
 	_strip_fill(strip, now)
@@ -198,7 +198,7 @@ func board(c: Container) -> void:
 	var l: Array = m.game.session.board()
 	if l.is_empty(): return
 	c.add_child(Kit.label("MEJORES VUELTAS", 18, Kit.ACC, "Bold"))
-	for i in l.size(): m._fact(c, "%d   %s" % [i + 1, l[i][0]], l[i][1], Kit.BEST if i == 0 else Kit.TXT)
+	for i in l.size(): m._fact(c, Loc.f("%d   %s", [i + 1, l[i][0]]), l[i][1], Kit.BEST if i == 0 else Kit.TXT)
 
 
 func leave() -> void:

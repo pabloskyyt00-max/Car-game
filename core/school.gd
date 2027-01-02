@@ -72,8 +72,8 @@ static func settle(id: String, score: float) -> Dictionary:
 		for i in range(had, g):
 			sum += int(PRIZE[d.g][i])
 			xp += int(XP[i])
-		Career.earn(sum, "Autoescuela: %s" % d.name)
-		out.lines.append(["%s en «%s»" % [GRADES[g], d.name], sum])
+		Career.earn(sum, Loc.f("Autoescuela: %s", d.name))
+		out.lines.append([Loc.f("%s en «%s»", [GRADES[g], d.name]), sum])
 		out.lines += Career.add_xp(xp)
 		if count(1) == LIST.size() and not data().has("_diploma"):
 			data()._diploma = 1.0

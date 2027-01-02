@@ -85,16 +85,16 @@ static func cannot(k: int, uid: int, trial := false) -> String:
 	if trial: return "Hace falta un vehículo tuyo"
 	if Career.car(uid).is_empty(): return "Hace falta un vehículo tuyo"
 	if Rally.locked(uid): return "Está en parque cerrado de un rally"
-	if int(data().debt) > 0: return "Aún debes %s al depósito" % Career.fmt(int(data().debt))
-	if rank() < int(STAKES[k][2]): return "Hace falta «%s»" % RANKS[int(STAKES[k][2])][0]
-	if Career.money() < int(STAKES[k][0]): return "Te faltan %s" % Career.fmt(int(STAKES[k][0]) - Career.money())
+	if int(data().debt) > 0: return Loc.f("Aún debes %s al depósito", Career.fmt(int(data().debt)))
+	if rank() < int(STAKES[k][2]): return Loc.f("Hace falta «%s»", RANKS[int(STAKES[k][2])][0])
+	if Career.money() < int(STAKES[k][0]): return Loc.f("Te faltan %s", Career.fmt(int(STAKES[k][0]) - Career.money()))
 	return ""
 
 
 ## Pone la apuesta y echa a suertes si vendrá la policía. {} si no se puede.
 static func enter(rid: String, k: int, uid: int) -> Dictionary:
 	var r := find(rid)
-	if r.is_empty() or cannot(k, uid) != "" or not Career.spend(int(STAKES[k][0]), "Apuesta · %s" % r.name): return {}
+	if r.is_empty() or cannot(k, uid) != "" or not Career.spend(int(STAKES[k][0]), Loc.f("Apuesta · %s", r.name)): return {}
 	var d := data()
 	var now := int(Time.get_unix_time_from_system())
 	var p := risk(now)
@@ -135,8 +135,8 @@ static func settle(b: Dictionary, pos: int, time := 0.0, field := 2) -> Dictiona
 		if not c.is_empty(): c.wins = int(c.wins) + 1
 		_respect(WIN[k])
 		Career.earn_sale(put, "Apuesta recuperada")
-		Career.earn(int(b.pot) - put, "Bote · %s" % r.name)
-		out.lines.append(["El bote · %s" % r.name, int(b.pot)])
+		Career.earn(int(b.pot) - put, Loc.f("Bote · %s", r.name))
+		out.lines.append([Loc.f("El bote · %s", r.name), int(b.pot)])
 	elif pos == 2 and field > 2:
 		out.win = put
 		out.xp = int(XP[k] * 0.5)
@@ -146,7 +146,7 @@ static func settle(b: Dictionary, pos: int, time := 0.0, field := 2) -> Dictiona
 		out.lines.append(["Segundo: te devuelven lo tuyo", put])
 	else:
 		out.xp = int(XP[k] * 0.25)
-		out.lines.append(["%dº: el bote es de otro" % pos if pos > 0 else "No has llegado a la meta", 0])
+		out.lines.append([Loc.f("%dº: el bote es de otro", pos) if pos > 0 else "No has llegado a la meta", 0])
 	out.lines.append(["Tu apuesta", -put])
 	out.done = Career.add_xp(out.xp) + Career.check_achievements()
 	for l in out.lines + out.done: out.total += int(l[1])
@@ -205,13 +205,13 @@ static func _give_back(q: Dictionary) -> void:
 
 
 static func cannot_redeem() -> String:
-	return "" if Career.money() >= FEE else "Te faltan %s" % Career.fmt(FEE - Career.money())
+	return "" if Career.money() >= FEE else Loc.f("Te faltan %s", Career.fmt(FEE - Career.money()))
 
 
 ## Paga los 50.000 y el coche vuelve al garaje, tal como estaba
 static func redeem(uid: int) -> bool:
 	var q := held_car(uid)
-	if q.is_empty() or cannot_redeem() != "" or not Career.spend(FEE, "Depósito: " + VehicleSpec.peek(q.car.id).model): return false
+	if q.is_empty() or cannot_redeem() != "" or not Career.spend(FEE, Loc.t("Depósito: ") + VehicleSpec.peek(q.car.id).model): return false
 	_give_back(q)
 	return true
 

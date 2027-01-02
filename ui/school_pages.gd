@@ -29,7 +29,7 @@ func _init(main: Control) -> void:
 
 func home_name() -> String:
 	var n := School.count(1)
-	return "Autoescuela" + (" (%d/%d)" % [n, School.LIST.size()] if n > 0 and n < School.LIST.size() else "")
+	return Loc.t("Autoescuela") + (Loc.f(" (%d/%d)", [n, School.LIST.size()]) if n > 0 and n < School.LIST.size() else "")
 
 
 func page_school() -> void:
@@ -40,16 +40,16 @@ func page_school() -> void:
 	var all := School.LIST.size()
 	var top := School.count(3)
 	var gift := VehicleSpec.peek(School.GIFT if n < all else School.GIFT_TOP).display_name()
-	c.add_child(Kit.flow(Kit.label("Has aprobado %d de %d. Al aprobarlas todas: diploma, licencia B y un %s." % [n, all, gift] if n < all else "Curso terminado. Con sobresaliente en las doce te llevas un %s: llevas %d." % [gift, top] if top < all else "Matrícula de honor: sobresaliente en las doce.", 22, Kit.DIM if n < all else Kit.OK)))
+	c.add_child(Kit.flow(Kit.label(Loc.f("Has aprobado %d de %d. Al aprobarlas todas: diploma, licencia B y un %s.", [n, all, gift]) if n < all else Loc.f("Curso terminado. Con sobresaliente en las doce te llevas un %s: llevas %d.", [gift, top]) if top < all else "Matrícula de honor: sobresaliente en las doce.", 22, Kit.DIM if n < all else Kit.OK)))
 	var next := School.next()
 	for g in School.GROUPS.size():
 		var l := School.group(g)
-		c.add_child(Kit.label("%s · %d DE %d" % [School.GROUPS[g].to_upper(), l.filter(func(d: Dictionary) -> bool: return School.grade(d.id) > 0).size(), l.size()], 18, Kit.ACC, "Bold"))
+		c.add_child(Kit.label(Loc.f("%s · %d DE %d", [Loc.up(School.GROUPS[g]), l.filter(func(d: Dictionary) -> bool: return School.grade(d.id) > 0).size(), l.size()]), 18, Kit.ACC, "Bold"))
 		var gr: GridContainer = m.cups._grid(c, w)
 		for d: Dictionary in l:
 			var k := School.grade(d.id)
 			gr.add_child(m.cups._tile(VehicleSpec.peek(d.car).display_name(), School.GRADES[k] if School.best(d.id) > 0.0 else "Sin hacer", COLS[k], d.name, d.how,
-				"Tu nota: %s" % Lesson._n(School.best(d.id) * 0.1) if School.best(d.id) > 0.0 else "Empieza por aquí" if next.get("id", "") == d.id else "Hasta %s" % Career.fmt(int(School.PRIZE[g][0]) + int(School.PRIZE[g][1]) + int(School.PRIZE[g][2])), k == 3, m.go.bind(page_lesson.bind(d.id))))
+				Loc.f("Tu nota: %s", Lesson._n(School.best(d.id) * 0.1)) if School.best(d.id) > 0.0 else "Empieza por aquí" if next.get("id", "") == d.id else Loc.f("Hasta %s", Career.fmt(int(School.PRIZE[g][0]) + int(School.PRIZE[g][1]) + int(School.PRIZE[g][2]))), k == 3, m.go.bind(page_lesson.bind(d.id))))
 	v.add_child(Kit.button("Volver", m.back))
 
 
@@ -57,8 +57,8 @@ func page_lesson(id: String) -> void:
 	var d := School.by_id(id)
 	var v: VBoxContainer = m._panel(minf(860.0, m.size.x - 2.0 * m.margin() - 2.0 * m._safe()), d.name, d.how)
 	var c: VBoxContainer = m._scroll(v)
-	m._fact(c, "Coche y sitio", "%s · %s" % [VehicleSpec.peek(d.car).display_name(), Circuits.info(d.track).name])
-	if School.best(id) > 0.0: m._fact(c, "Tu mejor nota", "%s · %s" % [Lesson._n(School.best(id) * 0.1), School.GRADES[School.grade(id)]], COLS[School.grade(id)])
+	m._fact(c, "Coche y sitio", Loc.f("%s · %s", [VehicleSpec.peek(d.car).display_name(), Circuits.info(d.track).name]))
+	if School.best(id) > 0.0: m._fact(c, "Tu mejor nota", Loc.f("%s · %s", [Lesson._n(School.best(id) * 0.1), School.GRADES[School.grade(id)]]), COLS[School.grade(id)])
 	m._gap(c, 6)
 	c.add_child(Kit.label("QUÉ PUNTÚA", 18, Kit.ACC, "Bold"))
 	for t: String in ABOUT[d.kind]: c.add_child(Kit.flow(Kit.label("·  " + t, 23)))
@@ -66,7 +66,7 @@ func page_lesson(id: String) -> void:
 	m._gap(c, 6)
 	c.add_child(Kit.label("PREMIOS", 18, Kit.ACC, "Bold"))
 	var had := School.grade(id)
-	for i in 3: m._fact(c, "%s (%s o más)" % [School.GRADES[i + 1], Lesson._n(float(School.CUT[i]) * 0.1)], "Conseguido" if had > i else "+" + Career.fmt(int(School.PRIZE[d.g][i])), COLS[i + 1] if had > i else Kit.DIM)
+	for i in 3: m._fact(c, Loc.f("%s (%s o más)", [School.GRADES[i + 1], Lesson._n(float(School.CUT[i]) * 0.1)]), "Conseguido" if had > i else "+" + Career.fmt(int(School.PRIZE[d.g][i])), COLS[i + 1] if had > i else Kit.DIM)
 	var b := Kit.button("Empezar", func() -> void: m.play(School.config(id)), 30, true)
 	b.set_meta("starts", true)
 	v.add_child(b)
@@ -90,15 +90,15 @@ func page_result() -> void:
 	var r := _last
 	var d := School.by_id(r.id)
 	var g := int(r.grade)
-	var v: VBoxContainer = m._panel(760, "No vale" if not r.ok else "%s: %s" % [School.GRADES[g], Lesson._n(float(r.score) * 0.1)], d.name)
+	var v: VBoxContainer = m._panel(760, "No vale" if not r.ok else Loc.f("%s: %s", [School.GRADES[g], Lesson._n(float(r.score) * 0.1)]), d.name)
 	var c: VBoxContainer = m._scroll(v)
 	if not r.ok: c.add_child(Kit.flow(Kit.label(r.why + ".", 26, Color(1.0, 0.72, 0.2), "Bold")))
 	else:
 		if String(r.how) != "": c.add_child(Kit.flow(Kit.label(r.how + ".", 23, Kit.DIM)))
 		for q: Array in r.parts:
 			var f := float(q[1]) / float(q[2])
-			c.add_child(Kit.bar(q[0], "%s de %d" % [Lesson._n(float(q[1])), int(q[2])], f, Kit.OK if f >= 0.85 else Kit.ACC if f >= 0.45 else Kit.BAD))
-		if String(r.tip) != "" and g < 3: c.add_child(Kit.flow(Kit.label("Para subir nota: " + String(r.tip), 23, Color(1.0, 0.80, 0.35))))
+			c.add_child(Kit.bar(q[0], Loc.f("%s de %d", [Lesson._n(float(q[1])), int(q[2])]), f, Kit.OK if f >= 0.85 else Kit.ACC if f >= 0.45 else Kit.BAD))
+		if String(r.tip) != "" and g < 3: c.add_child(Kit.flow(Kit.label(Loc.t("Para subir nota: ") + String(r.tip), 23, Color(1.0, 0.80, 0.35))))
 		if float(r.old) > 0.0: m._fact(c, "Tu mejor nota anterior", Lesson._n(float(r.old) * 0.1), Kit.BEST if not r.best else Kit.DIM)
 	for l in r.get("lines", []): m._fact(c, l[0], "+" + Career.fmt(int(l[1])) if int(l[1]) > 0 else "", Kit.OK)
 	var next := _after(r.id)

@@ -198,7 +198,7 @@ func _queue_pose() -> Transform3D:
 
 
 func _net_enter(id: int) -> void:
-	hud.show_message("%s ha entrado" % Net.players[id].name, "go")
+	hud.show_message(Loc.f("%s ha entrado", Net.players[id].name), "go")
 	await Packs.fetch(Packs.need([Net.ride(id).car], not Lite.on(), Look.of(Net.ride(id).look).eng), 20.0, func(_a: float, _b: float) -> void: pass)
 	if mates.has(id) or not Net.in_game(id) or not is_inside_tree(): return
 	var c := RemoteCar.make(Net.ride(id), bool(cfg.contact))
@@ -220,7 +220,7 @@ func pose_by(id: int) -> Transform3D:
 
 
 func _bar(what: String) -> Callable:
-	return func(a: float, b: float) -> void: loading.emit("%s  ·  %.1f de %.1f MB" % [what, a / 1048576.0, b / 1048576.0], a / b)
+	return func(a: float, b: float) -> void: loading.emit(Loc.f("%s  ·  %.1f de %.1f MB", [what, a / 1048576.0, b / 1048576.0]), a / b)
 
 
 ## Donde lo dejaste, o uno de los puntos de viaje
@@ -308,7 +308,7 @@ func start_outlaw(rid: String, k: int, seed_ := 0) -> bool:
 ## Has cruzado la meta, o la carrera se ha acabado sin ti, con la policía detrás: el bote tendrá que esperar
 func _on_run(pos: int, time: float) -> void:
 	bet.fin = {"pos": pos, "time": time, "field": session.cars.size()}
-	(hud as RoamHud).show_message("Ganas, pero no cobras hasta que los pierdas" if pos == 1 else ("%dº. Ahora, a perderlos de vista" % pos if pos > 0 else "La carrera se acabó: que no te cojan"), "go" if pos == 1 else "warn")
+	(hud as RoamHud).show_message("Ganas, pero no cobras hasta que los pierdas" if pos == 1 else (Loc.f("%dº. Ahora, a perderlos de vista", pos) if pos > 0 else "La carrera se acabó: que no te cojan"), "go" if pos == 1 else "warn")
 	_disband.call_deferred()
 
 
@@ -642,7 +642,7 @@ func _quit_chased() -> void:
 	if bet.size() and wanted():
 		var q := {}
 		_seize(police.level(), q)
-		if q.seized: notices.append(["Te han incautado: %s" % q.car, 0])
+		if q.seized: notices.append([Loc.f("Te han incautado: %s", q.car), 0])
 		else: police.fine(police.level())
 	police.give_up(true)
 

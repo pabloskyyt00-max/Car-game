@@ -817,7 +817,7 @@ func _arches() -> void:
 		bd.transform = Transform3D(face, Vector3(c.x, top + 0.05, c.z) - f * 0.48)
 		_model.add_child(bd)
 		_text(q[1], Transform3D(Basis(r, Vector3.UP, -f), bd.position + Vector3(0, 0.12, 0) - f * 0.07), 150, Color(0.03, 0.03, 0.03))
-		_text(String(StageData.rally(sd.head.rally).name).to_upper(), Transform3D(Basis(r, Vector3.UP, -f), bd.position + Vector3(0, -0.34, 0) - f * 0.07), 46, Color(0.55, 0.05, 0.03))
+		_text(Loc.up(String(StageData.rally(sd.head.rally).name)), Transform3D(Basis(r, Vector3.UP, -f), bd.position + Vector3(0, -0.34, 0) - f * 0.07), 46, Color(0.55, 0.05, 0.03))
 	# reloj de la salida, a la izquierda del coche
 	var i0 := clampi(roundi((sd.start_s + 5.0) / sd.step), 0, sd.n - 1)
 	var cp := beside(sd.start_s + 5.0, -1, 0.7)

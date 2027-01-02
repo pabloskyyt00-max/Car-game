@@ -44,11 +44,11 @@ func _draw() -> void:
 	var f := Kit.font("Medium")
 	var r := Rect2(6, 30, size.x - 12, size.y - 62)
 	draw_style_box(Kit.dbox(Color(1, 1, 1, 0.04), 6), r)
-	draw_string(f, Vector2(8, 20), "CV en rueda", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Kit.ACC)
-	draw_string(f, Vector2(126, 20), "Par (Nm)", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.45, 0.70, 1.0))
-	if not old.is_empty(): draw_string(f, Vector2(222, 20), "Apagado, la medición anterior", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Kit.DIM)
+	draw_string(f, Vector2(8, 20), Loc.t("CV en rueda"), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Kit.ACC)
+	draw_string(f, Vector2(126, 20), Loc.t("Par (Nm)"), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.45, 0.70, 1.0))
+	if not old.is_empty(): draw_string(f, Vector2(222, 20), Loc.t("Apagado, la medición anterior"), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Kit.DIM)
 	if run.is_empty():
-		draw_string(f, Vector2(r.position.x, r.get_center().y + 8), "Todavía sin medir", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 22, Kit.DIM)
+		draw_string(f, Vector2(r.position.x, r.get_center().y + 8), Loc.t("Todavía sin medir"), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 22, Kit.DIM)
 		return
 	var top := ceilf(maxf(float(run.top), float(old.get("top", 0.0))) / 1000.0) * 1000.0
 	var p0 := maxf(run.p.max(), old.p.max() if not old.is_empty() else 0.0) * 1.08
@@ -58,7 +58,7 @@ func _draw() -> void:
 		var x := r.position.x + r.size.x * k * 1000.0 / top
 		draw_line(Vector2(x, r.position.y), Vector2(x, r.end.y), Color(1, 1, 1, 0.07), 1.0)
 		draw_string(f, Vector2(x - 20, r.end.y + 22), str(k), HORIZONTAL_ALIGNMENT_CENTER, 40, 17, Kit.DIM)
-	draw_string(f, Vector2(size.x - 130, 20), "rpm × 1000", HORIZONTAL_ALIGNMENT_RIGHT, 124, 17, Kit.DIM)
+	draw_string(f, Vector2(size.x - 130, 20), Loc.t("rpm × 1000"), HORIZONTAL_ALIGNMENT_RIGHT, 124, 17, Kit.DIM)
 	var red := r.position.x + r.size.x * float(run.red) / top
 	draw_rect(Rect2(red, r.position.y, r.end.x - red, r.size.y), Color(1.0, 0.15, 0.1, 0.12))
 	for q: Dictionary in ([run] if old.is_empty() else [old, run]):

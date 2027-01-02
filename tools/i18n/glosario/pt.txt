@@ -1,0 +1,42 @@
+Corrida|Competições|Mundo aberto|Multijogador|Contrarrelógio|Treino|Autoescola|Garagem|Concessionária|Ferro-velho
+Clientes|Minha oficina|Leilões|Mercado|Patrocínios|Progresso|Replays|Configurações|Créditos|Sair
+Voltar|Continuar|Próximo|Aceitar|Cancelar|Começar|Escolher meu primeiro carro|Já tenho um jogo salvo|Simulação de condução|Pausa
+Continuar dirigindo|Repetir a corrida|Sair para o menu|Recomeçar|Escolha sua edição|Baixa|Média|Recomendada|Carregando|Jogo salvo
+Saldo|Nível|Idioma|Edição %s|Salvar|Apagar|Comprar|Vender|Testar|Comparar
+Gráficos|Condução|Controles|Som|Tela cheia|Sincronização vertical|Limite de FPS|Sem limite|Resolução dinâmica|Distância de visão
+Detalhe das sombras|Baixo|Médio|Alto|Máximo|Vegetação|Público|Suavização de bordas|Automático|Manual
+Câmbio|Controle de tração|Desligado|Completo|Controle de estabilidade|Assistência de direção|Assistência de drift|Traçado ideal|Danos visíveis|Desgaste dos pneus
+Fantasma no contrarrelógio|Câmera|Campo de visão|Unidades|Vibração|A pé|Tela sensível ao toque|Volante virtual|Inclinar o aparelho|Botões
+Opacidade|Volume geral|Motores|Menus|Rádio do carro|Música|Efeitos|Acelerador|Freio|Freio de mão
+VOLTA|VOLTA DE SAÍDA|Melhor|Recorde|SENTIDO CONTRÁRIO|JÁ!|LARGADA!|Largada|Chegada|Voltas
+Rivais|Nível dos rivais|Primeiro|Último|Meio do grid|Posição de largada|Clima|Hora|Limpo|Nublado
+Chuva|Neblina|Neve|Seco|Molhado|Ir para a pista|Trocar de circuito|Circuito|Não classificado|Vitória!
+Abandonou|NÃO VALE|Volta mais rápida|Bandeira quadriculada|Amador|Intermediário|Profissional|Elite|Prêmios|Prêmio
+Dinheiro|Distância|Tempo|Pronto|MOTOR|PNEUS|Danos|Seu recorde|Pneus|Motor
+Carro|Carros|Motos|Hatch popular|Hatch esportivo|Clássico|Clássicos|Fora de estrada|Supercarro|Hipercarro
+Conversível|Perua|Sedã|Sedã esportivo|Furgão|Minivan|Monoposto|Protótipo|Cupê esportivo|Elétrico
+Competição|Esportivos|Potência|Peso|Preço|Marca|Classe|Tipo|Tração|Dianteira
+Traseira|Integral|Todos|Todas|Filtros|Limpar filtros|Consertar|Melhorias|Ajustes|Personalizar
+De fábrica|Ficha|Usar|Estado|Novos|Montar|Remover|Em uso|Pintura|Seu saldo
+Freios|Suspensão|Direção|Rodas|Carroceria|Escape e admissão|Comandos de válvulas|Turbo de rua|Turbo grande|Embreagem reforçada
+Engate curto|Sequencial|Alívio de peso|Pastilhas esportivas|Discos grandes|Molas curtas|Regulável|Diferencial|Autoblocante|Bielas reforçadas
+Pistões forjados|Central eletrônica|Pressão do turbo|Limite de giros|Molas dianteiras|Molas traseiras|Barra estabilizadora dianteira|Barra estabilizadora traseira|Amortecedores|Balanço de freio
+Relação final|Downforce dianteiro|Downforce traseiro|Torque máximo|Frenagem 100-0|Aderência em curva|Estágio 1|Estágio 2|Estágio 3|Esportivo
+Econômico|Perfeito|Oficina|Motor trocado|Interior|Capô|Nitro cheio|Dinamômetro|Adesivos|Placa
+Drift|Campeonatos|Resistência|Eliminação|Trânsito|Sem trânsito|Polícia|Sem polícia|Pouca|Pouco
+Muito|Alguma|Mapa|Viajar|Agora não|Serviços|Desafios da semana|Seu personagem|Duelo|Velocidade máxima
+Estação|Primavera|Verão|Outono|Inverno|Multa|Perseguição|Você foi preso|Você escapou!|Criar uma sala
+Código|Jogadores|Anfitrião|Sair da sala|Sala pública|Partida rápida|Trecho|Copiar|Sem conta|Salvar na nuvem
+Você|Sim|Andar|Correr|Pular|Lanterna|Buzina|Modo foto|Foto|Encontros de agora
+FREIO|F. DE MÃO|CÂM|PISTA|FAROL|DESCER|BUZINA|USAR|CORRER|PULAR
+ENTRAR|CARRO|LANT.|RODA|TERRA|ASFALTO|REPROVADO|ESCONDA-SE|ENCOSTE À DIREITA|Subir marcha
+Reduzir marcha|Trocar de câmera|Olhar para trás|Faróis|Acelerar|Frear e marcha a ré|Virar à esquerda|Virar à direita|Bronze|Prata
+Ouro|Conquistas|Desafios|Recordes|Conseguido|Pendente|Campeão|Inscrição|Entrar|Livre
+Feito|Nenhum|Código QR|Sala|Jogo salvo|Seu nome
+corrida|corridas|carro|carros|carro terminado|carros terminados|volta|voltas|vitória|vitórias
+dia|dias|hora|horas|coisa|coisas|largada|largadas|salto|saltos
+entrega|entregas|resgate|resgates|equipe|equipes|atalho|atalhos|grampo|grampos
+roda trocada|rodas trocadas|rival|rivais|rali|ralis|trecho corrido|trechos corridos|voto|votos
+esquerda|direita|esquerdo|direito|camada|camadas|grátis|quartas de final|semifinais|plano
+motos|gasolina|guincho|parada|paradas|molhado|seco|nenhuma|novos|piloto
+pilotos|reta|vencedor|você

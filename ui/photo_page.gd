@@ -208,8 +208,8 @@ func page() -> void:
 	if l.size() > 1: c.add_child(Kit.row("Encuadrar", Kit.option(l.map(func(x: Node3D) -> String: return "Yo" if x is Walker else "El mío" if x == m.game.player else String(x.get("driver_name"))), who, func(i: int) -> void:
 		who = i
 		off = Vector3.ZERO, 230)))
-	_slide(c, "Zoom", 78.0 - fov, 0.0, 68.0, 1.0, func(x: float) -> String: return "%.0f mm" % (12.0 / tan(deg_to_rad((78.0 - x) * 0.5))), func(x: float) -> void: fov = 78.0 - x)
-	_slide(c, "Inclinar", roll, -45.0, 45.0, 1.0, func(x: float) -> String: return "%+.0f°" % x if absf(x) > 0.5 else "recta", func(x: float) -> void: roll = x)
+	_slide(c, "Zoom", 78.0 - fov, 0.0, 68.0, 1.0, func(x: float) -> String: return Loc.f("%.0f mm", (12.0 / tan(deg_to_rad((78.0 - x) * 0.5)))), func(x: float) -> void: fov = 78.0 - x)
+	_slide(c, "Inclinar", roll, -45.0, 45.0, 1.0, func(x: float) -> String: return Loc.f("%+.0f°", x) if absf(x) > 0.5 else "recta", func(x: float) -> void: roll = x)
 	if has_blur(): _slide(c, "Desenfocar el fondo", blur, 0.0, 1.0, 0.05, Kit.pct, func(x: float) -> void: blur = x)
 	c.add_child(Kit.row("Filtro", Kit.option(FILTERS.map(func(q: Array) -> String: return q[0]), filt, func(i: int) -> void:
 		filt = i
@@ -305,7 +305,7 @@ func shoot() -> void:
 
 static func file_name() -> String:
 	var d := Time.get_datetime_dict_from_system()
-	return "VERTICE %04d-%02d-%02d %02d.%02d.%02d" % [d.year, d.month, d.day, d.hour, d.minute, d.second]
+	return Loc.f("VERTICE %04d-%02d-%02d %02d.%02d.%02d", [d.year, d.month, d.day, d.hour, d.minute, d.second])
 
 
 static func _write(im: Image, path: String) -> bool:
@@ -317,7 +317,7 @@ static func _keep(im: Image) -> String:
 	var nm := file_name() + ".jpg"
 	if Settings.is_web():
 		JavaScriptBridge.download_buffer(im.save_jpg_to_buffer(0.93), nm, "image/jpeg")
-		return "Foto descargada: %s" % nm
+		return Loc.f("Foto descargada: %s", nm)
 	if OS.get_name() != "iOS":
 		var dir := OS.get_system_dir(OS.SYSTEM_DIR_PICTURES)
 		if dir != "":
@@ -327,7 +327,7 @@ static func _keep(im: Image) -> String:
 		if OS.get_name() == "Android":      # sin permiso para la galería queda en la carpeta del juego que sí se ve con un gestor de archivos
 			dir = OS.get_system_dir(OS.SYSTEM_DIR_PICTURES, false)
 			DirAccess.make_dir_recursive_absolute(dir)
-			if dir != "" and _write(im, dir.path_join(nm)): return "Foto guardada en %s" % dir
+			if dir != "" and _write(im, dir.path_join(nm)): return Loc.f("Foto guardada en %s", dir)
 	DirAccess.make_dir_recursive_absolute("user://fotos")
 	if not _write(im, "user://fotos/" + nm): return ""
-	return "Foto guardada: app Archivos › VÉRTICE › fotos" if OS.get_name() == "iOS" else "Foto guardada en %s" % ProjectSettings.globalize_path("user://fotos")
+	return "Foto guardada: app Archivos › VÉRTICE › fotos" if OS.get_name() == "iOS" else Loc.f("Foto guardada en %s", ProjectSettings.globalize_path("user://fotos"))

@@ -152,24 +152,24 @@ static func class_for(d: Dictionary) -> String:
 
 ## Lo que pide la inscripción, en palabras
 static func terms(d: Dictionary) -> String:
-	if loan(d) != "": return "Coche prestado: %s" % VehicleSpec.peek(loan(d)).display_name()
+	if loan(d) != "": return Loc.f("Coche prestado: %s", VehicleSpec.peek(loan(d)).display_name())
 	if d.kind == "group": return _group_terms(d)
-	if d.get("bike", false) and d.get("filter", {}).has("model"): return "Solo %s · preparación de la copa, igual para todos" % VehicleSpec.peek(d.filter.model).display_name()
-	var o := ["Índice máximo %d" % int(d.limit) if int(d.limit) < 999 else "Sin límite de prestaciones"]
+	if d.get("bike", false) and d.get("filter", {}).has("model"): return Loc.f("Solo %s · preparación de la copa, igual para todos", VehicleSpec.peek(d.filter.model).display_name())
+	var o := [Loc.f("Índice máximo %d", int(d.limit)) if int(d.limit) < 999 else "Sin límite de prestaciones"]
 	var f: Dictionary = d.get("filter", {})
-	if f.has("drive"): o.append("tracción %s" % ", ".join(f.drive.map(func(x: String) -> String: return Career.DRIVES[x])))
-	if f.has("brand"): o.append("solo %s" % ", ".join(f.brand))
-	if f.has("until"): o.append("hasta %d" % int(f.until))
-	if f.has("from_ix"): o.append("de serie, %d o más" % int(f.from_ix))
+	if f.has("drive"): o.append(Loc.f("tracción %s", Loc.list(f.drive.map(func(x: String) -> String: return Career.DRIVES[x]))))
+	if f.has("brand"): o.append(Loc.f("solo %s", Loc.list(f.brand)))
+	if f.has("until"): o.append(Loc.f("hasta %d", int(f.until)))
+	if f.has("from_ix"): o.append(Loc.f("de serie, %d o más", int(f.from_ix)))
 	if d.get("bike", false): o.push_front("Solo motos")
-	return " · ".join(o)
+	return Loc.list(o, " · ")
 
 
 static func _group_terms(d: Dictionary) -> String:
 	var f: Dictionary = d.filter
-	if f.has("model"): return "Solo %s · preparación de la copa, igual para todos" % VehicleSpec.peek(f.model).display_name()
-	var cv := "de %d a %d CV" % [f.cv[0], f.cv[1]] if int(f.cv[1]) < 1500 else "más de %d CV" % (int(f.cv[0]) - 1)
-	return "Solo %s · %s" % [f.brand[0], cv] if f.has("brand") else "Coches de calle, " + cv
+	if f.has("model"): return Loc.f("Solo %s · preparación de la copa, igual para todos", VehicleSpec.peek(f.model).display_name())
+	var cv := Loc.f("de %d a %d CV", [f.cv[0], f.cv[1]]) if int(f.cv[1]) < 1500 else Loc.f("más de %d CV", (int(f.cv[0]) - 1))
+	return Loc.f("Solo %s · %s", [f.brand[0], cv]) if f.has("brand") else Loc.t("Coches de calle, ") + cv
 
 
 ## ¿Cumple el modelo las reglas que no dependen de cómo esté preparado?
@@ -193,17 +193,17 @@ static func why_not(d: Dictionary, car: Dictionary, ix: int) -> String:
 	if d.get("bike", false) != Career.is_bike(car): return "Es una carrera de motos" if d.get("bike", false) else "Es una carrera de coches"
 	var sp := VehicleSpec.peek(car.id) if d.get("filter", {}).has("model") else Engines.base_of(car)      # en una monomarca la organización pone el motor
 	if not fits(d, sp):
-		if d.kind != "group" and not d.get("filter", {}).has("model"): return "No cumple: %s" % terms(d).to_lower()
+		if d.kind != "group" and not d.get("filter", {}).has("model"): return Loc.f("No cumple: %s", Loc.low(terms(d)))
 		var g: Dictionary = d.filter
-		if g.has("model"): return "Hace falta un %s" % VehicleSpec.peek(g.model).display_name()
-		if g.has("brand") and not sp.manufacturer in g.brand: return "No es un %s" % g.brand[0]
-		return "Es un coche de competición" if sp.category in CupGroups.RACE else "Da %d CV: no es de este grupo" % CupGroups.cv(sp)
+		if g.has("model"): return Loc.f("Hace falta un %s", VehicleSpec.peek(g.model).display_name())
+		if g.has("brand") and not sp.manufacturer in g.brand: return Loc.f("No es un %s", g.brand[0])
+		return "Es un coche de competición" if sp.category in CupGroups.RACE else Loc.f("Da %d CV: no es de este grupo", CupGroups.cv(sp))
 	if d.get("filter", {}).has("cv"):      # las mejoras cuentan: un motor preparado puede sacarlo del grupo
 		var p := roundi(Career.spec_of(car).peak_power().x)
-		if p > int(d.filter.cv[1]): return "Preparado da %d CV y el máximo son %d" % [p, int(d.filter.cv[1])]
-	if ix > int(d.limit): return "Pasa del índice máximo: %d de %d" % [ix, int(d.limit)]
+		if p > int(d.filter.cv[1]): return Loc.f("Preparado da %d CV y el máximo son %d", [p, int(d.filter.cv[1])])
+	if ix > int(d.limit): return Loc.f("Pasa del índice máximo: %d de %d", [ix, int(d.limit)])
 	var k := VehicleSpec.class_of(sp.index)
-	if not Career.has_licence(k): return "Te falta la licencia %s" % k
+	if not Career.has_licence(k): return Loc.f("Te falta la licencia %s", k)
 	return ""
 
 
@@ -248,9 +248,9 @@ static func _dated(id: String, name_: String, seed_: int, level: int, prize: int
 	var laps := clampi(roundi((420.0 if level == 2 else 260.0) / (float(t.ref) * 92.0 / 110.0 * VehicleSpec.lap_from(sp.index) / 92.0)), 2, 9)
 	var n: int = {NORMAL: 7, ELIM: 5, CHASE: 5, DUEL: 1, TEAM: 7, LEAD: 7, CLOCK: 7}[r]
 	if r == ELIM: laps = n
-	var what: String = {NORMAL: "Carrera de " + Career.n_of(laps, "vuelta", "vueltas"), ELIM: "Eliminación: cada vuelta, el último fuera", CHASE: "Persecución: sales el último", DUEL: "Duelo a " + Career.n_of(laps, "vuelta", "vueltas"),
+	var what: String = {NORMAL: Loc.t("Carrera de ") + Career.n_of(laps, "vuelta", "vueltas"), ELIM: "Eliminación: cada vuelta, el último fuera", CHASE: "Persecución: sales el último", DUEL: Loc.t("Duelo a ") + Career.n_of(laps, "vuelta", "vueltas"),
 		TEAM: "Carrera por equipos", LEAD: "Rey de la pista: gana quien más tiempo va primero", CLOCK: "Contra el reloj: cada sector da segundos"}[r]
-	return {"id": id, "kind": "dated", "name": name_, "about": "%s en %s con un %s prestado. Se cobra una vez; mañana habrá otro." % [what, t.name, sp.display_name()] if level == 1 else "%s en %s con un %s prestado y rivales de nivel Profesional. Se cobra una vez por semana." % [what, t.name, sp.display_name()],
+	return {"id": id, "kind": "dated", "name": name_, "about": Loc.f("%s en %s con un %s prestado. Se cobra una vez; mañana habrá otro.", [what, t.name, sp.display_name()]) if level == 1 else Loc.f("%s en %s con un %s prestado y rivales de nivel Profesional. Se cobra una vez por semana.", [what, t.name, sp.display_name()]),
 		"limit": 999, "loan": car, "rivals": n, "prize": prize, "rule": r, "level": level, "rounds": [[t.id, laps, w, snappedf(rng.randf_range(8.0, 23.0), 0.5), 0.0]]}
 
 
@@ -420,8 +420,8 @@ static func round_done(id: String, order: Array, fast := -1, out := [], place :=
 	if pos > 0:
 		var n := payout(d, pos)
 		if n > 0:
-			Career.earn(n, "%s · %dº" % [d.name, pos])
-			res.lines.append(["%s: %dº final" % [d.name, pos] if d.rounds.size() > 1 else "%s: %dº" % [d.name, pos], n])
+			Career.earn(n, Loc.f("%s · %dº", [d.name, pos]))
+			res.lines.append([Loc.f("%s: %dº final", [d.name, pos]) if d.rounds.size() > 1 else Loc.f("%s: %dº", [d.name, pos]), n])
 		var first: bool = pos == 1 and best(id) != 1 and d.kind != "dated"
 		if d.kind == "dated":
 			state()["today" if id.begins_with("dia:") else "week"] = id
@@ -444,8 +444,8 @@ static func _give(car: String, from: String, look := {}) -> Array:
 	var sp := VehicleSpec.load_id(car)
 	if Career.full():
 		var n := int(roundf(sp.price * 0.2 / 100.0) * 100.0)
-		Career.earn(n, "Garaje lleno: valor del %s" % sp.model)
-		return [["Garaje lleno: en lugar del %s cobras" % sp.display_name(), n]]
+		Career.earn(n, Loc.f("Garaje lleno: valor del %s", sp.model))
+		return [[Loc.f("Garaje lleno: en lugar del %s cobras", sp.display_name()), n]]
 	var c := Career.new_car(car, int(look.get("paint", sp.default_paint)))
 	c.uid = int(SaveGame.data.next_uid)
 	c.gift = from
@@ -454,7 +454,7 @@ static func _give(car: String, from: String, look := {}) -> Array:
 		c.look.erase("paint")
 	SaveGame.data.next_uid = c.uid + 1
 	Career.garage().append(c)
-	return [["¡Coche nuevo! %s, en tu garaje" % sp.display_name(), 0]]
+	return [[Loc.f("¡Coche nuevo! %s, en tu garaje", sp.display_name()), 0]]
 
 
 static func titles() -> int:

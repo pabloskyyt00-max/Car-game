@@ -1,0 +1,42 @@
+Kisa|Kilpailut|Avoin maailma|Moninpeli|Aika-ajo|Harjoittelu|Autokoulu|Talli|Autoliike|Romuttamo
+Asiakkaat|Oma verstas|Huutokaupat|Markkinat|Sponsorit|Edistyminen|Uusinnat|Asetukset|Tekijät|Lopeta
+Takaisin|Jatka|Seuraava|Hyväksy|Peruuta|Aloita|Valitse ensimmäinen autoni|Minulla on jo tallennus|Ajosimulaatio|Tauko
+Jatka ajamista|Aja kisa uudelleen|Poistu valikkoon|Aloita alusta|Valitse versio|Matala|Keskitaso|Suositeltu|Ladataan|Tallennus
+Saldo|Taso|Kieli|Versio: %s|Tallenna|Poista|Osta|Myy|Koeaja|Vertaa
+Grafiikka|Ajaminen|Ohjaus|Ääni|Koko näyttö|Pystysynkronointi|FPS-raja|Ei rajaa|Dynaaminen tarkkuus|Piirtoetäisyys
+Varjojen tarkkuus|Matala|Keskitaso|Korkea|Suurin|Kasvillisuus|Yleisö|Reunojen pehmennys|Automaattinen|Käsivalinta
+Vaihteisto|Luistonesto|Pois|Täysi|Ajonvakautus|Ohjausapu|Driftiapu|Ajolinja|Näkyvät vauriot|Renkaiden kuluminen
+Haamu aika-ajossa|Kamera|Näkökenttä|Yksiköt|Tärinä|Jalan|Kosketusnäyttö|Virtuaaliratti|Kallista laitetta|Painikkeet
+Peittävyys|Pää-äänenvoimakkuus|Moottorit|Valikot|Autoradio|Musiikki|Tehosteet|Kaasu|Jarru|Käsijarru
+KIERROS|ULOSAJOKIERROS|Paras|Ennätys|VÄÄRÄ SUUNTA|AJA!|LÄHTÖ!|Lähtö|Maali|Kierrokset
+Vastustajat|Vastustajien taso|Ensimmäinen|Viimeinen|Lähtöruudukon keskellä|Lähtöpaikka|Sää|Kellonaika|Selkeää|Pilvistä
+Sade|Sumu|Lumisade|Kuiva|Märkä|Lähde radalle|Vaihda rataa|Rata|Ei sijoitusta|Voitto!
+Keskeytti|HYLÄTTY|Nopein kierros|Ruutulippu|Amatööri|Keskitaso|Ammattilainen|Eliitti|Palkinnot|Palkinto
+Raha|Matka|Aika|Valmis|MOOTTORI|RENKAAT|Vauriot|Ennätyksesi|Renkaat|Moottori
+Auto|Autot|Moottoripyörät|Pikkuauto|Urheilullinen kompakti|Klassikko|Klassikot|Maastoauto|Superauto|Hyperauto
+Avoauto|Farmari|Sedan|Urheilusedan|Pakettiauto|Tila-auto|Yksipaikkainen|Prototyyppi|Urheilukupee|Sähköauto
+Kilpa-autot|Urheiluautot|Teho|Paino|Hinta|Merkki|Luokka|Tyyppi|Veto|Etu
+Taka|Neliveto|Kaikki|Kaikki|Suodattimet|Tyhjennä suodattimet|Korjaa|Parannukset|Säädöt|Muokkaa
+Vakio|Tiedot|Käytä|Kunto|Uudet|Asenna|Irrota|Käytössä|Maalaus|Saldosi
+Jarrut|Jousitus|Ohjaus|Pyörät|Kori|Pakoputki ja imu|Nokka-akselit|Katuturbo|Iso turbo|Vahvistettu kytkin
+Lyhyt vaihdekeppi|Sekventiaalinen|Kevennys|Urheilupalat|Isot levyt|Lyhyet jouset|Säädettävä|Tasauspyörästö|Lukkoperä|Vahvistetut kiertokanget
+Taotut männät|Moottorinohjaus|Ahtopaine|Kierrosrajoitin|Etujouset|Takajouset|Kallistuksenvakain edessä|Kallistuksenvakain takana|Iskunvaimentimet|Jarrutasapaino
+Perävälitys|Etupään downforce|Takapään downforce|Suurin vääntö|Jarrutus 100-0|Pito mutkassa|Vaihe 1|Vaihe 2|Vaihe 3|Sport
+Taloudellinen|Täydellinen|Verstas|Moottori vaihdettu|Ohjaamo|Konepelti|Nitro täynnä|Tehodynamometri|Tarrat|Rekisterikilpi
+Drifti|Mestaruussarjat|Kestävyys|Pudotus|Liikenne|Ei liikennettä|Poliisi|Ei poliisia|Vähän|Vähän
+Paljon|Jonkin verran|Kartta|Matkusta|Ei nyt|Keikat|Viikon haasteet|Hahmosi|Kaksintaistelu|Huippunopeus
+Vuodenaika|Kevät|Kesä|Syksy|Talvi|Sakko|Takaa-ajo|Sinut pidätettiin|Pääsit karkuun!|Luo huone
+Koodi|Pelaajat|Isäntä|Poistu huoneesta|Julkinen huone|Pikapeli|Erikoiskoe|Kopioi|Ei tiliä|Tallenna pilveen
+Sinä|Kyllä|Kävele|Kilpaile|Hyppää|Taskulamppu|Torvi|Kuvatila|Kuva|Tapaamiset juuri nyt
+JARRU|KÄSIJ.|KAM|RATA|VALOT|ULOS|TORVI|KÄYTÄ|JUOKSE|HYPPY
+SISÄÄN|AUTO|LAMPPU|RENGAS|SORA|ASFALTTI|HYLÄTTY|PIILOUDU|PYSÄHDY OIKEALLE|Vaihda ylös
+Vaihda alas|Vaihda kameraa|Katso taakse|Valot|Kaasuta|Jarruta ja peruuta|Käänny vasemmalle|Käänny oikealle|Pronssi|Hopea
+Kulta|Saavutukset|Haasteet|Ennätykset|Saavutettu|Kesken|Mestari|Osallistumismaksu|Liity|Vapaa
+Tehty|Ei mitään|QR-koodi|Huone|Peli tallennettu|Nimesi
+kisa|kisaa|auto|autoa|valmis auto|valmista autoa|kierros|kierrosta|voitto|voittoa
+päivä|päivää|tunti|tuntia|asia|asiaa|lähtö|lähtöä|hyppy|hyppyä
+toimitus|toimitusta|pelastus|pelastusta|talli|tallia|oikopolku|oikopolkua|neulansilmä|neulansilmää
+vaihdettu pyörä|vaihdettua pyörää|vastustaja|vastustajaa|ralli|rallia|ajettu erikoiskoe|ajettua erikoiskoetta|ääni|ääntä
+vasen|oikea|vasen|oikea|kerros|kerrosta|ilmainen|puolivälierät|välierät|tasainen
+moottoripyörää|bensa|hinausauto|pysähdys|pysähdystä|märkä|kuiva|ei mitään|uudet|kuljettaja
+kuljettajaa|suorassa|voittaja|sinulta

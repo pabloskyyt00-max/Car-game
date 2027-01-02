@@ -109,10 +109,14 @@ static func title() -> String:
 	return n if n != "" else "Taller Vértice"
 
 
+## Letras de alfabetos sin mayúsculas
+static func _sign(c: int) -> bool: return (c > 0x5cf and c < 0x2000) or (c > 0x2e7f and c < 0xd7b0) or (c > 0xf8ff and c < 0xfe00)
+
+
 ## Nombre del local: solo letras, números y signos corrientes
 static func rename(t: String) -> void:
 	var r := ""
-	for ch in t.strip_edges(): if ch.to_lower() != ch.to_upper() or ch in "0123456789 .-&'": r += ch
+	for ch in t.strip_edges(): if ch.to_lower() != ch.to_upper() or _sign(ch.unicode_at(0)) or ch in "0123456789 .-&'": r += ch
 	data().name = r.left(22).strip_edges()
 	SaveGame.save_game()
 
@@ -128,8 +132,8 @@ static func room() -> int:
 static func cannot_grow() -> String:
 	var n := int(data().lv) + 1
 	if n >= PREMISES.size(): return "Es el local más grande"
-	if fame() < int(PREMISES[n][2]): return "Hace falta más fama: «%s»" % FAME[int(PREMISES[n][2])][0]
-	if Career.free_money() < int(PREMISES[n][1]): return "Te faltan " + Career.fmt(int(PREMISES[n][1]) - Career.free_money())
+	if fame() < int(PREMISES[n][2]): return Loc.f("Hace falta más fama: «%s»", FAME[int(PREMISES[n][2])][0])
+	if Career.free_money() < int(PREMISES[n][1]): return Loc.t("Te faltan ") + Career.fmt(int(PREMISES[n][1]) - Career.free_money())
 	return ""
 
 
@@ -137,7 +141,7 @@ static func cannot_grow() -> String:
 static func grow() -> bool:
 	if cannot_grow() != "": return false
 	var n := int(data().lv) + 1
-	if not Career.spend_extra(int(PREMISES[n][1]), "Local: " + PREMISES[n][0]): return false
+	if not Career.spend_extra(int(PREMISES[n][1]), Loc.t("Local: ") + PREMISES[n][0]): return false
 	data().lv = n
 	Career.check_achievements()
 	SaveGame.save_game()
@@ -211,7 +215,7 @@ static func make(sd: int, f: int, avoid := [], force_id := "", force_kind := "",
 		"old_paint": sp.default_paint if g.randf() < 0.5 else g.randi() % CarVisual.PAINTS.size(), "paint": 0, "parts": {}, "body": {}, "engine": "coche", "paid": 0, "spent": 0, "where": "yard", "eta": 0, "itv": false, "finds": {}, "aligned": true}
 	p.paint = p.old_paint
 	_healthy(p, g)
-	var c := {"who": "%s %s" % [NAMES[g.randi() % NAMES.size()], SURNAMES[g.randi() % SURNAMES.size()]], "kind": "", "what": "", "say": "", "keys": [], "sus": [], "zones": [], "q": 0, "paint": -1, "cv": 0, "mat": 0, "lab": 0, "pay": 0, "time": 0, "t": 0.0,
+	var c := {"who": Loc.f("%s %s", [NAMES[g.randi() % NAMES.size()], SURNAMES[g.randi() % SURNAMES.size()]]), "kind": "", "what": "", "say": "", "keys": [], "sus": [], "zones": [], "q": 0, "paint": -1, "cv": 0, "mat": 0, "lab": 0, "pay": 0, "time": 0, "t": 0.0,
 		"known": true, "extra": {}, "n": 0, "ops": 0, "cut": 0.0, "hurry": g.randf() < 0.18, "was": {}}
 	p.client = c
 	var kinds := [["averia", 50], ["revision", 14], ["golpe", 16], ["prep", 14 + 3 * f]]
@@ -236,7 +240,7 @@ static func make(sd: int, f: int, avoid := [], force_id := "", force_kind := "",
 			while to == int(p.old_paint) or Career.paint_price(to) > 700 + 500 * f: to = g.randi() % CarVisual.PAINTS.size()
 			c.what = "pintura"
 			c.paint = to
-			c.say = PAINT_SAY[g.randi() % PAINT_SAY.size()] % ("«%s»" % CarVisual.PAINTS[to][0])
+			c.say = PAINT_SAY[g.randi() % PAINT_SAY.size()] % (Loc.f("«%s»", CarVisual.PAINTS[to][0]))
 			p.paint = to
 			for z in range(1, 15): if p.parts.has("z%d" % z): c.zones.append(z)
 		"potencia": _power(p, g)
@@ -407,12 +411,12 @@ static func _quote(p: Dictionary, f: int) -> void:
 static func brief(p: Dictionary) -> String:
 	var c: Dictionary = p.client
 	match str(c.kind):
-		"revision": return "Revisión: %s" % list(p, c.keys)
-		"golpe": return "Chapa y pintura: %s" % list(p, zones(p).map(func(z: int) -> String: return "z%d" % z) + c.keys)
-		"prep": return "Competición: %s" % list(p, c.keys)
-		"pintura": return "Pintar entero: %s" % CarVisual.PAINTS[int(c.paint)][0]
-		"potencia": return "Preparación: %d CV o más" % int(c.cv)
-	return "Avería por descubrir" if not known(p) else "Avería: %s" % list(p, c.keys)
+		"revision": return Loc.f("Revisión: %s", list(p, c.keys))
+		"golpe": return Loc.f("Chapa y pintura: %s", list(p, zones(p).map(func(z: int) -> String: return "z%d" % z) + c.keys))
+		"prep": return Loc.f("Competición: %s", list(p, c.keys))
+		"pintura": return Loc.f("Pintar entero: %s", CarVisual.PAINTS[int(c.paint)][0])
+		"potencia": return Loc.f("Preparación: %d CV o más", int(c.cv))
+	return "Avería por descubrir" if not known(p) else Loc.f("Avería: %s", list(p, c.keys))
 
 
 ## Piezas por su nombre corto y sin repetir: «pastillas, discos de freno»
@@ -427,7 +431,7 @@ static func list(p: Dictionary, ks: Array) -> String:
 			for q in CarParts.CORNER: if String(k).begins_with(q + "_"): root = q
 			n = Scrap._low(CarParts.CORNER[root][0] if CarParts.CORNER.has(root) else (CarParts.ENGINE[root][0] if CarParts.ENGINE.has(root) else CarParts.of(p.id)[k].n))
 		if not n in l: l.append(n)
-	return ", ".join(l)
+	return Loc.list(l)
 
 
 static func cannot_take(i: int) -> String:
@@ -454,7 +458,7 @@ static func adopt(l: Dictionary) -> int:
 	p.where = "llega"
 	d.projects.append(p)
 	d.sel = p.uid
-	Career.earn_sale(int(p.client.adv), "Adelanto para material: " + VehicleSpec.peek(p.id).display_name())
+	Career.earn_sale(int(p.client.adv), Loc.t("Adelanto para material: ") + VehicleSpec.peek(p.id).display_name())
 	SaveGame.save_game()
 	return p.uid
 
@@ -511,19 +515,19 @@ static func left(p: Dictionary) -> Array:
 	var defs := CarParts.of(p.id)
 	var r := []
 	if not known(p): return [["", "Todavía no has dado con la avería", "ficha"]]
-	for k in c.keys: if not good(p, k): r.append([k, ("Cambia: " if want(c, k) != CarParts.RACE else "Pon de competición: ") + Scrap._low(defs[k].n) if int(p.parts[k][Scrap.M]) != Scrap.ST_OFF or not _fine(p, k) else "Monta: " + Scrap._low(defs[k].n), defs[k].st])
+	for k in c.keys: if not good(p, k): r.append([k, ("Cambia: " if want(c, k) != CarParts.RACE else "Pon de competición: ") + Scrap._low(defs[k].n) if int(p.parts[k][Scrap.M]) != Scrap.ST_OFF or not _fine(p, k) else Loc.t("Monta: ") + Scrap._low(defs[k].n), defs[k].st])
 	var zs := zones(p)
 	for z in zs:
-		if not Scrap.zone_state(p, z).ok: r.append(["z%d" % z, "%s: %s" % [defs["z%d" % z].n, Scrap._low(Scrap.zone_text(p, z))], "chapa"])
+		if not Scrap.zone_state(p, z).ok: r.append(["z%d" % z, Loc.f("%s: %s", [defs["z%d" % z].n, Scrap._low(Scrap.zone_text(p, z))]), "chapa"])
 	for k in p.parts:
 		if k in c.keys: continue
-		if not Scrap.on(p, k): r.append([k, "Falta montar: " + Scrap._low(defs[k].n), defs[k].st])
-		elif c.was.has(k) and not (k.begins_with("z") and int(k.substr(1)) in zs) and (float(p.parts[k][Scrap.C]) < float(c.was[k][0]) - 0.02 or int(p.parts[k][Scrap.Q]) < int(c.was[k][1])): r.append([k, "Traía una pieza mejor: " + Scrap._low(defs[k].n), defs[k].st])
+		if not Scrap.on(p, k): r.append([k, Loc.t("Falta montar: ") + Scrap._low(defs[k].n), defs[k].st])
+		elif c.was.has(k) and not (k.begins_with("z") and int(k.substr(1)) in zs) and (float(p.parts[k][Scrap.C]) < float(c.was[k][0]) - 0.02 or int(p.parts[k][Scrap.Q]) < int(c.was[k][1])): r.append([k, Loc.t("Traía una pieza mejor: ") + Scrap._low(defs[k].n), defs[k].st])
 	if p.engine != "coche": r.append(["", "El motor sigue fuera del coche", "motor"])
 	elif r.is_empty():
 		var s := Scrap.start(p)
 		if not s.ok: r.append(["", s.say, "motor"])
-		elif int(c.cv) > 0 and cv(p) < int(c.cv): r.append(["", "Da %d CV y ha pedido %d: monta piezas de competición en el motor" % [cv(p), int(c.cv)], "motor"])
+		elif int(c.cv) > 0 and cv(p) < int(c.cv): r.append(["", Loc.f("Da %d CV y ha pedido %d: monta piezas de competición en el motor", [cv(p), int(c.cv)]), "motor"])
 	return r
 
 
@@ -532,9 +536,9 @@ static func next_step(p: Dictionary) -> Array:
 	var c: Dictionary = p.client
 	if not known(p):
 		var x := next_check(p)
-		return ["Dice: «%s» Gira la llave en Papeles o revisa: %s." % [c.say, Scrap._low(CarParts.of(p.id)[x].n)], CarParts.of(p.id)[x].st, x]
+		return [Loc.f("Dice: «%s» Gira la llave en Papeles o revisa: %s.", [c.say, Scrap._low(CarParts.of(p.id)[x].n)]), CarParts.of(p.id)[x].st, x]
 	var l := left(p)
-	if l.is_empty(): return ["Está listo: entrégaselo a %s." % String(c.who).get_slice(" ", 0), "ficha", ""]
+	if l.is_empty(): return [Loc.f("Está listo: entrégaselo a %s.", String(c.who).get_slice(" ", 0)), "ficha", ""]
 	for q in l: if q[0] != "" and not Scrap.on(p, q[0]) and Scrap.cannot_mount(p, q[0]) == "": return [q[1] + ".", q[2], q[0]]
 	return [l[0][1] + ".", l[0][2], l[0][0]]
 
@@ -607,7 +611,7 @@ static func rate(p: Dictionary) -> Dictionary:
 	for k in ks: t += float(p.parts[k][Scrap.C]) / ks.size()
 	if ks.size() and t < 0.90:
 		s -= 1.0 if t >= 0.78 else 2.0
-		why.append("Piezas usadas o reparadas (%d %%)" % roundi(t * 100.0))
+		why.append(Loc.f("Piezas usadas o reparadas (%d %%)", roundi(t * 100.0)))
 	var fin := 1.0
 	for z in zones(p): fin = minf(fin, Scrap.zone_quality(p, z))
 	if fin < 0.85:
@@ -618,7 +622,7 @@ static func rate(p: Dictionary) -> Dictionary:
 		why.append("Fuera de plazo")
 	if not c.extra.is_empty() and int(c.extra.told) == 0:
 		s -= 1.0
-		why.append("No le avisaste: %s en mal estado" % list(p, c.extra.keys))
+		why.append(Loc.f("No le avisaste: %s en mal estado", list(p, c.extra.keys)))
 	if washed(p):
 		s += 1.0
 		why.append("+ Se lo lleva lavado")
@@ -659,7 +663,7 @@ static func deliver(p: Dictionary) -> Dictionary:
 	d.earned = int(d.earned) + net
 	d.rev.push_front({"who": c.who, "st": st, "tx": tx, "id": p.id})
 	if d.rev.size() > 14: d.rev.resize(14)
-	Career.earn(int(c.pay) + tip - cut - int(c.adv), "Cliente: " + VehicleSpec.peek(p.id).display_name())
+	Career.earn(int(c.pay) + tip - cut - int(c.adv), Loc.t("Cliente: ") + VehicleSpec.peek(p.id).display_name())
 	Career.add_xp(40 + mini(260, int(c.lab) / 12))
 	_gone(p)
 	var got := Career.check_achievements()
@@ -691,7 +695,7 @@ static func harm(p: Dictionary) -> int:
 ## Para devolverlo hay que poder pagar los daños y el adelanto
 static func cannot_give_back(p: Dictionary) -> String:
 	var n := harm(p) + int(p.client.adv)
-	return "" if Career.money() >= n else "Te faltan %s para responder por el coche" % Career.fmt(n - Career.money())
+	return "" if Career.money() >= n else Loc.f("Te faltan %s para responder por el coche", Career.fmt(n - Career.money()))
 
 
 ## Se lo lleva sin arreglar: no paga, cobra los daños y lo cuenta. Devuelve lo pagado, o -1 si no se ha podido.
@@ -705,7 +709,7 @@ static func give_back(p: Dictionary) -> int:
 	if hard:
 		d.sum = int(d.sum) + 1
 		d.n = int(d.n) + 1
-		d.rev.push_front({"who": p.client.who, "st": 1, "tx": "Me lo han devuelto sin arreglar. " + THANKS[1][0], "id": p.id})
+		d.rev.push_front({"who": p.client.who, "st": 1, "tx": Loc.t("Me lo han devuelto sin arreglar. ") + Loc.t(THANKS[1][0]), "id": p.id})
 		if d.rev.size() > 14: d.rev.resize(14)
 	_gone(p)
 	SaveGame.save_game()
@@ -734,7 +738,7 @@ static func applicants() -> Array:
 		var g := RandomNumberGenerator.new()
 		g.seed = hash("mecánico %d %d" % [slot(), i])
 		var lv := clampi(1 + g.randi() % (1 + mini(4, 1 + fame() * 2 / 3)), 1, 5)
-		var s := {"id": hash("%d %d" % [slot(), i]) & 0x7FFFFFFF, "n": "%s %s" % [NAMES[g.randi() % NAMES.size()], SURNAMES[g.randi() % SURNAMES.size()]], "spec": SPECS.keys()[g.randi() % 4], "lv": lv, "xp": 0, "uid": 0, "t": 0, "say": "", "jobs": 0}
+		var s := {"id": hash("%d %d" % [slot(), i]) & 0x7FFFFFFF, "n": Loc.f("%s %s", [NAMES[g.randi() % NAMES.size()], SURNAMES[g.randi() % SURNAMES.size()]]), "spec": SPECS.keys()[g.randi() % 4], "lv": lv, "xp": 0, "uid": 0, "t": 0, "say": "", "jobs": 0}
 		r.append(null if data().hired.has(str(i)) else s)
 	return r
 
@@ -752,14 +756,14 @@ static func cannot_hire(i: int) -> String:
 	if applicants()[i] == null: return "Ya trabaja aquí"
 	if staff().size() >= staff_max(): return "No cabe nadie más en este local"
 	var n := fee(applicants()[i])
-	if Career.free_money() < n: return "Te faltan " + Career.fmt(n - Career.free_money())
+	if Career.free_money() < n: return Loc.t("Te faltan ") + Career.fmt(n - Career.free_money())
 	return ""
 
 
 static func hire(i: int) -> bool:
 	if cannot_hire(i) != "": return false
 	var s: Dictionary = applicants()[i]
-	if not Career.spend_extra(fee(s), "Contrato: " + s.n): return false
+	if not Career.spend_extra(fee(s), Loc.t("Contrato: ") + s.n): return false
 	data().hired[str(i)] = 1
 	staff().append(s)
 	Career.check_achievements()
@@ -854,18 +858,18 @@ static func do_op(p: Dictionary, op: Array) -> String:
 		"mirar":
 			for k in c.keys + c.extra.get("keys", []): p.parts[k][Scrap.K] = 1
 			c.known = true
-			var t := "Ha encontrado la avería: " + list(p, c.keys)
-			if not c.extra.is_empty() and int(c.extra.told) == 0: t += ". Y ha llamado al cliente por otra cosa: " + ("que sí, que se arregle" if tell(p) else "que lo deje como está")
+			var t := Loc.t("Ha encontrado la avería: ") + list(p, c.keys)
+			if not c.extra.is_empty() and int(c.extra.told) == 0: t += Loc.t(". Y ha llamado al cliente por otra cosa: ") + Loc.t("que sí, que se arregle" if tell(p) else "que lo deje como está")
 			return t
 		"sacar": return "Ha sacado el motor" if Scrap.lift_engine(p) else ""
 		"meter": return "Ha vuelto a meter el motor" if Scrap.drop_engine(p) else ""
-		"quitar": return "Quita: " + nm if Scrap.remove(p, op[1]).ok else ""
-		"poner": return "Monta: " + nm if Scrap.mount(p, op[1]) else ""
+		"quitar": return Loc.t("Quita: ") + nm if Scrap.remove(p, op[1]).ok else ""
+		"poner": return Loc.t("Monta: ") + nm if Scrap.mount(p, op[1]) else ""
 		"pedir":
 			var q := CarParts.NEW
 			if (want(c, op[1]) == CarParts.RACE and op[1] in c.keys or c.has("plan") and op[1] in c.plan and not op[1] in c.extra.get("keys", [])) and CarParts.of(p.id)[op[1]].race: q = CarParts.RACE
-			return "Pide: " + nm if Scrap.buy_part(p, op[1], q) else ""
-		"pintar": return "Termina: " + Scrap._low(ZoneMap.NAMES[int(op[1])]) if Scrap.staff_zone(p, int(op[1])) else ""
+			return Loc.t("Pide: ") + nm if Scrap.buy_part(p, op[1], q) else ""
+		"pintar": return Loc.t("Termina: ") + Scrap._low(ZoneMap.NAMES[int(op[1])]) if Scrap.staff_zone(p, int(op[1])) else ""
 		"lavar":
 			for z in range(1, 15):
 				if not p.parts.has("z%d" % z) or p.body.pro.has(str(z)): continue
@@ -901,7 +905,7 @@ static func work(limit := 60) -> Array:
 					any = true
 					if op.is_empty():
 						s.jobs = int(s.jobs) + 1
-						out.append("%s ha terminado el %s de %s" % [String(s.n).get_slice(" ", 0), VehicleSpec.peek(p.id).model, p.client.who])
+						out.append(Loc.f("%s ha terminado el %s de %s", [String(s.n).get_slice(" ", 0), VehicleSpec.peek(p.id).model, p.client.who]))
 				break
 			var dt := ceili(op_time(s, op, p))
 			if Scrap.now() - int(s.t) < dt: break
@@ -911,7 +915,7 @@ static func work(limit := 60) -> Array:
 			any = true
 			if r == "":
 				s.t = Scrap.now()
-				if not s.get("stuck", false): out.append("%s no puede seguir: no hay dinero para %s" % [String(s.n).get_slice(" ", 0), "pintura" if op[0] == "pintar" else "piezas"])
+				if not s.get("stuck", false): out.append(Loc.f("%s no puede seguir: no hay dinero para %s", [String(s.n).get_slice(" ", 0), "pintura" if op[0] == "pintar" else "piezas"]))
 				s.stuck = true
 				s.say = "Esperando dinero para material"
 				break
@@ -926,6 +930,6 @@ static func work(limit := 60) -> Array:
 			if int(s.lv) < 5 and int(s.xp) >= next_level(s):
 				s.xp = 0
 				s.lv = int(s.lv) + 1
-				out.append("%s sube a nivel %d" % [String(s.n).get_slice(" ", 0), int(s.lv)])
+				out.append(Loc.f("%s sube a nivel %d", [String(s.n).get_slice(" ", 0), int(s.lv)]))
 	if any: SaveGame.save_game()
 	return out

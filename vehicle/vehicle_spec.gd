@@ -615,7 +615,7 @@ func weight() -> float: return curb if bike else mass
 
 
 func display_name() -> String:
-	return "%s %s" % [manufacturer, model]
+	return Loc.f("%s %s", [manufacturer, model])
 
 
 ## Par máximo a plena carga (Nm) para unas rpm dadas.

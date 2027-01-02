@@ -1,0 +1,42 @@
+Đua|Giải đấu|Thế giới mở|Nhiều người chơi|Đua tính giờ|Luyện tập|Trường lái|Ga-ra|Đại lý xe|Bãi phế liệu
+Khách hàng|Xưởng của tôi|Đấu giá|Chợ|Tài trợ|Tiến độ|Xem lại|Cài đặt|Danh đề|Thoát
+Quay lại|Tiếp tục|Tiếp theo|Chấp nhận|Hủy|Bắt đầu|Chọn chiếc xe đầu tiên|Tôi đã có bản lưu|Mô phỏng lái xe|Tạm dừng
+Lái tiếp|Đua lại|Thoát ra menu|Bắt đầu lại|Chọn phiên bản|Thấp|Trung bình|Khuyên dùng|Đang tải|Bản lưu
+Số dư|Cấp|Ngôn ngữ|Phiên bản %s|Lưu|Xóa|Mua|Bán|Lái thử|So sánh
+Đồ họa|Lái xe|Điều khiển|Âm thanh|Toàn màn hình|Đồng bộ dọc|Giới hạn FPS|Không giới hạn|Độ phân giải động|Tầm nhìn xa
+Chi tiết bóng đổ|Thấp|Trung bình|Cao|Tối đa|Cây cối|Khán giả|Khử răng cưa|Tự động|Số tay
+Hộp số|Kiểm soát lực kéo|Tắt|Đầy đủ|Kiểm soát ổn định|Trợ lái|Hỗ trợ drift|Đường đua lý tưởng|Hư hại hiển thị|Mòn lốp
+Bóng ma đua tính giờ|Camera|Góc nhìn|Đơn vị|Rung|Đi bộ|Màn hình cảm ứng|Vô lăng ảo|Nghiêng thiết bị|Nút
+Độ mờ|Âm lượng chung|Động cơ|Menu|Radio trên xe|Nhạc|Hiệu ứng|Ga|Phanh|Phanh tay
+VÒNG|VÒNG RA|Tốt nhất|Kỷ lục|SAI CHIỀU|ĐI!|XUẤT PHÁT!|Xuất phát|Đích|Số vòng
+Đối thủ|Trình độ đối thủ|Đầu tiên|Cuối cùng|Giữa hàng xuất phát|Vị trí xuất phát|Thời tiết|Giờ|Quang đãng|Nhiều mây
+Mưa|Sương mù|Tuyết rơi|Khô|Ướt|Ra đường đua|Đổi đường đua|Đường đua|Không xếp hạng|Chiến thắng!
+Bỏ cuộc|KHÔNG TÍNH|Vòng nhanh nhất|Cờ ca-rô|Nghiệp dư|Trung cấp|Chuyên nghiệp|Tinh hoa|Giải thưởng|Giải thưởng
+Tiền|Quãng đường|Thời gian|Sẵn sàng|ĐỘNG CƠ|LỐP|Hư hại|Kỷ lục của bạn|Lốp|Động cơ
+Ô tô|Ô tô|Mô tô|Xe nhỏ|Hatchback thể thao|Cổ điển|Cổ điển|Địa hình|Siêu xe|Hypercar
+Mui trần|Station wagon|Sedan|Sedan thể thao|Xe van|Xe gia đình|Xe một chỗ|Nguyên mẫu|Coupé thể thao|Xe điện
+Xe đua|Xe thể thao|Công suất|Trọng lượng|Giá|Hãng|Hạng|Loại|Dẫn động|Cầu trước
+Cầu sau|Bốn bánh|Tất cả|Tất cả|Bộ lọc|Xóa bộ lọc|Sửa chữa|Nâng cấp|Tinh chỉnh|Tùy biến
+Nguyên bản|Thông số|Dùng|Tình trạng|Mới|Lắp|Tháo|Đang dùng|Sơn|Số dư của bạn
+Phanh|Hệ thống treo|Lái|Bánh xe|Thân xe|Ống xả và hút khí|Trục cam|Turbo đường phố|Turbo lớn|Ly hợp gia cường
+Cần số ngắn|Số tuần tự|Giảm trọng lượng|Má phanh thể thao|Đĩa phanh lớn|Lò xo ngắn|Chỉnh được|Vi sai|Vi sai chống trượt|Thanh truyền gia cường
+Piston rèn|ECU|Áp suất turbo|Giới hạn vòng tua|Lò xo trước|Lò xo sau|Thanh cân bằng trước|Thanh cân bằng sau|Giảm chấn|Phân bổ lực phanh
+Tỷ số truyền cuối|Lực ép trước|Lực ép sau|Mô-men cực đại|Phanh 100-0|Độ bám khi vào cua|Cấp độ 1|Cấp độ 2|Cấp độ 3|Thể thao
+Tiết kiệm|Hoàn hảo|Xưởng|Đã thay động cơ|Khoang lái|Nắp ca-pô|Nitro đầy|Máy đo công suất|Decal|Biển số
+Drift|Giải vô địch|Sức bền|Loại trực tiếp|Giao thông|Không giao thông|Cảnh sát|Không cảnh sát|Ít|Ít
+Nhiều|Một ít|Bản đồ|Di chuyển|Để sau|Việc làm|Thử thách tuần|Nhân vật của bạn|Đấu tay đôi|Tốc độ tối đa
+Mùa|Xuân|Hạ|Thu|Đông|Tiền phạt|Truy đuổi|Bạn đã bị bắt|Bạn đã thoát!|Tạo phòng
+Mã|Người chơi|Chủ phòng|Rời phòng|Phòng công khai|Chơi nhanh|Chặng|Sao chép|Chưa có tài khoản|Lưu lên đám mây
+Bạn|Có|Đi bộ|Đua|Nhảy|Đèn pin|Còi|Chế độ chụp ảnh|Ảnh|Buổi tụ họp hiện tại
+PHANH|PHANH TAY|CAM|ĐƯỜNG|ĐÈN|XUỐNG|CÒI|DÙNG|CHẠY|NHẢY
+LÊN XE|XE|ĐÈN PIN|LỐP|ĐẤT|NHỰA|TRƯỢT|TRỐN ĐI|TẤP VÀO BÊN PHẢI|Lên số
+Xuống số|Đổi camera|Nhìn phía sau|Đèn|Tăng ga|Phanh và lùi|Rẽ trái|Rẽ phải|Đồng|Bạc
+Vàng|Thành tựu|Thử thách|Kỷ lục|Đã đạt|Chưa đạt|Nhà vô địch|Phí tham gia|Vào|Trống
+Xong|Không có|Mã QR|Phòng|Đã lưu trò chơi|Tên của bạn
+cuộc đua|cuộc đua|xe|xe|xe hoàn thành|xe hoàn thành|vòng|vòng|chiến thắng|chiến thắng
+ngày|ngày|giờ|giờ|thứ|thứ|lần xuất phát|lần xuất phát|cú nhảy|cú nhảy
+chuyến giao|chuyến giao|lần cứu hộ|lần cứu hộ|đội|đội|đường tắt|đường tắt|cua tay áo|cua tay áo
+bánh đã thay|bánh đã thay|đối thủ|đối thủ|cuộc rally|cuộc rally|chặng đã chạy|chặng đã chạy|phiếu|phiếu
+trái|phải|trái|phải|lớp|lớp|miễn phí|tứ kết|bán kết|bằng phẳng
+mô tô|xăng|xe cứu hộ|lần dừng|lần dừng|ướt|khô|không có|mới|tay đua
+tay đua|thẳng|người thắng|bạn

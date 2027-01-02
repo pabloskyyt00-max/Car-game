@@ -35,6 +35,10 @@ pointing/emulate_mouse_from_touch=true
 sensors/enable_accelerometer=true
 sensors/enable_gravity=true
 
+[internationalization]
+
+rendering/root_node_layout_direction=1
+
 [layer_names]
 3d_physics/layer_1="suelo"
 3d_physics/layer_2="barreras"

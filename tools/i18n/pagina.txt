@@ -1,0 +1,44 @@
+Preparando el juego…
+Descargando el juego: %s de %s MB
+Jugar a pantalla completa
+Jugar en esta ventana
+acelerar y frenar
+girar
+freno de mano
+subir y bajar marcha
+cámara
+volver a pista
+mapa del mundo abierto
+pausa
+Volante, pedales, marchas y cámara aparecen en la pantalla. Se pueden mover y ajustar en Ajustes.
+No se ha podido abrir el juego.
+Listo. Mejor con auriculares.
+Arrancando el motor…
+El juego se ha cerrado.
+A este navegador le falta: %s
+Vértice no guarda tu nombre ni tu correo, solo una huella que no se puede leer para reconocerte la próxima vez.
+Qué se guarda
+Gira el móvil para conducir en horizontal
+Hecho. Abriendo tu partida…
+Cargando el botón de Google…
+No se ha podido cargar. Comprueba la conexión.
+No se ha podido llegar al servidor del juego. Comprueba la conexión.
+Entrar con Google no está disponible ahora mismo.
+No se ha podido cargar el botón de Google. Si usas un bloqueador, permite accounts.google.com en esta página.
+Comprobando…
+El servidor no ha aceptado la entrada.
+No se ha podido llegar al servidor del juego. Pulsa otra vez el botón.
+Entrar en Vértice
+¿Es este el código que ves ahora mismo en el juego?
+Sí, es ese
+Si alguien te ha enviado este enlace, pulsa «No»: entraría en tu partida.
+Entra con Google para guardar tu partida y seguirla en cualquier dispositivo.
+Ya puedes volver al juego y cerrar esta página.
+Esta página se abre desde el juego: «Guardar en la nube» y «Entrar con Google».
+No has entrado
+No se ha hecho nada. Cierra esta página.
+Reintentar
+Entrar con Google
+Cancelar
+Hecho
+No
