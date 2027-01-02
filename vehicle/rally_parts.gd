@@ -197,18 +197,34 @@ static func _flaps(root: Node3D, sp: VehicleSpec, col: int) -> void:
 	_add(root, st, _plain(Look.COLORS[clampi(col, 0, Look.COLORS.size() - 1)][1], 0.7))
 
 
-static func _scoop(root: Node3D, sp: VehicleSpec, m: Dictionary, mat: Material, black: Material) -> void:
+## Dónde apoya la toma de techo: (principio, largo). Busca el trozo más llano y alto; si el techo es corto, la pieza se acorta.
+static func scoop_at(roof: Array) -> Vector2:
+	var a := roof.filter(func(q: Array) -> bool: return q[1] != null)
 	var top := 0.0
-	for q in m.roof: if q[1] != null: top = maxf(top, float(q[1]))
-	var z0 := 0.0
-	for q in m.roof:
-		if q[1] != null and float(q[1]) > top - 0.03:
-			z0 = float(q[0]) + 0.09
-			break
+	for q in a: top = maxf(top, float(q[1]))
+	var best := Vector2(float(a[0][0]) + 0.09, 0.40)
+	var least := 1e9
+	for L: float in [0.40, 0.30, 0.22]:
+		var z := float(a[0][0])
+		while z + L <= float(a[-1][0]):
+			var y0 := _y(a, z)
+			var y1 := _y(a, z + L)
+			var bad := maxf(0.0, y0 - y1 - 0.02) * 3.0 + maxf(0.0, y1 - y0 - 0.05) * 2.0 + maxf(0.0, top - 0.06 - y0) * 2.0 + absf(_y(a, z + L * 0.5) - (y0 + y1) * 0.5) * 2.0
+			if bad < least - 0.004:
+				least = bad
+				best = Vector2(z, L)
+			z += 0.02
+		if least < 0.06: break
+	return best
+
+
+static func _scoop(root: Node3D, sp: VehicleSpec, m: Dictionary, mat: Material, black: Material) -> void:
+	var at := scoop_at(m.roof)
+	var z0 := at.x
 	var st := _st()
 	var w := 0.15
 	var h := 0.062
-	var L := 0.40
+	var L := at.y
 	var y0 := _y(m.roof, z0) - 0.012
 	var y1 := _y(m.roof, z0 + L) - 0.006
 	var a := [Vector3(-w, y0, z0), Vector3(-w * 0.94, y0 + h, z0 + 0.03), Vector3(w * 0.94, y0 + h, z0 + 0.03), Vector3(w, y0, z0)]

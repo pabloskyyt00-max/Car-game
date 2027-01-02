@@ -52,7 +52,7 @@ func remove_car(c: Car) -> void:
 
 
 func _puffs(kind: int, player: bool) -> GPUParticles3D:
-	return puffs(kind, [Color(0.86, 0.87, 0.89), dust, Color(0.80, 0.84, 0.88)][kind], [0.30, 0.42, 0.16][kind], 70 if player else 34)
+	return puffs(kind, [Color(0.86, 0.87, 0.89), dust, Color(0.80, 0.84, 0.88)][kind], [0.50, 0.42, 0.16][kind], (104 if player else 44) if kind == 0 and not Settings.is_mobile() else 70 if player else 34)
 
 
 static func puffs(kind: int, col: Color, al: float, n: int) -> GPUParticles3D:
@@ -72,7 +72,8 @@ static func puffs(kind: int, col: Color, al: float, n: int) -> GPUParticles3D:
 	pm.damping_min = 1.0
 	pm.damping_max = 2.0
 	var c := Curve.new()
-	c.add_point(Vector2(0, 0.22))
+	c.add_point(Vector2(0, 0.30 if kind == 0 else 0.22))
+	if kind == 0: c.add_point(Vector2(0.3, 0.72))      # la goma quemada se hincha enseguida
 	c.add_point(Vector2(1, 1))
 	var ct := CurveTexture.new()
 	ct.curve = c
@@ -80,13 +81,14 @@ static func puffs(kind: int, col: Color, al: float, n: int) -> GPUParticles3D:
 	var g := Gradient.new()
 	g.set_color(0, Color(col, 0.0))
 	g.add_point(0.08, Color(col, al))
+	if kind == 0: g.add_point(0.5, Color(col, al * 0.7))
 	g.set_color(g.get_point_count() - 1, Color(col, 0.0))
 	var gt := GradientTexture1D.new()
 	gt.gradient = g
 	pm.color_ramp = gt
 	p.process_material = pm
 	var q := QuadMesh.new()
-	q.size = Vector2.ONE * [3.0, 2.2, 2.6][kind]
+	q.size = Vector2.ONE * [3.6, 2.2, 2.6][kind]
 	var m := StandardMaterial3D.new()
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.albedo_texture = load("res://assets/tex/smoke.png")
