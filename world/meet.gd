@@ -99,7 +99,7 @@ func finish() -> void:
 	_hurry = false
 	if near() < 3.6: _done = true      # se aparece ya aparcado: no hace falta abrir la ficha otra vez
 	roam.people.folk = roam.people.folk.filter(func(w: People.Person) -> bool: return not roam.people.shut.has(w.block))
-	_set_night(roam.atmo.night)
+	_set_night(roam.atmo.lamps)
 
 
 func title() -> String: return Meets.title(o)
@@ -440,7 +440,7 @@ func _process(dt: float) -> void:
 	_t -= dt
 	if _t > 0.0: return
 	_t = 0.12
-	if absf(roam.atmo.night - _night) > 0.08 or (roam.atmo.night > 0.35) != (_night > 0.35): _set_night(roam.atmo.night)
+	if absf(roam.atmo.lamps - _night) > 0.08 or (roam.atmo.lamps > 0.35) != (_night > 0.35): _set_night(roam.atmo.lamps)
 	var d := near()
 	if roam.session or not roam.ready_to_run: return
 	if d < float(place.r) and not _told and built:

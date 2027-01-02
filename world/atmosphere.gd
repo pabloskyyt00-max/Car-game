@@ -23,6 +23,7 @@ var shelter := 0.0            ## bajo techo (túneles): ni llueve ni llega la lu
 var fog := 0.0001
 var wetness := 0.0
 var night := 0.0
+var lamps := 0.0            # cuánto están encendidas las luces: empiezan un poco antes de ponerse el sol, como las de verdad
 var urban := 0.45            # cuánto resplandor de ciudad tiene el cielo de noche: 1 en el mundo abierto
 var bounce := 0.0            ## luz que devuelven fachadas y suelo: en la ciudad las sombras no son solo azul de cielo
 var moonlight := 1.0         ## claridad de la noche: el campo abierto necesita más que un circuito
@@ -331,6 +332,7 @@ func _apply(dt: float) -> void:
 	var day := smoothstep(-0.10, 0.20, el)
 	night = 1.0 - smoothstep(-0.12, 0.09, el)
 	night = maxf(night, smoothstep(0.6, 1.0, dark) * 0.35)
+	lamps = maxf(1.0 - smoothstep(-0.03, 0.10, el), smoothstep(0.6, 1.0, dark) * 0.35)
 	var golden := smoothstep(0.42, 0.02, el) * smoothstep(-0.16, 0.0, el)
 	var clear := 1.0 - smoothstep(0.35, 0.95, cover)
 	cabin = lerpf(0.02, lerpf(1.7, 3.0, clear), day)
@@ -380,9 +382,10 @@ func _apply(dt: float) -> void:
 	env.volumetric_fog_anisotropy = 0.5
 	# adaptación de la vista
 	env.tonemap_exposure = lerpf(2.1, lerpf(1.55, 1.75, 1.0 - clear), day) * (lerpf(1.0, 0.80, clear * day) if season == Season.WINTER else 1.0)      # con todo blanco y sol, la vista se cierra
+	env.tonemap_exposure *= lerpf(1.0, 2.0, smoothstep(0.24, 0.02, el) * smoothstep(-0.15, 0.0, el))      # con el sol bajo la vista se abre: si no, la sombra sale negra
 	RenderingServer.global_shader_parameter_set("wetness", wetness)
 	RenderingServer.global_shader_parameter_set("rain", 0.0 if snow else rain)
-	RenderingServer.global_shader_parameter_set("night", night)
+	RenderingServer.global_shader_parameter_set("night", lamps)
 	if season == Season.WINTER: RenderingServer.global_shader_parameter_set("snow_road", road_snow)
 	if _leaves: _leaves.emitting = shelter < 0.4
 	RenderingServer.global_shader_parameter_set("wind", Vector2(0.55, 0.3) * lerpf(0.8, 2.2, dark))

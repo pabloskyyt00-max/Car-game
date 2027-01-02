@@ -79,7 +79,7 @@ func build(c: Dictionary) -> void:
 		atmo.snow = true
 	atmo.setup(int(cfg.weather), float(cfg.hour), float(cfg.hour_speed))
 	if online: atmo.share(int(cfg.seed), float(cfg.t0))
-	track.set_night(atmo.night)
+	track.set_night(atmo.lamps)
 	fx = TyreEffects.new()
 	if track.data.theme.has("dust"): fx.dust = Color(track.data.theme.dust[0], track.data.theme.dust[1], track.data.theme.dust[2])
 	add_child(fx)
@@ -191,7 +191,7 @@ func build(c: Dictionary) -> void:
 		talker = Codriver.new()
 		add_child(talker)
 		talker.setup(session)
-	_set_lights(atmo.night > 0.3 or atmo.rain > 0.3)
+	_set_lights(atmo.lamps > 0.15 or atmo.rain > 0.3)
 	_make_replay()
 	if CrashVisual.on(): CrashVisual.of(player.visual).warm()
 	loading.emit("Compilando sombreadores", 0.97)
@@ -219,12 +219,12 @@ func _watching(dt: float) -> void:
 	if _slow_tick > 0.1:
 		_slow_tick = 0.0
 		_watch_world(c, cam)
-		if _few_lights and atmo.night > 0.05: _limit_beams(cam.global_position)
+		if _few_lights and atmo.lamps > 0.05: _limit_beams(cam.global_position)
 	if mirror: mirror.follow(c.global_position, dt)
 
 
 func _watch_world(c: Car, _cam: Camera3D) -> void:
-	track.set_night(atmo.night)
+	track.set_night(atmo.lamps)
 	track.update_lamps(track.data.project(c.global_position).x)
 	if track is Stage: (track as Stage).cheer(c.global_position)
 
@@ -578,14 +578,14 @@ func _process(dt: float) -> void:
 	_slow_tick += dt
 	if _slow_tick > 0.1:
 		_slow_tick = 0.0
-		track.set_night(atmo.night)
+		track.set_night(atmo.lamps)
 		if player.visual.cabin_light: player.visual.cabin_light.light_energy = atmo.cabin * player.visual.cabin_gain
 		track.update_lamps(player.track_s)
 		if track is Stage: (track as Stage).cheer(player.global_position)
 		if Settings.data.racing_line and not skill is DriftRun: track.update_line(player.track_s, maxf(player.speed, 0.0), Surfaces.grip(0, atmo.wetness) * lerpf(1.0, player.spec.wet_factor, atmo.wetness), player.pace_profile(track.data), 8.4 * player.spec.mu_long)
-		if _few_lights and atmo.night > 0.05: _limit_beams(cam.global_position)
+		if _few_lights and atmo.lamps > 0.05: _limit_beams(cam.global_position)
 		if _auto_lights:
-			var want := atmo.night > 0.3 or atmo.rain > 0.25 or atmo.fog > 0.004
+			var want := atmo.lamps > 0.15 or atmo.rain > 0.25 or atmo.fog > 0.004
 			for c in cars:
 				if not c is RemoteCar and c.visual.lights_on != want: c.visual.set_lights(want)
 	_update_ghost()

@@ -80,7 +80,7 @@ func build(c: Dictionary) -> void:
 	var at := _start_pose()
 	await world.load_world(cfg.world, at.origin)
 	net = world.net
-	world.set_night(atmo.night)
+	world.set_night(atmo.lamps)
 	fx = TyreEffects.new()
 	if atmo.season == Season.WINTER: fx.dust = Color(0.80, 0.84, 0.90)
 	add_child(fx)
@@ -164,7 +164,7 @@ func build(c: Dictionary) -> void:
 	PlayerInput.horn_pressed.connect(_on_horn)
 	PlayerInput.exit_pressed.connect(func() -> void: if foot: foot.toggle())
 	Settings.changed.connect(apply_settings)
-	_set_lights(atmo.night > 0.3 or atmo.rain > 0.3)
+	_set_lights(atmo.lamps > 0.15 or atmo.rain > 0.3)
 	_make_replay()
 	if CrashVisual.on(): CrashVisual.of(player.visual).warm()
 	loading.emit("Compilando sombreadores", 0.97)
@@ -546,7 +546,7 @@ func _run_race(def: Dictionary, lv: int, seed_: int, s: StreetSession, guests: A
 	people.crowd(props.crowd_rows())
 	_path = d.path()
 	if d.loop: _path += d.path()
-	_set_lights(atmo.night > 0.3 or atmo.rain > 0.3)
+	_set_lights(atmo.lamps > 0.15 or atmo.rain > 0.3)
 	_auto_lights = true
 	_tagged = 0
 	(hud as RoamHud).race_on(s)
@@ -600,7 +600,7 @@ func end_race() -> void:
 	if _hour0 >= 0.0:
 		atmo.hour = _hour0
 		_hour0 = -1.0
-	_set_lights(atmo.night > 0.3 or atmo.rain > 0.3)
+	_set_lights(atmo.lamps > 0.15 or atmo.rain > 0.3)
 
 
 ## Los rivales sobre el minimapa: naranja el que va justo delante
@@ -668,7 +668,7 @@ func _watch_world(c: Car, cam: Camera3D) -> void:
 	world.road_snow = atmo.road_snow
 	var roof := net.shelter(cam.global_position)
 	atmo.shelter = roof
-	world.set_night(atmo.night)
+	world.set_night(atmo.lamps)
 	world.update_lamps(c.global_position, -cam.global_basis.z)
 	world.update(c.global_position + c.linear_velocity * (0.8 if replay.rate > 0.0 else 0.0))
 
@@ -777,15 +777,15 @@ func _process(dt: float) -> void:
 		if roof != atmo.shelter:
 			atmo.shelter = roof
 			CarAudio.set_echo(roof)
-		world.set_night(atmo.night)
+		world.set_night(atmo.lamps)
 		world.update_lamps(p, -cam.global_basis.z)
 		if player.visual.cabin_light: player.visual.cabin_light.light_energy = atmo.cabin * player.visual.cabin_gain
 		if _auto_lights:
-			var want := atmo.night > 0.3 or atmo.rain > 0.25 or atmo.fog > 0.004 or roof > 0.0
+			var want := atmo.lamps > 0.15 or atmo.rain > 0.25 or atmo.fog > 0.004 or roof > 0.0
 			for c in cars: if not c is RemoteCar and c.visual.lights_on != (want and not c.asleep): c.visual.set_lights(want and not c.asleep)
 		if session:
 			track.update_line(player.track_s, maxf(player.speed, 0.0), player.spec.road_k(atmo.wetness, atmo.road_snow), player.pace_profile(track.data), 8.4 * player.spec.mu_long)
-			if _few_lights and atmo.night > 0.05: _limit_beams(cam.global_position)
+			if _few_lights and atmo.lamps > 0.05: _limit_beams(cam.global_position)
 		traffic.warn_player()
 		people.rain = atmo.rain
 		people.others = cars.filter(func(c: Node3D) -> bool: return c != player)

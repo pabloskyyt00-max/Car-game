@@ -68,6 +68,16 @@ func _ready() -> void:
 				while g.session.state != RaceSession.State.RUNNING: await get_tree().process_frame
 				g.session._give_ai(g.player, 0.97, 0.5, 1.0, 3)
 	for i in int(float(o.seg) * 60.0): await get_tree().process_frame
+	if o.has("cam"):      # foto limpia para la cabecera: cam=x,y,z,mira_y,ángulo desde el coche y sin marcador
+		var c := String(o.cam).split_floats(",")
+		var k := Camera3D.new()
+		m.game.player.add_child(k)
+		k.look_at_from_position(m.game.player.to_global(Vector3(c[0], c[1], c[2])), m.game.player.to_global(Vector3(c[5] if c.size() > 5 else 0.0, c[3], 0.0)))
+		k.fov = c[4]
+		k.far = 6000.0
+		k.make_current()
+		m.game.hud.visible = false
+		m.game.set_process(false)      # si no, la partida vuelve a poner su cámara
 	print("posado a los %d ms" % Time.get_ticks_msec())
 	RenderingServer.render_loop_enabled = true
 	for i in int(o.dib):
