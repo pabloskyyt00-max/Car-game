@@ -15,6 +15,7 @@ var _last_cfg := {}
 var _tab := 0
 var _editor: TouchControls
 var _results: Array = []
+const QUICK := [Cups.NORMAL, Cups.ELIM, Cups.CHASE, Cups.TEAM, Cups.LEAD, Cups.CLOCK]      ## tipos de carrera rápida
 var dealer := DealerPages.new(self)
 var garage := GaragePages.new(self)
 var engines := EnginePages.new(self)
@@ -1203,6 +1204,12 @@ func page_editions() -> void:
 	if not first: v.add_child(Kit.button("Volver", back))
 
 
+## Cuántos rivales salen: por equipos tienen que ser impares, para que con el jugador haya los mismos en cada lado
+func _rivals(r: int) -> int:
+	var n := int(Settings.data.rivals)
+	return clampi(n + 1 - n % 2, 3, 11) if r == Cups.TEAM else n
+
+
 func page_setup(mode: int) -> void:
 	var race := mode == RaceSession.Mode.RACE
 	var d := Settings.data
@@ -1213,18 +1220,23 @@ func page_setup(mode: int) -> void:
 	var v := _panel(760 if size.x > 1560.0 else size.x - rw - 3.0 * margin() - 2.0 * _safe(), "Carrera" if race else "Contrarreloj", "Compite contra pilotos con las mismas físicas que tú." if race else "Tú, la pista y el fantasma de tu mejor vuelta.")
 	var upd := [Callable()]
 	var c := _scroll(v)
+	var rl: int = int(d.race_rule) if race and int(d.race_rule) in QUICK else Cups.NORMAL
 	if race:
-		c.add_child(Kit.row("Vueltas", Kit.slider(int(d.laps), 1, 30, 1, func(x: float) -> String: return str(int(x)), func(x: float) -> void:
+		c.add_child(Kit.row("Tipo de carrera", Kit.option(QUICK.map(func(q: int) -> String: return CupPages.RULES.get(q, "Carrera normal")), QUICK.find(rl), func(i: int) -> void:
+			Settings.data.race_rule = QUICK[i]
+			_rebuild())))
+		if CupPages.HOW.has(rl): c.add_child(Kit.flow(Kit.label(CupPages.HOW[rl], 20, Kit.DIM)))
+		if rl != Cups.ELIM: c.add_child(Kit.row("Duración aproximada" if rl == Cups.CLOCK else "Vueltas", Kit.slider(int(d.laps), 1, 30, 1, func(x: float) -> String: return Career.n_of(int(x), "vuelta", "vueltas") if rl == Cups.CLOCK else str(int(x)), func(x: float) -> void:
 			Settings.data.laps = int(x)
 			upd[0].call(), 260)))
-		c.add_child(Kit.row("Rivales", Kit.slider(int(d.rivals), 1, 11, 1, func(x: float) -> String: return str(int(x)), func(x: float) -> void:
+		c.add_child(Kit.row("Rivales", Kit.slider(_rivals(rl), 3 if rl == Cups.TEAM else 1, 11, 2 if rl == Cups.TEAM else 1, func(x: float) -> String: return str(int(x)), func(x: float) -> void:
 			Settings.data.rivals = int(x)
-			upd[0].call(), 260)))
+			upd[0].call(), 260), {Cups.ELIM: "Una vuelta por rival: en cada una cae el último", Cups.TEAM: "Siempre impares, para que los equipos salgan iguales"}.get(rl, "")))
 		c.add_child(Kit.row("Motos rivales" if sp.bike else "Coches rivales", Kit.option(GridBuilder.KIND_NAMES, int(d.rival_kind), func(i: int) -> void: Settings.data.rival_kind = i), "Equilibrados: modelos distintos, igualados al tuyo con potencia y lastre."))
 		c.add_child(Kit.row("Nivel de los rivales", Kit.option(RaceSession.DIFF.map(func(q: Array) -> String: return q[0]), int(d.difficulty), func(i: int) -> void:
 			Settings.data.difficulty = i
 			upd[0].call())))
-		c.add_child(Kit.row("Posición de salida", Kit.option(["Primero", "Mitad de parrilla", "Último"], int(_last_cfg.get("grid", 1)), func(i: int) -> void: _last_cfg.grid = i)))
+		if rl != Cups.CHASE: c.add_child(Kit.row("Posición de salida", Kit.option(["Primero", "Mitad de parrilla", "Último"], int(_last_cfg.get("grid", 1)), func(i: int) -> void: _last_cfg.grid = i)))
 	c.add_child(Kit.row("Meteorología", Kit.option(Atmosphere.W_NAMES, int(d.weather), func(i: int) -> void:
 		Settings.data.weather = i
 		upd[0].call())))
@@ -1242,6 +1254,11 @@ func page_setup(mode: int) -> void:
 		var cfg := Game.default_config()
 		cfg.mode = mode
 		cfg.grid = int(_last_cfg.get("grid", 1))
+		if race:
+			cfg.rule = rl
+			cfg.rivals = _rivals(rl)
+			if rl == Cups.ELIM: cfg.laps = cfg.rivals
+			elif rl == Cups.CHASE: cfg.grid = 2
 		cfg.hour_speed = float(_last_cfg.get("hour_speed", 0.0))
 		start(cfg), 30, true) if lic else Kit.button("Sacar la licencia %s" % klass, func() -> void:
 		career.tab = 2
@@ -1285,7 +1302,7 @@ func page_setup(mode: int) -> void:
 		var wet: bool = Atmosphere.W_PARAM[int(d.weather)][2] > 0.0 if int(d.weather) < 5 else false
 		if wet and sp.wet_factor < 0.9: _fact(box, "Con agua agarran muy poco", car.compound, Kit.BAD)
 		if race:
-			var info := {"laps": int(d.laps), "lap_km": track_info.length / 1000.0, "cars": int(d.rivals) + 1, "difficulty": int(d.difficulty), "class": klass}
+			var info := {"laps": _rivals(rl) if rl == Cups.ELIM else int(d.laps), "lap_km": track_info.length / 1000.0, "cars": _rivals(rl) + 1, "difficulty": int(d.difficulty), "class": klass}
 			_fact(box, "Premio: 1º / 2º / 3º", " / ".join([1, 2, 3].map(func(p: int) -> String: return Career.fmt(Career.prize(info, p)).trim_suffix(" Cr"))) + " Cr", Kit.OK)
 		else:
 			var ref := Perf.lap(sp, track_info, 1.0 if wet else 0.0)
@@ -1907,6 +1924,26 @@ func _dim() -> void:
 	layer.add_child(bg)
 
 
+func _title_of(pos: int) -> String:
+	if game.session.rule == Cups.TEAM:
+		var l: Array = _results.filter(func(r: Dictionary) -> bool: return r.finished).map(func(r: Dictionary) -> Car: return r.car)
+		return "¡Gana tu equipo!" if game.session.book.winner(l) == 0 else "Pierde tu equipo"
+	return "Has terminado %dº" % pos if pos > 1 else "¡Victoria!"
+
+
+## Marcador de una carrera por equipos
+func _team_row(c: VBoxContainer) -> void:
+	var l: Array = _results.filter(func(r: Dictionary) -> bool: return r.finished).map(func(r: Dictionary) -> Car: return r.car)
+	var bk: RaceRules = game.session.book
+	var p := bk.points(l)
+	var h := HBoxContainer.new()
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_theme_constant_override("separation", 24)
+	c.add_child(h)
+	for q in [["%s  %d" % [RaceRules.TEAMS[0], p[0]], RaceRules.TEAM_COL[0]], ["Gana tu equipo" if bk.winner(l) == 0 else "Gana el otro equipo", Kit.TXT], ["%d  %s" % [p[1], RaceRules.TEAMS[1]], RaceRules.TEAM_COL[1]]]:
+		h.add_child(Kit.label(q[0], 30, q[1], "Black"))
+
+
 func page_results() -> void:
 	if game.session is DragSession:
 		drag.page_slip()
@@ -1924,8 +1961,9 @@ func page_results() -> void:
 	var pos := 0
 	for i in _results.size():
 		if _results[i].player: pos = i + 1
-	var v := _panel(minf(1180.0, size.x - 2.0 * margin() - 2.0 * _safe()), "Has terminado %dº" % pos if pos > 1 else "¡Victoria!", game.track.data.name if game.cfg.has("stage") else "%s · %s" % [track_info.name, Career.n_of(int(game.cfg.laps), "vuelta", "vueltas")] if not game is Roam else "%s · nivel %s" % [game.race.name, StreetSession.LEVELS[game.race_level][0]])
+	var v := _panel(minf(1180.0, size.x - 2.0 * margin() - 2.0 * _safe()), _title_of(pos), game.track.data.name if game.cfg.has("stage") else "%s · %s" % [track_info.name, CupPages.RULES[game.session.rule] if CupPages.RULES.has(game.session.rule) else Career.n_of(int(game.cfg.laps), "vuelta", "vueltas")] if not game is Roam else "%s · nivel %s" % [game.race.name, StreetSession.LEVELS[game.race_level][0]])
 	var c := _scroll(v)
+	if game.session.rule == Cups.TEAM: _team_row(c)
 	var lead: float = _results[0].time
 	var fast := INF
 	for r in _results:
@@ -1937,6 +1975,11 @@ func page_results() -> void:
 		c.add_child(p)
 		var h := HBoxContainer.new()
 		p.add_child(h)
+		if r.has("team"):
+			var tg := ColorRect.new()
+			tg.color = RaceRules.TEAM_COL[r.team]
+			tg.custom_minimum_size = Vector2(8, 0)
+			h.add_child(tg)
 		var less := int(_results[0].laps) - int(r.laps)
 		var t: String = r.note if r.has("note") else ("Abandona" if r.get("out", false) else "Sin clasificar") if not r.finished else LapTimer.fmt(r.time) if i == 0 else ("+%d vuelta%s" % [less, "" if less == 1 else "s"] if less > 0 else "+%.3f" % (r.time - lead))
 		for q in [[str(i + 1), 60, "Black", Kit.TXT], [r.name, 250, "Bold", Kit.TXT], [r.model, 260, "Medium", Kit.DIM], [t, 200, "Bold", Kit.TXT], [LapTimer.fmt(r.best), 170, "Medium", Kit.BEST if r.best > 0.0 and r.best <= fast else Kit.DIM], ["+%d s" % int(r.penalty) if r.penalty > 0.0 else "", 80, "Medium", Color(1, 0.75, 0.2)]]:

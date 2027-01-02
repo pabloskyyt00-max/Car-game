@@ -402,6 +402,10 @@ func _materials() -> Dictionary:
 	var trim := _mat(Color(0.014, 0.014, 0.015), 0.62)
 	trim.cull_mode = BaseMaterial3D.CULL_DISABLED
 	d["Material_2"] = trim
+	var well := _mat(Color(0.007, 0.007, 0.007), 1.0)      # interior de los pasos de rueda: mate del todo, que ahí dentro no llega el cielo
+	well.metallic_specular = 0.0
+	well.cull_mode = BaseMaterial3D.CULL_DISABLED
+	d["Well"] = well
 	d["Interior 1"] = _mat(Color(0.022, 0.022, 0.024), 0.62, 0.0, "Hex_N", Vector2(200, 400), 0.6)
 	d["Interior 2"] = _mat(Color(0.020, 0.020, 0.022), 0.7, 0.0, "Rib_N", Vector2(100, 100), 0.8)
 	var acc := _mat(Color(0.17, 0.018, 0.012), 0.66, 0.0, "Hex_N", Vector2(200, 400), 0.6)

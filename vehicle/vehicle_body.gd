@@ -78,6 +78,7 @@ var wetness := 0.0         ## lo escribe el mundo
 var snow_road := 0.0       ## nieve sobre la calzada, también
 var ambient_temp := 22.0
 var slipstream := 0.0      ## 0..1, lo escribe el gestor de carrera
+var rule_power := 1.0      ## lo que deja la regla de la carrera: el rey de la pista va perdiendo motor
 var frozen_controls := false
 var on_track_wheels := 4
 var brake_temp := [120.0, 120.0, 120.0, 120.0]
@@ -472,6 +473,7 @@ func _simulate_drivetrain(dt: float, thr: float, brk: float, hb: float) -> void:
 	var pwr := 1.0 - 0.6 * float(damage.engine) if not blown() else 0.15
 	var extra := _press_on(dt, thr)
 	if _guard > 0.0: pwr *= 0.75
+	pwr *= rule_power
 	if spec.turbo_share > 0.0:
 		# El turbo necesita gases: sopla con gas y vueltas, tarda en cargar y se vacía enseguida al levantar.
 		var gas := (throttle_eff if clutch_locked else maxf(throttle_eff, thr)) * smoothstep(spec.idle_rpm * 1.3, spec.idle_rpm * 1.3 + 1900.0, rpm())

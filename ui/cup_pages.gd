@@ -2,7 +2,13 @@ class_name CupPages
 extends RefCounted
 ## Competiciones: campeonatos, resistencia, eventos especiales y pruebas de habilidad. Reglas y premios están en Cups y Skill.
 const TABS := [["champ", "Campeonatos"], ["group", "Por grupos"], ["moto", "Motos"], ["endu", "Resistencia"], ["event", "Especiales"], ["skill", "Pruebas"], ["drift", "Derrape"], ["drag", "Aceleración"]]
-const RULES := {Cups.ELIM: "Eliminación", Cups.CHASE: "Persecución", Cups.DUEL: "Duelo"}
+const RULES := {Cups.ELIM: "Eliminación", Cups.CHASE: "Persecución", Cups.DUEL: "Duelo", Cups.TEAM: "Por equipos", Cups.LEAD: "Rey de la pista", Cups.CLOCK: "Contra el reloj"}
+const HOW := {Cups.ELIM: "Cada vez que el grupo pasa por meta, el último se va a casa. Gana el que queda.",
+	Cups.CHASE: "Salen de uno en uno, del más lento al más rápido, y tú el último. Si todos corrieran perfecto, llegaríais juntos.",
+	Cups.DUEL: "Tú y otro. Nada más.",
+	Cups.TEAM: "Naranjas contra azules. El primero suma tantos puntos como coches hay, el segundo uno menos, y así hasta el último. Cobra el equipo que más junta.",
+	Cups.LEAD: "Gana quien más tiempo va en cabeza, no quien llega antes. Al que va primero el motor le afloja poco a poco, hasta un 10 %; al perder el puesto se recupera.",
+	Cups.CLOCK: "Cada piloto tiene unos segundos, y cada sector le da más. Lo que se gana encoge en cada sector. A cero, fuera: gana el que más aguanta. Atajar cuesta 3 s."}
 var m: Control
 var tab := 0
 var level := -1          ## nivel elegido para la próxima inscripción
@@ -133,6 +139,9 @@ func page_cup(id: String) -> void:
 	var lw := minf(880.0, m.size.x - rw - 3.0 * m.margin() - 2.0 * m._safe())
 	var v: VBoxContainer = m._panel(lw, d.name, d.about)
 	var c: VBoxContainer = m._scroll(v)
+	if HOW.has(Cups.rule(d)):
+		c.add_child(Kit.flow(Kit.label(HOW[Cups.rule(d)], 21, Kit.TXT)))
+		m._gap(c, 10)
 	if a.is_empty(): _calendar(c, d, -1)
 	else:
 		_standings(c, d, a, [])
@@ -224,7 +233,8 @@ func _calendar(c: VBoxContainer, d: Dictionary, now: int) -> void:
 		h.add_child(b)
 		b.add_child(CircuitPages._fit(Kit.label(Circuits.info(r[0]).name, 23, Kit.TXT if i >= now else Kit.DIM, "Bold")))
 		var laps: int = int(d.rivals) if Cups.rule(d) == Cups.ELIM else int(r[1])
-		b.add_child(Kit.label("%s · %s · %s" % [Career.n_of(laps, "vuelta", "vueltas"), Atmosphere.W_NAMES[int(r[2])].to_lower(), Kit.hhmm(float(r[3]))], 19, Kit.DIM))
+		var far := "hasta que se acabe el tiempo" if Cups.rule(d) == Cups.CLOCK else Career.n_of(laps, "vuelta", "vueltas")
+		b.add_child(Kit.label("%s · %s · %s" % [far, Atmosphere.W_NAMES[int(r[2])].to_lower(), Kit.hhmm(float(r[3]))], 19, Kit.DIM))
 		if i < now:
 			var ok := Kit.label("Corrida", 20, Kit.OK, "Bold")
 			ok.size_flags_vertical = Control.SIZE_SHRINK_CENTER

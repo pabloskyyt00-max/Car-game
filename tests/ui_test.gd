@@ -86,7 +86,7 @@ func _net_state() -> Array:
 
 
 func _state() -> int:
-	return hash([_net_state(), _vinyl_state(), m.replays._ask, ReplayStore.count(), var_to_str([SaveGame.data.rally, SaveGame.data.sponsors, SaveGame.data.team, SaveGame.data.engines, SaveGame.data.business, m.business.tab, SaveGame.data.get("avatar")]), m.engines.fam, m.engines.in_car, _demo(), [m.rally.tab, m.rally.diff, m.rally.weather, m.rally.hour, m.rally.back_way, m.sponsors.slot, m.practice.o, m.roam._meet, m.practice.place, m.practice.track, m.practice.back_way, m.practice.now, m.team._c1, m.team._c2, m.team._gift, Team.busy, Team.seen, Net.phase, m.show3d.shown if m.show3d else "", Net.pick], PlayerInput.capture.is_valid(), Cloud.state, Cloud.note, var_to_str(Settings.data), var_to_str([SaveGame.data.money, SaveGame.data.garage, SaveGame.data.current, SaveGame.data.slots, SaveGame.data.challenges, SaveGame.data.licences, SaveGame.data.id, SaveGame.data.cups]), m.cups.tab, m.cups.level, m.garage.sel, m.garage.tab, m.custom.tab, var_to_str(m.custom.draft), m.career.tab, m.dealer.sel, m.dealer.paint, m.dealer.sort, var_to_str([m.dealer.flt, m.dealer.cmp]), m.show3d.visual.paint_mat.get_shader_parameter("color") if m.show3d else null, m.stack.map(func(c: Callable) -> String: return str(c.get_method(), c.get_bound_arguments())), m._tab, var_to_str(m._last_cfg), m.game != null, get_tree().paused, Net.phase, var_to_str([Net.room, Net.running, Net.players.keys()]), m._toast.get_instance_id() if is_instance_valid(m._toast) else 0, _work_state()])
+	return hash([Settings.compat_saved(), _net_state(), _vinyl_state(), m.replays._ask, ReplayStore.count(), var_to_str([SaveGame.data.rally, SaveGame.data.sponsors, SaveGame.data.team, SaveGame.data.engines, SaveGame.data.business, m.business.tab, SaveGame.data.get("avatar")]), m.engines.fam, m.engines.in_car, _demo(), [m.rally.tab, m.rally.diff, m.rally.weather, m.rally.hour, m.rally.back_way, m.sponsors.slot, m.practice.o, m.roam._meet, m.practice.place, m.practice.track, m.practice.back_way, m.practice.now, m.team._c1, m.team._c2, m.team._gift, Team.busy, Team.seen, Net.phase, m.show3d.shown if m.show3d else "", Net.pick], PlayerInput.capture.is_valid(), Cloud.state, Cloud.note, var_to_str(Settings.data), var_to_str([SaveGame.data.money, SaveGame.data.garage, SaveGame.data.current, SaveGame.data.slots, SaveGame.data.challenges, SaveGame.data.licences, SaveGame.data.id, SaveGame.data.cups]), m.cups.tab, m.cups.level, m.garage.sel, m.garage.tab, m.custom.tab, var_to_str(m.custom.draft), m.career.tab, m.dealer.sel, m.dealer.paint, m.dealer.sort, var_to_str([m.dealer.flt, m.dealer.cmp]), m.show3d.visual.paint_mat.get_shader_parameter("color") if m.show3d else null, m.stack.map(func(c: Callable) -> String: return str(c.get_method(), c.get_bound_arguments())), m._tab, var_to_str(m._last_cfg), m.game != null, get_tree().paused, Net.phase, var_to_str([Net.room, Net.running, Net.players.keys()]), m._toast.get_instance_id() if is_instance_valid(m._toast) else 0, _work_state()])
 
 
 ## El acelerón de muestra que esté sonando
@@ -368,7 +368,7 @@ func _page(title: String, open: Callable) -> void:
 		if i >= cs.size(): continue
 		var c: Control = cs[i]
 		var nm := _name(c)
-		if nm in ["Salir", "Salir a pista", "Salir a la carretera", "Probar", "Probarlo en contrarreloj", "Empezar", "Entrar en el paseo", "Salir a pista"]: continue      # abren una partida: se prueban en «partida» y «compra»
+		if nm in ["Reiniciar el juego para aplicarlo", "Salir", "Salir a pista", "Salir a la carretera", "Probar", "Probarlo en contrarreloj", "Empezar", "Entrar en el paseo", "Salir a pista"]: continue      # abren una partida: se prueban en «partida» y «compra»
 		if c.has_meta("starts") and not c.disabled: continue      # también abren partida: se prueban en «copa»
 		if c is BaseButton and c.disabled:
 			why += 1
@@ -447,6 +447,7 @@ func _layout(title: String) -> void:
 
 ## Partida de prueba con de todo: varios coches, daños, juegos de neumáticos y dinero
 func _seed() -> void:
+	Settings.set_compat(false)
 	GoogleLogin.opener = func(_u: String) -> void: _opened += 1
 	if Cloud.google != "":
 		Cloud.google = ""
@@ -1086,7 +1087,7 @@ func _online(k: String) -> Callable:
 				for x in WorldTimes.tracks(): for y in [""] + WorldTimes.classes(x[0]): for z in [false, true]:
 					if k != "mundial error" or y == "": t._got[WorldTimes.board(x[0], z, y)] = {"t": now, "code": 200, "why": "Sin conexión con la nube" if k == "mundial error" else "", "body": {"lista": [], "total": 0} if k == "mundial vacía" else full}
 				if k == "mundial puestos":
-					t._mine = {"why": "", "list": []}
+					t._mine = {"why": "", "list": [], "hid": k.ends_with("1")}
 					for i in 7: t._mine.list.append({"pista": WorldTimes.tracks()[i * 3][0], "clase": WorldTimes.classes(WorldTimes.tracks()[i * 3][0])[i % 4], "agua": i % 2, "puesto": 1 + i * 13, "total": 214, "ms": 92000 + i * 2713})
 				_open({"mundial puestos": t.page_me, "mundial participar": t.page_me, "mundial sin nube": t.page_me, "mundial salir": t.page_leave}.get(k, t.page_table)).call()
 			"mercado":
@@ -1722,7 +1723,7 @@ func _world_flow() -> void:
 	var a0 := mp.at
 	m.roam._shift(Vector2(120, 0))
 	_ok("el mapa se arrastra", mp.at.x < a0.x)
-	for q: String in ["travel", "radar", "zone", "drift", "route"]:
+	for q: String in ["travel", "radar", "zone", "drift", "route", "limit"]:
 		var l: Array = Goals.list(g.net).filter(func(x: Dictionary) -> bool: return x.kind == q)
 		if q != "travel": m.roam.pick(l[0], true)
 		else: await _click("  " + g.net.meta.travel[2].name)
@@ -1757,6 +1758,19 @@ func _world_flow() -> void:
 	_ok("en pausa se puede reparar", await _click("Reparar el coche"))
 	_ok("reparar cobra %s y arregla" % Career.fmt(before - Career.money()), Career.money() < before and float(g.player.damage.engine) == 0.0)
 	_ok("abandonar la ruta", await _click("Abandonar la ruta") and g.goals.route.is_empty() and not get_tree().paused)
+	PlayerInput.map_pressed.emit()
+	for i in 3: await get_tree().process_frame
+	m.roam.pick(Goals.list(g.net).filter(func(x: Dictionary) -> bool: return x.kind == "limit")[0], true)
+	await get_tree().process_frame
+	await _click("Empezar")
+	while not g.ready_to_run: await get_tree().process_frame
+	for i in 10: await get_tree().process_frame
+	_ok("«Tráfico al límite» empieza en hora punta: %d coches" % g.traffic.cars.size(), g.goals.route.has("limit") and g.goals.active.kind == "limit" and g.traffic.cars.size() >= 10)
+	_layout("tráfico al límite")
+	m.pause()
+	for i in 3: await get_tree().process_frame
+	_layout("pausa del tráfico al límite")
+	_ok("abandonar la prueba", await _click("Abandonar la prueba") and g.goals.route.is_empty() and g.traffic.rush.is_empty() and not get_tree().paused)
 	g.player.input.throttle = 1.0
 	for i in 200: await get_tree().process_frame
 	var last := g.player.global_position

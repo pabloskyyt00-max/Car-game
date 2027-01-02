@@ -116,6 +116,7 @@ func build(c: Dictionary) -> void:
 	traffic = Traffic.new()
 	add_child(traffic)
 	traffic.setup(world, player, float(cfg.traffic), int(cfg.seed))
+	goals.traffic = traffic
 	traffic.fill()
 	people = People.new()
 	add_child(people)
@@ -807,6 +808,10 @@ func _guide(dt: float) -> void:
 		gps = _path
 		_gps_k = int(player.track_s / track.data.step / 4.0)
 		_next_turn()
+		return
+	if goals.route.has("limit"):      # recto hasta la meta
+		if gps.size() > 0: gps = PackedVector3Array()
+		turn = {}
 		return
 	if goals.route.size() > 0:
 		gps = goals.route.pts

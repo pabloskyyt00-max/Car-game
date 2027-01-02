@@ -7,8 +7,8 @@ signal paid(text: String, credits: int)
 signal scored(kind: String, name_: String, value: float)      ## una marca hecha, sea la que sea
 signal race_asked(rid: String)      ## el jugador se ha parado en el círculo de una carrera
 
-const KIND := {"radar": "Radar", "zone": "Velocidad media", "drift": "Derrape", "route": "Ruta", "race": "Carrera", "outlaw": "Ilegal", "meet": "Quedada", "job": "Encargo", "drag": "Aceleración"}
-const PRIZE := {"radar": [400, 900, 2000], "zone": [500, 1200, 2600], "drift": [500, 1200, 2600], "route": [1200, 2800, 6500]}
+const KIND := {"radar": "Radar", "zone": "Velocidad media", "drift": "Derrape", "route": "Ruta", "race": "Carrera", "outlaw": "Ilegal", "meet": "Quedada", "job": "Encargo", "drag": "Aceleración", "limit": "Tráfico al límite"}
+const PRIZE := {"radar": [400, 900, 2000], "zone": [500, 1200, 2600], "drift": [500, 1200, 2600], "route": [1200, 2800, 6500], "limit": [1000, 2400, 5500]}
 const XP := [40, 90, 180]
 const MEDAL := ["Sin medalla", "Bronce", "Plata", "Oro"]
 const BOARD_PRIZE := 500
@@ -19,6 +19,7 @@ const ROUTE_K := [1.85, 1.50, 1.28]      ## bronce, plata y oro respecto al tiem
 
 var net: RoadNet
 var player: VehicleBody
+var traffic: Traffic
 var active := {}              ## lo que se está puntuando: {kind, name, text, value, frac}
 var here := []                ## tramo en el que está el jugador: [tramo, avance, lateral, distancia]
 var on_road := false
@@ -75,6 +76,7 @@ func setup(n: RoadNet, p: VehicleBody) -> void:
 		for i in _total: _road[i] = 1 if s[i] == "1" else 0
 	_make_board()
 	for r in net.meta.routes: _rings.append(_ring(net.via_trace(r.via, 60.0)[0], Color(1.0, 0.42, 0.10)))
+	for k in LimitRun.PLACES.size(): _rings.append(_ring(LimitRun.pose(net, k).origin, RoadMap.ICON.limit))
 	for r in StreetData.index(): _races.append(_ring(Vector3(r.pos[0], r.pos[1], r.pos[2]), Color(1.0, 0.12, 0.16)))
 	for r in Outlaw.index(): _races.append(_ring(Vector3(r.pos[0], r.pos[1], r.pos[2]), RoadMap.ICON.outlaw))
 	_races.append(_ring(Drag.spot().origin, RoadMap.ICON.drag))
@@ -93,6 +95,7 @@ static func list(net_: RoadNet) -> Array:
 		var p := Vector3((r.rect[0] + r.rect[1]) * 0.5, 24.0, (r.rect[2] + r.rect[3]) * 0.5) if int(r.edge) < 0 else net_.edges[int(r.edge)].point(float(r.f0) * net_.edges[int(r.edge)].length)
 		o.append({"kind": "drift", "name": r.name, "goal": r.goal, "pos": p})
 	for i in net_.meta.routes.size(): o.append({"kind": "route", "name": net_.meta.routes[i].name, "i": i, "pos": net_.via_point(net_.meta.routes[i].via[0])})
+	for k in LimitRun.PLACES.size(): o.append({"kind": "limit", "name": LimitRun.PLACES[k].name, "goal": LimitRun.PLACES[k].goal, "i": net_.meta.routes.size() + k, "pos": LimitRun.pose(net_, k).origin})
 	for r in StreetData.index(): o.append({"kind": "race", "name": r.name, "id": r.id, "pos": Vector3(r.pos[0], r.pos[1], r.pos[2])})
 	return o
 
@@ -123,7 +126,7 @@ static func best(kind: String, name_: String) -> float:
 
 static func show_value(kind: String, v: float) -> String:
 	if kind == "route" or kind == "race": return LapTimer.fmt(v)
-	if kind == "drift": return "%s puntos" % Career.fmt(int(v)).replace(" Cr", "")
+	if kind == "drift" or kind == "limit": return "%s puntos" % Career.fmt(int(v)).replace(" Cr", "")
 	return "%d km/h" % roundi(v)
 
 
@@ -151,6 +154,7 @@ func goal_of(i: int) -> Array:
 
 
 func start_pose(i: int) -> Transform3D:
+	if i >= net.meta.routes.size(): return LimitRun.pose(net, i - net.meta.routes.size())
 	var t := trace_of(i)
 	var d := (t[2] - t[0]).normalized()
 	var p := t[0] + d.cross(Vector3.UP) * 2.2
@@ -274,7 +278,7 @@ func _starts(p: Vector3, dt: float) -> void:
 	var near := -1
 	for i in _rings.size():
 		var d := _rings[i].global_position.distance_to(p)
-		_rings[i].visible = d < 500.0
+		_rings[i].visible = d < 500.0 and (races_on or i < net.meta.routes.size())
 		if d < 7.5: near = i
 	if near < 0 and _near_race(p, dt): return
 	if near < 0:
@@ -282,13 +286,16 @@ func _starts(p: Vector3, dt: float) -> void:
 			_arm = 0.0
 			active = {}
 		return
-	var r: Dictionary = net.meta.routes[near]
+	var lim: bool = near >= net.meta.routes.size()
+	if lim and not races_on: return
+	var r: Dictionary = LimitRun.PLACES[near - net.meta.routes.size()] if lim else net.meta.routes[near]
+	var what := "limit" if lim else "route"
 	if absf(player.speed) > 1.5:
 		_arm = 0.001
-		active = {"kind": "route", "name": r.name, "text": "Detente en el círculo para empezar", "value": 0.0, "frac": 0.0}
+		active = {"kind": what, "name": r.name, "text": "Detente en el círculo para empezar", "value": 0.0, "frac": 0.0}
 		return
 	_arm += dt
-	active = {"kind": "route", "name": r.name, "text": "Preparado…", "value": 0.0, "frac": clampf(_arm / 1.5, 0.0, 1.0)}
+	active = {"kind": what, "name": r.name, "text": "Preparado…", "value": 0.0, "frac": clampf(_arm / 1.5, 0.0, 1.0)}
 	if _arm > 1.5: start_route(near)
 
 
@@ -329,6 +336,9 @@ func start_route(i: int) -> void:
 	_arm = 0.0
 	_drift = {}
 	_zone = {}
+	if i >= net.meta.routes.size():
+		_start_limit(i)
+		return
 	var pts := trace_of(i)
 	var cum := PackedFloat32Array([0.0])
 	for k in range(1, pts.size()): cum.append(cum[-1] + pts[k].distance_to(pts[k - 1]))
@@ -339,17 +349,45 @@ func start_route(i: int) -> void:
 	message.emit("3", "info")
 
 
+func _start_limit(i: int) -> void:
+	var l := LimitRun.new()
+	player.place(start_pose(i).translated(Vector3(0, 0.12, 0)))
+	l.begin(self, i - net.meta.routes.size())
+	route = {"i": i, "limit": l, "state": 1, "wait": 3.0}
+	active = {"kind": "limit", "name": l.place.name, "text": "0", "value": 0.0, "goal": l.place.goal, "frac": 0.0, "run": l}
+	player.frozen_controls = true
+	for q in _rings + _races: q.visible = false
+	message.emit("3", "info")
+
+
 func abort_route() -> void:
 	if route.is_empty(): return
+	var l: LimitRun = route.get("limit")
+	if l: l.end()
 	route = {}
 	active = {}
 	player.frozen_controls = false
-	message.emit("Ruta abandonada", "warn")
+	message.emit("Prueba abandonada" if l else "Ruta abandonada", "warn")
+
+
+func _run_limit(dt: float) -> void:
+	var l: LimitRun = route.limit
+	l.step(dt)
+	active.text = Career.fmt(int(l.pts)).replace(" Cr", "")
+	active.value = l.pts
+	active.frac = l.done / l.length
+	if l.over == "": return
+	l.end()
+	route = {}
+	active = {}
+	if l.over != "fin":
+		message.emit({"fuera": "Te has salido de la autovía: no cuenta", "vuelta": "Has dado la vuelta: no cuenta", "parado": "Te has quedado parado: no cuenta"}[l.over], "warn")
+		return
+	_score("limit", l.place.name, l.pts, l.place.goal)
 
 
 func _run_route(dt: float) -> void:
 	var r := route
-	var name_: String = net.meta.routes[r.i].name
 	if r.state == 1:
 		var a := ceili(r.wait)
 		r.wait -= dt
@@ -359,6 +397,10 @@ func _run_route(dt: float) -> void:
 			message.emit("¡Ya!", "go")
 		elif ceili(r.wait) != a: message.emit(str(ceili(r.wait)), "info")
 		return
+	if r.has("limit"):
+		_run_limit(dt)
+		return
+	var name_: String = net.meta.routes[r.i].name
 	r.t += dt
 	var p := player.global_position
 	var bd := INF

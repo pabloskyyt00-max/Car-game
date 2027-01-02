@@ -187,7 +187,11 @@ def wing(out, w, node='Body', mat=CARBON):
 def plate(b, out, y, z0, sg, hw=.26, hh=.055):
     p = b.hit((0, y, sg * 4), (0, 0, -sg), 3.0, 900); p2 = b.hit((0, y + hh, sg * 4), (0, 0, -sg), 3.0, 900); p3 = b.hit((0, y - hh, sg * 4), (0, 0, -sg), 3.0, 900); z = max(q[2] * sg for q in (p, p2, p3) if q is not None) * sg + sg * .008
     V = np.array([[-hw, y - hh, z], [hw, y - hh, z], [hw, y + hh, z], [-hw, y + hh, z]]) * [sg, 1, 1]; out.add('Body', 'Plate', V, np.tile([0, 0, float(sg)], (4, 1)), [[0, 1, 2], [0, 2, 3]], [[0, 1], [1, 1], [1, 0], [0, 0]])
-    solid(out, 'Body', lambda P: rbox(P, (0, y, z - sg * .014), (hw + .012, hh + .012, .010), .006), [-hw - .04, y - hh - .04, z - .05], [hw + .04, y + hh + .04, z + .05], .018, BLACK, relax=0)
+    a, b_, z1, z2 = hw + .012, hh + .012, z - sg * .004, z - sg * .024; Q = [(-a, y - b_), (a, y - b_), (a, y + b_), (-a, y + b_)]      # soporte: cara y cuatro cantos
+    out.add('Body', BLACK, np.array([[u, v, z1] for u, v in Q]), np.tile([0, 0, float(sg)], (4, 1)), [[0, 1, 2], [0, 2, 3]])
+    for k in range(4):
+        (u0, v0), (u1, v1) = Q[k], Q[(k + 1) % 4]; n = [(0, -1., 0), (1., 0, 0), (0, 1., 0), (-1., 0, 0)][k]
+        out.add('Body', BLACK, np.array([[u0, v0, z1], [u1, v1, z1], [u1, v1, z2], [u0, v0, z2]]), np.tile(n, (4, 1)), [[0, 1, 2], [0, 2, 3]])
 
 
 # --- Ruedas -------------------------------------------------------------------------------------------

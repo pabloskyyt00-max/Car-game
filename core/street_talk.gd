@@ -225,8 +225,8 @@ static func tip(roam: Roam, n: int) -> Dictionary:
 	var me := roam.me()
 	var l := []
 	for q in Goals.list(roam.net):
-		if q.kind in ["radar", "zone", "drift", "route"] and Goals.medal(q.kind, q.name) < 3:
-			l.append([me.distance_to(q.pos), {"radar": "Hay un radar en %s que todavía no te ha hecho una buena foto.", "zone": "En %s te miden la media de todo el tramo.", "drift": "%s está para ir de lado.", "route": "La ruta «%s» sale de aquí cerca. Cronometrada."}[q.kind] % q.name, q.pos])
+		if q.kind in ["radar", "zone", "drift", "route", "limit"] and Goals.medal(q.kind, q.name) < 3:
+			l.append([me.distance_to(q.pos), {"radar": "Hay un radar en %s que todavía no te ha hecho una buena foto.", "zone": "En %s te miden la media de todo el tramo.", "drift": "%s está para ir de lado.", "limit": "Dicen que nadie pasa más cerca de los coches que en «%s».", "route": "La ruta «%s» sale de aquí cerca. Cronometrada."}[q.kind] % q.name, q.pos])
 	var st := Goals.state()
 	var b: Array = roam.net.meta.boards
 	for i in b.size():

@@ -17,6 +17,7 @@ var _fm: Font
 var _fk: Font
 var _sector_flash := 0.0
 var _sector_txt := ""
+var _tick_n := 99
 var _sector_col := Color.WHITE
 var _acc := 0.0
 var _delta := 0.0
@@ -132,7 +133,7 @@ func _draw() -> void:
 		var w := _fk.get_string_size(str(ses.position_of(c)), 0, -1, 96).x
 		_t(Vector2(L + w + 10, y + 74), "/ %d" % (ses.cars.size() - ses.gone.size() if not ses.gone.has(c) else ses.cars.size()), 38, SUB, _fb)
 		_t(Vector2(L + w + 100, y + 42), "VUELTA", 20, SUB, _fb)
-		_t(Vector2(L + w + 100, y + 76), "%d / %d" % [clampi(lt.lap, 1, ses.laps), ses.laps], 34, Color.WHITE, _fb)
+		_t(Vector2(L + w + 100, y + 76), str(maxi(1, lt.lap)) if ses.rule == Cups.CLOCK else "%d / %d" % [clampi(lt.lap, 1, ses.laps), ses.laps], 34, Color.WHITE, _fb)
 		_draw_standings(Vector2(L, y + 108))
 	elif game.skill: _draw_skill(W, H, L, y)
 	elif ses is RallySession: _draw_rally(W, H, L, R, y, touch)
@@ -143,7 +144,8 @@ func _draw() -> void:
 		_t(Vector2(L, y + 136), "%s  %s" % ["Récord" if ses.official else "Mejor", LapTimer.fmt(float(ses.record.get("time", 0.0)))], 24, Kit.BEST, _fm)
 		if ses.chased.size(): _t(Vector2(L, y + 168), "%s  %s" % [ses.chased.name, LapTimer.fmt(int(ses.chased.ms) / 1000.0)], 24, Kit.ACC, _fm)
 		if ses.mode == RaceSession.Mode.PRACTICE: _draw_board(Vector2(L, y + 160), ses.board())
-	if race: _t(Vector2(W * 0.5 - 200, y + 10), LapTimer.fmt(lt.time) if lt.lap > 0 else LapTimer.fmt(ses.clock), 40, Color.WHITE if lt.valid else Color(1, 0.8, 0.3), _fb, HORIZONTAL_ALIGNMENT_CENTER, 400)
+	if race and ses.rule == Cups.CLOCK: _draw_bank(W, y)
+	elif race: _t(Vector2(W * 0.5 - 200, y + 10), LapTimer.fmt(lt.time) if lt.lap > 0 else LapTimer.fmt(ses.clock), 40, Color.WHITE if lt.valid else Color(1, 0.8, 0.3), _fb, HORIZONTAL_ALIGNMENT_CENTER, 400)
 	if _delta_ok and lt.lap > 0 and not ses is RallySession and not race and game.skill == null:
 		var dc := Kit.OK if _delta < 0.0 else Kit.BAD
 		_plate(Rect2(W * 0.5 - 95, y - 14, 190, 50), 0.55)
@@ -384,6 +386,22 @@ func _draw_rule(W: float, H: float, L: float, y: float) -> void:
 		var last: bool = ses.position_of(c) == ses.cars.size() - ses.gone.size()
 		txt = "¡VAS EL ÚLTIMO!" if last else "En meta cae el último"
 		if last: col = Kit.BAD
+	elif ses.rule == Cups.TEAM:
+		var p := ses.book.points(ses.order)
+		_plate(Rect2(L - 8, y, 330, 38), 0.6)
+		for i in 2:
+			draw_rect(Rect2(L + 4 + i * 164, y + 10, 10, 18), RaceRules.TEAM_COL[i])
+			_t(Vector2(L + 22 + i * 164, y + 27), "%s %d" % [RaceRules.TEAMS[i], p[i]], 23, Color.WHITE if p[i] >= p[1 - i] else SUB, _fb)
+	elif ses.rule == Cups.LEAD:
+		var b := ses.book.best_rival()
+		var mine: float = ses.book.lead[c]
+		var theirs: float = ses.book.lead[b] if b else 0.0
+		txt = "En cabeza  %s  ·  rival %s" % [_mmss(mine), _mmss(theirs)]
+		col = Kit.OK if mine >= theirs and mine > 0.0 else Kit.TXT
+		if c.rule_power < 0.995: _plate(Rect2(L - 8, y + 42, 330, 38), 0.6)
+		if c.rule_power < 0.995: _t(Vector2(L + 4, y + 69), "Motor −%d %% por ir el primero" % roundi((1.0 - c.rule_power) * 100.0), 23, Color(1.0, 0.75, 0.2), _fb)
+	elif ses.rule == Cups.CLOCK and not ses.gone.has(c):
+		txt = "Próximo sector  +%.1f s" % ses.book.next_prize(c)
 	elif ses.hold.has(c) and ses.state == RaceSession.State.RUNNING:
 		_plate(Rect2(W * 0.5 - 190, H * 0.46 - 92, 380, 152))
 		_t(Vector2(0, H * 0.46), "%.1f" % maxf(0.0, float(ses.hold[c]) - ses.clock), 110, Color.WHITE, _fk, HORIZONTAL_ALIGNMENT_CENTER, W)
@@ -395,6 +413,24 @@ func _draw_rule(W: float, H: float, L: float, y: float) -> void:
 	if txt != "":
 		_plate(Rect2(L - 8, y, 330, 38), 0.6)
 		_t(Vector2(L + 4, y + 27), txt, 23, col, _fb)
+
+
+static func _mmss(t: float) -> String: return "%d:%02d" % [int(t) / 60, int(t) % 60]
+
+
+## Contra el reloj: los segundos que quedan, en grande, y lo último que se ha ganado
+func _draw_bank(W: float, y: float) -> void:
+	var bk := game.session.book
+	var left := maxf(0.0, float(bk.bank[game.player]))
+	var low := left < 10.0
+	var run: bool = game.session.state == RaceSession.State.RUNNING
+	_plate(Rect2(W * 0.5 - 105, y - 24, 210, 76), 0.6)
+	_t(Vector2(W * 0.5 - 105, y + 36), ("%.1f" % left).replace(".", ","), 62, Kit.BAD if low and (left > 5.0 or fmod(left, 0.5) > 0.2) else Color.WHITE, _fk, HORIZONTAL_ALIGNMENT_CENTER, 210)
+	var ago := game.session.clock - bk.plus_at
+	if ago < 2.5: _t(Vector2(W * 0.5 + 116, y + 36), "+%.1f" % bk.plus, 40, Color(Kit.OK, minf(1.0, 2.5 - ago)), _fk)
+	var n := ceili(left)
+	if run and n != _tick_n and n <= 5 and n > 0: game._beep("light_on")
+	_tick_n = n
 
 
 ## Tabla corta: nombre y tiempo. El mío siempre sale, aunque no esté entre los primeros.
@@ -432,6 +468,7 @@ func _draw_standings(o: Vector2) -> void:
 		var mine := k == me
 		_plate(Rect2(o.x - 8, yy, 330, 35), 0.72 if mine else 0.50)
 		_t(Vector2(o.x, yy + 26), str(k + 1), 22, Kit.ACC if mine else SUB, _fb, HORIZONTAL_ALIGNMENT_RIGHT, 26)
+		if ses.rule == Cups.TEAM: draw_rect(Rect2(o.x - 8, yy, 6, 35), RaceRules.TEAM_COL[ses.book.team[c]])
 		_t(Vector2(o.x + 40, yy + 26), c.driver_name, 22, Color.WHITE if mine else Kit.TXT, _fb if mine else _fm)
 		if not mine:
 			var gap := ses.gap_between(game.player, c)
@@ -518,7 +555,7 @@ func _draw_map(r: Rect2, me: Car) -> void:
 	var s := game.track.data.center(game.track.data.start_s)
 	Kit.dot(self, _map_pt(r, Vector2(s.x, s.z)), 5.0, Kit.BAD)
 	for c: Car in game.session.cars:
-		if c != me and c.visible: Kit.dot(self, _map_pt(r, Vector2(c.global_position.x, c.global_position.z)), 6.0, Color(0.30, 0.72, 1.0))
+		if c != me and c.visible: Kit.dot(self, _map_pt(r, Vector2(c.global_position.x, c.global_position.z)), 6.0, RaceRules.TEAM_COL[game.session.book.team[c]] if game.session.rule == Cups.TEAM else Color(0.30, 0.72, 1.0))
 	if game.ghost and game.ghost.visible: Kit.dot(self, _map_pt(r, Vector2(game.ghost.global_position.x, game.ghost.global_position.z)), 6.0, Kit.BEST)
 	var q := _map_pt(r, Vector2(me.global_position.x, me.global_position.z))
 	Kit.dot(self, q, 10.0, Color(0, 0, 0, 0.6))

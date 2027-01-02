@@ -31,7 +31,7 @@
  "dimensions": [
   1.61,
   1.114,
-  4.16
+  4.13
  ],
  "wheelbase_front_z": -1.125,
  "wheelbase_rear_z": 1.125,
@@ -151,7 +151,7 @@
    0.902,
    -0.62
   ],
-  "chase_dist": 5.18,
+  "chase_dist": 5.15,
   "chase_height": 1.68
  },
  "visual": {
@@ -181,7 +181,7 @@
   ],
   "dash_type": "classic",
   "z_front": -2.055,
-  "z_rear": 2.105,
+  "z_rear": 2.075,
   "belt": 0.78,
   "glass_front": -0.32,
   "glass_rear": 1.5920270270270271,

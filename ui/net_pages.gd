@@ -273,7 +273,7 @@ func page_pause() -> void:
 		for id in r.mates: if r.mates[id].fresh < 6.0:
 			c.add_child(Kit.button("Ir con %s" % r.mates[id].driver_name, func() -> void:
 				if r.mates.has(id): m.roam_travel(r.pose_by(id)), 30))
-		if not r.goals.route.is_empty(): c.add_child(Kit.button("Abandonar la ruta", func() -> void:
+		if not r.goals.route.is_empty(): c.add_child(Kit.button("Abandonar la prueba" if r.goals.route.has("limit") else "Abandonar la ruta", func() -> void:
 			r.goals.abort_route()
 			m.resume(), 30))
 	if Net.open_ended(): c.add_child(m.practice.fix_button())

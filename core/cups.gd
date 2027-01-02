@@ -7,6 +7,9 @@ const NORMAL := 0
 const ELIM := 1        ## en cada vuelta queda fuera el último
 const CHASE := 2       ## salen escalonados: los lentos primero
 const DUEL := 3        ## uno contra uno
+const TEAM := 4        ## dos equipos: suman los puestos de todos
+const LEAD := 5        ## gana quien más tiempo va en cabeza
+const CLOCK := 6       ## cada sector da segundos, cada vez menos
 const POINTS := [25, 18, 15, 12, 10, 8, 6, 5, 4, 3, 2, 1]
 const FAST_POINT := 1
 ## Parte del premio final según el puesto
@@ -60,6 +63,20 @@ const LIST := [
 		"rounds": [["sierra", 4, 0, 19.0, 0.0]]},
 	{"id": "diluvio", "kind": "event", "name": "Diluvio en Kurohane", "about": "Tormenta, de noche y sin ver el vértice. Casi todo el agarre que tengas lo pones tú.", "limit": 700, "rivals": 7, "prize": 26000,
 		"rounds": [["kurohane", 5, 3, 21.5, 0.0]]},
+	{"id": "equipos_valdoria", "kind": "event", "name": "Naranjas contra azules", "about": "Cuatro contra cuatro en Valdoria. De nada sirve ganar si los tuyos llegan los últimos.", "limit": 620, "rivals": 7, "prize": 20000, "rule": TEAM,
+		"rounds": [["valdoria", 3, 0, 16.0, 0.0]]},
+	{"id": "equipos_landas", "kind": "event", "name": "Seis contra seis", "about": "Parrilla llena en las Landas, con el rebufo repartido entre compañeros.", "limit": 860, "rivals": 11, "prize": 66000, "rule": TEAM,
+		"rounds": [["landas", 3, 0, 11.0, 0.0]]},
+	{"id": "rey_desierto", "kind": "event", "name": "El rey del óvalo", "about": "Ocho vueltas al Desierto y un solo sitio bueno: el primero. Guárdalo todo el tiempo que puedas.", "limit": 560, "rivals": 7, "prize": 16000, "rule": LEAD,
+		"rounds": [["desierto", 8, 0, 18.0, 0.0]]},
+	{"id": "rey_montebravo", "kind": "event", "name": "La corona de Montebravo", "about": "Gran turismos, rectas largas y un líder al que le va faltando motor.", "limit": 860, "rivals": 9, "prize": 62000, "rule": LEAD,
+		"rounds": [["montebravo", 4, 0, 17.0, 0.0]]},
+	{"id": "reloj_kurohane", "kind": "event", "name": "Kurohane contra el reloj", "about": "El tiempo se acaba para todos. La cuestión es para quién antes.", "limit": 560, "rivals": 7, "prize": 18000, "rule": CLOCK,
+		"rounds": [["kurohane", 3, 0, 15.0, 0.0]]},
+	{"id": "reloj_puerto", "kind": "event", "name": "Último minuto en el puerto", "about": "De noche, entre muros y con la cuenta atrás encima. Aquí un roce sale caro.", "limit": 700, "rivals": 7, "prize": 32000, "rule": CLOCK,
+		"rounds": [["puerto", 4, 0, 22.5, 0.0]]},
+	{"id": "reloj_sierra", "kind": "event", "name": "Sin margen", "about": "Sin límite de prestaciones en el trazado más largo. Cada sector regala menos que el anterior.", "limit": 999, "rivals": 9, "prize": 95000, "rule": CLOCK,
+		"rounds": [["sierra", 3, 0, 18.5, 0.0]]},
 
 	{"id": "moto_mouette", "kind": "moto", "bike": true, "name": "Trofeo Mouette", "about": "El mismo scooter para todos y a todo gas, que son noventa por hora. Más codos que en ninguna otra carrera.", "limit": 999, "filter": {"model": "solenne_mouette"}, "tyre": "Moto calle", "rivals": 7, "prize": 3000,
 		"rounds": [["puerto", 2, 0, 11.0, 0.0], ["kurohane", 2, 0, 17.0, 0.0]]},
@@ -77,6 +94,12 @@ const LIST := [
 		"rounds": [["sierra", 2, 0, 18.5, 0.0]]},
 	{"id": "moto_diluvio", "kind": "moto", "bike": true, "name": "Con agua y dos ruedas", "about": "Lluvia en Valdoria. Quien toque el freno de delante tumbado, al suelo.", "limit": 740, "rivals": 6, "prize": 24000,
 		"rounds": [["valdoria", 4, 2, 16.5, 0.0]]},
+	{"id": "moto_elim", "kind": "moto", "bike": true, "name": "Óvalo: una menos", "about": "Motos pegadas a doscientos y, en cada paso por meta, una que se va a casa.", "limit": 740, "rivals": 7, "prize": 26000, "rule": ELIM,
+		"rounds": [["desierto", 7, 0, 17.0, 0.0]]},
+	{"id": "moto_equipos", "kind": "moto", "bike": true, "name": "Dos colores", "about": "Cuatro motos contra cuatro en Kurohane. Mira el mono antes de meter la rueda.", "limit": 640, "rivals": 7, "prize": 24000, "rule": TEAM,
+		"rounds": [["kurohane", 4, 0, 12.0, 0.0]]},
+	{"id": "moto_reloj", "kind": "moto", "bike": true, "name": "Medianoche contra el reloj", "about": "El puerto, de noche y a dos ruedas. Cada sector da unos segundos; cada sector da menos.", "limit": 740, "rivals": 7, "prize": 34000, "rule": CLOCK,
+		"rounds": [["puerto", 3, 0, 23.5, 0.0]]},
 ]
 
 
@@ -220,12 +243,13 @@ static func _dated(id: String, name_: String, seed_: int, level: int, prize: int
 	var car: String = ids[rng.randi_range(0, ids.size() - 1)]
 	var sp := VehicleSpec.load_id(car)
 	var t: Dictionary = Circuits.all()[rng.randi_range(0, Circuits.all().size() - 1)]
-	var r: int = [NORMAL, NORMAL, ELIM, CHASE, DUEL][rng.randi_range(0, 4)]
+	var r: int = [NORMAL, NORMAL, ELIM, CHASE, DUEL, TEAM, LEAD, CLOCK][rng.randi_range(0, 7)]
 	var w := rng.randi_range(0, 5)
 	var laps := clampi(roundi((420.0 if level == 2 else 260.0) / (float(t.ref) * 92.0 / 110.0 * VehicleSpec.lap_from(sp.index) / 92.0)), 2, 9)
-	var n: int = {NORMAL: 7, ELIM: 5, CHASE: 5, DUEL: 1}[r]
+	var n: int = {NORMAL: 7, ELIM: 5, CHASE: 5, DUEL: 1, TEAM: 7, LEAD: 7, CLOCK: 7}[r]
 	if r == ELIM: laps = n
-	var what: String = {NORMAL: "Carrera de " + Career.n_of(laps, "vuelta", "vueltas"), ELIM: "Eliminación: cada vuelta, el último fuera", CHASE: "Persecución: sales el último", DUEL: "Duelo a " + Career.n_of(laps, "vuelta", "vueltas")}[r]
+	var what: String = {NORMAL: "Carrera de " + Career.n_of(laps, "vuelta", "vueltas"), ELIM: "Eliminación: cada vuelta, el último fuera", CHASE: "Persecución: sales el último", DUEL: "Duelo a " + Career.n_of(laps, "vuelta", "vueltas"),
+		TEAM: "Carrera por equipos", LEAD: "Rey de la pista: gana quien más tiempo va primero", CLOCK: "Contra el reloj: cada sector da segundos"}[r]
 	return {"id": id, "kind": "dated", "name": name_, "about": "%s en %s con un %s prestado. Se cobra una vez; mañana habrá otro." % [what, t.name, sp.display_name()] if level == 1 else "%s en %s con un %s prestado y rivales de nivel Profesional. Se cobra una vez por semana." % [what, t.name, sp.display_name()],
 		"limit": 999, "loan": car, "rivals": n, "prize": prize, "rule": r, "level": level, "rounds": [[t.id, laps, w, snappedf(rng.randf_range(8.0, 23.0), 0.5), 0.0]]}
 
@@ -369,8 +393,8 @@ static func payout(d: Dictionary, pos: int) -> int:
 
 
 ## Apunta una ronda. order: índices de piloto en orden de llegada; fast: quién hizo la vuelta rápida (-1 nadie); out: no terminaron.
-## Devuelve {lines, final: puesto final o 0, points: puntos de cada uno en esta ronda}
-static func round_done(id: String, order: Array, fast := -1, out := []) -> Dictionary:
+## place: puesto que cuenta, si no es el de llegada (por equipos). Devuelve {lines, final: puesto final o 0, points: puntos de cada uno en esta ronda}
+static func round_done(id: String, order: Array, fast := -1, out := [], place := 0) -> Dictionary:
 	var d := by_id(id)
 	var a := active(id)
 	var res := {"lines": [], "final": 0, "points": _zeros(a.pts.size()), "gift": ""}
@@ -391,6 +415,7 @@ static func round_done(id: String, order: Array, fast := -1, out := []) -> Dicti
 	# Última ronda: puesto final, premio y trofeo
 	var pos := table(a).find(0) + 1
 	if 0 in out and d.rounds.size() == 1: pos = 0
+	elif place > 0 and d.rounds.size() == 1: pos = place
 	res.final = pos if pos > 0 else 99
 	if pos > 0:
 		var n := payout(d, pos)

@@ -2,7 +2,7 @@
 import numpy as np
 from shape import *
 
-PAINT = 'Paint 1 Carmine'; BLACK = 'Material_2'; GLOSS = 'Tail Bezel'; CHROME = 'Rim2'; CARBON = 'Paint 2 Carmine'
+PAINT = 'Paint 1 Carmine'; BLACK = 'Material_2'; WELL = 'Well'; GLOSS = 'Tail Bezel'; CHROME = 'Rim2'; CARBON = 'Paint 2 Carmine'
 BASE = dict(
     h=.026, fendt=(.28, .82), kst=.12, kf=.26, kr=.24, kb=.07, crown=.035, bowf=(.34, 2.6), bowr=(.24, 2.6),
     crease=[], flare=(.03, .24), flarer=None, arch=.045, bulge=[], sect_scale=1.0,
@@ -21,22 +21,41 @@ class Body:
         s.cre = [(Curve(q[0], .10), *q[1:]) for q in c['crease']]
         if c['roof']: s.roof = Curve(c['roof'], .08); s.wg = Curve(c['wg'], .08)
     # --- campos ---------------------------------------------------------------------------------
+    def dome(s, z):
+        """Altura mínima de la chapa sobre cada rueda, para que el hueco no la corte por arriba. c['dome'] = (holgura delante, detrás) o None en cada eje."""
+        y = np.full(np.shape(z), -1.)
+        for m, zw in zip(s.c.get('dome', (None, None)), s.zw):
+            if m is None: continue
+            b = 1.55 * s.R; d = np.clip(z - zw, -.98 * b, .98 * b); y = np.maximum(y, s.r + s.R + m - b + np.sqrt(b * b - d * d))
+        return y
     def side(s, P):
-        c = s.c; ax = np.sqrt(P[:, 0] ** 2 + 1e-6); y, z = P[:, 1], P[:, 2]; w = s.plan(z); ys, yb = s.sh(z), s.sill(z); v = (y - yb) / np.maximum(ys - yb, .1)
+        c = s.c; ax = np.sqrt(P[:, 0] ** 2 + 1e-6); y, z = P[:, 1], P[:, 2]; w = s.plan(z); ys, yb = s.sh(z), s.sill(z)
+        if 'dome' in c: ys = smax(ys, s.dome(z) - c.get('domes', .10), .08)
+        v = (y - yb) / np.maximum(ys - yb, .1)
         m = step(z, s.zw[0], s.zw[1]); ins = (s.sect(v) * (1 - m) + s.sect_r(v) * m) * c['sect_scale']
         for yc, a, sp, z0, z1 in s.cre:            # arista de luz: escalón hacia dentro que se recupera hacia abajo
             d = yc(z) - y; e = .5 + .5 * np.tanh(d / .006)
             ins = ins + a * e * np.exp(-np.maximum(d, 0) / sp) * step(z, z0, z0 + .45) * (1 - step(z, z1 - .45, z1))
         for i, zw in enumerate(s.zw):
             f = c['flare'] if i == 0 or c['flarer'] is None else c['flarer']; d = np.hypot(z - zw, y - s.r); ins = ins - f[0] * (1 - step(d, s.R + .015, s.R + f[1]))
-        return ax - (w - ins), ax / np.maximum(w, .1)
+        wd = w - ins
+        if 'dome' in c:                            # labio de la aleta: cubre el neumático en todo el arco y se funde con el costado
+            for m, zw in zip(c['dome'], s.zw):
+                if m is None: continue
+                e = np.maximum(np.hypot(z - zw, y - s.r) - s.R - .012, 0); wd = smax(wd, c['tw'] + c['rim']['w'] / 2 + c.get('domex', .014) - 7. * e * e, .03)
+        return ax - wd, ax / np.maximum(w, .1)
     def topy(s, P, t):
         c = s.c; z = P[:, 2]; y = s.top(z) + s.fend(z) * step(t, *c['fendt']) - c['crown'] * t * t; ax = np.abs(P[:, 0])
+        if 'dome' in c: y = y + step(t, *c.get('domet', (c['well'] / s.W - .26, c['well'] / s.W))) * (smax(y, s.dome(z), .08) - y)
         for b in c['bulge']:                       # (x, z, semiancho x, semilargo z, altura)
             y = y + b[4] * (1 - step(np.abs(ax - b[0]), b[2] * .55, b[2])) * (1 - step(np.abs(z - b[1]), b[3] * .5, b[3]))
         return y
-    def nosez(s, P): b = s.c['bowf']; return s.zf + s.nose(P[:, 1]) + b[0] * (np.sqrt(P[:, 0] ** 2 + 1e-6) / s.W) ** b[1]
-    def tailz(s, P): b = s.c['bowr']; return s.zr - s.tail(P[:, 1]) - b[0] * (np.sqrt(P[:, 0] ** 2 + 1e-6) / s.W) ** b[1]
+    def nosez(s, P):
+        b = s.c['bowf']; z = s.zf + s.nose(P[:, 1]) + b[0] * (np.sqrt(P[:, 0] ** 2 + 1e-6) / s.W) ** b[1]; d = s.c.get('dome', (None, None))[0]
+        return z if d is None else smin(z, np.full(z.shape, s.zw[0] - s.R - s.c.get('domen', .05)), .10)
+    def tailz(s, P):
+        b = s.c['bowr']; z = s.zr - s.tail(P[:, 1]) - b[0] * (np.sqrt(P[:, 0] ** 2 + 1e-6) / s.W) ** b[1]; d = s.c.get('dome', (None, None))[1]
+        return z if d is None else smax(z, np.full(z.shape, s.zw[1] + s.R + s.c.get('domen', .05)), .10)
     def lower(s, P):
         c = s.c; sd, t = s.side(P); z = P[:, 2]; e = .01
         sl = np.clip((s.top(z + e) - s.top(z - e)) / (2 * e), -1.5, 1.5)
@@ -81,9 +100,9 @@ class Body:
         for zw in s.zw:                                   # pasos de rueda
             if zw in [s.zw[k] for k in c.get('free', ())]: continue      # rueda al descubierto (0 delante, 1 detrás)
             f = lambda P: np.maximum(rad(P, zw) - s.R, xi - P[:, 0]); m.split(f); k = f(m.cent()) < 0; E = boundary(m.T[k]); W = m.V.copy(); W[:, 0] = np.minimum(W[:, 0], xi + .0)
-            walls(out, body, m.V, W, E, BLACK); m.drop(k)
+            walls(out, body, m.V, W, E, WELL); m.drop(k)
             yb = float(s.sill(zw)); a0 = np.arcsin(np.clip((yb - s.r) / s.R, -1, 1)); th = np.linspace(a0, np.pi - a0, 40); D = np.stack([np.full(40, xi), s.r + s.R * np.sin(th), zw + s.R * np.cos(th)], 1)
-            D = np.vstack([D.mean(0), D]); out.add(body, BLACK, D, np.tile([1., 0, 0], (41, 1)), np.array([[0, i, i + 1] for i in range(1, 40)]), mirror=True)
+            D = np.vstack([D.mean(0), D]); out.add(body, WELL, D, np.tile([1., 0, 0], (41, 1)), np.array([[0, i, i + 1] for i in range(1, 40)]), mirror=True)
             lip = c.get('lip', None)
             if lip: m.split(lambda P: rad(P, zw) - s.R - lip[0])
         for q in s.cre: m.split(lambda P: P[:, 1] - q[0](P[:, 2]))
@@ -136,7 +155,7 @@ class Body:
             bars = []
             for (ang, pitch, hw) in L.get('bars', []):
                 ca, sa = np.cos(np.radians(ang)), np.sin(np.radians(ang)); q = np.array(L['poly']); r = q @ [ca, sa]; b0, b1 = r.min(), r.max(); k = np.arange(np.floor(b0 / pitch), np.ceil(b1 / pitch) + 1) * pitch
-                g = lambda P, ca=ca, sa=sa: u(P)[0] * ca + u(P)[1] * sa
+                g = lambda P, ca=ca, sa=sa, u=u: u(P)[0] * ca + u(P)[1] * sa
                 for q0 in k:
                     for e in (-hw, hw): m.split(lambda P: g(P) - q0 - e, snap=.12, only=f)
                 bars.append(lambda P, g=g, pitch=pitch, hw=hw: np.abs((g(P) / pitch + .5) % 1 - .5) * pitch - hw)
@@ -206,7 +225,7 @@ class Body:
                 k = ~used & (b(C) < 0); used |= k
                 if not k.any(): continue
                 W = V + dirv * L.get('bard', .008); out.add(node, L.get('barmat', BLACK), W, N, S[k], mirror=True); walls(out, node, W, W + dirv * .018, boundary(S[k], V), L.get('barmat', BLACK))
-            out.add(node, L.get('mat', GLOSS), fl, N, S[~used], mirror=True); walls(out, node, V, fl, boundary(S, V), L.get('wall', L.get('barmat', BLACK))); return
+            out.add(node, L.get('mat', GLOSS), fl, N, S, mirror=True); walls(out, node, V, fl, boundary(S, V), L.get('wall', L.get('barmat', BLACK))); return      # el fondo va entero: de lado se ve por detrás de las barras
         for e, d in L['sub']:
             k = ~used & (e(C) < 0); used |= k
             if not k.any(): print('  elemento de luz vacío', getattr(s, 'cid', ''), {k: v for k, v in d.items() if k != 'f'}, 'mínimo %.4f' % e(C).min(), 'caras', len(S), 'x', C[:, 0].min(), C[:, 0].max(), 'y', C[:, 1].min(), C[:, 1].max()); continue

@@ -428,3 +428,108 @@ func _perdido() -> void:
 	for i in 2:
 		var ok := await _until(func() -> bool: return wrapf(cars[i].track_s - [330.0, 700.0][i], -2000.0, 2000.0) > 400.0 and absf(cars[i].track_lat) < 9.0 and cars[i].speed > 20.0, 70.0)
 		_ok("el coche %d vuelve a correr (%.0f s, s %.0f, lateral %.1f, %.0f km/h)" % [i, s.clock - at, cars[i].track_s, cars[i].track_lat, cars[i].speed * 3.6], ok)
+
+
+# --- Por equipos, rey de la pista y contra el reloj -----------------------------------------------------------------------
+func _equipos() -> void:
+	_grid_pack()
+	Cups.enter("equipos_valdoria", 1)
+	var c := Cups.config("equipos_valdoria")
+	c.track = "kurohane"
+	c.laps = 1
+	await _build(c, 1.0)
+	var s := game.session
+	var n := [0, 0]
+	for q: Car in s.cars: n[s.book.team[q]] += 1
+	_ok("cuatro contra cuatro, y yo de naranja", n == [4, 4] and s.book.team[game.player] == 0)
+	var p0 := s.book.points(s.order)
+	_ok("los puntos siempre suman lo mismo (%s)" % [p0], p0[0] + p0[1] == 36)
+	var res := []
+	s.finished.connect(func(r: Array) -> void: res.append_array(r))
+	var m0 := Career.money()
+	_ok("la carrera termina", await _until(func() -> bool: return not res.is_empty(), 420.0))
+	_table(res)
+	var l: Array = res.filter(func(r: Dictionary) -> bool: return r.finished).map(func(r: Dictionary) -> Car: return r.car)
+	var p := s.book.points(l)
+	var won := s.book.winner(l) == 0
+	print("     naranjas %d, azules %d · %s" % [p[0], p[1], s.reward.lines])
+	_ok("cobra por lo que hace el equipo (%d)" % (Career.money() - m0), Cups.best("equipos_valdoria") == (1 if won else 2) and Career.money() - m0 >= Cups.prize(Cups.by_id("equipos_valdoria"), 1 if won else 2))
+
+
+func _rey() -> void:
+	_grid_pack()
+	Cups.enter("rey_desierto", 1)
+	var c := Cups.config("rey_desierto")
+	c.laps = 3
+	await _build(c, 1.0)
+	var s := game.session
+	var res := []
+	s.finished.connect(func(r: Array) -> void: res.append_array(r))
+	var low := [1.0]
+	var back := [false]
+	var end := [0.0]
+	_ok("la carrera termina", await _until(func() -> bool:
+		if s._over_t < 0.0: end[0] = s.clock
+		for q: Car in s.cars:
+			if q.rule_power < low[0]: low[0] = q.rule_power
+			if q != s.book.king and q.rule_power < 0.95: back[0] = true
+		return not res.is_empty(), 420.0))
+	for r in res: print("     %-14s %-20s %s  cruza la meta el %d" % [r.name, r.get("note", "sin clasificar"), r.finished, s.finish_order.find(r.car) + 1])
+	var t := 0.0
+	for q: Car in s.cars: t += float(s.book.lead[q])
+	_ok("siempre hay un líder y solo uno: %.1f de %.1f s" % [t, end[0]], absf(t - end[0]) < 3.0)
+	_ok("al líder le afloja el motor (hasta %.2f) y a quien lo pierde se le recupera poco a poco" % low[0], low[0] < 0.95 and low[0] >= 0.899 and back[0])
+	var o: Array = res.filter(func(r: Dictionary) -> bool: return r.finished).map(func(r: Dictionary) -> float: return float(s.book.lead[r.car]))
+	_ok("gana quien más tiempo ha ido en cabeza", range(1, o.size()).all(func(i: int) -> bool: return o[i - 1] >= o[i] - 0.06))
+
+
+## NIVEL: nivel de los rivales; HABIL: lo bien que conduce el coche del jugador; PISTA: circuito
+func _reloj() -> void:
+	_grid_pack()
+	var lv := int(OS.get_environment("NIVEL")) if OS.get_environment("NIVEL") != "" else 1
+	Cups.enter("reloj_kurohane", lv)
+	var c := Cups.config("reloj_kurohane")
+	if OS.get_environment("PISTA") != "": c.track = OS.get_environment("PISTA")
+	if OS.get_environment("VUELTAS") != "": c.laps = int(OS.get_environment("VUELTAS"))
+	await _build(c, float(OS.get_environment("HABIL")) if OS.get_environment("HABIL") != "" else 0.9)
+	var s := game.session
+	print("     sectores ideales %s (vuelta %.1f) · margen %.2f, %.2f, %.2f…" % [s.book.ref.map(func(x: float) -> String: return "%.1f" % x), s.ref_lap, s.book.margin(0), s.book.margin(1), s.book.margin(2)])
+	if OS.get_environment("LARGO") != "": s.book.bank[game.player] += 9999.0      # para medir a los rivales, el jugador no cae nunca
+	_ok("los tres sectores suman la vuelta", absf(s.book.ref[0] + s.book.ref[1] + s.book.ref[2] - s.ref_lap) < 0.01)
+	var res := []
+	var fell := []
+	s.finished.connect(func(r: Array) -> void: res.append_array(r))
+	var out := {}
+	_ok("la carrera termina", await _until(func() -> bool:
+		for q: Car in s.gone:
+			if not out.has(q):
+				out[q] = s.clock
+				fell.append(float(s.book.bank[q]))
+		return not res.is_empty(), 1500.0))
+	for r in res: print("     %-14s %-10s sectores %d  fuera al segundo %.0f" % [r.name, r.note, s.book.done[r.car], out.get(r.car, 0.0)])
+	var top: int = res.filter(func(r: Dictionary) -> bool: return OS.get_environment("LARGO") == "" or r.car != game.player).map(func(r: Dictionary) -> int: return s.book.done[r.car]).max()
+	_ok("dura lo anunciado: el mejor completa %d sectores de unos %d" % [top, s.book.span], top >= s.book.span - 3 and top <= s.book.span + 5)
+	_ok("se va cada uno cuando se le acaba el tiempo", fell.size() >= 1 and fell.all(func(x: float) -> bool: return x <= 0.0))
+	var t := res.filter(func(r: Dictionary) -> bool: return out.has(r.car)).map(func(r: Dictionary) -> float: return out[r.car])
+	_ok("gana el que más aguanta", range(1, t.size()).all(func(i: int) -> bool: return t[i - 1] >= t[i]))
+	_ok("se cobra el premio de ese puesto", s.reward.size() > 0)
+
+
+## Carrera rápida con cada regla, tal y como la monta el menú
+func _rapida() -> void:
+	_grid_pack()
+	for r in [Cups.CHASE, Cups.TEAM, Cups.CLOCK]:
+		var c := Game.default_config()
+		c.merge({"mode": RaceSession.Mode.RACE, "track": "kurohane", "rule": r, "rivals": 3, "laps": 1, "grid": 2, "kind": 0, "seed": 9}, true)
+		await _build(c, 0.9)
+		var s := game.session
+		var res := []
+		s.finished.connect(func(q: Array) -> void: res.append_array(q))
+		if r == Cups.CHASE:
+			var h: Array = s.cars.map(func(q: Car) -> float: return float(s.hold.get(q, 0.0)))
+			_ok("persecución rápida: salen escalonados %s" % [h.map(func(x: float) -> String: return "%.1f" % x)], s.cars[-1] == game.player and h[-1] > 1.5)
+		_ok("regla %d: termina y paga" % r, await _until(func() -> bool: return not res.is_empty(), 400.0) and int(s.reward.total) > 0)
+		print("     ", s.reward.lines)
+		game.queue_free()
+		game = null
+		for i in 4: await get_tree().process_frame

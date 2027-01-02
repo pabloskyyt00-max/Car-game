@@ -4,7 +4,7 @@ var m: Control
 
 
 func _ready() -> void:
-	var o := {"salida": "/tmp/s.png", "que": "carrera", "hora": "17.5", "clima": "0", "seg": "18", "pista": "valdoria", "coche": "tarvos_vento", "tactil": "0", "calidad": "1", "camara": "2", "pintura": "0", "pose": "40,60,1,1", "sitio": "0", "dib": "3", "msaa": "1", "vel": "0"}
+	var o := {"salida": "/tmp/s.png", "que": "carrera", "hora": "17.5", "clima": "0", "seg": "18", "pista": "valdoria", "coche": "tarvos_vento", "tactil": "0", "lod": "0.8", "calidad": "1", "camara": "2", "pintura": "0", "pose": "40,60,1,1", "sitio": "0", "dib": "3", "msaa": "1", "vel": "0"}
 	for a in OS.get_cmdline_user_args(): if "=" in a: o[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	Cloud.leave()
 	Cloud.url = "http://127.0.0.1:9"
@@ -20,7 +20,7 @@ func _ready() -> void:
 	Settings.data.dynamic_res = false
 	Settings.data.racing_line = false
 	Settings.data.camera = int(o.camara)
-	Settings.data.gfx.merge({"scale": 1.0, "taa": false, "msaa": int(o.msaa), "foliage": 1.0, "crowd": 1.0, "particles": 1.0, "lod": 0.8, "draw_dist": 3000.0}, true)
+	Settings.data.gfx.merge({"scale": 1.0, "taa": false, "msaa": int(o.msaa), "foliage": 1.0, "crowd": 1.0, "particles": 1.0, "lod": float(o.lod), "draw_dist": 3000.0}, true)
 	RenderingServer.render_loop_enabled = false      # solo vale con --fixed-fps
 	m = load("res://ui/main.tscn").instantiate()
 	get_tree().root.add_child.call_deferred(m)

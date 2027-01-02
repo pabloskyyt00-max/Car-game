@@ -28,6 +28,7 @@ func _ready() -> void:
 		"rutas": await _routes(g)
 		"retos": await _goals(g)
 		"obras": await _works(g)
+		"limite": await _limit(g)
 	print("RESULTADO ", "TODO CORRECTO" if bad == 0 else "%d FALLOS" % bad)
 	get_tree().quit(1 if bad else 0)
 
@@ -326,3 +327,80 @@ func _goals(g: Roam) -> void:
 		print("     tú %.0f km/h en %s · el otro %.0f km/h en %s · separación %.1f m" % [g.player.speed * 3.6, g.player.global_position.round(), c.linear_velocity.length() * 3.6, c.global_position.round(), g.player.global_position.distance_to(c.global_position)])
 	check(not c.driving and c.by_player and c.global_position.y > 10.0, "alcance por detrás: el otro sale a %.0f km/h, tú a %.0f" % [c.linear_velocity.length() * 3.6, g.player.speed * 3.6])
 	check(float(g.player.damage.aero) > 0.0, "tu coche se daña (%.0f %%)" % (float(g.player.damage.aero) * 100.0))
+
+
+# --- Tráfico al límite -----------------------------------------------------------------------------------------------------
+## Un piloto que busca hueco entre el tráfico. punta=km/h a los que va; cerca=metros que se arrima al otro carril; tramo=0..2 o todos
+func _limit(g: Roam) -> void:
+	const LANE := [3.1, 6.8]
+	var lean := float(o.get("cerca", "0.2"))      # metros que se arrima al carril de al lado
+	var top := float(o.get("punta", "140")) / 3.6
+	var said := []
+	g.goals.message.connect(func(m: String, _k: String) -> void: said.append(m))
+	var n: int = g.net.meta.routes.size()
+	for k in LimitRun.PLACES.size():
+		if o.has("tramo") and int(o.tramo) != k: continue
+		await g.travel(g.goals.start_pose(n + k))
+		g.goals.start_route(n + k)
+		var l: LimitRun = g.goals.route.limit
+		var shape := 1e9
+		for a in g.traffic.cars: for b in g.traffic.cars: if a != b and a.forward().dot(b.forward()) > 0.0: shape = minf(shape, a.global_position.distance_to(b.global_position))
+		check(g.traffic.cars.size() >= 8 and shape > 15.0, "sale con tráfico delante: %d coches, el hueco menor %.0f m" % [g.traffic.cars.size(), shape])
+		var t := 0.0
+		g.set_physics_process(false)      # el volante lo lleva la prueba
+		var goes := 6.8
+		var aim := [6.8]
+		var tell := func(dv: float, _q: Vector3) -> void:
+			var c := g.player
+			var h := g.net.locate(c.global_position, 40.0)
+			if h.is_empty() or not o.has("detalle"): return
+			var near := g.traffic.cars.filter(func(q: TrafficCar) -> bool: return q.global_position.distance_to(c.global_position) < 9.0).map(func(q: TrafficCar) -> String: return "%.1f m delante, a %.1f del eje, %.0f km/h%s" % [(q.global_position - c.global_position).dot(h[0].dir(h[1]) * l.dir), float(g.net.locate(q.global_position, 30.0)[2]) * l.dir, q.v * 3.6, "" if q.driving else " suelto"])
+			print("       golpe de %.1f en el metro %.0f: voy a %.1f del eje (quería %.1f → %.1f), %.0f km/h · %s" % [dv, l.done, float(h[2]) * l.dir, aim[0], goes, c.speed * 3.6, near])
+		g.player.collided.connect(tell)
+		var few := 99
+		var many := 0
+		while t < 200.0 and not g.goals.route.is_empty():
+			await get_tree().physics_frame
+			t += 1.0 / 120.0
+			g.world.update(g.player.global_position + g.player.linear_velocity)
+			if g.goals.route.is_empty() or g.goals.route.state == 1: continue
+			if l.done < l.length - 600.0:
+				few = mini(few, g.traffic.cars.size())
+				many = maxi(many, g.traffic.cars.size())
+			var c := g.player
+			var h := g.net.locate(c.global_position, 40.0)
+			if h.is_empty(): continue
+			# dos carriles, arrimado al otro: se queda en el que tenga más hueco y frena si no puede cambiarse
+			var way: Vector3 = h[0].dir(h[1]) * l.dir
+			var free := [400.0, 400.0]
+			var lead := [99.0, 99.0]
+			var shut := [false, false]
+			for q in g.traffic.cars:
+				if q.forward().dot(way) < 0.0: continue
+				var hq := g.net.locate(q.global_position, 30.0)
+				if hq.is_empty() or hq[0] != h[0]: continue
+				var z := (q.global_position - c.global_position).dot(way)
+				for k2 in 2:
+					if absf(float(hq[2]) * l.dir - LANE[k2]) > 1.9: continue
+					if z > -7.5 and z < 9.0 + maxf(0.0, c.speed - q.v) * 1.1: shut[k2] = true
+					if z > 0.0 and z < free[k2]:
+						free[k2] = z
+						lead[k2] = q.v
+			var mine := 0 if absf(float(aim[0]) - LANE[0]) < absf(float(aim[0]) - LANE[1]) else 1
+			if free[1 - mine] > free[mine] + 15.0 and not shut[1 - mine]: mine = 1 - mine
+			goes = LANE[mine] + lean * (1.0 if mine == 0 else -1.0)
+			var v: float = minf(top, lead[mine] + sqrt(2.0 * 5.0 * maxf(0.0, free[mine] - 11.0 - c.speed * 0.15)))
+			aim[0] = move_toward(float(aim[0]), goes, 3.6 / 120.0)
+			var ahead: Vector3 = h[0].side(clampf(h[1] + l.dir * (12.0 + c.speed * 0.45), 0.0, h[0].length), float(aim[0]) * l.dir)
+			var loc := c.to_local(ahead)
+			c.steer_assist = 0.0
+			c.input.analog_steer = true
+			c.input.steer = clampf(atan(2.0 * absf(c.spec.front_z - c.spec.rear_z) * sin(atan2(loc.x, -loc.z)) / maxf(3.0, loc.length())) / c.spec.steer_lock * 1.1, -1.0, 1.0)
+			c.input.throttle = clampf((v - c.speed) * 0.5, 0.0, 1.0)
+			c.input.brake = clampf((c.speed - v) * 0.3, 0.0, 1.0)
+		print("     %-26s %.0f s · %.0f m · %d puntos · adelantados %d, cerca %d · mejor ×%.1f · golpes %d · tráfico %d–%d · %s" % [l.place.name, l.t, l.done, l.pts, l.passed, l.close, l.best, l.hits, few, many, said.back()])
+		g.player.collided.disconnect(tell)
+		g.set_physics_process(true)
+		check(l.over == "fin", "el tramo se completa")
+		check(int(Goals.best("limit", l.place.name)) == int(l.pts) or l.pts == 0.0, "la marca queda guardada")
+		check(g.traffic.rush.is_empty() and not g.player.collided.is_connected(l._hit), "al acabar vuelve el tráfico normal")

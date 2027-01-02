@@ -24,6 +24,7 @@ var racing := false          ## hay una carrera: los conductores se arriman y le
 var crashes := 0
 var patrols := 0             ## coches de policía que debe haber entre el tráfico
 var patrol_ids: Array = []
+var rush := {}               ## hora punta en marcha: {e, dir, far, at: coche -> [salida, sentido]}
 var _rng := RandomNumberGenerator.new()
 var _specs := {}
 var _bag: Array = []
@@ -82,6 +83,71 @@ func apply_quality() -> void:
 	goal = int(n * density)
 
 
+# --- Hora punta ----------------------------------------------------------------------------------------------------------
+## En un tramo de autovía, una fila continua por delante del jugador en su sentido y unos cuantos de frente
+func rush_on(e: RoadNet.Edge, dir: int) -> void:
+	for c in cars: c.queue_free()
+	cars.clear()
+	var far: float = 320.0 if Lite.on() else 410.0 if Settings.is_mobile() or Settings.is_web() else 500.0
+	rush = {"e": e, "dir": dir, "far": far, "at": {}}
+	_rush(true)
+
+
+func rush_off() -> void: rush = {}
+
+
+func _rush(first := false) -> void:
+	var e: RoadNet.Edge = rush.e
+	var at: Dictionary = rush.at
+	var h := net.locate(player.global_position, 60.0)
+	if h.is_empty() or h[0] != e: return
+	var d: int = rush.dir
+	var lead := {d: 46.0, -d: 90.0}      # hasta dónde llega la fila de cada sentido, desde el jugador
+	for i in range(cars.size() - 1, -1, -1):
+		var c := cars[i]
+		if not at.has(c): continue
+		var u: float = (at[c][0] + at[c][1] * c.s - h[1]) * d
+		if u < -75.0 or (c.stuck > 20.0 and u < 0.0):
+			at.erase(c)
+			cars.remove_at(i)
+			c.queue_free()
+		elif c.driving: lead[at[c][1]] = maxf(lead[at[c][1]], u)
+	for way: int in [d, -d]:
+		while true:
+			var u: float = lead[way] + (_rng.randf_range(32.0, 54.0) if way == d else _rng.randf_range(70.0, 120.0))
+			if u > float(rush.far): break
+			lead[way] = u
+			var s: float = h[1] + u * d
+			if s < e.ia + 20.0 or s > e.length - e.ib - 20.0: break
+			if not first and u < 200.0: continue      # no aparece nadie delante de las narices
+			var lane := _rng.randi() % e.lanes.size()      # por la izquierda se va más deprisa: así no se quedan dos en paralelo cortando el paso
+			at[_put(e, way, lane, s, _rng.randf_range(0.72, 0.80) if lane == 0 else _rng.randf_range(0.54, 0.62))] = [s, way]
+
+
+func _put(e: RoadNet.Edge, dir: int, lane: int, s: float, temper: float) -> TrafficCar:
+	var sp := _spec(_bag[_rng.randi() % _bag.size()])
+	var look := Look.of({})
+	look.paint = _rng.randi() % CarVisual.PAINTS.size() if _rng.randf() < 0.35 else sp.default_paint
+	var c := TrafficCar.new()
+	c.setup(sp, look, net)
+	_enter(c, e, dir, lane, s, temper)
+	return c
+
+
+func _enter(c: TrafficCar, e: RoadNet.Edge, dir: int, lane: int, s: float, temper: float) -> void:
+	c.temper = temper
+	c.tag = _tick % 12
+	_tick += 5
+	c.begin(e, dir, lane, s)
+	add_child(c)
+	c.global_transform = c.pose_at(0.0)
+	c.reset_physics_interpolation()
+	c.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+	c.freeze = true
+	c.set_near(c.global_position.distance_to(center()) < FAR)
+	cars.append(c)
+
+
 ## Llena los alrededores de golpe (al empezar y al viajar)
 func fill() -> void:
 	for c in cars: c.queue_free()
@@ -137,17 +203,7 @@ func _spawn(anywhere := false) -> void:
 	var look := Look.of({})
 	look.paint = _rng.randi() % CarVisual.PAINTS.size() if _rng.randf() < 0.35 else sp.default_paint
 	c.setup(sp, PoliceKit.look(_tick) if cop else look, net)
-	c.temper = _rng.randf_range(0.80, 1.06)
-	c.tag = _tick % 12
-	_tick += 5
-	c.begin(e, dir, lane, s)
-	add_child(c)
-	c.global_transform = c.pose_at(0.0)
-	c.reset_physics_interpolation()
-	c.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
-	c.freeze = true
-	c.set_near(d < FAR)
-	cars.append(c)
+	_enter(c, e, dir, lane, s, _rng.randf_range(0.80, 1.06))
 	if cop: patrol_made.emit(c)
 
 
@@ -157,7 +213,8 @@ func _physics_process(dt: float) -> void:
 	_spawn_t -= dt
 	if _spawn_t < 0.0:
 		_spawn_t = 0.22
-		if cars.size() < goal: _spawn()
+		if not rush.is_empty(): _rush()
+		elif cars.size() < goal: _spawn()
 		_retire(p)
 	_gather()
 	for c in cars:

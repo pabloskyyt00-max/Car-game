@@ -105,7 +105,7 @@ func page_pause() -> void:
 	elif g.session:
 		if not g.session is OutlawSession: l.append(Kit.button("Volver a empezar la carrera", m.restart, 32))
 		l.append(Kit.button("Abandonar la carrera" if g.bet.is_empty() else "Abandonar y perder la apuesta", keep_driving, 32))
-	if not g.goals.route.is_empty(): l.append(Kit.button("Abandonar la ruta", func() -> void:
+	if not g.goals.route.is_empty(): l.append(Kit.button("Abandonar la prueba" if g.goals.route.has("limit") else "Abandonar la ruta", func() -> void:
 		g.goals.abort_route()
 		m.resume(), 32))
 	var cost := g.repair_price()
@@ -372,8 +372,8 @@ func _detail() -> void:
 		_info.add_child(Kit.label("%s  ·  quedan %d min" % [Meets.title(_sel.o), ceili(g.meets.left() / 60.0)], 20, RoadMap.ICON.meet.lightened(0.3), "Bold"))
 		_info.add_child(Kit.flow(Kit.label("%s. %s." % [Meets.THEMES[_sel.o.theme][1], Meets.PLACES[_sel.o.place].at], 19, Kit.DIM)))
 	elif kind != "travel" and kind != "point":
-		_info.add_child(Kit.label({"radar": "Pasa por el radar lo más rápido que puedas", "zone": "Mantén la media entre los dos puntos", "drift": "Derrapa sin parar dentro de la zona"}[kind], 19, Kit.DIM))
-		_info.add_child(Kit.label("Oro %d  ·  Plata %d  ·  Bronce %d%s" % [int(_sel.goal[2]), int(_sel.goal[1]), int(_sel.goal[0]), " puntos" if kind == "drift" else " km/h"], 19))
+		_info.add_child(Kit.label({"radar": "Pasa por el radar lo más rápido que puedas", "zone": "Mantén la media entre los dos puntos", "drift": "Derrapa sin parar dentro de la zona", "limit": "Adelanta muy cerca de los demás, a más de %d km/h. Cada pasada seguida sube el multiplicador; un golpe lo devuelve a uno" % int(LimitRun.SLOW)}[kind], 19, Kit.DIM))
+		_info.add_child(Kit.label("Oro %d  ·  Plata %d  ·  Bronce %d%s" % [int(_sel.goal[2]), int(_sel.goal[1]), int(_sel.goal[0]), " puntos" if kind in ["drift", "limit"] else " km/h"], 19))
 	if not kind in ["travel", "point", "meet", "job", "outlaw", "drag"]:
 		var b := Goals.best(kind, _sel.name)
 		_info.add_child(Kit.label(("Tu marca: %s · %s" % [Goals.show_value(kind, b), Goals.MEDAL[Goals.medal(kind, _sel.name)] if kind != "race" else ["sin ganar", "nivel Aficionados", "nivel Expertos", "nivel Leyendas"][Goals.medal(kind, _sel.name)]]) if b > 0.0 else "Sin marca todavía", 19, Kit.BEST if b > 0.0 else Kit.DIM))
@@ -383,7 +383,7 @@ func _detail() -> void:
 	_info.add_child(h)
 	var a := Kit.button("Guiarme", func() -> void:
 		g.set_dest(_sel.pos)
-		m.resume(), 24, not kind in ["travel", "route", "race", "meet", "job", "outlaw", "drag"])
+		m.resume(), 24, not kind in ["travel", "route", "limit", "race", "meet", "job", "outlaw", "drag"])
 	a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(a)
 	if kind in ["race", "outlaw"]:
@@ -398,10 +398,11 @@ func _detail() -> void:
 		var t := Kit.button("Ver encargo", m.go.bind(m.jobs.page_job.bind(_sel.o)), 24, true)
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(t)
-	if kind in ["travel", "route", "meet"]:
-		var t := Kit.guarded("Empezar" if kind == "route" else "Viajar", g.engaged(), func() -> void:
-			var xf := g.meets.gate(_sel.o) if kind == "meet" else g.goals.start_pose(int(_sel.i)) if kind == "route" else Transform3D(Basis(Vector3.UP, float(_sel.yaw)), _sel.pos)
-			m.roam_travel(xf, int(_sel.i) if kind == "route" else -1), 24, true)
+	if kind in ["travel", "route", "meet", "limit"]:
+		var goes: bool = kind in ["route", "limit"]
+		var t := Kit.guarded("Empezar" if goes else "Viajar", "Con amigos no hay hora punta: pruébalo a solas" if kind == "limit" and g.online else g.engaged(), func() -> void:
+			var xf := g.meets.gate(_sel.o) if kind == "meet" else g.goals.start_pose(int(_sel.i)) if goes else Transform3D(Basis(Vector3.UP, float(_sel.yaw)), _sel.pos)
+			m.roam_travel(xf, int(_sel.i) if goes else -1), 24, true)
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(t)
 

@@ -17,7 +17,7 @@ def ray(T3, o, d):
     t = o - T3[:, 0]; u = (t * p).sum(1) * inv; q = np.cross(t, e1); v = (q @ d) * inv; h = (e2 * q).sum(1) * inv
     h = h[ok & (u >= -1e-6) & (v >= -1e-6) & (u + v <= 1 + 1e-6) & (h > 0)]; return float(h.min()) if len(h) else None
 out = {}
-for f in sorted(glob.glob('assets/car/lite/*.glb')):
+for f in sorted(f for f in glob.glob('assets/car/lite/*.glb') if os.path.exists(f'data/vehicles/{os.path.basename(f)[:-4]}.json')):
     i = os.path.basename(f)[:-4]; d = json.load(open(f'data/vehicles/{i}.json')); v = d['visual']; t = body(f); W, H, L = d['dimensions']
     down = lambda x, z: (lambda h: None if h is None else round(3 - h, 3))(ray(t, np.array([x, 3., z]), np.array([0, -1., 0])))
     fwd = lambda x, y: (lambda h: None if h is None else round(-5 + h, 3))(ray(t, np.array([x, y, -5.]), np.array([0, 0, 1.])))

@@ -10,6 +10,8 @@ const DIFF := [ # nombre, habilidad media, dispersión, agresividad, constancia
 ]
 const NAMES := ["A. Ferrán", "L. Okoro", "M. Lindqvist", "T. Bassani", "R. Vidal", "H. Kaneda", "S. Moreau", "J. Whitlock", "D. Petrov", "I. Salgado", "C. Amaral"]
 
+const KNOCK := [Cups.ELIM, Cups.CLOCK]      ## reglas en las que se va quedando gente fuera
+
 signal message(text: String, kind: String)
 signal state_changed(st: int)
 signal finished(results: Array)
@@ -44,7 +46,8 @@ var pit_bill := 0
 var free_pit := false       ## los neumáticos y los arreglos los pone la organización
 var reward := {}
 var start_pos := 0
-var rule := 0                ## regla especial: Cups.NORMAL, ELIM, CHASE o DUEL
+var rule := 0                ## regla especial: Cups.NORMAL, ELIM, CHASE, DUEL, TEAM, LEAD o CLOCK
+var book: RaceRules          ## las cuentas de las tres últimas
 var cup := ""                ## competición a la que pertenece la carrera
 var min_stops := 0           ## paradas obligatorias
 var gone: Array = []         ## eliminados, por orden
@@ -106,6 +109,9 @@ func start(m: int, t: Track, a: Atmosphere, list: Array, pl: Car, n_laps: int, d
 		if official: record = SaveGame.get_record(t.data.id, pl.spec.id, wet_session)
 		ghost_ref = record.get("ghost", []) if chased.is_empty() else chased.ghost
 		if official and mode == Mode.TIME_TRIAL: world_cls = WorldTimes.class_of(pl.spec, t.data, uid)
+	if rule in [Cups.TEAM, Cups.LEAD, Cups.CLOCK] and pl:
+		book = RaceRules.make(self)
+		book.begin()
 	if min_stops > 0:
 		for i in cars.size(): if cars[i] != pl and ai.has(cars[i]): _plan_stops(cars[i], i, rng)
 	order = cars.duplicate()
@@ -163,8 +169,10 @@ func _physics_process(dt: float) -> void:
 		if state == State.RUNNING or state == State.FINISHED: _update_pit(c, dt)
 		if mode == Mode.RACE and state == State.RUNNING and not finish_order.has(c) and not gone.has(c) and (lt.lap > laps or _flag.has(c) and lt.lap > int(_flag[c])):
 			_cross_finish(c)
-	if rule == Cups.ELIM and state == State.RUNNING: _knock_out(live, dt)
+	if rule in KNOCK and state == State.RUNNING: _leave(dt)
+	if rule == Cups.ELIM and state == State.RUNNING: _knock_out(live)
 	_sort()
+	if book and state == State.RUNNING: book.step(dt)
 	if player and mode != Mode.RACE: _ghost(dt)
 	if _over_t >= 0.0:
 		_over_t += dt
@@ -282,10 +290,10 @@ func _cross_finish(c: Car) -> void:
 		if c == player: message.emit("Te faltaba parar en boxes: +%d s" % (60 * missing), "warn")
 	if _over_t < 0.0:
 		_over_t = 0.0
-		if rule != Cups.ELIM:
+		if not rule in KNOCK:
 			for o: Car in cars: _flag[o] = int(timers[o].lap)
 			_over_end = maxf(45.0, 1.8 * clock / laps)      # tiempo de sobra para que un doblado termine su vuelta
-		if c != player: message.emit("%s gana la carrera%s" % [c.driver_name, " · termina esta vuelta" if player and rule != Cups.ELIM and timers[player].lap < laps else ""], "info")
+		if c != player: message.emit("%s gana la carrera%s" % [c.driver_name, " · termina esta vuelta" if player and not rule in KNOCK and timers[player].lap < laps else ""], "info")
 	if c == player:
 		_sort()
 		message.emit("META · posición %d" % position_of(c), "go")
@@ -306,7 +314,7 @@ func _finish_race() -> void:
 			n = clampi(lt.lap, 1, laps)
 			total = clock + maxf(0.0, n * _lap_len() - lt.progress) / maxf(8.0, lt.progress / clock)
 			done = true
-		if n < ceili(laps * 0.6) and rule != Cups.ELIM: done = false      # para clasificarse hay que completar más de la mitad
+		if n < ceili(laps * 0.6) and not rule in KNOCK: done = false      # para clasificarse hay que completar más de la mitad
 		res.append({"car": c, "name": c.driver_name, "model": c.spec.display_name(), "player": c == player, "finished": done,
 			"time": total + float(penalties[c]) if done else 0.0, "penalty": penalties[c], "best": lt.best, "laps": n, "who": 0 if c == player else int(c.get_meta("who", -1))})
 	var fin := res.filter(func(r: Dictionary) -> bool: return r.finished)
@@ -318,6 +326,21 @@ func _finish_race() -> void:
 			r.finished = true
 			if gone.has(r.car): r.note = "Fuera en la vuelta %d" % (gone.find(r.car) + 1)
 			elif not finish_order.has(r.car): r.note = "Sigue en pista"
+	elif rule == Cups.CLOCK:      # gana el que más aguanta con tiempo
+		res.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return order.find(a.car) < order.find(b.car))
+		for r in res:
+			r.finished = true
+			r.laps = maxi(1, r.laps)
+			r.note = "%.1f km" % (maxf(0.0, timers[r.car].progress) / 1000.0)
+	elif rule == Cups.LEAD:      # y aquí, el que más tiempo ha ido primero; si nadie más ha ido en cabeza, el orden de llegada
+		var at := res.duplicate()
+		res.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			var x: float = book.lead[a.car] if a.finished else -1.0
+			var y: float = book.lead[b.car] if b.finished else -1.0
+			return x > y if absf(x - y) > 0.05 else at.find(a) < at.find(b))
+		for r in res: if r.finished: r.note = "%s en cabeza" % LapTimer.fmt(maxf(0.001, book.lead[r.car])).left(-2)
+	elif rule == Cups.TEAM:
+		for r in res: r.team = book.team[r.car]
 	_set_state(State.FINISHED)
 	if player and (official or cup != ""): reward = _settle(res)
 	finished.emit(res)
@@ -339,6 +362,7 @@ func _settle(res: Array) -> Dictionary:
 			info.penalty = res[i].penalty
 			info.best = res[i].best
 			if res[i].finished and rule != Cups.ELIM: info.laps = res[i].laps      # se cobra por las vueltas completadas
+			if rule == Cups.TEAM: info.merge(_team_info(res, i + 1), true)
 		if float(res[i].best) > 0.0: best = minf(best, float(res[i].best))
 	info.fastest = float(info.best) > 0.0 and float(info.best) <= best
 	info.hits = hits
@@ -352,7 +376,7 @@ func _settle(res: Array) -> Dictionary:
 	for r in res:
 		if float(r.best) > 0.0 and float(r.best) <= best: fast = r.who
 		if not r.finished: retired.append(r.who)
-	var c := Cups.round_done(cup, res.map(func(r: Dictionary) -> int: return r.who), fast, retired)
+	var c := Cups.round_done(cup, res.map(func(r: Dictionary) -> int: return r.who), fast, retired, int(info.get("place", 0)))
 	out.cup = c
 	out.done = c.lines + out.done + Career.check_achievements()
 	out.total = 0
@@ -379,8 +403,16 @@ func _release() -> void:
 		hold.erase(c)
 
 
-## Eliminación: cuando todos menos uno han completado la vuelta, el que falta se va a casa
-func _knock_out(live: Array, dt: float) -> void:
+## Por equipos se cobra lo que consigue el equipo
+func _team_info(res: Array, pos: int) -> Dictionary:
+	var l := res.filter(func(r: Dictionary) -> bool: return r.finished).map(func(r: Dictionary) -> Car: return r.car)
+	var p := book.points(l)
+	var won := book.winner(l) == 0
+	return {"position": 1 if won else maxi(2, pos), "place": 1 if won else 2, "start": 0, "label": "%s tu equipo, %d a %d · has sido %dº" % ["Gana" if won else "Pierde", p[0], p[1], pos]}
+
+
+## Los eliminados levantan el pie, se apartan y desaparecen
+func _leave(dt: float) -> void:
 	for c: Car in _leaving.keys():
 		c.input.throttle = 0.0
 		c.input.brake = 0.5 if c.speed > 4.0 else 0.0
@@ -394,6 +426,22 @@ func _knock_out(live: Array, dt: float) -> void:
 			w.slip = 0.0
 		for a: AudioStreamPlayer3D in c.find_children("*", "AudioStreamPlayer3D", true, false): a.stop()
 		c.process_mode = Node.PROCESS_MODE_DISABLED
+
+
+## Saca a un coche de la carrera sin que estorbe a los que siguen
+func drop_out(c: Car) -> void:
+	gone.append(c)
+	_leaving[c] = 2.5
+	c.collision_layer = 0
+	c.collision_mask = 1
+	if c != player: return
+	_give_ai(c, 0.4, 0.2, 1.0, 1)
+	_over_t = maxf(_over_t, 0.0)
+	_over_end = _over_t + 2.5
+
+
+## Eliminación: cuando todos menos uno han completado la vuelta, el que falta se va a casa
+func _knock_out(live: Array) -> void:
 	if live.size() < 2 or finish_order.has(player) and live.size() < 2: return
 	var k := gone.size() + 1
 	var done := live.filter(func(c: Car) -> bool: return timers[c].lap > k)
@@ -401,15 +449,8 @@ func _knock_out(live: Array, dt: float) -> void:
 	var out: Car = null
 	for c in live: if not done.has(c): out = c
 	if out == null: out = order.filter(func(c: Car) -> bool: return not gone.has(c))[-1]
-	gone.append(out)
-	_leaving[out] = 2.5
-	out.collision_layer = 0      # se aparta sin estorbar a los que siguen
-	out.collision_mask = 1
-	if out == player:
-		message.emit("ELIMINADO · posición %d" % live.size(), "warn")
-		_give_ai(out, 0.4, 0.2, 1.0, 1)
-		_over_t = maxf(_over_t, 0.0)
-		_over_end = _over_t + 2.5
+	drop_out(out)
+	if out == player: message.emit("ELIMINADO · posición %d" % live.size(), "warn")
 	else: message.emit("%s, fuera" % out.driver_name if live.size() > 2 else "¡Eres el último en pie!", "info" if live.size() > 2 else "go")
 
 
@@ -470,7 +511,10 @@ func _on_cut() -> void:
 	if state != State.RUNNING: return
 	if mode == Mode.RACE:
 		_cut_strikes += 1
-		if _cut_strikes % 3 == 0:
+		if rule == Cups.CLOCK:
+			book.cut()
+			message.emit("LÍMITES DE PISTA: −%d s" % int(RaceRules.CUT), "warn")
+		elif _cut_strikes % 3 == 0:
 			penalties[player] = float(penalties[player]) + 5.0
 			message.emit("LÍMITES DE PISTA: +5 s", "warn")
 		else:

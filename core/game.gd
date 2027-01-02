@@ -410,10 +410,16 @@ func _pick_rivals(me: VehicleSpec, n: int, rng: RandomNumberGenerator) -> Array:
 	while not WorkerThreadPool.is_task_completed(id): await get_tree().process_frame
 	WorkerThreadPool.wait_for_task_completion(id)
 	var out: Array = box[0]
+	if int(cfg.get("rule", 0)) == Cups.CHASE:      # en la persecución rápida cada rival va un poco más despacio que el anterior
+		var slow := range(out.size()).map(func(i: int) -> Dictionary: return {"id": out[i].id, "ix": me.index, "slow": 0.012 + 0.008 * i})
+		var t2 := WorkerThreadPool.add_task(func() -> void: box.append(GridBuilder.field(me, slow, wet, td, td)))
+		while not WorkerThreadPool.is_task_completed(t2): await get_tree().process_frame
+		WorkerThreadPool.wait_for_task_completion(t2)
+		out = box[1]
 	var sum := 0.0
 	for r in out: sum += float(r.lap)
 	_gap = VehicleSpec.index_from(sum / n) - VehicleSpec.index_from(mine)
-	if int(cfg.kind) == GridBuilder.Kind.OPEN: out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.lap < b.lap)
+	if int(cfg.kind) == GridBuilder.Kind.OPEN and int(cfg.get("rule", 0)) != Cups.CHASE: out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.lap < b.lap)
 	return out
 
 

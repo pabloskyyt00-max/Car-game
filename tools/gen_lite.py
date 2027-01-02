@@ -7,7 +7,7 @@ from meshoptimizer import simplifier as mo
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TRI = {5120: 'i1', 5121: 'u1', 5123: '<u2', 5125: '<u4', 5126: '<f4'}; NC = dict(SCALAR=1, VEC2=2, VEC3=3, VEC4=4)
 BASE = {'Paint 1 Carmine': (1, 1, 1, 1), 'Paint 2 Carmine': (.022, .023, .025, .2), 'Glass': (.02, .024, .028, .8), 'Headlight': (.75, .77, .80, .6), 'Brakelight': (.16, .004, .004, .4),
-        'Mechanical': (.10, .10, .105, .2), 'Material_2': (.014, .014, .015, .2), 'Hardware': (.42, .42, .43, .2), 'Mirror': (.45, .47, .50, .2), 'Tail Bezel': (.006, .006, .007, .2), 'Plate': (.80, .80, .78, .2),
+        'Mechanical': (.10, .10, .105, .2), 'Material_2': (.014, .014, .015, .2), 'Well': (.005, .005, .005, .0), 'Hardware': (.42, .42, .43, .2), 'Mirror': (.45, .47, .50, .2), 'Tail Bezel': (.006, .006, .007, .2), 'Plate': (.80, .80, .78, .2),
         'Exhaust': (.34, .31, .29, .2), 'Signallight': (.35, .10, .01, .2), 'Rim1': (.03, .031, .034, .2), 'Rim2': (.62, .63, .65, .2), 'Tireside': (.018, .018, .019, .2), 'Tiretread': (.022, .022, .023, .2),
         'LensRed': (.30, .004, .004, .4), 'Interior 1': (.022, .022, .024, .2), 'Interior 2': (.02, .02, .022, .2), 'Interior 3 Carmine': (.17, .018, .012, .2), 'Wood': (.115, .036, .01, .2), 'Livery': (.75, .74, .70, .2), 'Brake': (.52, .10, .012, .2), 'Disc': (.30, .30, .30, .2)}
 

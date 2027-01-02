@@ -40,8 +40,9 @@ func _race(g: Roam, rid: String) -> void:
 	var st := {}
 	for c: Car in s.cars: st[c] = {"hits": 0, "big": 0.0, "off": 0.0, "sleep": 0.0, "sos": 0, "where": [], "miss": 0.0}
 	for c: Car in s.cars:
-		c.collided.connect(func(dv: float, _p: Vector3) -> void:
+		c.collided.connect(func(dv: float, p: Vector3) -> void:
 			if dv > 1.0:
+				if o.has("contacto"): print("  ROCE %s %.1f en %.0f (%.1f) punto %s empuje %s con %s" % [c.driver_name, dv, c.track_s, c.track_lat, p, c.hit_push, c.get_colliding_bodies().map(func(b: Node) -> String: return String(b.name))])
 				st[c].hits += 1
 				st[c].big = maxf(st[c].big, dv)
 				if o.has("traza") and dv > 9.0 and st[c].get("told", 0) < 1:

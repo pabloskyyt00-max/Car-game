@@ -44,7 +44,7 @@ def one(f):
     mid = (d['wheelbase_front_z'] + d['wheelbase_rear_z']) / 2 + .02; R = d['wheel_radius'] + .05; y = v['belt'] * .62; f1 = best(sd, y, d['wheelbase_front_z'] + R, mid - .255, .78, .60, .34, .016, False); f2 = best(sd, y, mid + .255, d['wheelbase_rear_z'] - R, .78, .60, .34, .016, False)
     return i, [float(x) for q in (hood, roof, f1, f2) for x in q]
 if __name__ == '__main__':
-    with Pool(4) as p: out = dict(p.map(one, sorted(glob.glob('assets/car/lite/*.glb')), chunksize=2))
+    with Pool(4) as p: out = dict(p.map(one, sorted(f for f in glob.glob('assets/car/lite/*.glb') if os.path.exists(f'data/vehicles/{os.path.basename(f)[:-4]}.json')), chunksize=2))
     out['tarvos_seren_gt'] = [0.] * 8      # su carrocería viene de otro modelo, con otros ejes: no lleva pegatinas
     json.dump(out, open('data/ads.json', 'w'), separators=(',', ':')); print(len(out), [sum(v[2 * k + 1] > 0 for v in out.values()) for k in range(4)], 'sin ningún sitio:', [k for k, v in out.items() if max(v[1::2]) == 0])
     for k in ('solenne_pico', 'norrland_rask', 'dunmore_rampart', 'tarvos_seren_gt', 'hoshiro_sori'): print(k, out[k])

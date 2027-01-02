@@ -469,7 +469,7 @@ static func race_done(info: Dictionary, uid: int) -> Dictionary:
 	var clean: bool = info.finished and int(info.hits) == 0 and float(info.penalty) == 0.0
 	if info.finished:
 		var base := prize(info, pos)
-		out.lines.append(["%dº de %d · %s" % [pos, info.cars, info.get("what", n_of(int(info.laps), "vuelta", "vueltas"))], base])
+		out.lines.append([info.get("label", "%dº de %d · %s" % [pos, info.cars, info.get("what", n_of(int(info.laps), "vuelta", "vueltas"))]), base])
 		if clean: out.lines.append(["Carrera limpia", int(base * 0.10)])
 		if info.fastest and int(info.laps) >= 2: out.lines.append(["Vuelta rápida", int(base * 0.08)])
 		if info.wet: out.lines.append(["Pista mojada", int(base * 0.15)])

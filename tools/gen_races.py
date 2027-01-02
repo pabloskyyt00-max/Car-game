@@ -29,6 +29,19 @@ RACES=[
  ('relampago','Relámpago del Norte','sprint','c12_4 E N W','c0_4',1,6,1,'Autovía de noche: velocidad pura y rebufos.'),
  ('duelo','Duelo de Peñalta','duel','V N c6_0 c6_8','c12_8',1,1,0,'Tú contra el más rápido de la comarca, del pueblo al mar.'),
  ('cuarto','Cuarto de milla','drag','rw_w rw_e','',1,1,1,'Cuatrocientos metros en la pista del aeródromo. Solo cuentan la salida y la tracción.'),
+ ('levante','Vuelta de Levante','loop','c12_4 c12_8 #216+ E','',2,6,0,'Sales de la ciudad por la costa y vuelves por la autovía: curvas a la ida, velocidad a la vuelta.'),
+ ('poniente','Vuelta de Poniente','loop','c0_8 c0_4 W #217+','',2,6,0,'Autovía hasta la glorieta y los acantilados de regreso, con el mar debajo.'),
+ ('triangulo','Triángulo del Norte','loop','N E V','',1,6,0,'Autovía, bosque y bajada del pueblo: tres carreteras que no se parecen en nada.'),
+ ('sierra','Vuelta a la Sierra','loop','N V #214+','',1,5,0,'Subes al pueblo, bajas el puerto y vuelves por la autovía a fondo. Más de siete kilómetros.'),
+ ('anillo','Anillo del Molino','loop','c6_0 N W c0_4 c0_0','',1,6,1,'Media ciudad y media autovía, de noche y sin soltar el acelerador.'),
+ ('escalera','La Escalera','loop','c2_1 c4_1 c4_3 c6_3 c6_5 c8_5 c8_7 c2_7','',2,5,0,'Derecha, izquierda, derecha, izquierda. Quien coge el ritmo no se despega.'),
+ ('teatro','Noche de estreno','loop','c9_1 c9_6 c5_6 c5_1','',3,5,1,'Cuatro esquinas entre teatros y tiendas, con los escaparates encendidos.'),
+ ('litoral','La Costa entera','sprint','E #216- c12_8 c0_8 #217- W','N',1,6,0,'Del faro a los acantilados sin perder de vista el mar. Casi nueve kilómetros.'),
+ ('puertos','Doble puerto','sprint','mirador V #215- E','c12_4',1,5,0,'Del mirador al mar cruzando la sierra y el bosque: todo lo que se ha subido se baja.'),
+ ('hangares','Último vuelo','sprint','c11_3 c4_3 c4_0 c2_0 apron','#221+',1,5,1,'De la ciudad dormida a los hangares del aeródromo. La meta está en la plataforma.'),
+ ('reparto','Del polígono al Molino','sprint','c15_5 c9_5 c9_3 c6_3 c6_0 N','V',1,5,0,'De las naves a la sierra atravesando el centro en hora de reparto.'),
+ ('espina','Espina de pez','sprint','c12_1 c10_1 c10_3 c7_3 c7_4 c5_4 c5_6 c3_6 c3_8 c0_8','#217-',1,5,0,'En diagonal por toda la ciudad: diez esquinas y ni una recta larga.'),
+ ('duelofaro','Duelo del Faro','duel','E #216- c12_8 c6_8','c0_8',1,1,1,'De la glorieta de Levante al paseo marítimo, de noche y contra una sola persona.'),
 ]
 ILLEGAL=[
  ('callejones','Los Callejones','loop','c1_1 c5_1 c5_3 c3_3 c3_5 c1_5','',2,4,1,'Seis esquinas entre bloques. Si aparece alguien por la bocacalle, tú verás.'),
@@ -42,7 +55,8 @@ ILLEGAL=[
  ('lobos','Noche de lobos','sprint','V #215- E','c12_4',1,4,1,'El bosque de Levante sin una sola luz.'),
  ('caraacara','Cara a cara','duel','c12_0 c6_0 N','V',1,1,1,'Uno contra uno, de la punta de la ciudad al Molino. No se admiten testigos.'),
 ]
-TRAFFIC=dict(callejones=.6,manzanas=.5,naves=.6,molino=.8,faros=.4,caida=.4,contrabando=.6,cabalgata=.9,lobos=.5,caraacara=.7,ensanche=.4,muelle=0,ronda=.5,poligono=0,gran=.8,travesia=.4,faro=.5,acantilados=.5,aguila=.4,descenso=.3,bosque=.5,relampago=.9,duelo=.5,cuarto=0)      # respecto al elegido al salir; 0, calles cortadas
+SHIFT=dict(puertos=130,duelofaro=150)      # metros más adelante, para que dos salidas no caigan en el mismo sitio
+TRAFFIC=dict(levante=.5,poniente=.5,triangulo=.6,sierra=.6,anillo=.7,escalera=.3,teatro=.3,litoral=.5,puertos=.4,hangares=.4,reparto=.5,espina=.3,duelofaro=.5,callejones=.6,manzanas=.5,naves=.6,molino=.8,faros=.4,caida=.4,contrabando=.6,cabalgata=.9,lobos=.5,caraacara=.7,ensanche=.4,muelle=0,ronda=.5,poligono=0,gran=.8,travesia=.4,faro=.5,acantilados=.5,aguila=.4,descenso=.3,bosque=.5,relampago=.9,duelo=.5,cuarto=0)      # respecto al elegido al salir; 0, calles cortadas
 def node_edge(v): return (int(W[v][0]),float(W[v][1])) if v not in NODE else None
 def search(a,b):
     """Tramos entre dos puntos de paso (cruce o kilómetro de un tramo): [(tramo, desde, hasta)]"""
@@ -84,8 +98,10 @@ def curve(a,da,b,db,h=.42):
     l=np.linalg.norm(b-a); n=max(3,min(12,int(l/2.5))); t=np.arange(1,n)[:,None]/n; p1=a+da*l*h; p2=b-db*l*h; return (1-t)**3*a+3*(1-t)**2*t*p1+3*(1-t)*t*t*p2+t**3*b
 def around(c,p0,d0,p1,d1):
     r=(RO+RI)/2; a0=np.arctan2(p0[2]-c[2],p0[0]-c[0])-.5; sweep=(a0-np.arctan2(p1[2]-c[2],p1[0]-c[0])-.5)%(2*np.pi)
-    if sweep>2*np.pi-1 or sweep<.12: return curve(p0,d0,p1,d1,.4)
+    near=sweep>2*np.pi-1 or sweep<.12
     at=lambda a: np.array([c[0]+np.cos(a)*r,c[1],c[2]+np.sin(a)*r]); tn=lambda a: np.array([np.sin(a),0,-np.cos(a)]); n=max(1,int(sweep*r/2)); a1=a0-sweep
+    if near:                                                         # primera salida: se pisa el anillo a medio camino; por derecho se cortaría por la hierba
+        b0=np.arctan2(p0[2]-c[2],p0[0]-c[0]); m=b0-((b0-np.arctan2(p1[2]-c[2],p1[0]-c[0]))%(2*np.pi))/2; return np.vstack([curve(p0,d0,at(m),tn(m),.38),[at(m)],curve(at(m),tn(m),p1,d1,.38)])
     return np.vstack([curve(p0,d0,at(a0),tn(a0)),[at(a0-sweep*i/n) for i in range(n+1)],curve(at(a1),tn(a1),p1,d1)])
 def join(P,H,Q,G,node):
     """Une dos tramos en un cruce: recto, esquina de la ciudad o glorieta"""
@@ -96,7 +112,7 @@ def join(P,H,Q,G,node):
     d0,d1=u(P[-1]-P[-4]),u(Q[3]-Q[0]); turn=abs(np.arctan2(d0[0]*d1[2]-d0[2]*d1[0],d0@d1))
     if turn<.35: return P,H,Q[1:],G[1:]
     hi,ho=H[-1],G[0]; a,b=ho+4,hi+4; P,H=P[far(P)>a],H[far(P)>a]; Q,G=Q[far(Q)>b],G[far(Q)>b]; th=np.linspace(0,np.pi/2,12)
-    M=c-d0*(a*(1-np.sin(th)))[:,None]+d1*(b*(1-np.cos(th)))[:,None]; M[:,1]=plane(M); return np.vstack([P,M]),np.r_[H,np.linspace(hi,ho,12)],Q,G
+    M=c-d0*(a*(1-np.sin(th)))[:,None]+d1*(b*(1-np.cos(th)))[:,None]; M[:,1]=plane(M) if node[0]=='c' else np.linspace(P[-1,1],Q[0,1],12); return np.vstack([P,M]),np.r_[H,np.linspace(hi,ho,12)],Q,G
 def chain(via):
     P=H=None; node=None; mid=False
     legs=[]; at=via[0]
@@ -132,7 +148,7 @@ def build(rid,name,kind,via,after,laps,riv,night,about):
     S=np.r_[0,np.cumsum(np.hypot(*np.diff(Q[:,[0,2]],axis=0).T))]
     if not loop:
         L=S[-1] if kind=='drag' else min(S[-1],end+260)
-        first=10. if v[0] in ('mirador','rw_w') or v[0][0]=='c' else RO+16; n=int((L-first)/DS); s=first+np.arange(n)*DS; ds=DS
+        first=10. if v[0] in ('mirador','rw_w') or v[0][0]=='c' else RO+16; first+=SHIFT.get(rid,0); n=int((L-first)/DS); s=first+np.arange(n)*DS; ds=DS
     else: n=round(S[-1]/DS); ds=S[-1]/n; s=np.arange(n)*ds
     X,Y,Z=[np.interp(s,S,Q[:,k]) for k in range(3)]; hw=np.interp(s,S,G); mode='wrap' if loop else 'nearest'
     if not loop: X,Z=[2*a[0]*0+gaussian_filter1d(np.r_[2*a[0]-a[12:0:-1],a,2*a[-1]-a[-2:-14:-1]],1.0)[12:-12] for a in (X,Z)]
@@ -162,7 +178,11 @@ def build(rid,name,kind,via,after,laps,riv,night,about):
         path=[int(round(q)) for i in range(0,n,8) for q in (X[i],Z[i])])
 BAD='--ilegales' in sys.argv; only=[a for k,a in enumerate(sys.argv[1:]) if not a.startswith('--') and sys.argv[k]!='--mapa']
 IDX=[build(*r) for r in (ILLEGAL if BAD else RACES) if not only or r[0] in only]
-if not only: json.dump(IDX,open(f"{ROOT}/data/world/{'ilegales' if BAD else 'carreras'}.json",'w'),ensure_ascii=False,separators=(',',':'))
+INDEX=f"{ROOT}/data/world/{'ilegales' if BAD else 'carreras'}.json"
+if only:      # solo unas cuantas: las demás se quedan como estaban en el índice, en el orden de la lista de arriba
+    old={r['id']:r for r in json.load(open(INDEX))}; old.update({r['id']:r for r in IDX}); ALL=[old[r[0]] for r in (ILLEGAL if BAD else RACES) if r[0] in old]
+else: ALL=IDX
+json.dump(ALL,open(INDEX,'w'),ensure_ascii=False,separators=(',',':'))
 if '--mapa' in sys.argv:
     from PIL import Image, ImageDraw
     n=len(IDX); c=5; S=480; im=Image.new('RGB',(S*c,S*((n+c-1)//c)),(20,24,30)); dr=ImageDraw.Draw(im)

@@ -465,12 +465,33 @@ func _draw_card(o: Vector2) -> void:
 		draw_rect(Rect2(b.position, Vector2(b.size.x * float(a.breath), 12)), Color(0.35, 0.85, 1.0) if float(a.breath) > 0.3 else Color(1.0, 0.45, 0.3))
 
 
+## Tráfico al límite: multiplicador con lo que le queda a la cadena, lo que falta y el último adelantamiento
+func _draw_limit(o: Vector2, l: LimitRun, w: float) -> void:
+	var hot := clampf((l.mult - 1.0) / (LimitRun.TOP - 1.0), 0.0, 1.0)
+	var col := Color.WHITE.lerp(Color(1.0, 0.45, 0.10), hot)
+	var r := Rect2(o.x + w * 0.5 + 8, o.y, 128, 104)
+	_plate(r, 0.62)
+	_t(Vector2(r.position.x, o.y + 62), ("×%.1f" % l.mult).replace(".", ","), 44, col, _fk, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
+	var b := Rect2(r.position.x + 16, o.y + 78, r.size.x - 32, 6)
+	draw_rect(b, Color(1, 1, 1, 0.16))
+	if l.mult > 1.0: draw_rect(Rect2(b.position, Vector2(b.size.x * clampf(l.chain / LimitRun.CHAIN, 0.0, 1.0), 6)), col)
+	r = Rect2(o.x - w * 0.5 - 136, o.y, 128, 104)
+	_plate(r, 0.62)
+	_t(Vector2(r.position.x, o.y + 56), "%d m" % maxi(0, roundi((l.length - l.done) / 10.0) * 10), 30, Color.WHITE, _fk, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
+	_t(Vector2(r.position.x, o.y + 84), "a la meta", 17, SUB, _fm, HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
+	if l.pop_t < 1.3:
+		var c := Color(1.0, 0.45, 0.35) if l.pop.begins_with("Golpe") else col
+		c.a = clampf((1.3 - l.pop_t) / 0.4, 0.0, 1.0)
+		_t(Vector2(o.x - 300, o.y + 148 - 10.0 * minf(l.pop_t * 4.0, 1.0)), l.pop, 30, c, _fk, HORIZONTAL_ALIGNMENT_CENTER, 600)
+
+
 func _draw_goal(o: Vector2) -> void:
 	var a: Dictionary = roam.goals.active
 	if a.is_empty():
 		_draw_card(o)
 		return
 	var w := 460.0
+	if a.has("run"): _draw_limit(o, a.run, w)
 	_plate(Rect2(o.x - w * 0.5, o.y, w, 104), 0.62)
 	_t(Vector2(o.x - w * 0.5, o.y + 28), "%s · %s" % [String(Goals.KIND[a.kind]).to_upper(), a.name], 19, SUB, _fb, HORIZONTAL_ALIGNMENT_CENTER, w)
 	_t(Vector2(o.x - w * 0.5, o.y + 64), a.text, 34 if String(a.text).length() < 20 else 25, Color.WHITE, _fk, HORIZONTAL_ALIGNMENT_CENTER, w)
