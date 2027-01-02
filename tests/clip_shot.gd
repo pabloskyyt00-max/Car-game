@@ -102,7 +102,14 @@ func _drive() -> void:
 		g.set_physics_process(false)
 		get_tree().physics_frame.connect(func() -> void:
 			_cop.on_tick()
+			if Engine.get_physics_frames() % 12 == 0: g._watch()      # si cae al agua, el juego lo saca
 			_cop.flee(float(o.get("ritmo", "0.8"))))
+		if o.has("desde"):      # desde=x,z,hacia x,hacia z: la calle más cercana a ese punto
+			var q := String(o.desde).split_floats(",")
+			var h: Array = (g as Roam).net.locate(Vector3(q[0], 0, q[1]), 200.0)
+			var e: RoadNet.Edge = h[0]
+			var way := 1 if e.dir(h[1]).dot(Vector3(q[2], 0, q[3])) >= 0.0 else -1
+			await (g as Roam).travel(Transform3D(Basis.looking_at(e.dir(h[1]) * way), RoadNet.level(e, e.side(h[1], float(e.lanes[0]) * way))))
 		for i in int(float(o.get("antes", "4")) * 30.0): await get_tree().process_frame
 		g.police.hunt(float(o.get("nivel", "2")) + 0.4, "Exceso de velocidad")
 	elif roam:
@@ -238,7 +245,7 @@ func _process(dt: float) -> void:
 
 func _frame(i: int) -> void:
 	if i == 0: print("primero %d" % Engine.get_process_frames())
-	if o.que == "caza" and i % 30 == 0: print("caza %d s: %s, nivel %d, %.0f km/h, patrullas a %s" % [i / 30, str(m.game.police.phase), m.game.police.level(), m.game.player.speed * 3.6, str(m.game.police.units.map(func(u: PoliceUnit) -> int: return int(u.dist)))])
+	if o.que == "caza" and i % 30 == 0: print("caza %d s en %s: %s, nivel %d, %.0f km/h, patrullas a %s" % [i / 30, Vector3i(m.game.player.global_position), str(m.game.police.phase), m.game.police.level(), m.game.player.speed * 3.6, str(m.game.police.units.map(func(u: PoliceUnit) -> int: return int(u.dist)))])
 	if cam and o.marcador != "1": for l: CanvasLayer in get_tree().root.find_children("*", "CanvasLayer", true, false): l.visible = false      # el aviso de la radio
 	if o.has("sonda") and i % 10 == 0:
 		var w: WheelState = m.game.player.wheels[2]
