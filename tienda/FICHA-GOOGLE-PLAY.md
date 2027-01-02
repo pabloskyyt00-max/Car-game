@@ -62,10 +62,12 @@ Todos los coches, marcas, patrocinadores y circuitos son inventados.
 
 ## Novedades de esta versión (máximo 500 caracteres)
 
-Llegan las motos: 16 modelos con piloto, física propia, tienda y carreras.
+Partida rápida y salas públicas para correr con cualquiera.
+Trece carreras nuevas en el mundo abierto, carreras por equipos y «Tráfico al límite»: puntos por adelantar rozando en hora punta.
+16 motos con piloto, física propia, tienda y carreras.
+Atardeceres y noches más creíbles, con farolas, escaparates y faros que se encienden a su hora.
 La edición Baja se ve mejor y exige menos.
-De noche, las farolas alumbran la ciudad y las tiendas tienen interior.
-Normas de convivencia, y opciones para bloquear y denunciar a otros jugadores.
+Opciones para bloquear y denunciar a otros jugadores.
 
 ## Imágenes (carpeta `imagenes`)
 
