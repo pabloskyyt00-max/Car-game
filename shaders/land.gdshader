@@ -13,6 +13,7 @@ uniform vec4 cerca = vec4(0.0);
 varying vec3 wp;
 varying vec3 wn;
 #include "res://shaders/season.gdshaderinc"
+#include "res://shaders/lamp.gdshaderinc"
 void vertex() {
 	if (far) {
 		vec2 a = min(VERTEX.xz - cerca.xy, cerca.zw - VERTEX.xz);
@@ -70,6 +71,7 @@ void fragment() {
 	}
 	float w = smoothstep(0.1, 0.9, wetness);
 	ALBEDO = col * mix(1.0, 0.62, w);
+	if (!far) EMISSION = ALBEDO * lamp_of(wp.xz);
 	ROUGHNESS = mix(0.95, 0.62, w);
 	SPECULAR = mix(0.18, 0.4, w);
 	NORMAL_MAP = n;

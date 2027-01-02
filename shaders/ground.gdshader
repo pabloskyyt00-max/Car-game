@@ -16,6 +16,7 @@ uniform float snow_line = 100000.0;
 varying vec3 wp;
 varying vec3 wn;
 #include "res://shaders/season.gdshaderinc"
+#include "res://shaders/lamp.gdshaderinc"
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wn = NORMAL;
@@ -97,6 +98,7 @@ void fragment() {
 	col *= mix(1.0, 0.62, w);
 	rough = mix(rough, 0.62, w);
 	ALBEDO = col;
+	EMISSION = col * lamp_of(wp.xz);
 	ROUGHNESS = rough;
 	SPECULAR = mix(0.18, 0.4, w);
 	NORMAL_MAP = n;

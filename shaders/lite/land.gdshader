@@ -7,6 +7,7 @@ uniform int kind = 0;
 uniform vec4 cerca = vec4(0.0);
 varying vec2 wp;
 #include "res://shaders/season.gdshaderinc"
+#include "res://shaders/lamp.gdshaderinc"
 void vertex() {
 	if (far) {
 		vec2 a = min(VERTEX.xz - cerca.xy, cerca.zw - VERTEX.xz);
@@ -33,4 +34,5 @@ void fragment() {
 		c = mix(c, s_snow(b, 0.5), 0.92 * season.w * (1.0 - 0.75 * COLOR.a) * (1.0 - 0.5 * COLOR.g) * (1.0 - (far ? 0.5 : 0.15) * COLOR.r));
 	}
 	ALBEDO = c;
+	if (!far) EMISSION = c * lamp_of(wp);
 }

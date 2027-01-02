@@ -26,8 +26,8 @@ func _puntos() -> void:
 		var el := Cups.eligible(d)
 		if el.size() < (1 if d.has("tyre") else 3): bad.append("%s: solo %d modelos" % [d.id, el.size()])
 		for r in d.rounds: if not Circuits.exists(r[0]): bad.append("%s: circuito %s" % [d.id, r[0]])
-		if d.has("gift") and not d.gift in VehicleSpec.list_ids(): bad.append("%s: premio %s" % [d.id, d.gift])
-		if d.has("rival") and not d.rival in VehicleSpec.list_ids(): bad.append("%s: rival" % d.id)
+		if d.has("gift") and not d.gift in VehicleSpec.list_all(): bad.append("%s: premio %s" % [d.id, d.gift])
+		if d.has("rival") and not d.rival in VehicleSpec.list_all(): bad.append("%s: rival" % d.id)
 		print("     %-16s %2d rondas %2d modelos · %s" % [d.id, d.rounds.size(), el.size(), Cups.terms(d)])
 	_ok("todas las competiciones se pueden correr con coches del catálogo %s" % [bad], bad.is_empty())
 	var ids := (Cups.LIST + CupGroups.all()).map(func(d: Dictionary) -> String: return d.id)
@@ -101,7 +101,7 @@ func _puntos() -> void:
 		if d2.has("tyre"): continue
 		var out_cv := Cups.eligible(d2).filter(func(id: String) -> bool: return CupGroups.cv(VehicleSpec.peek(id)) > int(d2.filter.cv[1]) or VehicleSpec.peek(id).category in CupGroups.RACE)
 		if not out_cv.is_empty(): bad.append(d2.id)
-	_ok("en las de potencia y marca nadie se pasa de caballos", bad.is_empty())
+	_ok("en las de potencia y marca nadie se pasa de caballos %s" % [bad], bad.is_empty())
 	Career.select(13)
 	Cups.enter("cv_cv250", 1)
 	var f250: Array = Cups.active("cv_cv250").field

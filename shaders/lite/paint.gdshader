@@ -11,7 +11,9 @@ uniform float ao_uv2 = 1.0;
 varying float low;
 varying vec3 lp;
 varying vec3 ln;
-void vertex() { lp = VERTEX; ln = NORMAL; low = 1.0 - smoothstep(0.12, 0.75, VERTEX.y); }
+varying vec3 lmp;
+#include "res://shaders/lamp.gdshaderinc"
+void vertex() { lmp = lamp_of((MODEL_MATRIX * vec4(VERTEX, 1.0)).xz) * (0.30 + 0.70 * max((MODEL_MATRIX * vec4(NORMAL, 0.0)).y, 0.0)); lp = VERTEX; ln = NORMAL; low = 1.0 - smoothstep(0.12, 0.75, VERTEX.y); }
 void fragment() {
 	float ndv = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	float ao = mix(COLOR.r, 1.0, ao_uv2);
@@ -34,5 +36,5 @@ void fragment() {
 	ROUGHNESS = mix(0.22, 0.8, bare);
 	float k = 1.0 - ndv; k *= k; k *= k;
 	vec3 r = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, NORMAL), 0.0)).xyz;
-	EMISSION = env_of(r, 0.30) * (0.055 + 0.75 * k) * (1.0 - bare) * (1.0 - 0.8 * dirt * low) * ao;
+	EMISSION = env_of(r, 0.30) * (0.055 + 0.75 * k) * (1.0 - bare) * (1.0 - 0.8 * dirt * low) * ao + ALBEDO * lmp;
 }

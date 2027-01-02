@@ -10,6 +10,7 @@ uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform sampler2D ripples : filter_linear_mipmap, repeat_enable;
 varying vec3 wp;
 #include "res://shaders/season.gdshaderinc"
+#include "res://shaders/lamp.gdshaderinc"
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 float band(float x, float a, float b, float aa) { return smoothstep(a - aa, a + aa, x) * (1.0 - smoothstep(b - aa, b + aa, x)); }
 float dash(float s, float on, float every, float aa) { return mix(band(mod(s, every), 0.0, on, aa), on / every, clamp(aa / every * 2.0, 0.0, 1.0)); }
@@ -79,6 +80,7 @@ void fragment() {
 		n.xy += vec2(r, -r) * 0.10 * rain * mix(0.35, 1.0, pud) * clamp(1.0 + VERTEX.z / 45.0, 0.0, 1.0);
 	}
 	ALBEDO = col;
+	EMISSION = col * lamp_of(wp.xz);
 	ROUGHNESS = clamp(rough, 0.03, 1.0);
 	SPECULAR = mix(0.17, 0.5, film);
 	NORMAL_MAP = vec3(n.xy, 1.0);

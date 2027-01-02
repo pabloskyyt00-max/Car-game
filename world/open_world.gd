@@ -26,6 +26,8 @@ var _glow: StandardMaterial3D
 var _signal_mat: ShaderMaterial
 var _pool: Array[SpotLight3D] = []
 var _lamp_t := 0.0
+var _lamp_map := LampMap.new()
+var _lamp_made := 0
 var _rotors: Array[Node3D] = []
 var _ceiling := []            ## [centro del túnel, luces de su techo]
 var _n := 20
@@ -280,6 +282,16 @@ func _parse(file: String) -> Dictionary:
 	return out
 
 
+## Lo que alumbran las farolas a través de su mapa de luz (shaders/lamp.gdshaderinc)
+const MAPPED := ["street", "verge", "pavement", "terrain", "facade"]
+const GROUND := 1 << 10
+
+
+## Salvo con el motor de PC, una malla admite muy pocos focos, y una loseta de calle se quedaría sin la mitad de sus farolas: el suelo y las
+## fachadas las toman del mapa, y los focos de verdad son solo para coches y personas
+func _ground() -> int: return 1 if lite or RenderingServer.get_current_rendering_method() == "forward_plus" else GROUND
+
+
 func _mesh(parent: Node, q: Array) -> MeshInstance3D:
 	var am := ArrayMesh.new()
 	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, q[1])
@@ -287,6 +299,7 @@ func _mesh(parent: Node, q: Array) -> MeshInstance3D:
 	mi.mesh = am
 	mi.material_override = mats[q[0]]
 	mi.gi_mode = GeometryInstance3D.GI_MODE_STATIC
+	if q[0] in MAPPED: mi.layers = _ground()
 	parent.add_child(mi)
 	return mi
 
@@ -321,6 +334,7 @@ func covered(from: Vector3, to: Vector3, margin := 0.0) -> bool:
 
 
 func _drop(k: Vector2i) -> void:
+	_lamp_made += 1
 	chunks[k].node.queue_free()
 	chunks.erase(k)
 
@@ -374,6 +388,7 @@ func _plant(c: Chunk, q: Array) -> void:
 		_tune(l[0], mi)
 	if kind.begins_with("tree"): c.cover.add_buffer(q[3], int(q[1]), int(q[2]), at, (_meshes[kind] as Mesh).get_aabb())
 	if kind == "lamp":
+		_lamp_made += 1
 		var b: PackedFloat32Array = q[3]
 		for i in int(q[1]):
 			var o := i * 12
@@ -406,6 +421,8 @@ func apply_quality() -> void:
 		_center = Vector2i(-99, -99)
 	for c: Chunk in chunks.values():
 		for q in c.inst: _tune(q[0], q[1])
+	var lit := MAPPED.map(func(k: String) -> Material: return mats[k])
+	for mi: MeshInstance3D in find_children("*", "MeshInstance3D", true, false): if mi.material_override in lit: mi.layers = _ground()
 
 
 func _near_rect() -> void:
@@ -469,6 +486,9 @@ func _process(dt: float) -> void:
 	for r in _rotors: r.rotate_object_local(Vector3.BACK, dt * 1.1)
 
 
+func _exit_tree() -> void: _lamp_map.close()
+
+
 # --- Noche ---------------------------------------------------------------------------------------------------------------
 func set_night(v: float) -> void:
 	night = v
@@ -504,11 +524,14 @@ func update_lamps(p: Vector3, fwd: Vector3) -> void:
 		sp.spot_attenuation = 0.8
 		sp.spot_angle_attenuation = 0.6
 		sp.light_color = Color(1.0, 0.82, 0.58)
+		sp.light_cull_mask = 0xFFFFF & ~GROUND
 		sp.rotation.x = -PI * 0.5
 		add_child(sp)
 		_pool.append(sp)
 	for i in _pool.size(): _pool[i].visible = i < want
-	if want == 0: return
+	if want == 0:
+		_lamp_map.update(p, chunks, _lamp_made, night, [])
+		return
 	var l := []
 	var c := key_of(p)
 	if night > 0.05:
@@ -530,6 +553,7 @@ func update_lamps(p: Vector3, fwd: Vector3) -> void:
 		if i < l.size():
 			_pool[i].position = l[i][1]
 			_pool[i].light_energy = (20.0 if gl else 11.0) * float(l[i][2])
+	_lamp_map.update(p, chunks, _lamp_made, night, [] if _ground() == GROUND else l.slice(0, want).map(func(q: Array) -> Vector3: return q[1]))
 
 
 # --- Detalles fijos ------------------------------------------------------------------------------------------------------

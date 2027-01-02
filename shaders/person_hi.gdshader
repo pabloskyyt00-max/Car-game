@@ -28,6 +28,7 @@ vec3 paint_face(vec3 c, float n, inout float ro) {
 	c = mix(c, hair_tone * 0.6 + c * 0.35, st * face.x * (0.45 + 0.9 * n));
 	return mix(c, hair_tone, smoothstep(0.35, 0.65, mask.y + (n - 0.5) * 0.5) * 0.92);
 }
+#include "res://shaders/lamp.gdshaderinc"
 void fragment() {
 	vec3 a = abs(normalize(bump));
 	vec2 uv = a.x > max(a.y, a.z) ? rest.zy : (a.y > a.z ? rest.xz : rest.xy);
@@ -71,4 +72,5 @@ void fragment() {
 	AO_LIGHT_AFFECT = 0.3;
 	ROUGHNESS = mix(ro, 0.35, wetness * step(0.5, cloth) * 0.6);
 	SPECULAR = sp;
+	EMISSION += c * lamp_of((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz) * 0.55;
 }

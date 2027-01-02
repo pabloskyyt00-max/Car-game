@@ -7,7 +7,9 @@ uniform float head = 0.0;
 uniform float brake = 0.0;
 varying vec3 lp;
 varying vec3 ln;
-void vertex() { lp = VERTEX; ln = NORMAL; }
+varying vec3 lmp;
+#include "res://shaders/lamp.gdshaderinc"
+void vertex() { lp = VERTEX; ln = NORMAL; lmp = lamp_of((MODEL_MATRIX * vec4(VERTEX, 1.0)).xz) * (0.30 + 0.70 * max((MODEL_MATRIX * vec4(NORMAL, 0.0)).y, 0.0)); }
 void fragment() {
 	float k = COLOR.a;
 	float paint = step(0.9, k), glass = step(0.7, k) * (1.0 - paint);
@@ -34,7 +36,7 @@ void fragment() {
 	ALBEDO = c * mix(vec3(1.0), pc, paint);
 	METALLIC = metallic * 0.6 * paint * (1.0 - bare);
 	ROUGHNESS = mix(mix(0.75, mix(0.24, 0.8, bare), paint), 0.08, glass);
-	EMISSION = vec3(0.75, 0.86, 1.0) * hd * head + vec3(1.0, 0.02, 0.006) * br * brake;
+	EMISSION = vec3(0.75, 0.86, 1.0) * hd * head + vec3(1.0, 0.02, 0.006) * br * brake + ALBEDO * lmp;
 #ifdef LITE
 	float kf = 1.0 - ndv; kf *= kf; kf *= kf;
 	EMISSION += env_of((INV_VIEW_MATRIX * vec4(reflect(-VIEW, NORMAL), 0.0)).xyz, 0.30) * (0.055 + 0.70 * kf) * max(paint * (1.0 - bare), glass * 1.3) * (0.4 + 0.6 * COLOR.r);

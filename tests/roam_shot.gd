@@ -22,6 +22,7 @@ func _ready() -> void:
 	g.set_physics_process(false)
 	for i in int(float(o.seg) * 30.0):
 		g.player.input.throttle = 0.25 if float(o.vel) > 0.0 else 0.0
+		g.world.update_lamps(g.player.global_position, -g.rig.cam.global_basis.z)      # lo haría la partida, que aquí está parada
 		await get_tree().process_frame
 	get_viewport().disable_3d = false
 	for i in 4: await get_tree().process_frame

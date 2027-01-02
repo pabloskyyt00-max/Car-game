@@ -7,9 +7,12 @@ global uniform float night;
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 varying flat vec2 info;
 varying vec3 wp;
+#include "res://shaders/lamp.gdshaderinc"
+#include "res://shaders/room.gdshaderinc"
+varying vec3 wn;
 varying float up;
 #include "res://shaders/season.gdshaderinc"
-void vertex() { info = UV2; up = NORMAL.y; wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void vertex() { info = UV2; up = NORMAL.y; wn = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz; wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 float h2(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float band(float x, float a, float b, float aa) { return smoothstep(a - aa, a + aa, x) * (1.0 - smoothstep(b - aa, b + aa, x)); }
 void fragment() {
@@ -17,7 +20,8 @@ void fragment() {
 	vec3 wall = COLOR.rgb * mix(0.82, 1.08, nz.r);
 	vec3 col = wall;
 	float rough = 0.88, metal = 0.0, spec = 0.3;
-	vec3 em = vec3(0.0);
+	vec3 em = vec3(0.0), side = room_side(wn, wp, UV.x);
+	float px = fwidth(UV.x) + fwidth(UV.y);
 	if (info.x > 0.0) {
 		float st = floor(info.y), sd = fract(info.y);
 		float shop = 1.0 - step(4.4, UV.y);
@@ -41,12 +45,22 @@ void fragment() {
 		metal = st > 1.5 && st < 2.5 ? 0.35 * m : 0.0;
 		float on = step(shop > 0.5 ? 0.25 : 0.62, h2(c * 1.7 + sd * 37.0));
 		vec3 tone = mix(vec3(1.0, 0.72, 0.40), vec3(0.80, 0.90, 1.0), step(0.75, h2(c + 3.1)));
-		em = tone * m * on * night * (shop > 0.5 ? 1.7 : 0.75) * mix(0.5, 1.0, r);
+		if (m > 0.01 && (shop > 0.5 || on > 0.5)) {
+			vec3 v = (INV_VIEW_MATRIX * vec4(-VIEW, 0.0)).xyz;
+			vec3 size = shop > 0.5 ? vec3(6.4, 3.5, 4.2 + 3.5 * r) : vec3(3.2, 3.0, 3.4);
+			vec3 in_ = room_of(vec2(f.x * size.x, shop > 0.5 ? UV.y : f.y * 3.45 - 0.35), size, vec3(dot(v, side), v.y, -dot(v, wn)), fract(r * 3.7 + sd), shop, smoothstep(0.10, 0.36, px));
+			em = in_ * tone * m * (1.0 - blind * (1.0 - shop) * 0.55) * (night * on * (shop > 0.5 ? 1.35 : 0.85) + (1.0 - night) * 0.10 * shop);
+		}
+		float sign_ = shop * step(0.0, UV.y) * band(f.x, 0.05, 0.95, aa.x) * band(f.y, 0.79, 0.93, aa.y) * step(0.3, h2(c + 5.5 + sd));      // rótulo luminoso
+		vec3 hue = rm_c(h2(c + 11.0 + sd), 0.65);
+		col = mix(col, hue * 0.30 + 0.02, sign_);
+		em += sign_ * night * mix(hue, vec3(1.0, 0.92, 0.8), 0.25) * 0.75;
 	} else col = mix(col * mix(0.7, 1.0, nz.g), s_snow(nz.r, nz.b), 0.93 * season.w * smoothstep(0.5, 0.8, up));
 	float wet = wetness * 0.4;
 	ALBEDO = col * (1.0 - wet * (rough > 0.5 ? 0.6 : 0.0));
 	ROUGHNESS = rough;
 	METALLIC = metal;
 	SPECULAR = spec;
+	if (info.x > 0.0 && UV.y < 12.0) em += col * lamp_of(wp.xz) * 0.8 * (1.0 - smoothstep(3.0, 12.0, UV.y));
 	EMISSION = em;
 }

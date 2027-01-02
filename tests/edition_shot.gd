@@ -7,6 +7,7 @@ func _ready() -> void:
 	Settings.set_quality(int(o.calidad))
 	Settings.data.dynamic_res = false
 	Settings.data.racing_line = false
+	Settings.data.camera = CameraRig.CHASE      # desde fuera: con la cámara de dentro el piloto de la moto no lleva cuerpo ni casco
 	Settings.data.gfx.msaa = int(o.msaa)      # sin tarjeta gráfica el MSAA tarda muchísimo
 	for k in String(o.quita).split(",", false): Settings.data.gfx[k] = false
 	var g := Game.new()

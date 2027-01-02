@@ -6,6 +6,7 @@ uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 varying vec2 wp;
 #include "res://shaders/season.gdshaderinc"
 #include "res://shaders/lite/env.gdshaderinc"
+#include "res://shaders/lamp.gdshaderinc"
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz; }
 #define LN(q, c, w) clamp((w - abs((q) - (c))) / aa + 0.5, 0.0, 1.0)
 void fragment() {
@@ -25,5 +26,5 @@ void fragment() {
 	if (season.z > 0.5 && t > 0.5 && a > hw - 0.7) ALBEDO = mix(ALBEDO, vec3(0.33, 0.16, 0.04), 0.35);
 	vec3 v = (INV_VIEW_MATRIX * vec4(-VIEW, 0.0)).xyz;
 	float k = 1.0 - clamp(-v.y, 0.0, 1.0); k *= k; k *= k;
-	EMISSION = env_of(vec3(v.x, -v.y, v.z), 0.35) * k * k * mix(0.16, 0.95, wetness) * (1.0 - 0.8 * snow_road);
+	EMISSION = env_of(vec3(v.x, -v.y, v.z), 0.35) * k * k * mix(0.16, 0.95, wetness) * (1.0 - 0.8 * snow_road) + ALBEDO * lamp_of(wp);
 }

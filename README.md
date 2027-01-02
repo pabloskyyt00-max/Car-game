@@ -2,7 +2,7 @@
 
 Juego nativo hecho con **Godot 4.8** (GDScript, Vulkan/Metal, Jolt Physics). El mismo proyecto genera las tres versiones.
 
-## Estado: versión 0.25.0
+## Estado: versión 0.26.0
 
 | Fase | Contenido | Estado |
 |---|---|---|
