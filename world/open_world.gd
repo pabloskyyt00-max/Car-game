@@ -425,20 +425,32 @@ func apply_quality() -> void:
 	for mi: MeshInstance3D in find_children("*", "MeshInstance3D", true, false): if mi.material_override in lit: mi.layers = _ground()
 
 
+## Hasta dónde llega lo ya montado: ahí dentro no se dibuja el mapa lejano, que asomaría por encima de la calle. Crece hacia cada lado
+## mientras la fila entera esté lista; así, al cambiar de loseta, sigue contando lo que queda detrás aunque falte lo de delante
 func _near_rect() -> void:
 	var r := Rect2()
-	# mayor cuadrado de losetas ya listas alrededor del centro
-	for d in range(radius, -1, -1):
-		var ok := true
-		for x in range(-d, d + 1):
-			for z in range(-d, d + 1):
-				var k := _center + Vector2i(x, z)
-				if k.x < 0 or k.y < 0 or k.x >= _n or k.y >= _n: continue
-				if not chunks.has(k) or not chunks[k].ready: ok = false
-		if ok:
-			r = Rect2((_center.x - d) * _ch - _half, (_center.y - d) * _ch - _half, (2 * d + 1) * _ch, (2 * d + 1) * _ch)
-			break
+	var q := Rect2i(_center, Vector2i.ONE)
+	if _mounted(q):
+		var grown := true
+		while grown:
+			grown = false
+			for side in 4:
+				var g := q.grow_side(side, 1)
+				var far := maxi(maxi(_center.x - g.position.x, _center.y - g.position.y), maxi(g.end.x - 1 - _center.x, g.end.y - 1 - _center.y))
+				if far <= radius + 1 and _mounted(g):
+					q = g
+					grown = true
+		r = Rect2(Vector2(q.position) * _ch - Vector2.ONE * _half, Vector2(q.size) * _ch)
 	for m in _far: m.set_shader_parameter("cerca", Vector4(r.position.x, r.position.y, r.end.x, r.end.y))
+
+
+func _mounted(q: Rect2i) -> bool:
+	for x in range(q.position.x, q.end.x):
+		for z in range(q.position.y, q.end.y):
+			var k := Vector2i(x, z)
+			if k.x < 0 or k.y < 0 or k.x >= _n or k.y >= _n: continue
+			if not chunks.has(k) or not chunks[k].ready: return false
+	return true
 
 
 func _collide(c: Chunk) -> void:

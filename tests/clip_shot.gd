@@ -252,6 +252,6 @@ func _frame(i: int) -> void:
 	var ms := Time.get_ticks_msec()
 	await RenderingServer.frame_post_draw
 	if i % 15 == 0 or i < 8: print("dibujo %d ms, %d primitivas, %d llamadas" % [Time.get_ticks_msec() - ms, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
-	get_viewport().get_texture().get_image().save_jpg("%s/f%04d.jpg" % [o.carpeta, i / int(o.paso)], 0.94)
+	get_viewport().get_texture().get_image().save_jpg("%s/f%04d.jpg" % [o.carpeta, i / int(o.paso)], float(o.get("jpg", "0.94")))
 	RenderingServer.render_loop_enabled = false
 	await get_tree().process_frame
