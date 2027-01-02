@@ -277,6 +277,12 @@ func _fit_rally() -> void:
 static var _rim_lib: Node
 
 
+## Al cerrar el juego: lo que nadie suelta hace que el motor se caiga mientras se apaga
+static func close() -> void:
+	if is_instance_valid(_rim_lib): _rim_lib.free()
+	_rim_lib = null
+
+
 func _fit_rims() -> void:
 	if rims.is_empty(): return
 	var mesh: Mesh = _rim0.mesh

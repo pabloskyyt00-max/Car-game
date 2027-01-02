@@ -40,6 +40,11 @@ var _rest := 0.0
 static var _lib: Node
 
 
+static func close() -> void:      # como el de CarVisual
+	if is_instance_valid(_lib): _lib.free()
+	_lib = null
+
+
 static func cloth() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/rider.gdshader")

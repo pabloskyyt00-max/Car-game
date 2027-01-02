@@ -48,6 +48,11 @@ var data := {
 }
 
 
+func _exit_tree() -> void:
+	CarVisual.close()
+	RiderVisual.close()
+
+
 func _ready() -> void:
 	if is_web(): data.rivals = 5
 	load_settings()

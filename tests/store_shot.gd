@@ -1,0 +1,52 @@
+extends Node
+## Capturas de partida de verdad para la ficha de la tienda: salida=ruta.png que=carrera|ciudad|moto|tramo|noche|quedada|concesionario|garaje hora= clima= seg= pista= coche= tactil=1
+var m: Control
+
+
+func _ready() -> void:
+	var o := {"salida": "/tmp/s.png", "que": "carrera", "hora": "17.5", "clima": "0", "seg": "18", "pista": "valdoria", "coche": "tarvos_vento", "tactil": "0", "calidad": "1", "camara": "2", "pintura": "0"}
+	for a in OS.get_cmdline_user_args(): if "=" in a: o[a.get_slice("=", 0)] = a.get_slice("=", 1)
+	Cloud.leave()
+	Cloud.url = "http://127.0.0.1:9"
+	SaveGame.set_block_signals(true)
+	SaveGame.new_game()
+	SaveGame.data.money = 90000000
+	SaveGame.data.licences = ["D", "C", "B", "A", "S", "R"]
+	for id: String in ["solenne_pico", "hoshiro_kanna", o.coche]: Career.buy(id, int(o.pintura))
+	SaveGame.data.money = 184500
+	Settings.data.cloud_asked = true
+	Settings.data.edition_seen = true
+	Settings.set_quality(int(o.calidad))
+	Settings.data.dynamic_res = false
+	Settings.data.racing_line = false
+	Settings.data.camera = int(o.camara)
+	Settings.data.gfx.merge({"scale": 1.0, "taa": false, "msaa": 2, "foliage": 1.0, "crowd": 1.0, "particles": 1.0, "lod": 0.8, "draw_dist": 3000.0}, true)
+	RenderingServer.render_loop_enabled = false      # solo vale con --fixed-fps
+	m = load("res://ui/main.tscn").instantiate()
+	get_tree().root.add_child.call_deferred(m)
+	for i in 4: await get_tree().process_frame
+	if o.tactil == "1":
+		Settings.data.touch_force = true
+		m._scale_ui()
+	match o.que:
+		"concesionario": m.go(m.dealer.page_dealer)
+		"garaje": m.go(m.garage.page_garage)
+		_:
+			var roam: bool = o.que in ["ciudad", "quedada"]
+			var cfg: Dictionary = Roam.default_roam() if roam else Game.default_config()
+			cfg.merge({"weather": int(o.clima), "hour": float(o.hora), "track": o.pista, "rivals": 9, "laps": 2, "seed": 6, "traffic": 1.0}, true)
+			if o.que == "tramo": cfg = Rally.loose_cfg(o.pista, int(o.clima), float(o.hora), Career.garage()[-1])
+			await m.start(cfg)
+			var g: Game = m.game
+			if roam: (g as Roam).pilot = true
+			else:
+				while g.session.state != RaceSession.State.RUNNING: await get_tree().process_frame
+				g.session._give_ai(g.player, 0.97, 0.5, 1.0, 3)
+	for i in int(float(o.seg) * 60.0): await get_tree().process_frame
+	RenderingServer.render_loop_enabled = true
+	for i in 6: await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	img.convert(Image.FORMAT_RGB8)
+	img.save_png(o.salida)
+	print("captura %s %s" % [o.salida.get_file(), img.get_size()])
+	get_tree().quit()
