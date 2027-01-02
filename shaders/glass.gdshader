@@ -6,7 +6,7 @@ uniform vec3 tint : source_color = vec3(0.02, 0.025, 0.028);
 uniform float opacity = 0.24;
 uniform float tintv = 0.0;        // lunas tintadas
 uniform float inside = 0.0;        // 1 = la cámara está en el habitáculo
-uniform float speed = 0.0;
+uniform float slide = 0.0;         // cuánto han resbalado ya las gotas: con TIME * velocidad saltaban al acelerar
 uniform sampler2D drops : filter_linear_mipmap, repeat_enable;
 varying vec3 lp;
 varying vec3 ln;
@@ -22,7 +22,7 @@ void fragment() {
 	vec2 n = vec2(0.5);
 	if (wetness > 0.25 && rain > 0.02) {
 		vec2 duv = lp.xz * 1.9;
-		duv.y -= TIME * (0.02 + speed * 0.012);
+		duv.y -= slide;
 		vec4 d = texture(drops, duv);
 		vec4 d2 = texture(drops, lp.xz * 3.7 + vec2(0.3, floor(TIME * 1.5) * 0.37));
 		float m = max(d.a, d2.a * 0.7) * rain;

@@ -18,9 +18,11 @@ static func cheapen(m: StandardMaterial3D) -> void:
 	m.normal_enabled = false
 	m.ao_enabled = false
 	m.clearcoat_enabled = false
+	m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 	m.metallic_texture = null
 	m.roughness_texture = null
 	m.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
+	m.albedo_color = m.albedo_color * Color(1, 1, 1).lerp(Color(0.34, 0.34, 0.36), clampf(m.metallic, 0.0, 1.0))      # un metal sin reflejos se quedaba blanco
 	m.metallic = minf(m.metallic, 0.3)
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS

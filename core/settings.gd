@@ -17,18 +17,18 @@ const CFG_VER := 3
 ## Cada edición rellena los valores finos, que luego se pueden cambiar uno a uno.
 const PRESETS := {
 	"pc": [
-		{"scale": 0.6, "msaa": 0, "taa": false, "shadow_size": 512, "shadow_dist": 30.0, "shadow_filter": 0, "ssao": false, "ssil": false, "ssr": false, "gi": false, "volfog": false, "mirror": false, "beams": false, "lamps": 0, "draw_dist": 420.0, "foliage": 0.0, "crowd": 0.0, "particles": 0.12, "lod": 8.0},
+		{"scale": 0.8, "msaa": 0, "taa": false, "shadow_size": 512, "shadow_dist": 30.0, "shadow_filter": 0, "ssao": false, "ssil": false, "ssr": false, "gi": false, "volfog": false, "mirror": false, "beams": false, "lamps": 0, "draw_dist": 420.0, "foliage": 0.0, "crowd": 0.0, "particles": 0.12, "lod": 8.0},
 		{"scale": 0.85, "msaa": 0, "taa": true, "shadow_size": 2048, "shadow_dist": 170.0, "shadow_filter": 1, "ssao": true, "ssil": false, "ssr": false, "gi": false, "volfog": false, "mirror": false, "beams": false, "lamps": 10, "draw_dist": 1600.0, "foliage": 0.6, "crowd": 0.6, "particles": 0.7, "lod": 1.5},
 		{"scale": 1.0, "msaa": 1, "taa": true, "shadow_size": 8192, "shadow_dist": 340.0, "shadow_filter": 4, "ssao": true, "ssil": true, "ssr": true, "gi": false, "volfog": true, "mirror": true, "beams": true, "lamps": 16, "draw_dist": 5000.0, "foliage": 1.0, "crowd": 1.0, "particles": 1.0, "lod": 0.5},
 	],
 	"mobile": [
-		{"scale": 0.45, "msaa": 0, "taa": false, "shadow_size": 512, "shadow_dist": 30.0, "shadow_filter": 0, "ssao": false, "ssil": false, "ssr": false, "gi": false, "volfog": false, "mirror": false, "beams": false, "lamps": 0, "draw_dist": 380.0, "foliage": 0.0, "crowd": 0.0, "particles": 0.1, "lod": 8.0},
+		{"scale": 0.7, "msaa": 0, "taa": false, "shadow_size": 512, "shadow_dist": 30.0, "shadow_filter": 0, "ssao": false, "ssil": false, "ssr": false, "gi": false, "volfog": false, "mirror": false, "beams": false, "lamps": 0, "draw_dist": 380.0, "foliage": 0.0, "crowd": 0.0, "particles": 0.1, "lod": 8.0},
 		{"scale": 0.7, "msaa": 0, "taa": false, "shadow_size": 1024, "shadow_dist": 70.0, "shadow_filter": 0, "ssao": false, "ssil": false, "ssr": false, "gi": false, "volfog": false, "mirror": false, "beams": false, "lamps": 4, "draw_dist": 900.0, "foliage": 0.3, "crowd": 0.3, "particles": 0.4, "lod": 3.0},
 		{"scale": 1.0, "msaa": 1, "taa": false, "shadow_size": 4096, "shadow_dist": 180.0, "shadow_filter": 2, "ssao": false, "ssil": false, "ssr": false, "gi": false, "volfog": false, "mirror": true, "beams": false, "lamps": 6, "draw_dist": 2600.0, "foliage": 1.0, "crowd": 1.0, "particles": 1.0, "lod": 1.0},
 	],
 	# Navegador: WebGL 2 y un solo hilo. No existen reflejos en pantalla, luz indirecta, niebla volumétrica ni TAA.
 	"web": [
-		{"scale": 0.55, "msaa": 0, "taa": false, "shadow_size": 512, "shadow_dist": 30.0, "shadow_filter": 0, "ssao": false, "ssil": false, "ssr": false, "gi": false, "volfog": false, "mirror": false, "beams": false, "lamps": 0, "draw_dist": 380.0, "foliage": 0.0, "crowd": 0.0, "particles": 0.1, "lod": 8.0},
+		{"scale": 0.75, "msaa": 0, "taa": false, "shadow_size": 512, "shadow_dist": 30.0, "shadow_filter": 0, "ssao": false, "ssil": false, "ssr": false, "gi": false, "volfog": false, "mirror": false, "beams": false, "lamps": 0, "draw_dist": 380.0, "foliage": 0.0, "crowd": 0.0, "particles": 0.1, "lod": 8.0},
 		{"scale": 1.0, "msaa": 1, "taa": false, "shadow_size": 2048, "shadow_dist": 80.0, "shadow_filter": 0, "ssao": false, "ssil": false, "ssr": false, "gi": false, "volfog": false, "mirror": false, "beams": false, "lamps": 6, "draw_dist": 1000.0, "foliage": 0.35, "crowd": 0.35, "particles": 0.4, "lod": 3.0},
 		{"scale": 1.0, "msaa": 2, "taa": false, "shadow_size": 4096, "shadow_dist": 240.0, "shadow_filter": 3, "ssao": true, "ssil": false, "ssr": false, "gi": false, "volfog": false, "mirror": true, "beams": false, "lamps": 8, "draw_dist": 4000.0, "foliage": 1.0, "crowd": 1.0, "particles": 1.0, "lod": 0.6},
 	],
@@ -77,6 +77,11 @@ func platform() -> String:
 	return "web" if is_web() else ("mobile" if is_mobile() else "pc")
 
 
+
+## Lo menos que baja la resolución cuando no da para más: la Baja parte nítida y solo se emborrona si hace falta
+func least_scale() -> float: return maxf(float(gfx("scale")) * 0.55, 0.40 if lite else 0.0)
+
+
 ## Edición recomendada para este equipo
 func best_for_device() -> int:
 	var cores := OS.get_processor_count()
@@ -109,7 +114,7 @@ func set_quality(q: int) -> void:
 	if is_web() and is_mobile() and q > Q.LOW:      # el navegador de un teléfono rinde menos que el de un ordenador
 		data.gfx.scale = 0.75 if q == Q.MEDIUM else 0.9
 		data.gfx.msaa = 1
-	data.dynamic_res = is_mobile() or is_web() or q == Q.ULTRA
+	data.dynamic_res = is_mobile() or is_web() or q != Q.MEDIUM
 	data.target_fps = 60
 	save_settings()
 	changed.emit()
@@ -169,12 +174,28 @@ func apply_audio() -> void:
 		if i >= 0: AudioServer.set_bus_volume_db(i, linear_to_db(maxf(0.0001, float(data[pair[1]]))) + float({"Motor": engine_trim, "Master": MIX_HEADROOM - (2.0 if is_web() else 0.0)}.get(pair[0], 0.0)))
 
 
+## Con qué se dibuja: el moderno (Vulkan, Metal o Direct3D) o el compatible (OpenGL), que suele ir mejor en equipos viejos.
+## Godot lo elige al arrancar, así que se guarda en un archivo que lee antes que nada y se nota al volver a abrir el juego.
+const ENGINE := "user://motor.cfg"
+func compat_saved() -> bool: return FileAccess.file_exists(ENGINE)
+func compat_now() -> bool: return RenderingServer.get_current_rendering_method() == "gl_compatibility"
+
+
+func set_compat(on: bool) -> void:
+	if not on:
+		if compat_saved(): DirAccess.remove_absolute(ENGINE)
+		return
+	var f := FileAccess.open(ENGINE, FileAccess.WRITE)
+	if f: f.store_string("[rendering]\n\nrenderer/rendering_method=\"gl_compatibility\"\nrenderer/rendering_method.mobile=\"gl_compatibility\"\n")
+
+
 ## Aplica al viewport todo lo que no depende de la escena.
 func apply_viewport(vp: Viewport) -> void:
 	var fwd := RenderingServer.get_current_rendering_method() == "forward_plus"
 	vp.scaling_3d_scale = float(gfx("scale"))
 	var gl := RenderingServer.get_current_rendering_method() == "gl_compatibility"
-	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if vp.scaling_3d_scale < 0.99 and not gl else Viewport.SCALING_3D_MODE_BILINEAR
+	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if vp.scaling_3d_scale < 0.99 and fwd else Viewport.SCALING_3D_MODE_BILINEAR
+	vp.texture_mipmap_bias = -0.5 if lite else 0.0      # al dibujar a menos resolución, las texturas se emborronaban de más
 	vp.msaa_3d = int(gfx("msaa")) as Viewport.MSAA
 	vp.use_taa = bool(gfx("taa")) and fwd
 	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED if vp.use_taa or vp.msaa_3d > 0 or gl else Viewport.SCREEN_SPACE_AA_FXAA

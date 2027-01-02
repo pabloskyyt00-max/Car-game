@@ -34,6 +34,18 @@ static func box(c: Color, r := 6, border := Color(0, 0, 0, 0), pad := 0) -> Styl
 	return b
 
 
+static var _dot := {}
+## Círculo relleno con una textura en vez de con triángulos: muchos seguidos salen en un solo dibujo, y de borde suave
+static func dot(c: CanvasItem, p: Vector2, r: float, col: Color) -> void:
+	var n := 32 if r < 20.0 else 256
+	if not _dot.has(n):
+		var im := Image.create(n, n, false, Image.FORMAT_LA8)
+		for y in n: for x in n: im.set_pixel(x, y, Color(1, 1, 1, clampf(n * 0.5 - 1.0 - Vector2(x + 0.5 - n * 0.5, y + 0.5 - n * 0.5).length() + 0.5, 0.0, 1.0)))
+		_dot[n] = ImageTexture.create_from_image(im)
+	r *= n * 0.5 / (n * 0.5 - 1.0)
+	c.draw_texture_rect(_dot[n], Rect2(p.x - r, p.y - r, r * 2.0, r * 2.0), false, col)
+
+
 ## Igual que box, pero reutiliza los estilos: es lo que se usa al dibujar en cada fotograma.
 static func dbox(c: Color, r := 6, border := Color(0, 0, 0, 0)) -> StyleBoxFlat:
 	var key := Vector3i(int(c.to_rgba32() & 0xF8F8F8F8), r, int(border.to_rgba32() & 0xF8F8F8F8))

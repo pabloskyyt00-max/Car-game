@@ -1351,6 +1351,15 @@ func _tab_graphics(c: Container) -> void:
 		c.add_child(Kit.row("Límite de FPS", Kit.option(caps.map(func(x: int) -> String: return "Sin límite" if x == 0 else str(x)), maxi(0, caps.find(int(Settings.data.fps_cap))), func(i: int) -> void:
 			Settings.setv("fps_cap", caps[i])
 			Settings.apply_window())))
+	if not Settings.is_web():
+		c.add_child(Kit.row("Motor de dibujo", Kit.option(["Moderno", "Compatible"], int(Settings.compat_saved()), func(i: int) -> void:
+			Settings.set_compat(i == 1)
+			_rebuild.call_deferred()), "¿Va a tirones incluso en la edición Baja? El compatible (OpenGL) suele ir mejor en móviles y ordenadores antiguos. Se aplica al volver a abrir el juego."))
+		if Settings.compat_saved() != Settings.compat_now() and not OS.has_feature("ios"):
+			c.add_child(Kit.button("Cerrar el juego para aplicarlo" if mob else "Reiniciar el juego para aplicarlo", func() -> void:
+				SaveGame.save_game()
+				if not mob: OS.set_restart_on_exit(true, OS.get_cmdline_args())
+				get_tree().quit(), 23))
 	c.add_child(Kit.row("Resolución de la escena 3D", Kit.slider(float(Settings.gfx("scale")), 0.35, 1.5, 0.05, Kit.pct, func(x: float) -> void: Settings.set_gfx("scale", x))))
 	_s_toggle(c, "Resolución dinámica", "dynamic_res", "Baja la resolución 3D cuando hace falta para mantener los FPS.")
 	var tf := [30, 60, 90, 120]

@@ -28,8 +28,11 @@ static func still(vehicle_id: String, look: Variant, dname := "", tune := {}) ->
 	c.frozen_controls = true
 	c.visual.showroom = true
 	if c.visual is BikeVisual: (c.visual as BikeVisual).parked = true
-	c.visual.set_process(false)
-	c.visual.set_physics_process(false)
+	c.ready.connect(func() -> void:      # Godot los vuelve a encender al entrar en la escena: sin esto, cada coche aparcado hacía la física entera
+		c.set_physics_process(false)
+		c.visual.set_process(false)
+		c.visual.set_physics_process(false)
+		c.pose_still())
 	return c
 
 

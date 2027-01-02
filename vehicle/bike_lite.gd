@@ -17,7 +17,7 @@ static func parts(id: String) -> Array:
 
 func setup(sp: VehicleSpec, look: Dictionary, _anchors: Array) -> void:
 	mat = ShaderMaterial.new()
-	mat.shader = load("res://shaders/car_lite.gdshader")
+	mat.shader = Lite.shader("car_lite")
 	rider_mat = RiderVisual.cloth()
 	var e: Array = sp.vis.eye_head
 	rider_mat.set_shader_parameter("head", Vector4(e[0], e[1], e[2], 0.21))

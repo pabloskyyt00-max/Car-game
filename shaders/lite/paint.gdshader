@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert, specular_schlick_ggx;
 #include "res://shaders/livery.gdshaderinc"
+#include "res://shaders/lite/env.gdshaderinc"
 uniform vec3 color : source_color = vec3(0.6, 0.02, 0.02);
 uniform vec3 color_edge : source_color = vec3(0.2, 0.0, 0.02);
 uniform float metallic = 0.6;
@@ -29,6 +30,9 @@ void fragment() {
 		c = mix(c, vec3(0.22), bare);
 	}
 	ALBEDO = mix(c, vec3(0.16, 0.13, 0.10), dirt * low) * (0.4 + 0.6 * ao);
-	METALLIC = metallic * 0.6 * (1.0 - 0.75 * ar.a) * (1.0 - bare);
+	METALLIC = metallic * 0.35 * (1.0 - 0.75 * ar.a) * (1.0 - bare);
 	ROUGHNESS = mix(0.22, 0.8, bare);
+	float k = 1.0 - ndv; k *= k; k *= k;
+	vec3 r = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, NORMAL), 0.0)).xyz;
+	EMISSION = env_of(r, 0.30) * (0.055 + 0.75 * k) * (1.0 - bare) * (1.0 - 0.8 * dirt * low) * ao;
 }

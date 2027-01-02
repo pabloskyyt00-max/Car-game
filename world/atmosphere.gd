@@ -361,6 +361,10 @@ func _apply(dt: float) -> void:
 	if not lite or _sky_wait <= 0.0:
 		_sky_wait = 2.0      # en el modo ligero el cielo solo se recalcula de vez en cuando
 		_paint_sky(zen, hor, suncol, d, md, day, clear, golden)
+		var a := hor.srgb_to_linear()
+		var b := zen.srgb_to_linear()
+		RenderingServer.global_shader_parameter_set("sky_h", Vector3(a.r, a.g, a.b))      # los reflejos baratos de la Baja
+		RenderingServer.global_shader_parameter_set("sky_z", Vector3(b.r, b.g, b.b))
 	env.ambient_light_sky_contribution = 1.0 - bounce * day
 	env.ambient_light_color = Color(0.86, 0.80, 0.71).lerp(Color(0.60, 0.62, 0.66), 1.0 - clear) * lerpf(0.45, 1.0, smoothstep(0.0, 0.5, el)) * lerpf(1.0, 0.45, dark)
 	env.ambient_light_energy = lerpf(1.35 * moonlight, 1.0, day) * lerpf(1.0, 0.42, shelter)

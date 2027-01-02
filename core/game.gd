@@ -573,7 +573,7 @@ func _process(dt: float) -> void:
 	if _slow_tick > 0.1:
 		_slow_tick = 0.0
 		track.set_night(atmo.night)
-		if player.visual.cabin_light: player.visual.cabin_light.light_energy = atmo.cabin
+		if player.visual.cabin_light: player.visual.cabin_light.light_energy = atmo.cabin * player.visual.cabin_gain
 		track.update_lamps(player.track_s)
 		if track is Stage: (track as Stage).cheer(player.global_position)
 		if Settings.data.racing_line and not skill is DriftRun: track.update_line(player.track_s, maxf(player.speed, 0.0), Surfaces.grip(0, atmo.wetness) * lerpf(1.0, player.spec.wet_factor, atmo.wetness), player.pace_profile(track.data), 8.4 * player.spec.mu_long)
@@ -613,16 +613,21 @@ func _dynamic_resolution(dt: float) -> void:
 	_res_t = 0.0
 	var goal := 1.0 / float(Settings.data.target_fps if not _capped else 30)
 	var top := float(Settings.gfx("scale"))
-	if _ft > goal * 1.10: _scale = maxf(top * 0.55, _scale - 0.05)
+	if _ft > goal * 1.10: _scale = maxf(Settings.least_scale(), _scale - 0.05)
 	elif _ft < goal * 1.03: _scale = minf(top, _scale + 0.02)
 	get_viewport().scaling_3d_scale = _scale
 	if not Settings.lite and not _hinted:
-		_hint_t = _hint_t + 0.5 if _scale <= top * 0.56 and _ft > goal * 1.3 and _secs > 8.0 else 0.0
+		_hint_t = _hint_t + 0.5 if _scale <= Settings.least_scale() + 0.01 and _ft > goal * 1.3 and _secs > 8.0 else 0.0
 		if _hint_t > 8.0:
 			_hinted = true
 			hud.show_message("¿Va a tirones? Elige la edición Baja en Ajustes › Gráficos", "info")
+	elif Settings.lite and not _hinted and Settings.is_mobile() and not Settings.is_web() and not Settings.compat_now():
+		_hint_t = _hint_t + 0.5 if _scale <= Settings.least_scale() + 0.01 and _ft > goal * 1.5 and _secs > 8.0 else 0.0
+		if _hint_t > 10.0:
+			_hinted = true
+			hud.show_message("¿Sigue a tirones? Prueba el motor compatible en Ajustes › Gráficos", "info")
 	if Settings.is_mobile() and Settings.data.thermal and not _capped:
-		_slow_t = _slow_t + 0.5 if _scale <= top * 0.56 and _ft > goal * 1.2 else 0.0
+		_slow_t = _slow_t + 0.5 if _scale <= Settings.least_scale() + 0.01 and _ft > goal * 1.2 else 0.0
 		if _slow_t > 20.0:
 			_capped = true
 			Engine.max_fps = 30

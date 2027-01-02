@@ -53,23 +53,19 @@ func _roads_mesh() -> ArrayMesh:
 		v.append_array([a + n, b + n, b - n, a + n, b - n, a - n])
 		for i in 6: col.append(c)
 	var disc := func(p: Vector2, r: float, c: Color) -> void:
-		for i in 8:
-			v.append_array([p, p + Vector2.from_angle(i * TAU / 8.0) * r, p + Vector2.from_angle((i + 1) * TAU / 8.0) * r])
+		for i in 6:
+			v.append_array([p, p + Vector2.from_angle(i * TAU / 6.0) * r, p + Vector2.from_angle((i + 1) * TAU / 6.0) * r])
 			for k in 3: col.append(c)
 	var dark := Color(0.02, 0.025, 0.03)
 	for pass_ in 2:
 		for e in net.edges:
 			var c := dark if pass_ == 0 else (Color(1.0, 0.80, 0.45) if e.type == 3 else (Color(0.55, 0.57, 0.60) if e.type == 8 else Color(0.93, 0.94, 0.95)))
 			var w: float = W[e.type] + (10.0 if pass_ == 0 else 0.0)
-			var step := 1 if e.pts.size() < 60 else 3
-			var last := Vector2(e.pts[0].x, e.pts[0].z)
-			disc.call(last, w * 0.5, c)
-			for i in range(step, e.pts.size() + step - 1, step):
-				var q := e.pts[mini(i, e.pts.size() - 1)]
-				var p := Vector2(q.x, q.z)
-				quad.call(last, p, w, c)
-				disc.call(p, w * 0.5, c)
-				last = p
+			var l := thin(e.pts, 1.2)
+			disc.call(l[0], w * 0.5, c)
+			for i in range(1, l.size()):
+				quad.call(l[i - 1], l[i], w, c)
+				if i == l.size() - 1 or absf((l[i] - l[i - 1]).angle_to(l[i + 1] - l[i])) > 0.06: disc.call(l[i], w * 0.5, c)
 		for k in net.meta.round:
 			var m := Vector2(net.nodes[k].x, net.nodes[k].z)
 			for i in 32: quad.call(m + Vector2.from_angle(i * TAU / 32.0) * 23.0, m + Vector2.from_angle((i + 1.1) * TAU / 32.0) * 23.0, 26.0 if pass_ == 0 else 16.0, dark if pass_ == 0 else Color(0.93, 0.94, 0.95))
@@ -80,6 +76,34 @@ func _roads_mesh() -> ArrayMesh:
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 	return m
+
+
+## Los puntos justos para que la línea no se aparte más de «tol» metros de la carretera
+static func thin(pts: PackedVector3Array, tol: float) -> PackedVector2Array:
+	var keep := PackedByteArray()
+	keep.resize(pts.size())
+	keep[0] = 1
+	keep[-1] = 1
+	var todo := [Vector2i(0, pts.size() - 1)]
+	while todo.size():
+		var q: Vector2i = todo.pop_back()
+		var a := Vector2(pts[q.x].x, pts[q.x].z)
+		var b := Vector2(pts[q.y].x, pts[q.y].z)
+		var far := tol
+		var at_ := -1
+		for i in range(q.x + 1, q.y):
+			var p := Vector2(pts[i].x, pts[i].z)
+			var d := p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b))
+			if d > far:
+				far = d
+				at_ = i
+		if at_ < 0: continue
+		keep[at_] = 1
+		todo.append(Vector2i(q.x, at_))
+		todo.append(Vector2i(at_, q.y))
+	var out := PackedVector2Array()
+	for i in pts.size(): if keep[i]: out.append(Vector2(pts[i].x, pts[i].z))
+	return out
 
 
 func set_route(p: PackedVector3Array) -> void:
@@ -105,26 +129,26 @@ func refresh() -> void:
 func _marks(c: Control) -> void:
 	var f := Kit.font("Bold")
 	if ring.size() == 2:
-		c.draw_circle(to_screen(ring[0]), float(ring[1]) * zoom, Color(0.20, 0.45, 1.0, 0.20), true, -1.0, true)
+		Kit.dot(c, to_screen(ring[0]), float(ring[1]) * zoom, Color(0.20, 0.45, 1.0, 0.20))
 		c.draw_arc(to_screen(ring[0]), float(ring[1]) * zoom, 0.0, TAU, 48, Color(0.35, 0.60, 1.0, 0.9), 2.5, true)
 	for q in icons:
 		var p := to_screen(q[0])
 		if not Rect2(Vector2(-20, -20), size + Vector2(40, 40)).has_point(p): continue
 		var r := 13.0 if q[3] else (9.0 if zoom > 0.13 else 7.0)
-		c.draw_circle(p, r + 3.0, Color.WHITE if q[3] else Color(0.02, 0.025, 0.03, 0.85), true, -1.0, true)
-		c.draw_circle(p, r, ICON[q[1]], true, -1.0, true)
-		if int(q[2]) > 0: c.draw_circle(p, r * 0.52, [Color.BLACK, Color(0.72, 0.42, 0.20), Color(0.80, 0.83, 0.88), Color(1.0, 0.82, 0.20)][int(q[2])], true, -1.0, true)
+		Kit.dot(c, p, r + 3.0, Color.WHITE if q[3] else Color(0.02, 0.025, 0.03, 0.85))
+		Kit.dot(c, p, r, ICON[q[1]])
+		if int(q[2]) > 0: Kit.dot(c, p, r * 0.52, [Color.BLACK, Color(0.72, 0.42, 0.20), Color(0.80, 0.83, 0.88), Color(1.0, 0.82, 0.20)][int(q[2])])
 	if dest != Vector2.INF:
 		var p := to_screen(dest)
 		var lim := Rect2(Vector2(14, 14), size - Vector2(28, 28))
 		p = p.clamp(lim.position, lim.end)
 		c.draw_colored_polygon(PackedVector2Array([p, p + Vector2(-9, -20), p + Vector2(9, -20)]), Kit.ACC)
-		c.draw_circle(p + Vector2(0, -23), 11.0, Kit.ACC, true, -1.0, true)
-		c.draw_circle(p + Vector2(0, -23), 4.5, Color.WHITE, true, -1.0, true)
+		Kit.dot(c, p + Vector2(0, -23), 11.0, Kit.ACC)
+		Kit.dot(c, p + Vector2(0, -23), 4.5, Color.WHITE)
 	for o in others:
 		var p := to_screen(o[0])
-		c.draw_circle(p, 8.0, Color(0, 0, 0, 0.7), true, -1.0, true)
-		c.draw_circle(p, 6.0, o[1], true, -1.0, true)
+		Kit.dot(c, p, 8.0, Color(0, 0, 0, 0.7))
+		Kit.dot(c, p, 6.0, o[1])
 		if size.x > 400.0: c.draw_string(f, p + Vector2(12, 7), o[2], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
 	if me != Vector2.INF:
 		var p := to_screen(me)

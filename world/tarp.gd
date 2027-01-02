@@ -23,6 +23,7 @@ func setup(lot: Dictionary, sd: int) -> void:
 	for q in [["noise", load("res://assets/tex/noise.png")], ["color", CarVisual.PAINTS[int(lot.paint) % CarVisual.PAINTS.size()][1]], ["squash", 0.0], ["rust", 0.32], ["dust", 0.8], ["sd", g.randf()], ["high", sp.dimensions.y]]: m.set_shader_parameter(q[0], q[1])
 	car.body_mesh.material_override = m
 	for w in car.wheels: w.material_override = m
+	car.single = false
 	car.set_range(0.0, 0.0)
 	cloth = MeshInstance3D.new()
 	cloth.mesh = _drape(sp, g)

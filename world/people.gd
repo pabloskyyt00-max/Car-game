@@ -577,8 +577,12 @@ func _paint() -> void:
 		w.near = false
 	if close.size() > left: close.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	for q in close.slice(0, left): q[1].near = true
+	var ahead := -cam.global_basis.z if cam else Vector3.ZERO
 	for w in folk:
 		if not w.grounded: continue
+		if Lite.on():      # en la Baja no se manda a dibujar a quien queda detrás o demasiado lejos para distinguirlo
+			var to := w.pos - eye
+			if to.length_squared() > 110.0 * 110.0 or to.dot(ahead) < -6.0: continue
 		var c := cos(w.yaw) * w.size
 		var s := sin(w.yaw) * w.size
 		(good[w.body] if w.near and good[w.body].size() < 160 else buf[w.kind]).append_array([c, 0.0, s, w.pos.x, 0.0, w.size, 0.0, w.pos.y, -s, 0.0, c, w.pos.z, w.col.r, w.col.g, w.col.b, w.col.a, w.phase, w.gait, w.look, float(w.pose)])
@@ -588,12 +592,14 @@ func _paint() -> void:
 			buf[k].resize(_mm[k].instance_count * 20)
 			_mm[k].buffer = buf[k]
 		_mm[k].visible_instance_count = n
+		_boxes[k].visible = n > 0      # aunque no haya nadie, Godot lo manda a dibujar
 	for k in 6:
 		var n: int = good[k].size() / 20
 		if n > 0:
 			good[k].resize(160)
 			_fine[k].buffer = good[k]
 		_fine[k].visible_instance_count = n
+		_fine_box[k].visible = n > 0
 
 
 ## Malla de cerca: caras, manos y ropa con arrugas. Son seis; de lejos, las dos últimas se ven como las de su clase (FAR_OF)
@@ -606,6 +612,7 @@ static func close_mesh(k: int) -> Mesh:
 		var sc: Node = (load("res://assets/people/p%d%s.glb" % [k, "_b" if Lite.on() else ""]) as PackedScene).instantiate()
 		var m: Mesh = (sc.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
 		sc.free()
+		if Lite.on(): m = _thin(m, 2400)
 		m.surface_set_material(0, close_mat(k))
 		_close[k] = m
 	return _close[k]
@@ -678,7 +685,24 @@ static func _body(kind: int) -> ArrayMesh:
 	_loft(st, 9, 6, [[1.80, ux - 0.16, -0.10, 0.56, 0.56], [1.96, ux - 0.16, -0.10, 0.42, 0.42], [2.06, ux - 0.16, -0.10, 0.20, 0.20], [2.10, ux - 0.16, -0.10, 0.01, 0.01]], 8)
 	st.generate_normals()
 	st.index()
-	return st.commit()
+	return st.commit() if not Lite.on() else _thin(st.commit(), 300)
+
+
+## La misma figura con menos triángulos, sin separar las prendas ni los miembros
+static func _thin(m: Mesh, goal: int) -> ArrayMesh:
+	var a := m.surface_get_arrays(0)
+	var im := ImporterMesh.new()
+	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, a)
+	im.generate_lods(60.0, 25.0, [])
+	var best := PackedInt32Array()
+	for i in im.get_surface_lod_count(0):
+		best = im.get_surface_lod_indices(0, i)
+		if best.size() / 3 <= goal: break
+	if best.size() > 0: a[Mesh.ARRAY_INDEX] = best
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	print_verbose("gente: %d → %d" % [m.surface_get_arrays(0)[Mesh.ARRAY_INDEX].size() / 3, a[Mesh.ARRAY_INDEX].size() / 3])
+	return out
 
 
 ## Tubo de anillos elípticos: [altura, centro x, centro z, radio x, radio z]

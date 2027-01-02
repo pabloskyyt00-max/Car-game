@@ -312,8 +312,14 @@ func _process(dt: float) -> void:
 		return
 	brake_mat.emission_energy_multiplier = 11.0 if braking else (2.2 if lights_on else 0.12)
 	_brake_glow.light_energy = 0.55 if braking else (0.12 if lights_on else 0.0)
+	if rider.visible and not rider.fallen and (far == null or not _far_now()): rider.pose(minf(dt, 0.1))
+	if body.wetness > 0.25:
+		_slide = fposmod(_slide + dt * (0.02 + absf(body.speed) * 0.012), 1.0)
+		glass_mat.set_shader_parameter("slide", _slide)
+	_slow -= dt
+	if _slow > 0.0: return
+	_slow = 0.1
 	paint_mat.set_shader_parameter("dirt", dirt)
-	glass_mat.set_shader_parameter("speed", absf(body.speed))
 	for i in 2:
 		var w := body.wheels[i * 2]
 		for k in 2:
@@ -321,4 +327,3 @@ func _process(dt: float) -> void:
 			tm.set_shader_parameter("worn", w.wear)
 			tm.set_shader_parameter("dirt", dirt if w.surface in [Surfaces.GRASS, Surfaces.GRAVEL, Surfaces.DIRT] else dirt * 0.4)
 		if i < disc_mats.size(): disc_mats[i].emission_energy_multiplier = clampf((float(body.brake_temp[i * 2]) - 420.0) / 260.0, 0.0, 1.0) * 5.0
-	if rider.visible and not rider.fallen and (far == null or not _far_now()): rider.pose(minf(dt, 0.1))

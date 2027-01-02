@@ -150,6 +150,7 @@ func _junk(id: String, at: Vector3, deg: float, sq: float, g: RandomNumberGenera
 	m.set_shader_parameter("high", sp.dimensions.y)
 	c.body_mesh.material_override = m
 	for w in c.wheels: w.material_override = m
+	c.single = false
 	c.set_range(0.0, 0.0)
 	return sp.dimensions.y * (1.0 - sq) * 0.93
 

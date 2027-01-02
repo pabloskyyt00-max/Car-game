@@ -103,7 +103,7 @@ func _process(dt: float) -> void:
 		_pops[i][2] -= dt
 		if _pops[i][2] <= 0.0: _pops.remove_at(i)
 	_acc += dt
-	if _acc <= (0.033 if Settings.is_mobile() else 0.0) or roam.player == null: return
+	if _acc <= (0.04 if Settings.lite else 0.033 if Settings.is_mobile() else 0.0) or roam.player == null: return
 	_acc = 0.0
 	_update_map(dt)
 	queue_redraw()
@@ -155,8 +155,8 @@ func _draw() -> void:
 	if roam.place != "": _t(Vector2(mr.position.x - 120, y), roam.place, 21, Color.WHITE, _fb, HORIZONTAL_ALIGNMENT_RIGHT, mr.size.x + 120 - (50 if roam.limit > 0 else 0))
 	if roam.limit > 0:
 		var q := Vector2(mr.end.x - 20, y - 8)
-		draw_circle(q, 20.0, Color(0.80, 0.05, 0.04), true, -1.0, true)
-		draw_circle(q, 15.5, Color.WHITE, true, -1.0, true)
+		Kit.dot(self, q, 20.0, Color(0.80, 0.05, 0.04))
+		Kit.dot(self, q, 15.5, Color.WHITE)
 		draw_string(_fb, q + Vector2(-20, 6), str(roam.limit), HORIZONTAL_ALIGNMENT_CENTER, 40, 16, Color.BLACK)
 	if roam.gps.size() > 0 and roam.goals.route.is_empty() and roam.session == null:
 		_t(Vector2(mr.position.x - 60, y + 32), ("%.1f km" % (roam.gps_left / 1000.0)) if roam.gps_left > 950.0 else "%d m" % (roundi(roam.gps_left / 10.0) * 10), 21, Color(0.55, 0.82, 1.0), _fb, HORIZONTAL_ALIGNMENT_RIGHT, mr.size.x + 60)
@@ -325,10 +325,10 @@ func _draw_tree(o: Vector2, d: DragSession) -> void:
 		var x := -38.0 if i == 0 else 38.0
 		var off := Color(1, 1, 1, 0.12)
 		var before := d.step < DragSession.Step.RUN
-		for k in 2: draw_circle(o + Vector2(x, 20.0 + 18.0 * k), 6.5, BULB.pre if before and c and (int(s.stage) > 0 if k == 0 else s.has("set")) else off, true, -1.0, true)
-		for k in 3: draw_circle(o + Vector2(x, 70.0 + 34.0 * k), 14.0, BULB.amber if c and not s.foul and (d.amber == 3 if d.pro else d.amber == k + 1) else off, true, -1.0, true)
-		draw_circle(o + Vector2(x, 172), 14.0, BULB.green if c and d.green and not s.foul else off, true, -1.0, true)
-		draw_circle(o + Vector2(x, 206), 14.0, BULB.red if c and s.foul else off, true, -1.0, true)
+		for k in 2: Kit.dot(self, o + Vector2(x, 20.0 + 18.0 * k), 6.5, BULB.pre if before and c and (int(s.stage) > 0 if k == 0 else s.has("set")) else off)
+		for k in 3: Kit.dot(self, o + Vector2(x, 70.0 + 34.0 * k), 14.0, BULB.amber if c and not s.foul and (d.amber == 3 if d.pro else d.amber == k + 1) else off)
+		Kit.dot(self, o + Vector2(x, 172), 14.0, BULB.green if c and d.green and not s.foul else off)
+		Kit.dot(self, o + Vector2(x, 206), 14.0, BULB.red if c and s.foul else off)
 
 
 ## Lo que se acaba de cobrar

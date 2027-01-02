@@ -53,6 +53,7 @@ var dash: CarDash
 var wipers: Node3D
 var contact: MeshInstance3D
 var cabin_light: OmniLight3D
+var cabin_gain := 1.0
 var _sb := Basis()
 var _pt := Basis()
 var _pb := Basis()
@@ -142,11 +143,18 @@ func setup(car: VehicleBody, look_: Variant, player: bool) -> void:
 		cabin_light.omni_range = 1.5
 		cabin_light.omni_attenuation = 0.8
 		cabin_light.light_specular = 0.1
+		if lite:      # con la luz calculada en los vértices, una lámpara tan cerca dejaba manchas blancas en la consola
+			cabin_light.position += Vector3(0, 0.10, 0.25)
+			cabin_light.omni_range = 4.0
+			cabin_light.omni_attenuation = 0.25
+			cabin_light.light_specular = 0.0
+			cabin_gain = 0.6
 		cabin_light.light_cull_mask = 2
 		cabin_light.visible = false
 		add_child(cabin_light)
 		for m: MeshInstance3D in sc.find_children("*", "MeshInstance3D", true, false):
 			m.layers |= 2
+			if lite and m.name == &"Body": m.lod_bias = 0.22      # rejillas y marcos con la mitad de triángulos: a la resolución de la Baja no se distinguen
 			# Sin sombras el sol atravesaría el techo: en el modo ligero el interior solo recibe la luz del habitáculo.
 			if lite and String(m.name) in ["Interior", "SteeringWheel", "PedalAccel", "PedalBrake"] and car.spec.body_roof(): m.layers = 2
 		dash = CarDash.new()
@@ -466,6 +474,9 @@ func _materials() -> Dictionary:
 	if lite:
 		for k in d:
 			if d[k] is StandardMaterial3D: Lite.cheapen(d[k])
+		if d.has("Mirror"):
+			d["Mirror"] = ShaderMaterial.new()
+			d["Mirror"].shader = load("res://shaders/lite/mirror.gdshader")
 	return d
 
 
@@ -628,13 +639,16 @@ func _physics_process(dt: float) -> void:
 	dirt = clampf(dirt + grit * dt * 0.0012 - (0.02 * dt if body.wetness > 0.6 else 0.0), 0.0, 0.9)
 
 
+var _slow := 0.0
+var _slide := 0.0
+
 ## Más allá del cambio de modelo solo se mueven las ruedas de la versión ligera
 func _far_now() -> bool:
 	var c := get_viewport().get_camera_3d()
 	return c != null and c.global_position.distance_to(global_position) > far_dist() + 1.0
 
 
-func _process(_dt: float) -> void:
+func _process(dt: float) -> void:
 	if body == null: return
 	var braking := (body.input.brake > 0.05 or body.frozen_controls) and not showroom
 	if far: far.set_lights(5.0 if lights_on else 0.25, 6.0 if braking else (1.2 if lights_on else 0.0))
@@ -643,8 +657,13 @@ func _process(_dt: float) -> void:
 		return
 	brake_mat.emission_energy_multiplier = 11.0 if braking else (2.2 if lights_on else 0.12)
 	_brake_glow.light_energy = 0.55 if braking else (0.12 if lights_on else 0.0)
+	if body.wetness > 0.25:
+		_slide = fposmod(_slide + dt * (0.02 + absf(body.speed) * 0.012), 1.0)
+		glass_mat.set_shader_parameter("slide", _slide)
+	_slow -= dt
+	if _slow > 0.0: return
+	_slow = 0.1      # suciedad, desgaste y calor cambian despacio: con diez veces por segundo sobra
 	paint_mat.set_shader_parameter("dirt", dirt)
-	glass_mat.set_shader_parameter("speed", absf(body.speed))
 	for i in 4:
 		var w := body.wheels[i]
 		var tm := tyre_mats[i * 2 + 1]

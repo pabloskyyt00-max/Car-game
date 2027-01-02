@@ -21,6 +21,8 @@ var _stick_o := Vector2.ZERO
 var _stick_p := Vector2.ZERO
 var _look := -1
 var _run := false
+var _seen := 0             ## lo último que se dibujó, resumido
+var _wait := 0.0
 var wheelie := false        ## en moto, el botón del nitro levanta la rueda
 var nitro := false          ## el coche lleva botella y aquí se puede usar
 var selected := ""
@@ -122,6 +124,11 @@ func _input(ev: InputEvent) -> void:
 	_commit()
 
 
+## Qué botones tocan ahora: cambian al pararse, al llevar nitro o al acercarse a algo a pie
+func _extra() -> Array:
+	return [nitro, by_hand, Settings.data.auto_gears, roam != null and roam.session == null, roam != null and roam.session == null and absf(roam.player.speed) < 1.5, int(Settings.data.radio_race) > 0]
+
+
 func _press(k: String) -> void:
 	match k:
 		"cam": PlayerInput.camera_pressed.emit()
@@ -194,6 +201,13 @@ func _process(dt: float) -> void:
 	if not "wheel" in _fing.values() and absf(_wheel_a) > 0.0:
 		_wheel_a = move_toward(_wheel_a, 0.0, dt * 9.0)
 		_commit()
+	# Solo se vuelve a dibujar si ha cambiado algo de lo que se ve
+	_wait -= dt
+	if _wait > 0.0: return
+	var now := [_fing.values(), snappedf(_wheel_a, 0.01), _val, foot, _run, selected, editing, size, Settings.data.touch_opacity, Settings.data.touch_mode, Settings.data.touch_layout, _stick >= 0, _stick_p, wheelie, String(roam.foot.spot.get("text", "")) if foot else "", _extra()].hash()
+	if now == _seen: return
+	_seen = now
+	_wait = 0.03 if Settings.lite else 0.0
 	queue_redraw()
 
 
@@ -254,9 +268,9 @@ func _draw() -> void:
 	var held := _fing.values()
 	if foot:
 		var o := _stick_o if _stick >= 0 else Vector2(0.13, 0.74) * size
-		draw_circle(o, 118.0, Color(0.05, 0.055, 0.065, op * 0.8), true, -1.0, true)
+		Kit.dot(self, o, 118.0, Color(0.05, 0.055, 0.065, op * 0.8))
 		draw_circle(o, 118.0, Color(1, 1, 1, op * 0.35), false, 2.5, true)
-		draw_circle(o + (_stick_p - _stick_o).limit_length(92.0) * float(_stick >= 0), 54.0, Color(1, 1, 1, minf(1.0, op + 0.1)), true, -1.0, true)
+		Kit.dot(self, o + (_stick_p - _stick_o).limit_length(92.0) * float(_stick >= 0), 54.0, Color(1, 1, 1, minf(1.0, op + 0.1)))
 		if not roam.foot.spot.is_empty():
 			var txt := String(roam.foot.spot.text)
 			var tw := _font.get_string_size(txt, 0, -1, 28).x + 44.0
@@ -275,7 +289,7 @@ func _draw() -> void:
 			for a in [0.0, PI * 0.5, PI]:
 				var d := Vector2.from_angle(a + _wheel_a)
 				draw_line(c + d * 36.0, c + d * (r - 30), Color(0.12, 0.13, 0.15, op), 26.0, true)
-			draw_circle(c, 46.0, Color(0.09, 0.10, 0.12, op), true, -1.0, true)
+			Kit.dot(self, c, 46.0, Color(0.09, 0.10, 0.12, op))
 			var top := Vector2.from_angle(-PI * 0.5 + _wheel_a)
 			draw_line(c + top * (r - 32), c + top * (r + 3), Color(Kit.ACC, minf(1.0, op + 0.3)), 14.0, true)
 			continue
@@ -288,7 +302,7 @@ func _draw() -> void:
 				var h: float = rr.size.y * float(_val.get(k, 1.0))
 				draw_style_box(Kit.dbox(Color(Kit.OK if k == "gas" else Kit.BAD, minf(1.0, op + 0.1)), 22), Rect2(rr.position + Vector2(0, rr.size.y - h), Vector2(rr.size.x, h)))
 		else:
-			draw_circle(c, r, base, true, -1.0, true)
+			Kit.dot(self, c, r, base)
 			draw_circle(c, r, Color(1, 1, 1, op * 0.35), false, 2.5, true)
 		var fs := 26 if r > 80.0 else (40 if DEF[k][2] in ["+", "−"] else 19)
 		if k in ["left", "right"]:

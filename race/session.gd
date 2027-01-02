@@ -175,7 +175,9 @@ func _physics_process(dt: float) -> void:
 
 func _run_ai(c: Car, dt: float, live: Array) -> void:
 	if min_stops > 0: _call_to_box(c)
-	ai[c].drive(dt, live)
+	# En la edición Baja los rivales deciden 60 veces por segundo en vez de 120, la mitad en cada paso. Su física es la misma.
+	if not Settings.lite: ai[c].drive(dt, live)
+	elif (Engine.get_physics_frames() + cars.find(c)) % 2 == 0: ai[c].drive(dt * 2.0, live)
 	if ai[c].stuck_count >= 3 or _going_nowhere(c, dt):   # atrapado: los comisarios lo devuelven a la pista
 		ai[c].stuck_count = 0
 		reset_to_track(c)

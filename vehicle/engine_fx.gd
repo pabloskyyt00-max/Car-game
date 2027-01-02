@@ -21,6 +21,7 @@ func setup(c: VehicleBody) -> void:
 
 
 func _process(dt: float) -> void:
+	if _k == 0.0 and not body.nos_on and _smoke == null: return
 	if body.nos_on and _flames.is_empty(): _build()
 	_k = move_toward(_k, 1.0 if body.nos_on else 0.0, dt * (14.0 if body.nos_on else 7.0))
 	for i in _flames.size():

@@ -10,6 +10,8 @@ var _lights := -1
 var _lights_t := 0.0
 var _map := PackedVector2Array()
 var _map_rect := Rect2()
+var _road: Control
+var _road_r := Rect2()
 var _fb: Font
 var _fm: Font
 var _fk: Font
@@ -69,7 +71,7 @@ func _process(dt: float) -> void:
 	_sector_flash = maxf(0.0, _sector_flash - dt)
 	if _lights == 0: _lights_t = maxf(0.0, _lights_t - dt)
 	_acc += dt
-	if _acc > (0.033 if Settings.is_mobile() else 0.0):
+	if _acc > (0.05 if Settings.lite else 0.033 if Settings.is_mobile() else 0.0):
 		_acc = 0.0
 		_update_delta()
 		queue_redraw()
@@ -416,7 +418,7 @@ func _draw_lights(W: float) -> void:
 		var on := i < _lights
 		var c := Color(1.0, 0.07, 0.04) if on else Color(0.13, 0.13, 0.14)
 		if _lights == 0: c = Color(0.1, 0.9, 0.35)
-		draw_circle(Vector2(x0 + i * r * 2.5, 202), r, c, true, -1.0, true)
+		Kit.dot(self, Vector2(x0 + i * r * 2.5, 202), r, c)
 
 
 func _draw_standings(o: Vector2) -> void:
@@ -443,7 +445,7 @@ func _draw_cluster(o: Vector2, c: Car) -> void:
 	var a0 := deg_to_rad(148.0)
 	var a1 := deg_to_rad(392.0)
 	var rad := 122.0
-	draw_circle(o, rad + 16, Color(0.02, 0.025, 0.033, 0.46), true, -1.0, true)
+	Kit.dot(self, o, rad + 16, Color(0.02, 0.025, 0.033, 0.46))
 	draw_arc(o, rad, a0, a1, 60, Color(1, 1, 1, 0.16), 9.0, true)
 	draw_arc(o, rad, lerpf(a0, a1, red / top), a1, 12, Color(Kit.BAD, 0.75), 9.0, true)
 	var hot := c.rpm() > red * 0.97
@@ -500,18 +502,27 @@ func _map_pt(r: Rect2, p: Vector2) -> Vector2:
 
 
 func _draw_map(r: Rect2, me: Car) -> void:
-	var pts := PackedVector2Array()
-	for p in _map: pts.append(_map_pt(r, p))
-	draw_polyline(pts, Color(0, 0, 0, 0.55), 9.0, true)
-	draw_polyline(pts, Color(1, 1, 1, 0.85), 4.0, true)
+	if _road == null:      # el trazado no cambia: se dibuja una vez y debajo de lo demás
+		_road = Control.new()
+		_road.show_behind_parent = true
+		_road.mouse_filter = MOUSE_FILTER_IGNORE
+		_road.draw.connect(func() -> void:
+			var pts := PackedVector2Array()
+			for p in _map: pts.append(_map_pt(_road_r, p))
+			_road.draw_polyline(pts, Color(0, 0, 0, 0.55), 9.0, true)
+			_road.draw_polyline(pts, Color(1, 1, 1, 0.85), 4.0, true))
+		add_child.call_deferred(_road)
+	if _road_r != r:
+		_road_r = r
+		_road.queue_redraw()
 	var s := game.track.data.center(game.track.data.start_s)
-	draw_circle(_map_pt(r, Vector2(s.x, s.z)), 5.0, Kit.BAD, true, -1.0, true)
+	Kit.dot(self, _map_pt(r, Vector2(s.x, s.z)), 5.0, Kit.BAD)
 	for c: Car in game.session.cars:
-		if c != me and c.visible: draw_circle(_map_pt(r, Vector2(c.global_position.x, c.global_position.z)), 6.0, Color(0.30, 0.72, 1.0), true, -1.0, true)
-	if game.ghost and game.ghost.visible: draw_circle(_map_pt(r, Vector2(game.ghost.global_position.x, game.ghost.global_position.z)), 6.0, Kit.BEST, true, -1.0, true)
+		if c != me and c.visible: Kit.dot(self, _map_pt(r, Vector2(c.global_position.x, c.global_position.z)), 6.0, Color(0.30, 0.72, 1.0))
+	if game.ghost and game.ghost.visible: Kit.dot(self, _map_pt(r, Vector2(game.ghost.global_position.x, game.ghost.global_position.z)), 6.0, Kit.BEST)
 	var q := _map_pt(r, Vector2(me.global_position.x, me.global_position.z))
-	draw_circle(q, 10.0, Color(0, 0, 0, 0.6), true, -1.0, true)
-	draw_circle(q, 8.0, Kit.ACC, true, -1.0, true)
+	Kit.dot(self, q, 10.0, Color(0, 0, 0, 0.6))
+	Kit.dot(self, q, 8.0, Kit.ACC)
 
 
 static func _dmg(v: float) -> Color:
