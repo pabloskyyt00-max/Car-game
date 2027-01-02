@@ -32,6 +32,9 @@ func press(t: String) -> void:
 	if l.size():
 		l[0].pressed.emit()
 		await frames()
+		if m.stack.size() and m.stack[-1] == m.safety.page_rules:      # la primera vez que se va a publicar algo
+			ok(not Safety.agreed(), "antes de publicar, las normas")
+			await press("Acepto las normas")
 		return
 	ok(false, "no hay botón «%s»" % t)
 

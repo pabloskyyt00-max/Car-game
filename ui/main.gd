@@ -29,6 +29,7 @@ var seasons := SeasonPages.new(self)
 var outlaw := OutlawPages.new(self)
 var drag := DragPages.new(self)
 var net := NetPages.new(self)
+var safety := SafetyPages.new(self)
 var saves := SavePages.new(self)
 var cups := CupPages.new(self)
 var yard := YardPages.new(self)
@@ -1471,6 +1472,7 @@ func _tab_save(c: Container) -> void:
 	c.add_child(Kit.flow(Kit.label("La partida se guarda sola después de cada carrera, compra o cambio en el taller.", 21, Kit.DIM)))
 	_gap(c, 8)
 	c.add_child(Kit.button("Guardar y cargar", go.bind(saves.page_saves), 25))
+	c.add_child(Kit.button("Privacidad y otros jugadores", go.bind(safety.page_privacy), 25))
 
 
 func page_new_game() -> void:

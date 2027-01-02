@@ -29,6 +29,14 @@ func _ready() -> void:
 		SaveGame.data.money = 9000000
 		Career.buy(arg.coche, 1)
 		if arg.has("motor"): Engines.fit(1, arg.motor, -1)
+	if arg.has("feo"):      # lo que mandaría un juego retocado
+		var l: Dictionary = Career.current().get("look", {}) if Career.current().size() else {}
+		if Career.current().is_empty(): Career.buy("tarvos_vento" if SaveGame.data.money > 900000 else Practice.BASIC, 1)
+		Career.current().look = l
+		l.plate = "PU7A"
+		var a := Vinyl.layer(Vinyl.TEXT)
+		a.t = "MIERDA"
+		l.art = Vinyl.encode([a, Vinyl.layer(0)])
 	m = load("res://ui/main.tscn").instantiate()
 	get_tree().root.add_child.call_deferred(m)
 	if DisplayServer.get_name() == "headless": get_window().size = Vector2i(1600, 900)
@@ -97,8 +105,17 @@ func _reunion() -> void:
 	await get_tree().create_timer(3.0).timeout
 
 
+## La primera vez salen las normas; al aceptarlas sigue con lo que se había pedido
+func _rules() -> void:
+	if Safety.agreed(): return
+	for i in 3: await get_tree().process_frame
+	ok(m.stack[-1] == m.safety.page_rules and not Net.active(), "antes, las normas")
+	_press("Acepto las normas")
+
+
 func _host() -> void:
 	_press("Crear una sala")
+	await _rules()
 	ok(await until(Net.active, 15.0), "sala abierta")
 	var f := FileAccess.open(arg.sala + ".tmp", FileAccess.WRITE)
 	f.store_string(Net.code)
@@ -112,6 +129,7 @@ func _guest() -> void:
 	await until(func() -> bool: return FileAccess.file_exists(arg.sala), 20.0)
 	m.net._code = FileAccess.get_file_as_string(arg.sala).to_lower()
 	_press("Entrar")
+	await _rules()
 	ok(await until(Net.active, 30.0), "dentro de la sala %s como %s" % [Net.code, Net.players.get(Net.me, {}).get("name", "?")])
 
 
@@ -167,6 +185,43 @@ func _carrera() -> void:
 	for i in 5: await get_tree().process_frame
 	ok(m.game == null and Net.active() and not Net.running, "de vuelta en la sala")
 	await get_tree().create_timer(3.0).timeout
+
+
+## J1 bloquea a J2 y deja de ver lo suyo; luego lo bloquea el anfitrión: fuera, y no vuelve a entrar
+func _bloqueo() -> void:
+	var find := func(n: String) -> int:
+		for id in Net.players: if Net.players[id].name == n: return id
+		return 0
+	var bad := int(find.call("J2"))
+	ok(Net.players.values().all(func(p: Dictionary) -> bool: return Safety.is_pid(p.pid)) and Net.players.values().map(func(p: Dictionary) -> String: return p.pid).size() == int(arg.gente), "cada cual con su número")
+	if arg.nombre != "J2": ok(Net.players[bad].look.plate == "" and String(Net.players[bad].look.art).length() > 8 and Vinyl.decode(Net.players[bad].look.art).size() == 1, "la matrícula y el rótulo feos no llegan; el resto del dibujo, sí")
+	if arg.nombre == "J1":
+		await get_tree().process_frame
+		ok(_press("···"), "opciones junto al nombre")
+		m.stack.pop_back()
+		m.go(m.safety.page_person.bind(m.net._person(bad)))
+		await get_tree().process_frame
+		ok(_press("Bloquear"), "botón para bloquear")
+		await get_tree().process_frame
+		ok(Net.players[bad].name == Safety.HIDDEN and Net.players[bad].look.art == "" and m.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == Safety.HIDDEN), "sale como «%s», sin vinilos" % Net.players[bad].name)
+		ok(await until(func() -> bool: return Net.players.size() == 2, 20.0), "y el anfitrión lo echa")
+		await get_tree().create_timer(9.0).timeout
+		ok(Net.players.size() == 2, "no vuelve")
+	elif arg.nombre == "J2":
+		var why := [""]
+		Net.closed.connect(func(w: String) -> void: why[0] = w)
+		ok(await until(func() -> bool: return not Net.active(), 25.0) and "sacado" in why[0], "me echan: " + why[0])
+		for i in 3: await get_tree().process_frame
+		m.net._join()
+		ok(await until(func() -> bool: return "No puedes" in why[0], 25.0) and not Net.active(), "y no puedo volver: " + why[0])
+	else:
+		await get_tree().create_timer(5.0).timeout
+		m.go(m.safety.page_person.bind(m.net._person(bad)))
+		await get_tree().process_frame
+		ok(_press("Bloquear"), "lo bloquea el anfitrión")
+		ok(await until(func() -> bool: return not Net.players.has(bad), 5.0), "fuera")
+		await get_tree().create_timer(12.0).timeout
+		ok(Net.players.size() <= 2, "no ha vuelto")
 
 
 ## Entrenamiento libre: se sale de boxes, se rueda y la tabla de vueltas es la misma para todos

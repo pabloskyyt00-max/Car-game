@@ -78,7 +78,7 @@ func _join() -> void:
 	if Cloud.clean(_code).length() != 8:
 		m.toast("El código del equipo tiene ocho letras y números")
 		return
-	_do("entrar", {"codigo": _code, "apodo": String(Settings.data.net_name)}, 0, "", "Ya estás en el equipo")
+	m.safety.gate(_do.bind("entrar", {"codigo": _code, "apodo": String(Settings.data.net_name)}, 0, "", "Ya estás en el equipo"))
 
 
 func _team(c: VBoxContainer) -> void:
@@ -91,6 +91,7 @@ func _team(c: VBoxContainer) -> void:
 	var nm := CircuitPages._fit(Kit.label(t.nombre, 34, Kit.TXT, "Black"))
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(nm)
+	if t.get("oculto", false): c.add_child(Kit.flow(Kit.label("Varias personas han denunciado el nombre del equipo y los demás no lo ven. Quien lo lleva puede poner otro.", 22, Kit.BAD, "Bold")))
 	top.add_child(Kit.label("Caja  %s" % Career.fmt(int(t.caja)), 27, Kit.OK, "Black"))
 	var a: Variant = t.get("anterior")
 	if a is Dictionary and int(a.n) == int(Team.week().n) - 1:
@@ -238,6 +239,7 @@ func _week(c: VBoxContainer, mine: bool) -> void:
 		a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(a)
 		h.add_child(Kit.label(LapTimer.fmt(x.ms / 1000.0) if int(x.tramos) == 3 else "%d de 3 tramos" % int(x.tramos), 21, Kit.TXT if int(x.tramos) == 3 else Kit.DIM, "Bold"))
+		if not x.tuyo and str(x.get("ref", "")) != "": h.add_child(m.safety.button({"name": x.nombre, "rep": {"tipo": "equipo", "ref": str(x.ref)}}))
 
 
 func page_week(i: int) -> void:
@@ -304,7 +306,7 @@ func page_found() -> void:
 		if _name.strip_edges().length() < 3:
 			m.toast("El nombre necesita al menos tres letras")
 			return
-		_do("fundar", {"nombre": _name, "c1": _c1, "c2": _c2, "apodo": _alias}, Team.PRICE, "Fundar el equipo de rally", "%s ya existe. ¡Suerte!" % _name.strip_edges()), 28))
+		m.safety.gate(_do.bind("fundar", {"nombre": _name, "c1": _c1, "c2": _c2, "apodo": _alias}, Team.PRICE, "Fundar el equipo de rally", "%s ya existe. ¡Suerte!" % _name.strip_edges())), 28))
 	v.add_child(Kit.button("Volver", m.back))
 	_show(_c1, _c2)
 

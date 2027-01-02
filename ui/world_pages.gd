@@ -127,12 +127,14 @@ func _row(c: Container, r: Dictionary, why: String) -> void:
 	a.add_theme_constant_override("separation", 0)
 	a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(a)
-	a.add_child(CircuitPages._fit(Kit.label(Net.clean_name(str(r.get("apodo", ""))) + ("  ·  tú" if r.get("tuyo", false) else ""), 25, Kit.TXT, "Bold")))
+	var nm := Safety.HIDDEN if Safety.blocked("c:" + str(r.get("quien", ""))) else Net.clean_name(str(r.get("apodo", "")))
+	a.add_child(CircuitPages._fit(Kit.label(nm + ("  ·  tú" if r.get("tuyo", false) else ""), 25, Kit.TXT, "Bold")))
 	var id := str(r.get("coche", ""))
 	a.add_child(CircuitPages._fit(Kit.label("%s · clase %s · %s" % [VehicleSpec.peek(id).display_name() if VehicleSpec.exists(id) else "Otro coche", str(r.get("clase", "")).left(2), SavePages.ago(int(r.get("fecha", 0)))], 19, Kit.DIM)))
 	var t := Kit.label(LapTimer.fmt(int(r.get("ms", 0)) / 1000.0), 28, Kit.BEST, "Bold")
 	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(t)
+	if not r.get("tuyo", false) and m.game == null and String(r.get("quien", "")) != "": h.add_child(m.safety.button({"name": nm, "who": "c:" + str(r.quien), "rep": {"tipo": "tiempo", "n": int(r.get("n", 0))}}))
 	if r.get("fantasma", false) and m.game == null:
 		var b := Kit.guarded("Retar", why, _challenge.bind(int(r.get("n", 0))), 22, false)
 		b.tooltip_text = "Correr contra su fantasma"
@@ -181,7 +183,7 @@ func page_me() -> void:
 		if not WorldTimes.on(): c.add_child(Kit.flow(Kit.label("Tus mejores vueltas de contrarreloj y tus tramos sueltos se publicarán solos. Cualquiera verá tu apodo, el coche, el tiempo y el fantasma de la vuelta; nada más.", 24)))
 		var h := HBoxContainer.new()
 		h.add_child(m.net._field(_alias, "Tu apodo", 14, func(x: String) -> void: _alias = x, 320))
-		h.add_child(Kit.button("Cambiar el apodo" if WorldTimes.on() else "Participar", _join, 26, not WorldTimes.on()))
+		h.add_child(Kit.button("Cambiar el apodo" if WorldTimes.on() else "Participar", m.safety.gate.bind(_join), 26, not WorldTimes.on()))
 		c.add_child(h)
 		if WorldTimes.on(): _places(c)
 	if WorldTimes.on() and Cloud.on(): v.add_child(Kit.button("Salir de la tabla", m.go.bind(page_leave), 24))
@@ -212,6 +214,7 @@ func _places(c: Container) -> void:
 			_mine.clear()
 			m._rebuild(), 25))
 		return
+	if _mine.hid: c.add_child(Kit.flow(Kit.label("Varias personas han denunciado tu apodo y los demás no lo ven. Cámbialo por otro.", 23, Kit.BAD, "Bold")))
 	if _mine.list.is_empty(): c.add_child(Kit.flow(Kit.label("Aún no tienes ningún tiempo publicado. Da una vuelta válida en contrarreloj o corre un tramo suelto.", 24, Kit.DIM)))
 	for q in _mine.list:
 		var id := str(q.get("pista", ""))
@@ -241,7 +244,7 @@ func _load_mine() -> void:
 	_asking = "mios"
 	var r: Dictionary = await Cloud._ask(HTTPClient.METHOD_GET, "/tiempos/mios")
 	if _asking == "mios": _asking = ""
-	_mine = {"why": "" if r.code == 200 else Cloud._why(r), "list": r.body.get("lista", [])}
+	_mine = {"why": "" if r.code == 200 else Cloud._why(r), "list": r.body.get("lista", []), "hid": r.body.get("oculto", false) == true}
 	_dirty = true
 
 

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Vértice · Borrar la cuenta</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/*LETRA*/
+:root{color-scheme:dark;--bg:#0b0c0f;--ink:#f3f4f6;--dim:#b3b8c2;--go:#ff6b1a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.6 Inter,system-ui,sans-serif;padding:48px 24px 72px}
+main{width:min(680px,100%);margin:0 auto}
+h1{margin:0 0 12px;font-weight:900;font-size:38px;line-height:1.1;letter-spacing:-.02em}
+h2{margin:40px 0 8px;font-weight:700;font-size:23px;line-height:1.25}
+p{margin:0 0 14px}ul{margin:0 0 14px;padding-left:22px}li{margin-bottom:8px}
+.dim{color:var(--dim);font-size:16px}
+a{color:var(--ink)}a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+label{display:block;font-weight:700;margin:24px 0 8px}
+input{width:100%;padding:14px 16px;font:inherit;font-size:22px;letter-spacing:.06em;color:var(--ink);background:#16181d;border:2px solid #4b505b;border-radius:8px}
+input:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button{display:block;width:100%;margin:12px 0;padding:16px;font:inherit;font-weight:700;color:#16100c;background:var(--go);border:0;border-radius:8px;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.bad{background:#c8261c;color:#fff}.no{background:#2a2e36;color:var(--ink)}
+.err{color:#ff8f85}[hidden]{display:none}
+#o{font-weight:700;min-height:1.6em}
+</style>
+</head>
+<body><main>
+<h1>Borrar tu cuenta de Vértice</h1>
+<p>Se borra al momento y para siempre todo lo que la cuenta tiene en la nube: la partida guardada, tus tiempos y fantasmas de la tabla mundial, tus anuncios del mercado con los coches que tengas a la venta, tu sitio en el equipo de rally y las denuncias que hayas hecho o recibido. La partida que tengas en tus dispositivos no se toca.</p>
+
+<form id="f" novalidate>
+<label for="k">Clave de la cuenta</label>
+<input id="k" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="16 letras y números" aria-describedby="h">
+<p class="dim" id="h">La ves en el juego, en «Guardar en la nube». No se manda a ningún otro sitio.</p>
+<button id="b" type="submit">Buscar la cuenta</button>
+</form>
+<div id="c" hidden>
+<p id="w"></p>
+<button id="y" type="button" class="bad">Borrar esta cuenta para siempre</button>
+<button id="n" type="button" class="no">No borrar nada</button>
+</div>
+<p id="o" role="status" aria-live="polite"></p>
+
+<h2>Desde el juego</h2>
+<p>«Guardar en la nube» y «Borrar la cuenta de la nube». Hace lo mismo.</p>
+<h2>He perdido la clave</h2>
+<p>La cuenta no lleva tu nombre ni tu correo, así que nadie puede saber cuál es la tuya sin la clave. Si el juego sigue instalado en algún dispositivo donde la usabas, ahí puedes verla o borrarla. </p>
+<h2>Borrar solo una parte</h2>
+<p>Para quitar solo tus tiempos, entra en el juego en «Tabla mundial», «Mis puestos» y «Salir de la tabla».</p>
+<p class="dim">Más en <a href="privacidad.html">privacidad</a>.</p>
+<script>
+const pide = new URLSearchParams(location.search).get('api') || '', API = /^http:\/\/127\.0\.0\.1:\d+$/.test(pide) ? pide : '/*NUBE*/', $ = i => document.getElementById(i);      // un servicio local, solo para las pruebas
+let key = '';
+const say = (t, bad) => { $('o').textContent = t; $('o').className = bad ? 'err' : ''; };
+const ask = async (m, p) => { try { const r = await fetch(API + p, { method: m, headers: { authorization: 'Bearer ' + key } }); return [r.status, await r.json().catch(() => ({}))]; } catch { return [0, {}]; } };
+const why = (c, j) => c ? j.error || 'El servicio ha fallado. Prueba más tarde.' : 'No hay conexión con el servicio. Prueba dentro de un rato.';
+const busy = on => { for (const i of ['b', 'y', 'n']) $(i).disabled = on; };
+$('f').addEventListener('submit', async e => {
+  e.preventDefault(); key = $('k').value.toUpperCase().replace(/[^0-9A-Z]/g, ''); $('c').hidden = true;
+  if (key.length !== 16) return say('La clave tiene 16 letras y números.', true);
+  busy(true); say('Buscando…'); const [c, j] = await ask('GET', '/estado'); busy(false);
+  if (c !== 200) return say(why(c, j), true);
+  say(''); $('w').textContent = j.fecha ? 'Cuenta encontrada. Último guardado: ' + new Date(j.fecha * 1000).toLocaleString('es') + '.' : 'Cuenta encontrada. No tiene ninguna partida guardada.';
+  $('f').hidden = true; $('c').hidden = false; $('n').focus();
+});
+$('n').addEventListener('click', () => { $('c').hidden = true; $('f').hidden = false; say('No se ha borrado nada.'); $('k').focus(); });
+$('y').addEventListener('click', async () => {
+  busy(true); say('Borrando…'); const [c, j] = await ask('DELETE', '/cuenta'); busy(false);
+  if (c !== 200) return say(why(c, j), true);
+  $('c').hidden = true; $('k').value = ''; key = ''; say('Cuenta borrada. Ya no queda nada suyo en la nube.');
+});
+</script>
+</main></body>
+</html>

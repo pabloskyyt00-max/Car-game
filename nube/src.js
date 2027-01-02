@@ -10,11 +10,13 @@
 //   /tiempos                  → tabla mundial con fantasmas, en tiempos.js
 //   /mercado                  → coches a la venta entre jugadores, en mercado.js
 //   /equipo                   → equipos de rally, más abajo
+//   POST   /denuncia          → avisar de un nombre o de alguien de una sala, en denuncias.js
 // Todo menos crear lleva «Authorization: Bearer <clave>».
 import { HEAD, out, sha, clean, newKey, who, limited, body, no, strip, plain, rude } from './base.js';
 import * as google from './google.js';
 import * as tiempos from './tiempos.js';
 import * as mercado from './mercado.js';
+import * as denuncias from './denuncias.js';
 
 const MAX = 1_400_000;                                        // letras de base64: algo más de 1 MB comprimido
 const PER_DAY = 1500;                                  // cuentas nuevas al día entre todos: el espacio es limitado
@@ -94,7 +96,7 @@ export function plan(n) {
 const colour = v => Number.isInteger(v) && v >= 0 && v < 20 ? v : 0;
 
 async function board(env, n) {
-  const q = await env.DB.prepare('SELECT t.id, t.name, t.c1, t.c2, COUNT(*) AS k, SUM(b.ms) AS ms FROM (SELECT team_id, stage, MIN(ms) AS ms FROM team_time WHERE week = ? GROUP BY team_id, stage) b JOIN team t ON t.id = b.team_id GROUP BY t.id ORDER BY k DESC, ms').bind(n).all();
+  const q = await env.DB.prepare('SELECT t.id, t.name, t.c1, t.c2, ' + denuncias.HIDDEN('t.id') + ', COUNT(*) AS k, SUM(b.ms) AS ms FROM (SELECT team_id, stage, MIN(ms) AS ms FROM team_time WHERE week = ? GROUP BY team_id, stage) b JOIN team t ON t.id = b.team_id GROUP BY t.id ORDER BY k DESC, ms').bind(n).all();
   return q.results;
 }
 
@@ -116,7 +118,7 @@ async function view(env, me) {
   let t = await env.DB.prepare(MINE).bind(me.id).first();
   if (t && await settle(env, t, w)) t = await env.DB.prepare(MINE).bind(me.id).first();
   const l = await board(env, w), at = t ? l.findIndex(x => x.id === t.id) : -1;
-  const line = (x, i) => ({ puesto: i + 1, nombre: x.name, c1: x.c1, c2: x.c2, tramos: x.k, ms: x.ms, tuyo: i === at });
+  const line = (x, i) => ({ puesto: i + 1, ref: x.id, nombre: x.hid && i !== at ? 'Equipo' : x.name, c1: x.c1, c2: x.c2, tramos: x.k, ms: x.ms, tuyo: i === at });
   week.tabla = l.slice(0, 10).map(line);
   if (at >= 10) week.tabla.push(line(l[at], at));
   week.total = l.length;
@@ -127,7 +129,7 @@ async function view(env, me) {
   ]);
   week.tiempos = times.results.map(x => ({ tramo: x.stage, hueco: x.slot, ms: x.ms, p1: x.p1, p2: x.p2 }));
   return {
-    equipo: { codigo: t.code, nombre: t.name, c1: t.c1, c2: t.c2, caja: t.cash, mejoras: { service: t.service, entry: t.entry, parts: t.parts }, jefe: t.boss === me.id, yo: t.my, anterior: t.last ? JSON.parse(t.last) : null,
+    equipo: { codigo: t.code, nombre: t.name, oculto: await denuncias.hidden(env, t.id), c1: t.c1, c2: t.c2, caja: t.cash, mejoras: { service: t.service, entry: t.entry, parts: t.parts }, jefe: t.boss === me.id, yo: t.my, anterior: t.last ? JSON.parse(t.last) : null,
       pilotos: men.results.map(x => ({ hueco: x.slot, apodo: x.alias, desde: x.joined, aportado: x.gave, jefe: x.id === t.boss })) },
     semana: week,
   };
@@ -191,6 +193,7 @@ async function act(env, me, d) {
       case 'editar':
         if (t.boss !== me.id) return no(403, 'Solo puede cambiarlo quien lleva el equipo.');
         await env.DB.prepare('UPDATE team SET name = ?, nkey = ?, c1 = ?, c2 = ? WHERE id = ?').bind(name || t.name, name ? plain(name) : t.nkey, colour(d.c1), colour(d.c2), t.id).run();
+        if (name && name !== t.name) await env.DB.batch(denuncias.lift(env, t.id));
         break;
       case 'apodo': await env.DB.prepare('UPDATE team_member SET alias = ? WHERE id = ?').bind(alias, me.id).run(); break;
       case 'echar': {
@@ -231,13 +234,14 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: HEAD });
     const what = req.method + ' ' + new URL(req.url).pathname.replace(/\/+$/, '');
     try {
-      if (what === 'GET ') return out(200, { servicio: 'VÉRTICE · guardado en la nube', version: 3, google: google.ready(env) ? env.GOOGLE : '' });
+      if (what === 'GET ') return out(200, { servicio: 'VÉRTICE · guardado en la nube', version: 4, google: google.ready(env) ? env.GOOGLE : '' });
       if (what === 'POST /cuenta') return await create(req, env);
-      if (!['GET /estado', 'GET /partida', 'PUT /partida', 'DELETE /cuenta', 'GET /equipo', 'POST /equipo', 'PUT /equipo/tiempo', 'POST /google/entrega', 'POST /google', 'DELETE /google', 'GET /tiempos', 'GET /tiempos/mios', 'GET /tiempos/fantasma', 'PUT /tiempos', 'PUT /tiempos/apodo', 'DELETE /tiempos', 'GET /mercado', 'GET /mercado/mio', 'POST /mercado'].includes(what)) return out(404, { error: 'No existe.' });
+      if (!['GET /estado', 'GET /partida', 'PUT /partida', 'DELETE /cuenta', 'GET /equipo', 'POST /equipo', 'PUT /equipo/tiempo', 'POST /google/entrega', 'POST /google', 'DELETE /google', 'POST /denuncia', 'GET /tiempos', 'GET /tiempos/mios', 'GET /tiempos/fantasma', 'PUT /tiempos', 'PUT /tiempos/apodo', 'DELETE /tiempos', 'GET /mercado', 'GET /mercado/mio', 'POST /mercado'].includes(what)) return out(404, { error: 'No existe.' });
       if (await limited(req, env, 'USE')) return out(429, { error: 'Demasiadas peticiones seguidas. Espera un minuto.' });
       if (what.includes('/google') && !google.ready(env)) return no(503, 'Entrar con Google no está disponible ahora mismo.');
       if (what === 'POST /google/entrega') return await google.deliver(req, env);
       const me = await who(req, env);
+      if (what === 'POST /denuncia') return await denuncias.send(req, env, me);
       if (what === 'POST /google' && (me || !req.headers.get('authorization'))) return await google.collect(req, env, me, () => full(env));
       if (what === 'GET /tiempos') return await tiempos.list(new URL(req.url), env, me);
       if (what === 'GET /tiempos/fantasma') return await tiempos.one(new URL(req.url), env);
@@ -262,7 +266,7 @@ export default {
         return !d ? no(400, 'Petición ilegible.') : what === 'POST /equipo' ? await act(env, me, d) : await time(env, me, d);
       }
       const t = await env.DB.prepare('SELECT team_id FROM team_member WHERE id = ?').bind(me.id).first('team_id');
-      await env.DB.batch([...(t ? quit(env, me.id, t) : []), env.DB.prepare('DELETE FROM team_time WHERE id = ?').bind(me.id), env.DB.prepare('DELETE FROM team_op WHERE id = ?').bind(me.id), google.unlink(env, me.id), tiempos.erase(env, me.id), ...mercado.erase(env, me.id), env.DB.prepare('DELETE FROM save WHERE id = ?').bind(me.id), env.DB.prepare('DELETE FROM account WHERE id = ?').bind(me.id)]);
+      await env.DB.batch([...(t ? quit(env, me.id, t) : []), env.DB.prepare('DELETE FROM team_time WHERE id = ?').bind(me.id), env.DB.prepare('DELETE FROM team_op WHERE id = ?').bind(me.id), google.unlink(env, me.id), tiempos.erase(env, me.id), ...denuncias.erase(env, me.id), ...mercado.erase(env, me.id), env.DB.prepare('DELETE FROM save WHERE id = ?').bind(me.id), env.DB.prepare('DELETE FROM account WHERE id = ?').bind(me.id)]);
       return out(200, { borrada: true });
     } catch (e) {
       console.error(what, e && e.message);

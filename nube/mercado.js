@@ -6,6 +6,7 @@
 // «op» es un número que elige el juego. Repetir la misma petición, si se perdió la respuesta, contesta lo mismo y no hace nada dos veces.
 import { out, no, body, strip, rude } from './base.js';
 import { PRICES } from './precios.js';
+import { tag, hidden, HIDDEN } from './denuncias.js';
 const MAX = 5, DAYS = 7, PAGE = 20, CLASSES = ['D', 'C', 'B', 'A', 'S', 'R'], SALE = 0, SOLD = 1, BACK = 2, PAID = 3;
 
 export const top = id => PRICES[id] * 2 + 200000;
@@ -20,20 +21,20 @@ export function tidy(v, deep = 0) {
   return Object.fromEntries(Object.entries(v).slice(0, 60).filter(([k]) => /^[\p{L}\p{N}_ .-]{1,32}$/u.test(k) && !['plate', 'art', 'ads', 'uid', '__proto__'].includes(k)).map(([k, x]) => [k, tidy(x, deep + 1)]));
 }
 
-const line = (r, me) => ({ n: r.n, coche: JSON.parse(r.data), clase: r.cls, precio: r.price, apodo: r.alias, desde: r.made, hasta: r.until, estado: r.state, tuyo: !!me && r.id === me.id });
+const line = async (r, me) => ({ n: r.n, quien: await tag(r.id), coche: JSON.parse(r.data), clase: r.cls, precio: r.price, apodo: r.hid && !(me && r.id === me.id) ? 'Piloto' : r.alias, desde: r.made, hasta: r.until, estado: r.state, tuyo: !!me && r.id === me.id });
 
 export async function list(url, env, me) {
   const p = url.searchParams, k = p.get('clase') || '', from = Number(p.get('desde') || 0), now = Math.floor(Date.now() / 1000);
   if ((k && !CLASSES.includes(k)) || !Number.isInteger(from) || from < 0 || from > 10000) return no(400, 'Petición incompleta.');
   const where = ' FROM ad WHERE state = 0 AND until > ?' + (k ? ' AND cls = ?' : ''), args = k ? [now, k] : [now];
   const [l, c] = await env.DB.batch([
-    env.DB.prepare('SELECT *' + where + ' ORDER BY ' + (p.get('orden') === 'precio' ? 'price, n' : 'n DESC') + ' LIMIT ' + PAGE + ' OFFSET ' + from).bind(...args),
+    env.DB.prepare('SELECT *, ' + HIDDEN('ad.id') + where + ' ORDER BY ' + (p.get('orden') === 'precio' ? 'price, n' : 'n DESC') + ' LIMIT ' + PAGE + ' OFFSET ' + from).bind(...args),
     env.DB.prepare('SELECT COUNT(*) AS n' + where).bind(...args),
   ]);
-  return out(200, { lista: l.results.map(r => line(r, me)), total: c.results[0].n });
+  return out(200, { lista: await Promise.all(l.results.map(r => line(r, me))), total: c.results[0].n });
 }
 
-export const mine = async (env, me) => ({ mios: (await env.DB.prepare('SELECT * FROM ad WHERE id = ? AND state IN (0, 1) ORDER BY n DESC').bind(me.id).all()).results.map(r => line(r, me)) });
+export const mine = async (env, me) => ({ oculto: await hidden(env, me.id), mios: await Promise.all((await env.DB.prepare('SELECT * FROM ad WHERE id = ? AND state IN (0, 1) ORDER BY n DESC').bind(me.id).all()).results.map(r => line(r, me))) });
 
 export async function act(req, env, me) {
   const d = await body(req, 20_000), now = Math.floor(Date.now() / 1000), DB = env.DB;

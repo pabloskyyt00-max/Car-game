@@ -108,14 +108,14 @@ func in_game(id: int) -> bool:
 func card() -> Dictionary:
 	var a := Practice.ride(pick)
 	var b := Practice.ride(pick, String(room.stage))      # con qué correría un tramo
-	return {"name": clean_name(String(Settings.data.net_name)), "car": a.vehicle, "look": a.look, "ix": Engines.base(a.vehicle, Look.of(a.look).eng).index, "rcar": b.vehicle, "rlook": b.look, "rloan": b.loan, "ava": Avatar.mine()}
+	return {"pid": Safety.pid(), "name": clean_name(String(Settings.data.net_name)), "car": a.vehicle, "look": a.look, "ix": Engines.base(a.vehicle, Look.of(a.look).eng).index, "rcar": b.vehicle, "rlook": b.look, "rloan": b.loan, "ava": Avatar.mine()}
 
 
 static func clean_name(t: String) -> String:
 	var o := ""
 	for ch in t.strip_edges():
 		if ch.unicode_at(0) >= 32 and ch.unicode_at(0) != 127: o += ch
-	return o.left(14) if o != "" else "Piloto"
+	return o.left(14) if o != "" and not Safety.rude(o.left(14)) else "Piloto"
 
 
 func _clean(d: Dictionary, id: int) -> Dictionary:
@@ -123,14 +123,17 @@ func _clean(d: Dictionary, id: int) -> Dictionary:
 	if not VehicleSpec.exists(car): car = Practice.BASIC
 	var rc := String(d.get("rcar", ""))
 	if not rc in RallyKit.eligible(): rc = Rally.SCHOOL
-	return {"id": id, "name": clean_name(String(d.get("name", ""))), "car": car, "look": _clean_look(d.get("look")), "ix": clampi(int(d.get("ix", 0)), 0, 999), "rcar": rc, "rlook": _clean_look(d.get("rlook")), "rloan": d.get("rloan") == true, "ava": Avatar.checked(d.get("ava")), "slot": 0, "game": 0, "ping": 0}
+	var pid := str(d.get("pid", ""))
+	var p := {"id": id, "pid": pid if Safety.is_pid(pid) else "", "name": clean_name(String(d.get("name", ""))), "car": car, "look": _clean_look(d.get("look")), "ix": clampi(int(d.get("ix", 0)), 0, 999), "rcar": rc, "rlook": _clean_look(d.get("rlook")), "rloan": d.get("rloan") == true, "ava": Avatar.checked(d.get("ava")), "slot": 0, "game": 0, "ping": 0}
+	if id != me and Safety.blocked("p:" + pid): _veil(p)
+	return p
 
 
 static func _clean_look(raw: Variant) -> Dictionary:
 	var l := Look.of({})
 	if not raw is Dictionary: return l
 	for k in l: if typeof(raw.get(k)) == typeof(l[k]): l[k] = raw[k]
-	return Look.checked(l)
+	return Safety.clean_look(Look.checked(l))
 
 
 ## Lo que llega de otro ordenador nunca se usa tal cual: tipos, límites y nombres conocidos
@@ -488,6 +491,7 @@ func _host_got(from: int, kind: int, d: Dictionary) -> void:
 		HELLO:
 			if players.has(from): return
 			if players.size() >= MAX and not _no.has(from): _no[from] = "La sala está llena"
+			if Safety.blocked("p:" + str(d.get("pid", ""))): _no[from] = "No puedes entrar en esta sala"
 			if _no.has(from):
 				_send(from, REFUSE, {"why": _no[from]})
 				return      # se va él; si no lo hace, se le corta por silencio
@@ -625,6 +629,20 @@ func update_me() -> void:
 		for k in CARD: players[1][k] = p[k]
 		_share()
 	else: _send(1, ME, c)
+
+
+## Acabo de bloquear a alguien: si la sala es mía, fuera; si no, deja de verse lo suyo
+func shut(id: int) -> void:
+	if is_host(): kick(id)
+	elif players.has(id):
+		_veil(players[id])
+		changed.emit()
+
+
+static func _veil(p: Dictionary) -> void:
+	p.name = Safety.HIDDEN
+	p.look = _clean_look({})
+	p.rlook = _clean_look({})
 
 
 func kick(id: int) -> void:

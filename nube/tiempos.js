@@ -9,6 +9,7 @@
 // durar lo que dice el tiempo, y el tiempo ha de estar al alcance de un coche de esa clase.
 import { out, no, body, strip, rude } from './base.js';
 import { TRACKS } from './trazados.js';
+import { tag, hidden, lift, HIDDEN } from './denuncias.js';
 const KEEP = 10, SHOW = 25;      // fantasmas que se guardan por tabla y filas que se enseñan
 const ID = /^[a-z0-9_]{2,40}$/;
 
@@ -38,8 +39,8 @@ export function ghost(text, ms, t) {
   return '';
 }
 
-const line = (r, i, me) => ({ puesto: i, n: r.n, apodo: r.alias, coche: r.car, clase: r.cls, ms: r.ms, fecha: r.at, fantasma: !!r.g, tuyo: !!me && r.id === me.id });
-const COLS = 'n, id, alias, car, cls, at, ghost <> \'\' AS g';
+const line = async (r, i, me) => ({ puesto: i, n: r.n, quien: await tag(r.id), apodo: r.hid && !(me && r.id === me.id) ? 'Piloto' : r.alias, coche: r.car, clase: r.cls, ms: r.ms, fecha: r.at, fantasma: !!r.g, tuyo: !!me && r.id === me.id });
+const COLS = 'n, id, alias, car, cls, at, ghost <> \'\' AS g, ' + HIDDEN('lap.id');
 
 export async function list(url, env, me) {
   const p = url.searchParams, q = { pista: p.get('pista') || '', agua: Number(p.get('agua') || 0), clase: p.get('clase') || '' };
@@ -49,24 +50,24 @@ export async function list(url, env, me) {
   const total = await env.DB.prepare('SELECT COUNT(DISTINCT id) AS n FROM lap WHERE track = ? AND wet = ?' + (q.clase ? ' AND cls = ?' : '')).bind(...from[1]).first('n');
   let yo = null;
   const at = me ? rows.findIndex(r => r.id === me.id) : -1;
-  if (at >= 0) yo = line(rows[at], at + 1, me);
+  if (at >= 0) yo = await line(rows[at], at + 1, me);
   else if (me && total > SHOW) {
     const mine = await env.DB.prepare(q.clase ? from[0] + ' AND id = ?' : from[0].replace('GROUP BY', 'AND id = ? GROUP BY')).bind(...from[1], me.id).first();
-    if (mine) yo = line(mine, 1 + await env.DB.prepare('SELECT COUNT(DISTINCT id) AS n FROM lap WHERE track = ? AND wet = ?' + (q.clase ? ' AND cls = ?' : '') + ' AND ms < ?').bind(...from[1], mine.ms).first('n'), me);
+    if (mine) yo = await line(mine, 1 + await env.DB.prepare('SELECT COUNT(DISTINCT id) AS n FROM lap WHERE track = ? AND wet = ?' + (q.clase ? ' AND cls = ?' : '') + ' AND ms < ?').bind(...from[1], mine.ms).first('n'), me);
   }
-  return out(200, { lista: rows.map((r, i) => line(r, i + 1, me)), total, yo });
+  return out(200, { lista: await Promise.all(rows.map((r, i) => line(r, i + 1, me))), total, yo });
 }
 
 export async function mine(env, me) {
   const r = await env.DB.prepare('SELECT track, wet, cls, car, ms, at, alias, (SELECT COUNT(*) + 1 FROM lap b WHERE b.track = a.track AND b.wet = a.wet AND b.cls = a.cls AND b.ms < a.ms) AS pos, (SELECT COUNT(*) FROM lap b WHERE b.track = a.track AND b.wet = a.wet AND b.cls = a.cls) AS n FROM lap a WHERE id = ? ORDER BY pos, n DESC LIMIT 400').bind(me.id).all();
-  return out(200, { apodo: r.results[0]?.alias || '', lista: r.results.map(x => ({ pista: x.track, agua: x.wet, clase: x.cls, coche: x.car, ms: x.ms, fecha: x.at, puesto: x.pos, total: x.n })) });
+  return out(200, { apodo: r.results[0]?.alias || '', oculto: await hidden(env, me.id), lista: r.results.map(x => ({ pista: x.track, agua: x.wet, clase: x.cls, coche: x.car, ms: x.ms, fecha: x.at, puesto: x.pos, total: x.n })) });
 }
 
 export async function one(url, env) {
   const n = Number(url.searchParams.get('n'));
-  const r = Number.isInteger(n) ? await env.DB.prepare('SELECT track, wet, cls, alias, car, look, ms, ghost FROM lap WHERE n = ?').bind(n).first() : null;
+  const r = Number.isInteger(n) ? await env.DB.prepare('SELECT track, wet, cls, alias, car, look, ms, ghost, ' + HIDDEN('lap.id') + ' FROM lap WHERE n = ?').bind(n).first() : null;
   if (!r || !r.ghost) return no(404, 'Ese fantasma ya no está: alguien lo ha superado o se ha borrado.');
-  return out(200, { pista: r.track, agua: r.wet, clase: r.cls, apodo: r.alias, coche: r.car, aspecto: r.look, ms: r.ms, fantasma: r.ghost });
+  return out(200, { pista: r.track, agua: r.wet, clase: r.cls, apodo: r.hid ? 'Piloto' : r.alias, coche: r.car, aspecto: r.look, ms: r.ms, fantasma: r.ghost });
 }
 
 export async function send(req, env, me) {
@@ -92,7 +93,8 @@ export async function rename(req, env, me) {
   const d = await body(req), alias = strip(d && d.apodo).slice(0, 14);
   if (!alias) return no(400, 'Escribe un nombre.');
   if (rude(alias)) return no(422, 'Ese nombre de piloto no se puede usar.');
-  await env.DB.prepare('UPDATE lap SET alias = ? WHERE id = ?').bind(alias, me.id).run();
+  const old = await env.DB.prepare('SELECT alias FROM lap WHERE id = ? LIMIT 1').bind(me.id).first('alias');
+  await env.DB.batch([env.DB.prepare('UPDATE lap SET alias = ? WHERE id = ?').bind(alias, me.id), env.DB.prepare('UPDATE ad SET alias = ? WHERE id = ? AND state = 0').bind(alias, me.id), ...(old && old !== alias ? lift(env, me.id) : [])]);
   return out(200, { apodo: alias });
 }
 

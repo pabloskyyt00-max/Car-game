@@ -98,10 +98,13 @@ func page_market() -> void:
 			m._rebuild(), 25))
 	elif _list.is_empty(): c.add_child(Kit.flow(Kit.label("Ahora mismo no hay ningún coche a la venta%s." % (" de clase " + cls if cls != "" else ""), 25, Kit.DIM)))
 	else:
-		for q in _list: c.add_child(_row(q, _car(q), m.go.bind(page_ad.bind(q))))
+		for q in _list: if not Safety.blocked("c:" + str(q.get("quien", ""))): c.add_child(_row(q, _car(q), m.go.bind(page_ad.bind(q))))
 		if _total > _list.size() and _list.size() % 20 == 0: c.add_child(Kit.button("Ver más", _load.bind(true), 24))
 	v.add_child(Kit.button("Mis anuncios%s" % (" (%d)" % int(Market.data().ads) if int(Market.data().ads) else ""), m.go.bind(page_mine), 26, true))
 	v.add_child(Kit.button("Volver", m.back))
+
+
+func _seller(ad: Dictionary) -> String: return Safety.HIDDEN if Safety.blocked("c:" + str(ad.get("quien", ""))) else Net.clean_name(str(ad.get("apodo", "")))
 
 
 func _row(ad: Dictionary, car: Dictionary, cb: Callable, note := "") -> Control:
@@ -113,7 +116,7 @@ func _row(ad: Dictionary, car: Dictionary, cb: Callable, note := "") -> Control:
 	a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b[1].add_child(a)
 	a.add_child(CircuitPages._fit(Kit.label(Market.name_of(car), 25, Kit.TXT, "Bold")))
-	a.add_child(CircuitPages._fit(Kit.label(note if note != "" else "%s km · de %s" % [YardPages._thousands(int(car.km)), "ti" if ad.get("tuyo", false) else Net.clean_name(str(ad.get("apodo", "")))], 19, Kit.DIM)))
+	a.add_child(CircuitPages._fit(Kit.label(note if note != "" else "%s km · de %s" % [YardPages._thousands(int(car.km)), "ti" if ad.get("tuyo", false) else _seller(ad)], 19, Kit.DIM)))
 	b[1].add_child(Kit.label(Career.fmt(int(ad.precio)), 25, Kit.TXT if ad.get("tuyo", false) or Career.money() >= int(ad.precio) else Kit.DIM, "Bold"))
 	CircuitPages._mute(b[1])
 	return b[0]
@@ -147,7 +150,7 @@ func page_ad(ad: Dictionary) -> void:
 	var car := _car(ad)
 	if m.show3d: m.show3d.show_car(car.id, Look.of_car(car))
 	var price := int(ad.precio)
-	var v: VBoxContainer = m._panel(560, Market.name_of(car), "Lo vende %s" % ("tú" if ad.get("tuyo", false) else Net.clean_name(str(ad.get("apodo", "")))), true)
+	var v: VBoxContainer = m._panel(560, Market.name_of(car), "Lo vende %s" % ("tú" if ad.get("tuyo", false) else _seller(ad)), true)
 	var c: VBoxContainer = m._scroll(v)
 	m._fact(c, "Precio", Career.fmt(price), Kit.OK)
 	_facts(c, car)
@@ -155,6 +158,7 @@ func page_ad(ad: Dictionary) -> void:
 	if ad.get("tuyo", false): v.add_child(Kit.button("Es tuyo: ver mis anuncios", m.go.bind(page_mine), 25))
 	elif Cloud.on(): v.add_child(Kit.guarded("Comprar por %s" % Career.fmt(price), _wait if _wait != "" else Market.cannot_buy(price), _buy.bind(ad), 27))
 	else: v.add_child(Kit.button("Guarda en la nube para comprar", m.go.bind(m.saves.page_saves), 25, true))
+	if not ad.get("tuyo", false) and str(ad.get("quien", "")) != "": v.add_child(Kit.button("Bloquear o denunciar a quien vende", m.go.bind(m.safety.page_person.bind({"name": _seller(ad), "who": "c:" + str(ad.quien), "rep": {"tipo": "anuncio", "n": int(ad.n)}})), 21))
 	v.add_child(Kit.button("Volver", _back))
 
 
@@ -293,7 +297,7 @@ func page_put() -> void:
 	m._fact(c, "El concesionario da", Career.fmt(Career.sell_value(car)))
 	c.add_child(Kit.row("Tu apodo", m.net._field(_alias, "Tu apodo", 14, func(x: String) -> void: _alias = x, 260)))
 	c.add_child(Kit.flow(Kit.label("Se va del garaje mientras está a la venta, con sus mejoras y sus neumáticos. Tu matrícula, tus vinilos y tus reglajes no se venden: vuelven con él si lo recoges.", 21, Kit.DIM)))
-	v.add_child(Kit.guarded("Ponerlo a la venta", Market.cannot_put(car), func() -> void:
+	v.add_child(Kit.guarded("Ponerlo a la venta", Market.cannot_put(car), m.safety.gate.bind(func() -> void:
 		Market.data().alias = _alias.strip_edges().left(14)
-		_run(Market.put.bind(int(car.uid), o[0]), "Ya está en el mercado"), 27))
+		_run(Market.put.bind(int(car.uid), o[0]), "Ya está en el mercado")), 27))
 	v.add_child(Kit.button("Volver", m.back))

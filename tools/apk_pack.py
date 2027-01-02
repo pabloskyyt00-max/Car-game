@@ -2,8 +2,10 @@
 """Comprime los modelos (.scn) dentro de un APK de Godot, que los guarda sueltos: apk_pack.py entrada.apk salida.apk
 El juego los lee siempre hacia delante, así que Android los descomprime al vuelo sin releer nada. Después hay que firmar el APK otra vez."""
 import sys, zipfile
+import zip_tight
 
 src, dst = sys.argv[1:]
+zip_tight.install()
 with zipfile.ZipFile(src) as a, zipfile.ZipFile(dst, 'w') as b:
     for i in a.infolist():
         if i.filename.startswith('META-INF/') and i.filename.rsplit('.', 1)[-1] in ('SF', 'RSA', 'MF'): continue      # la firma antigua

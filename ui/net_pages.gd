@@ -77,7 +77,7 @@ func page_net() -> void:
 		m.save_soon())))
 	var mk := Kit.button("Crear una sala", func() -> void:
 		_save()
-		Net.create(), 30, true)
+		m.safety.gate(Net.create), 30, true)
 	c.add_child(mk)
 	var h := HBoxContainer.new()
 	var e := _field(_code, "Código", 8, func(t: String) -> void: _code = t, 210)
@@ -86,6 +86,7 @@ func page_net() -> void:
 	h.add_child(Kit.button("Entrar", _join, 28))
 	c.add_child(Kit.row("Entrar con código", h, "Cinco letras y números que te pasa quien ha creado la sala."))
 	c.add_child(Kit.flow(Kit.label(PRIVACY, 19, Kit.DIM)))
+	c.add_child(Kit.button("Normas y privacidad", m.go.bind(m.safety.page_rules), 21))
 	v.add_child(Kit.button("Volver", m.back))
 	if m.show3d: m.show3d.show_current()
 
@@ -100,7 +101,7 @@ func _join() -> void:
 		m.toast("El código tiene cinco letras y números")
 		return
 	_save()
-	Net.join(_code)
+	m.safety.gate(Net.join.bind(_code))
 
 
 ## Enlace de invitación: la página se abre con ?sala=CÓDIGO
@@ -110,7 +111,7 @@ func from_link() -> void:
 	if not c is String or Net.clean_code(c).length() != Net.CODE_LEN: return
 	_code = Net.clean_code(c)
 	m.go(page_net)
-	Net.join(_code)
+	m.safety.gate(Net.join.bind(_code))
 
 
 func _ping(id: int) -> String:
@@ -182,7 +183,24 @@ func _who(id: int, host: bool) -> Control:
 		b.custom_minimum_size.y = 52 if Kit.big() else 40
 		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		h.add_child(b)
+	if id != Net.me: h.add_child(m.safety.button(_person(id)))
 	return box
+
+
+## Lo que hace falta para bloquear o denunciar a alguien de la sala
+func _person(id: int) -> Dictionary:
+	var p: Dictionary = Net.players[id]
+	return {"name": p.name, "who": "p:" + String(p.pid) if p.pid != "" else "", "peer": id, "rep": {"tipo": "sala", "ref": p.pid, "apodo": p.name}}
+
+
+## Los de la sala, durante la partida
+func page_people() -> void:
+	m._dim()
+	var v: VBoxContainer = m._panel(620, "Jugadores")
+	var c: VBoxContainer = m._scroll(v)
+	for id in Net.players: if id != Net.me: c.add_child(Kit.button(Net.players[id].name, m.go.bind(m.safety.page_person.bind(_person(id))), 27))
+	if Net.players.size() < 2: c.add_child(Kit.label("Ahora mismo no hay nadie más.", 24, Kit.DIM))
+	v.add_child(Kit.button("Volver", m.back))
 
 
 func _options(o: VBoxContainer) -> void:
@@ -260,6 +278,7 @@ func page_pause() -> void:
 			m.resume(), 30))
 	if Net.open_ended(): c.add_child(m.practice.fix_button())
 	if int(g.cfg.play) == Net.Play.FREE: m.practice.board(c)
+	if Net.players.size() > 1: c.add_child(Kit.button("Jugadores", m.go.bind(page_people), 30))
 	c.add_child(m.photo.button(30))
 	c.add_child(Kit.button("Ajustes", m.go.bind(m.page_settings), 30))
 	c.add_child(Kit.button("Volver a la sala", back_to_room, 30))

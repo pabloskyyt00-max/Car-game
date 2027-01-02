@@ -101,7 +101,16 @@ static func make(info: Dictionary, contact_: bool) -> RemoteCar:
 	c._tag.position = Vector3(0, c.spec.dimensions.y + 0.45, 0)
 	c.add_child(c._tag)
 	c.visible = false
+	Net.changed.connect(c._veil)
 	return c
+
+
+## Si se bloquea a su dueño a mitad de partida, se quedan sin verse su nombre y sus vinilos
+func _veil() -> void:
+	if driver_name == Safety.HIDDEN or not Net.players.has(id) or Net.players[id].name != Safety.HIDDEN: return
+	driver_name = Safety.HIDDEN
+	_tag.text = driver_name
+	if visual: visual.set_look(Net.players[id].look)
 
 
 func push(b: PackedByteArray, at: int) -> void:

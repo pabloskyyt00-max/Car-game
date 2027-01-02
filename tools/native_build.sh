@@ -12,6 +12,7 @@ if [ ! -d "$W/.godot" ]; then cp -r "$P/.godot" "$W/"; rm -f "$W"/.godot/importe
 cd "$W"; cp "$P/.godot/global_script_class_cache.cfg" .godot/
 godot --headless --import > import.log 2>&1 || true
 grep ERROR import.log | sort | uniq -c | head -5
+${PY:-python3} "$P/tools/slim_models.py" "$W/.godot/imported"
 K=$(grep -h 'export/android/debug_keystore ' "$C"/godot/editor_settings-4*.tres | tail -1 | cut -d'"' -f2)
 export GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$K GODOT_ANDROID_KEYSTORE_RELEASE_USER=androiddebugkey GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=android
 for s in ${@:-Windows Android iOS}; do
@@ -19,8 +20,12 @@ for s in ${@:-Windows Android iOS}; do
 	rm -rf "$O/${f%/*}"; mkdir -p "$O/${f%/*}"
 	godot --headless --export-release $s "$O/$f" > export_$s.log 2>&1; echo "$s: salida $?"
 	if [ $s = Android ]; then
-		python3 "$P/tools/apk_pack.py" "$O/$f" "$W/junto.apk" && apksigner sign --ks "$K" --ks-key-alias androiddebugkey --ks-pass env:GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD \
+		${PY:-python3} "$P/tools/apk_pack.py" "$O/$f" "$W/junto.apk" && apksigner sign --ks "$K" --ks-key-alias androiddebugkey --ks-pass env:GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD \
 			--v4-signing-enabled false --out "$O/$f" "$W/junto.apk" 2>/dev/null; echo "Android firmado: salida $?"; rm -f "$W/junto.apk" "$O/$f.idsig"
+		# Paquete para Google Play: el mismo juego en .aab, firmado con la clave de subida (no la del APK). BUNDLETOOL: ruta de bundletool.jar
+		if [ -n "$BUNDLETOOL" ]; then
+			A="$O/android/Vertice.aab"; ${PY:-python3} "$P/tools/aab_pack.py" "$O/$f" "$A" "$BUNDLETOOL" && bash "$P/tools/aab_sign.sh" "$A" "${PLAY_KEYS:-$P/dist/play-clave}"; echo "Paquete de Play: salida $?"
+		fi
 	fi
 	grep -E "ERROR|SCRIPT" export_$s.log | sort | uniq -c | head -5
 done

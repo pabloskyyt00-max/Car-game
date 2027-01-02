@@ -34,7 +34,7 @@ for f in ("index.js", "index.audio.worklet.js", "index.audio.position.worklet.js
 shutil.copy(os.path.join(R, "web", "portada.jpg"), out)
 shutil.copy(os.path.join(R, "web", "google.js"), out)
 const = lambda f, n: re.search(r'const %s := "([^"]+)"' % n, read(R, *f).decode()).group(1)      # lo que las páginas sueltas comparten con el juego
-for f in ("entrar.html", "privacidad.html"):
+for f in ("entrar.html", "privacidad.html", "normas.html", "borrar.html"):
     t = read(R, "web", f).decode().replace("/*LETRA*/", css).replace("/*ABECEDARIO*/", const(("core", "net.gd"), "ABC")).replace("/*NUBE*/", const(("core", "cloud.gd"), "SERVER"))
     open(os.path.join(out, f), "w", encoding="utf-8").write(t)
 print("piezas", len(blobs), "· base", round(sum(map(len, blobs.values())) / 1048576, 1), "MB · carpeta completa", round(sum(os.path.getsize(os.path.join(d, f)) for d, _, l in os.walk(out) for f in l) / 1048576, 1), "MB")
